@@ -769,6 +769,33 @@ class GameEngine(
         val coverBottom = min(objTop + 1.0f * r, objBottom - 0.05f * r)
         if (coverage(ctx, spot, cx - half, cx + half, objTop + 0.08f * r, coverBottom) < 0.85f) return rej(8)
 
+        // צריך מקום לעמוד מאחורי העצם. מה שרואים מעל הקצה העליון (במקום הראש) הוא מה שמאחוריו:
+        // (1) צמח שגדל מתוך העצם (עץ זית בעציץ, פרחים בעדנית): הדמות נראתה כאילו היא יושבת בתוך העציץ
+        // (2) קיר צמוד לעצם (עציץ ליד קיר): אין שם רצפה, אז אין לה איפה לעמוד
+        if (strictSpots) {
+            var samples = 0
+            var plants = 0
+            val depths = ArrayList<Float>()
+            for (i in 0 until 5) {
+                val x = cx - half + 2f * half * (i + 0.5f) / 5f
+                for (j in 0 until 3) {
+                    val y = objTop - (0.25f + 0.35f * j) * r
+                    if (y < 0f) continue
+                    samples++
+                    if (plantLabels[ctx.analysis.labelAt(ctx.mapper.photoX(x), ctx.mapper.photoY(y)) and 0xFF]) plants++
+                    val d = ctx.depthAt(x, y)
+                    if (d.isFinite() && d > 0f) depths.add(d)
+                }
+            }
+            if (samples > 0 && plants * 2 >= samples) return rej(11)
+            val objDepth = spot.depth
+            if (depths.isNotEmpty() && objDepth.isFinite() && objDepth > 0f) {
+                depths.sort()
+                val behind = depths[depths.size / 2]
+                if (behind - objDepth < max(RISE_MIN_GAP_METERS, RISE_MIN_GAP_RATIO * objDepth)) return rej(11)
+            }
+        }
+
         val peek = Vec2(cx, objTop)
         val hide = Vec2(cx, objTop + WINDOW_HIDE_OFFSET * r)
         return Enemy(
@@ -794,7 +821,7 @@ class GameEngine(
      */
     var strictSpots: Boolean = true
 
-    /** מונה סיבות דחייה של מחבואים (לאבחון): 0 מחוץ למסך, 1 אין קרקע, 2 גודל, 3-8 עולה מאחורי עצם נמוך, 9 קרוב מדי, 10 מציץ מהצד, 11 חלון */
+    /** מונה סיבות דחייה של מחבואים (לאבחון): 0 מחוץ למסך, 1 אין קרקע, 2 גודל, 3-8 עולה מאחורי עצם נמוך, 9 קרוב מדי, 10 מציץ מהצד, 11 אין מקום מאחורי עצם נמוך (צמח/קיר) */
     private val coverFail = IntArray(12)
 
     private fun rej(reason: Int): Enemy? {
@@ -1159,6 +1186,18 @@ class GameEngine(
 
         /** כמה (ברדיוסים) מרכז הדמות יוצא מעבר לקצה העצם כשהיא מציצה מהצד */
         private const val SIDE_PEEK_OUT = 0.32f
+
+        /** כמה (מטרים / חלק מעומק העצם) מה שמעל עצם נמוך צריך להיות רחוק ממנו, כדי שיהיה מקום לעמוד מאחוריו */
+        private const val RISE_MIN_GAP_METERS = 0.6f
+        private const val RISE_MIN_GAP_RATIO = 0.15f
+
+        /** צמחייה: מעל עצם נמוך היא בדרך כלל חלק ממנו (עץ בעציץ), לא רקע שאפשר לעמוד לפניו */
+        private val plantLabels = BooleanArray(256).also { t ->
+            for (n in listOf("plant", "tree", "flower", "palm")) {
+                val i = com.arsniper.ml.Ade20kClasses.NAMES.indexOf(n)
+                if (i in 0..255) t[i] = true
+            }
+        }
 
         /** רוחב עצם נמוך (ברדיוסים) שדמות עולה מאחוריו צריכה */
         private const val RISE_WIDTH_RADII = 1.35f
