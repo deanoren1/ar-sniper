@@ -662,7 +662,8 @@ class GameEngine(
                 // עצם נמוך (רכב, פח, שולחן): האדם עולה מאחוריו ורואים רק את החלק העליון שלו.
                 // הרגליים שלו מאחורי העצם (רחוק יותר מהבסיס של העצם), אז עצם קרוב לא פוסל: הדמות פשוט קטנה יותר מהגודל בבסיס
                 val maxR = SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII
-                val rr = min(r, maxR)
+                // עצם קרוב וצר (פח ליד המצלמה): הדמות עומדת רחוק יותר מאחוריו, ולכן קטנה מספיק כדי להיכנס ברוחבו
+                val rr = min(min(r, maxR), widthInHeights / RISE_WIDTH_RADII)
                 if (!sizeOk(rr)) return rej(2)
                 spawnRise(spot, ctx, rr, widthInHeights)
             }
@@ -690,7 +691,8 @@ class GameEngine(
         val centerY = footY - r
         if (centerY < 0.05f || centerY > 0.95f) return null
 
-        val peekX = edgeX + outward * (0.1f * r) / aspect
+        // יוצא מספיק כדי שהעין והחזה יהיו גלויים (ב-0.1 החיתוך עבר באמצע הפנים ונראה כמו חיתוך ולא כמו הצצה)
+        val peekX = edgeX + outward * (SIDE_PEEK_OUT * r) / aspect
         val hideX = edgeX - outward * (0.75f * r) / aspect
         if (peekX < 0.04f || peekX > 0.96f) return null
 
@@ -744,7 +746,7 @@ class GameEngine(
     ): Enemy? {
         val mapper = ctx.mapper
         val aspect = mapper.screenAspect
-        if (widthInHeights < 1.3f * r) return rej(3)
+        if (widthInHeights < RISE_WIDTH_RADII * 0.96f * r) return rej(3)
 
         // מיקום אופקי: הדמות כולה צריכה להיכנס ברוחב העצם (אם העצם צר: במרכז)
         val half = (FIGURE_HALF_WIDTH + 0.05f) * r / aspect
@@ -1154,6 +1156,12 @@ class GameEngine(
 
         /** עצם שהקצה התחתון שלו (בעולם) לפחות כאן נחשב חתוך על ידי המסך */
         private const val SCREEN_BOTTOM_CUT = 0.96f
+
+        /** כמה (ברדיוסים) מרכז הדמות יוצא מעבר לקצה העצם כשהיא מציצה מהצד */
+        private const val SIDE_PEEK_OUT = 0.32f
+
+        /** רוחב עצם נמוך (ברדיוסים) שדמות עולה מאחוריו צריכה */
+        private const val RISE_WIDTH_RADII = 1.35f
 
         /** כמה (ביחידות תמונה) מתחת לעצם בודקים אם יש קרקע */
         private const val GROUND_PROBE = 0.012f

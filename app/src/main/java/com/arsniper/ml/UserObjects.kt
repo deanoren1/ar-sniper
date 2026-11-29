@@ -102,7 +102,7 @@ object UserObjects {
         )
     }
 
-    private val SOLID_NAMES = listOf("ashcan", "barrel", "box", "basket", "bag", "plaything", "ball")
+    private val SOLID_NAMES = listOf("ashcan", "barrel", "box", "basket", "bag", "plaything", "ball", "pot", "flowerpot", "vase")
 
     /** ממלא בכל עמודה את הרווח בין התא העליון לתחתון של העצם */
     private fun fillColumns(mask: BooleanArray, w: Int, h: Int): BooleanArray {

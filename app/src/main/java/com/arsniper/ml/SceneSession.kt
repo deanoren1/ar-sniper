@@ -112,15 +112,16 @@ object SceneSession {
                 fromSam.add(if (g != null) SpotRefiner.refine(spot, g) else spot)
                 nextId++
             }
-            // דלתות: SAM לא תמיד מצליח עליהן (דלת לבנה על קיר בהיר), אז דלת שהמערכת מצאה לפי סוג
-            // נשארת, אלא אם SAM כבר מצא אותה
+            // מחבואים שהמערכת מצאה לפי סוג (דלת, עציץ, פח...) ו-SAM פספס: נשארים. SAM לא תמיד מצליח
+            // (דלת לבנה על קיר בהיר, עציץ שהמסכה שלו נבלעה בעץ שמעליו), ובלי זה המפלצת עמדה "על" העציץ.
+            // מחבוא כזה נשאר רק אם רובו לא כבר מכוסה במחבוא של SAM
             val doorIndex = Ade20kClasses.NAMES.indexOf("door")
-            val doors = autoSpots.filter { a ->
+            val missed = autoSpots.filter { a ->
                 a.kind == com.arsniper.game.spots.SpotKind.COVER &&
-                    a.classIndex == doorIndex &&
-                    fromSam.none { s -> mostlyInside(a, s) }
+                    (if (a.classIndex == doorIndex) fromSam.none { s -> mostlyInside(a, s) }
+                    else fromSam.none { s -> overlap(a, s) > 0.3f })
             }
-            autoSpots.filter { it.kind == com.arsniper.game.spots.SpotKind.WINDOW } + doors + fromSam
+            autoSpots.filter { it.kind == com.arsniper.game.spots.SpotKind.WINDOW } + missed + fromSam
         }
 
         val raw = ArrayList<HidingSpot>()

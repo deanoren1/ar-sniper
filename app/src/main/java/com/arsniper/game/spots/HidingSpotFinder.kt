@@ -16,6 +16,8 @@ object HidingSpotFinder {
         "ashcan", "barrel", "box", "column", "pole", "fence", "car", "truck", "van", "bus",
         "bench", "streetlight", "cabinet", "wardrobe", "bookcase", "plant", "tree", "palm",
         "boat", "minibike", "bicycle", "table", "desk",
+        // עציץ גדול על הרצפה (עם עץ זית, שיח): מחבוא קלאסי ברחוב
+        "pot", "flowerpot", "vase",
         // דלת: עצם שעומד על הרצפה. דמות מציצה מהקצה שלה (דלת סגורה היא לא חלון שאפשר לצאת ממנו)
         "door",
         // רהיטים וחפצים בבית: ספה, כורסה, כיסא, כריות, פוף, סל, תיק, שרפרף, שידה...
