@@ -24,10 +24,13 @@ object Occlusion {
     /** נקודות דגימה לרוחב הדמות (כחלק מחצי הרוחב) */
     private val SAMPLES = floatArrayOf(-0.6f, -0.3f, 0f, 0.3f, 0.6f)
 
-    /** העצמים שמכסים את הדמות (קרובים אליה יותר וחופפים לה). ריק לדמויות שמציצות או יוצאות מחלון. */
+    /** העצמים שמכסים את הדמות (קרובים אליה יותר וחופפים לה). ריק לדמויות שיוצאות מחלון או עולות מאחורי עצם נמוך. */
     fun nearerSpots(scene: SceneContext, enemy: Enemy): List<HidingSpot> {
         // הבוס (Static) גדול ומרחף: אין לו "רגליים על הרצפה", ולכן עצמים בחדר לא חותכים אותו
-        if (enemy.kind == EnemyKind.Peek || enemy.kind == EnemyKind.Window || enemy.kind == EnemyKind.Static) return emptyList()
+        if (enemy.kind == EnemyKind.Window || enemy.kind == EnemyKind.Static) return emptyList()
+        // מציץ שעולה מאחורי עצם נמוך: הרגליים שלו מוסתרות ממילא, והעצם שלו קובע את החיתוך.
+        // מציץ מהצד עומד על הרצפה ליד העצם שלו, ועצם אחר שקרוב יותר יכול לכסות אותו
+        if (enemy.kind == EnemyKind.Peek && enemy.hidePos.y != enemy.peekPos.y) return emptyList()
         val mapper = scene.mapper
         val aspect = mapper.screenAspect
         val x = enemy.position.x

@@ -264,7 +264,15 @@ fun EnemyLayer(
                 } else {
                     null
                 }
-                drawFigureBehind(figure(!rising), spot, mask, scene, clipBottom)
+                // מציץ מהצד: עצם אחר שקרוב יותר (ספה לפני דלת שהדמות מציצה ממנה) מכסה אותה גם כן
+                val sideBlockers = if (!rising && !item.dead) Occlusion.nearerSpots(scene, enemy) else emptyList()
+                if (sideBlockers.isNotEmpty()) {
+                    val limit = Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy))
+                    val masks = blockerMasks(sideBlockers, scene, limit, maskCache, depthMaskCache)
+                    drawFigureBehindAll(figure(true), listOf(spot) + sideBlockers, listOf(mask) + masks, scene)
+                } else {
+                    drawFigureBehind(figure(!rising), spot, mask, scene, clipBottom)
+                }
                 // מציץ: מד החיים מעל הראש, כי הרגליים מוסתרות מאחורי העצם
                 if (!item.dead && sprites != null && enemy.maxHp > 1 && enemy.exposure >= PEEK_BAR_EXPOSURE) {
                     drawHealthBar(monsterBox(sprites.sheetFor(enemy, item.dead), drawCenter, radius), enemy, radius, true)
@@ -922,6 +930,26 @@ private fun erode(alpha: ByteArray, width: Int, height: Int, radius: Int): ByteA
         }
     }
     return out
+}
+
+/**
+ * מסכות של עצמים שמכסים דמות: רק החלק של כל עצם שקרוב יותר מהרגליים שלה (limit), מעוגל למטמון.
+ * בלי limit (אין עומק): המסכה המלאה.
+ */
+private fun blockerMasks(
+    blockers: List<HidingSpot>,
+    scene: SceneContext,
+    limit: Float,
+    maskCache: HashMap<Int, ImageBitmap>,
+    depthMaskCache: MutableMap<Long, ImageBitmap>
+): List<ImageBitmap> {
+    if (!limit.isFinite()) return blockers.map { spot -> maskCache.getOrPut(spot.id) { buildMask(spot) } }
+    val bucket = kotlin.math.round(kotlin.math.ln(limit) / DEPTH_BUCKET_STEP).toInt()
+    val rounded = kotlin.math.exp(bucket * DEPTH_BUCKET_STEP)
+    return blockers.map { spot ->
+        val key = (spot.id.toLong() shl 32) or (bucket.toLong() and 0xFFFFFFFFL)
+        depthMaskCache.getOrPut(key) { buildMask(spot, scene.analysis, rounded) }
+    }
 }
 
 /** צעד העיגול של עומק הרגליים (לוגריתמי, כ-4%) למטמון מסכות העומק */
