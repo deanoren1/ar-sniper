@@ -661,8 +661,8 @@ class GameEngine(
             } else {
                 // עצם נמוך (רכב, פח, שולחן): האדם עולה מאחוריו ורואים רק את החלק העליון שלו.
                 // הרגליים שלו מאחורי העצם (רחוק יותר מהבסיס של העצם), אז עצם קרוב לא פוסל: הדמות פשוט קטנה יותר מהגודל בבסיס
-                // עצם פתוח מתחתיו (ספסל, שולחן, כיסא): רואים דרכו את הרצפה, אז דמות שהחצי התחתון שלה "מוסתר" מאחוריו
-                // נראית מרחפת וחתוכה בקו המושב. מעליו לא עולים (הוא עדיין מסתיר דמויות שהולכות מאחוריו)
+                // עצם דק ופתוח (כיסא, אופניים, גדר, עמוד): כמעט לא מסתיר כלום, אז לא עולים מאחוריו
+                // (הוא עדיין מסתיר דמויות שהולכות מאחוריו). ספסל ושולחן כן: רואים את הדמות דרך הרווח מתחת
                 if (openUnderLabels[spot.classIndex and 0xFF]) return rej(11)
                 val maxR = SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII
                 // עצם קרוב וצר (פח ליד המצלמה): הדמות עומדת רחוק יותר מאחוריו, ולכן קטנה מספיק כדי להיכנס ברוחבו
@@ -1202,11 +1202,11 @@ class GameEngine(
             }
         }
 
-        /** עצמים נמוכים שפתוחים מתחתם (רגליים, מושב דק): לא עולים מאחוריהם */
+        /** עצמים דקים ופתוחים: לא עולים מאחוריהם */
         private val openUnderLabels = BooleanArray(256).also { t ->
             for (n in listOf(
-                "bench", "table", "desk", "coffee table", "chair", "swivel chair", "stool", "seat",
-                "bicycle", "minibike", "fence", "railing", "bannister", "streetlight", "pole"
+                "chair", "swivel chair", "stool", "bicycle", "minibike",
+                "fence", "railing", "bannister", "streetlight", "pole"
             )) {
                 val i = com.arsniper.ml.Ade20kClasses.NAMES.indexOf(n)
                 if (i in 0..255) t[i] = true

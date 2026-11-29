@@ -250,20 +250,10 @@ fun EnemyLayer(
                 val mask = maskCache.getOrPut(spot.id) { buildMask(spot) }
                 // אדם שעולה מאחורי עצם נמוך (תנועה אנכית): נחתך בקצה התחתון של העצם
                 val rising = isPeeker && enemy.hidePos.y != enemy.peekPos.y
-                // החיתוך לפי התחתית הגבוהה ביותר של העצם לרוחב כל הדמות (לא רק במרכז): עצם נמוך ולא אחיד
-                // (ערמת נעליים) השאיר חלקים מהדמות גלויים מתחתיו בזמן שהיא עולה
-                val clipBottom = if (rising) {
-                    var best: Float? = null
-                    for (i in -4..4) {
-                        val px = (drawCenter.x + i / 4f * radius * 0.9f) / size.width
-                        val b = spot.columnBottom(scene.mapper.photoX(px)) ?: continue
-                        val y = scene.mapper.worldY(b) * size.height
-                        if (best == null || y < best!!) best = y
-                    }
-                    best
-                } else {
-                    null
-                }
+                // נחתך בקו הרגליים שלו כשהוא חשוף (הקרקע שמאחורי העצם): כשהוא שוקע כדי להסתתר, החלק שיורד מתחת לקרקע
+                // לא נראה. קודם החיתוך היה בתחתית הגבוהה ביותר של העצם לרוחב הדמות, ובעצם עם רווח מתחת (ספסל)
+                // זה היה קו המושב: הדמות נחתכה בקו ישר באוויר, גם מעבר לקצה הספסל
+                val clipBottom = if (rising) (enemy.peekPos.y + enemy.radius) * size.height else null
                 // מציץ מהצד: עצם אחר שקרוב יותר (ספה לפני דלת שהדמות מציצה ממנה) מכסה אותה גם כן
                 val sideBlockers = if (!rising && !item.dead) Occlusion.nearerSpots(scene, enemy) else emptyList()
                 if (sideBlockers.isNotEmpty()) {
