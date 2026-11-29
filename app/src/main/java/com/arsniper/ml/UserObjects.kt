@@ -214,11 +214,23 @@ object UserObjects {
         val useCleaned = cleaned != null &&
             cellX >= 0 && cellY >= 0 &&
             cellX + cleaned.width <= width && cellY + cleaned.height <= height
-        val mask = if (useCleaned) cleaned!!.mask else raw
-        val maskWidth = if (useCleaned) cleaned!!.width else rawWidth
-        val maskHeight = if (useCleaned) cleaned!!.height else rawHeight
-        val x0 = if (useCleaned) cellX else minX
-        val y0 = if (useCleaned) cellY else minY
+        var mask = if (useCleaned) cleaned!!.mask else raw
+        var maskWidth = if (useCleaned) cleaned!!.width else rawWidth
+        var maskHeight = if (useCleaned) cleaned!!.height else rawHeight
+        var x0 = if (useCleaned) cellX else minX
+        var y0 = if (useCleaned) cellY else minY
+
+        // מעקה/גדר: הסגירה של החורים צירפה למסכה את הדשא והמים שבין הקורות ומאחוריהן. מוציאים אותם,
+        // כדי שדמות שעומדת שם לא תיחתך בכתם גדול שאינו המעקה
+        val trimmed = SeeThrough.trim(analysis, mask, maskWidth, maskHeight, x0, y0)
+        if (trimmed != null) {
+            if (trimmed.count < max(20, (total * MIN_AREA_FRACTION).toInt())) return null
+            mask = trimmed.mask
+            maskWidth = trimmed.width
+            maskHeight = trimmed.height
+            x0 = trimmed.x
+            y0 = trimmed.y
+        }
 
         // סוג נפוץ ועומק חציוני לפי התאים בפועל
         val labelCounts = IntArray(Ade20kClasses.NAMES.size)

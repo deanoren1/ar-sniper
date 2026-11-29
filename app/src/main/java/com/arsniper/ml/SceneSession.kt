@@ -4,6 +4,7 @@ import com.arsniper.game.spots.GuideImage
 import com.arsniper.game.spots.HidingSpot
 import com.arsniper.game.spots.HidingSpotFinder
 import com.arsniper.game.spots.SpotRefiner
+import com.arsniper.game.spots.WindowFinder
 
 /**
  * תוצאת ניתוח הסצנה של הזירה הנוכחית, שעוברת ממסך הסצנה למסך המשחק (בזיכרון בלבד).
@@ -53,7 +54,14 @@ object SceneSession {
         this.analysis = analysis
         this.guide = guide
         // חצאית מתחת לכל מחבוא (גם דלת מהזיהוי הרגיל), כדי שכף רגל של דמות לא תציץ מתחתיו
-        val found = HidingSpotFinder.find(analysis).map { UserObjects.addSkirt(it) }
+        val byClass = HidingSpotFinder.find(analysis).map { UserObjects.addSkirt(it) }
+        // חלונות שהמודל לא זיהה (זכוכית כהה שסווגה כ"בניין", במיוחד בלילה): לפי ניגודיות מול הקיר שסביבם
+        val extraWindows = if (guide != null) {
+            WindowFinder.find(analysis, buildLuma(analysis, guide), byClass, (byClass.maxOfOrNull { it.id } ?: -1) + 1)
+        } else {
+            emptyList()
+        }
+        val found = byClass + extraWindows
         this.autoSpots = if (guide != null) {
             found.map { SpotRefiner.refine(it, guide) }
         } else {

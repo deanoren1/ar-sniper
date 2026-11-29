@@ -121,6 +121,12 @@ fun EnemyLayer(
     val portalArt = remember(BossEntrance.portal) { if (BossEntrance.portal) BossPortalArt.load(context) else null }
 
     val maskCache = remember(scene) { HashMap<Int, ImageBitmap>() }
+    // מסכות "רק החלק הקרוב": לכל עצם ולכל עומק רגליים (מעוגל) מסכה משלו. LRU קטן כדי לא לבנות בכל פריים
+    val depthMaskCache = remember(scene) {
+        object : LinkedHashMap<Long, ImageBitmap>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, ImageBitmap>?): Boolean = size > 64
+        }
+    }
     // אויבים שנפגעו: זמן הפגיעה והמצב שלהם, כדי שאנימציית הפגיעה תסתיים גם אם הם כבר הוסרו מהרשימה
     val dying = remember(scene) { HashMap<Int, Dying>() }
     val finished = remember(scene) { HashSet<Int>() }
@@ -267,8 +273,23 @@ fun EnemyLayer(
                 // עצמים שקרובים יותר למצלמה מכסים דמות הולכת שנמצאת מאחוריהם (לפי עומק הרגליים)
                 // הבוס עומד מול הכול: עצמים בסצנה לא מסתירים אותו
                 val blockers = if (scene != null && !item.dead && enemy.id != ArenaDirector.BOSS_ID) Occlusion.nearerSpots(scene, enemy) else emptyList()
+                // רק החלק של העצם שקרוב יותר מהרגליים מכסה (קצה רחוק של מעקה ארוך לא חותך דמות שעומדת לידו)
+                val depthBucket = if (blockers.isNotEmpty() && scene != null) {
+                    val limit = Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy))
+                    if (limit.isFinite()) kotlin.math.round(kotlin.math.ln(limit) / DEPTH_BUCKET_STEP).toInt() else null
+                } else {
+                    null
+                }
+                val blockLimit = if (depthBucket != null) kotlin.math.exp(depthBucket * DEPTH_BUCKET_STEP) else Float.NaN
                 if (scene != null && blockers.isNotEmpty()) {
-                    val masks = blockers.map { maskCache.getOrPut(it.id) { buildMask(it) } }
+                    val masks = blockers.map { spot ->
+                        if (depthBucket == null) {
+                            maskCache.getOrPut(spot.id) { buildMask(spot) }
+                        } else {
+                            val key = (spot.id.toLong() shl 32) or (depthBucket.toLong() and 0xFFFFFFFFL)
+                            depthMaskCache.getOrPut(key) { buildMask(spot, scene.analysis, blockLimit) }
+                        }
+                    }
                     drawFigureBehindAll(figure(true), blockers, masks, scene)
                 } else {
                     // בוס שיוצא מפורטל: המערבולת מאחוריו, הערפל, ההבזק והאבנים מלפניו
@@ -285,7 +306,7 @@ fun EnemyLayer(
                 // נקודת תורפה שמוסתרת מאחורי עצם לא מצוירת ולא ניתנת לפגיעה
                 fun covered(px: Float, py: Float): Boolean =
                     scene != null && blockers.isNotEmpty() &&
-                        Occlusion.covered(scene, blockers, px / size.width, py / size.height)
+                        Occlusion.covered(scene, blockers, px / size.width, py / size.height, blockLimit)
                 // נקודות תורפה: מפלצת הבלונים (הבלונים), ולשאר לפי "חידת הירי" שלהן (WeakZones).
                 // רק כשהמפלצת חופשית ומוצגת מלפנים (עומדת, מתכוננת לירות, או מתקרבת אל המצלמה)
                 val free = (enemy.kind == EnemyKind.Open && enemy.spot == null) || enemy.kind == EnemyKind.Static
@@ -903,10 +924,32 @@ private fun erode(alpha: ByteArray, width: Int, height: Int, radius: Int): ByteA
     return out
 }
 
-/** מסכת הציור של המחבוא: לבן עם אלפא רכה (אחרי ליטוש הקצוות) */
-private fun buildMask(spot: HidingSpot): ImageBitmap {
+/** צעד העיגול של עומק הרגליים (לוגריתמי, כ-4%) למטמון מסכות העומק */
+private const val DEPTH_BUCKET_STEP = 0.04f
+
+/**
+ * מסכת הציור של עצם. עם maxDepth: רק הפיקסלים של העצם שעומקם קטן ממנו (קרובים יותר מהדמות) נשארים,
+ * והשאר שקופים, כך שחלק רחוק של אותו עצם לא חותך את הדמות. לבן עם אלפא רכה (אחרי ליטוש הקצוות).
+ */
+private fun buildMask(spot: HidingSpot, analysis: com.arsniper.ml.SceneAnalysis? = null, maxDepth: Float = Float.NaN): ImageBitmap {
+    val filter = analysis != null && maxDepth.isFinite()
+    // drawAlpha מחזיר את המסכה המלוטשת עצמה: מעתיקים לפני שמוחקים בה
+    val source = if (filter) spot.drawAlpha().copyOf() else spot.drawAlpha()
+    if (analysis != null && filter) {
+        val s = spot.drawScale
+        for (y in 0 until spot.drawHeight) {
+            val cy = ((spot.drawY + y) / s).coerceIn(0, analysis.height - 1)
+            for (x in 0 until spot.drawWidth) {
+                val i = y * spot.drawWidth + x
+                if (source[i].toInt() == 0) continue
+                val cx = ((spot.drawX + x) / s).coerceIn(0, analysis.width - 1)
+                val d = analysis.depth[cy * analysis.width + cx]
+                if (d.isFinite() && d >= maxDepth) source[i] = 0
+            }
+        }
+    }
     // מצמצמים מעט את המסכה, כדי שלא יישאר פס רקע בין העצם לדמות
-    val alpha = erode(spot.drawAlpha(), spot.drawWidth, spot.drawHeight, MASK_SHRINK_PX)
+    val alpha = erode(source, spot.drawWidth, spot.drawHeight, MASK_SHRINK_PX)
     val pixels = IntArray(alpha.size)
     for (i in pixels.indices) {
         pixels[i] = ((alpha[i].toInt() and 0xFF) shl 24) or 0x00FFFFFF

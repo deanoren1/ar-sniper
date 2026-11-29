@@ -59,10 +59,40 @@ object Occlusion {
         return result
     }
 
-    /** האם הנקודה (קואורדינטות עולם) נמצאת בתוך אחד מהעצמים */
-    fun covered(scene: SceneContext, spots: List<HidingSpot>, worldX: Float, worldY: Float): Boolean {
+    /**
+     * פיקסל של עצם מכסה את הדמות רק אם הוא עצמו קרוב יותר למצלמה מהרגליים שלה.
+     * עצם ארוך (מעקה לאורך תעלה) מתחיל ליד המצלמה ונגמר הרחק: החלק הרחוק שלו, שנמצא ליד הדמות או מאחוריה,
+     * לא חותך אותה, גם אם החלק הקרוב שלו באותה עמודה נמוך מהרגליים.
+     * יחס: עומק העצם קטן מ-NEARER_RATIO כפול עומק הרגליים (מרווח נגד רעש במפת העומק).
+     */
+    const val NEARER_RATIO = 0.88f
+
+    /** עומק הרגליים של הדמות במטרים (חציון של 3 נקודות לרוחב), או NaN אם אין עומק אמין */
+    fun feetDepth(scene: SceneContext, enemy: Enemy): Float {
+        val feetY = enemy.position.y + enemy.radius
+        val half = 0.5f * enemy.radius / scene.mapper.screenAspect
+        val values = floatArrayOf(
+            scene.depthAt(enemy.position.x - half, feetY),
+            scene.depthAt(enemy.position.x, feetY),
+            scene.depthAt(enemy.position.x + half, feetY)
+        ).filter { it.isFinite() && it > 0f }.sorted()
+        return if (values.isEmpty()) Float.NaN else values[values.size / 2]
+    }
+
+    /** הסף: פיקסל עצם שעומקו קטן מזה נמצא לפני הדמות. NaN = אין עומק, מסתירים לפי המסכה כולה */
+    fun depthLimit(feetDepth: Float): Float =
+        if (feetDepth.isFinite() && feetDepth > 0f) feetDepth * NEARER_RATIO else Float.NaN
+
+    /**
+     * האם הנקודה (קואורדינטות עולם) נמצאת בתוך אחד מהעצמים, בחלק שלו שקרוב יותר מהדמות.
+     * limit = depthLimit(feetDepth). בלי limit: כל המסכה מכסה (כמו קודם).
+     */
+    fun covered(scene: SceneContext, spots: List<HidingSpot>, worldX: Float, worldY: Float, limit: Float = Float.NaN): Boolean {
         for (spot in spots) {
-            if (scene.spotContains(spot, worldX, worldY)) return true
+            if (!scene.spotContains(spot, worldX, worldY)) continue
+            if (!limit.isFinite()) return true
+            val d = scene.depthAt(worldX, worldY)
+            if (!d.isFinite() || d < limit) return true
         }
         return false
     }

@@ -33,7 +33,9 @@ object HitDetector {
         // עצם שקרוב יותר למצלמה מכסה את הדמות: אי אפשר לפגוע בה דרכו
         if (scene != null) {
             val blockers = Occlusion.nearerSpots(scene, enemy)
-            if (blockers.isNotEmpty() && Occlusion.covered(scene, blockers, crosshair.x, crosshair.y)) return false
+            if (blockers.isNotEmpty() &&
+                Occlusion.covered(scene, blockers, crosshair.x, crosshair.y, Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy)))
+            ) return false
         }
 
         val spot = enemy.spot

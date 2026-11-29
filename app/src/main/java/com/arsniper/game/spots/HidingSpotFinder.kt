@@ -2,6 +2,7 @@ package com.arsniper.game.spots
 
 import com.arsniper.ml.Ade20kClasses
 import com.arsniper.ml.SceneAnalysis
+import com.arsniper.ml.SeeThrough
 import kotlin.math.max
 
 /**
@@ -175,11 +176,24 @@ object HidingSpotFinder {
                 cleaned.count >= minCells
             if (cleaned == null || cleaned.count < minCells) continue
 
-            val finalMask = if (useCleaned) cleaned.mask else rawMask
-            val finalWidth = if (useCleaned) cleaned.width else maskWidth
-            val finalHeight = if (useCleaned) cleaned.height else maskHeight
-            val finalX = if (useCleaned) cellX else minX
-            val finalY = if (useCleaned) cellY else minY
+            var finalMask = if (useCleaned) cleaned.mask else rawMask
+            var finalWidth = if (useCleaned) cleaned.width else maskWidth
+            var finalHeight = if (useCleaned) cleaned.height else maskHeight
+            var finalX = if (useCleaned) cellX else minX
+            var finalY = if (useCleaned) cellY else minY
+
+            // גדר: הניקוי סגר את הרווחים בין הקורות וצירף את הקרקע/המים שמאחוריהן. מוציאים אותם
+            if (kind == SpotKind.COVER) {
+                val trimmed = SeeThrough.trim(analysis, finalMask, finalWidth, finalHeight, finalX, finalY)
+                if (trimmed != null) {
+                    if (trimmed.count < minCells) continue
+                    finalMask = trimmed.mask
+                    finalWidth = trimmed.width
+                    finalHeight = trimmed.height
+                    finalX = trimmed.x
+                    finalY = trimmed.y
+                }
+            }
 
             // עומק חציוני לפי התאים בפועל
             var finalCount = 0
