@@ -263,7 +263,26 @@ object UserObjects {
         // כיפת הפתח נשענת רק על שורות שיש מקום להן מעל העצם בתמונה
         val capped = if (open) addRimCap(filled, maskWidth, maskHeight) else Capped(filled, maskHeight, 0)
         val shiftUp = minOf(capped.shiftUp, y0)
-        val finalMask = if (shiftUp == capped.shiftUp) capped.mask else filled
+        val finalMask = if (shiftUp == capped.shiftUp) {
+            // הכיפה נשארת רק איפה שהמודל רואה את העצם עצמו (השפה והפנים של הפח מסווגים כפח).
+            // מעל סל או פח שרואים מהצד (בלי פתח גלוי) היא הייתה חצי כדור באוויר שהסתיר את המפלצת שמאחוריו
+            val out = capped.mask.copyOf()
+            val top = y0 - capped.shiftUp
+            for (ly in 0 until capped.height) {
+                for (lx in 0 until maskWidth) {
+                    val i = ly * maskWidth + lx
+                    if (!out[i]) continue
+                    val fy = ly - capped.shiftUp
+                    if (fy >= 0 && filled[fy * maskWidth + lx]) continue
+                    val gx = (x0 + lx).coerceIn(0, width - 1)
+                    val gy = (top + ly).coerceIn(0, height - 1)
+                    if (analysis.labelIndex(gy * width + gx) != label) out[i] = false
+                }
+            }
+            out
+        } else {
+            filled
+        }
         val finalHeight = if (shiftUp == capped.shiftUp) capped.height else maskHeight
         val top0 = y0 - (if (shiftUp == capped.shiftUp) capped.shiftUp else 0)
         val extra = minOf(SKIRT_CELLS, height - (top0 + finalHeight))
