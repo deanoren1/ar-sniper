@@ -67,17 +67,30 @@ object Occlusion {
      */
     const val NEARER_RATIO = 0.88f
 
-    /** עומק הרגליים של הדמות במטרים (חציון של 3 נקודות לרוחב), או NaN אם אין עומק אמין */
+    /**
+     * עומק הרגליים של הדמות במטרים, לפי הרצפה באותה שורה במסך (רצפה שטוחה: אותה שורה = אותו עומק), או NaN.
+     * לא לוקחים את העומק בנקודת הרגליים עצמה: כשהדמות מאחורי עצם, שם רואים את העצם, והעומק שלו
+     * היה גורם לעצם "לא להיות קרוב יותר" ממנה (מפלצת צוירה מעל מלגזה שעמדה לפניה).
+     */
     fun feetDepth(scene: SceneContext, enemy: Enemy): Float {
         val feetY = enemy.position.y + enemy.radius
-        val half = 0.5f * enemy.radius / scene.mapper.screenAspect
-        val values = floatArrayOf(
-            scene.depthAt(enemy.position.x - half, feetY),
-            scene.depthAt(enemy.position.x, feetY),
-            scene.depthAt(enemy.position.x + half, feetY)
-        ).filter { it.isFinite() && it > 0f }.sorted()
-        return if (values.isEmpty()) Float.NaN else values[values.size / 2]
+        val values = ArrayList<Float>()
+        var i = -FLOOR_SCAN_STEPS
+        while (i <= FLOOR_SCAN_STEPS) {
+            val x = enemy.position.x + i * FLOOR_SCAN_WIDTH / FLOOR_SCAN_STEPS
+            i++
+            if (x < 0f || x > 1f || !scene.isWalkable(x, feetY)) continue
+            val d = scene.depthAt(x, feetY)
+            if (d.isFinite() && d > 0f) values.add(d)
+        }
+        if (values.size < 3) return Float.NaN
+        values.sort()
+        return values[values.size / 2]
     }
+
+    /** חיפוש רצפה לרוחב שורת הרגליים: עד כך (ביחידות רוחב מסך) לכל צד, בכמה צעדים */
+    private const val FLOOR_SCAN_WIDTH = 0.3f
+    private const val FLOOR_SCAN_STEPS = 15
 
     /** הסף: פיקסל עצם שעומקו קטן מזה נמצא לפני הדמות. NaN = אין עומק, מסתירים לפי המסכה כולה */
     fun depthLimit(feetDepth: Float): Float =
