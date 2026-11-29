@@ -27,7 +27,22 @@ enum class ArenaStyle(
     Market("BAZAAR", 0xFFFF8A3D, 0.20f, 0.30f, ParticleKind.Rise, 0xFFFFD27A, 28),
     Cyber("CYBERPUNK", 0xFFB02CFF, 0.30f, 0.50f, ParticleKind.Rain, 0xFF5CF2FF, 36, fog = 0.18f),
     Forest("ROCKY FOREST", 0xFF3FBF8F, 0.24f, 0.45f, ParticleKind.Rise, 0xFFB9FFE6, 30),
-    Industrial("INDUSTRIAL", 0xFF8A5A3A, 0.28f, 0.50f, ParticleKind.Rise, 0xFFFF9A3C, 32);
+    Industrial("INDUSTRIAL", 0xFF8A5A3A, 0.28f, 0.50f, ParticleKind.Rise, 0xFFFF9A3C, 32),
+
+    /**
+     * עולם העננים: כרגע מצב ניסוי "צליפה בחלונות" (בלי קשר לעננים): התמונה כמו שהיא, ורק מפלצות שמציצות
+     * מחלונות. פתוח תמיד כדי שאפשר יהיה לנסות אותו.
+     */
+    Sky("CLOUD WORLD", 0xFF000000, 0f, 0f, ParticleKind.Drift, 0xFFFFFFFF, 0, fog = 0f);
+
+    /** מצב צליפה בחלונות: מפלצות רק בחלונות, בלי מפלצות שהולכות */
+    val windowSniper: Boolean get() = this == Sky
+
+    /** פתוח תמיד (מצב ניסוי) ולא נכנס להגרלת ארנה אקראית */
+    val testMode: Boolean get() = this == Sky
+
+    /** שם העולם לנכסים (מפלצות, ירי, מסגרות, בוס). עולם העננים משתמש בנכסים של הקלאסי */
+    val worldKey: String get() = if (this == Sky) "classic" else name.lowercase()
 
     /** הארנה שצריך לנצח לפניה, או null לראשונה (נשאר לתאימות; הפתיחה בפועל לפי שכנים במפה) */
     val previous: ArenaStyle? get() = values().getOrNull(ordinal - 1)
@@ -44,17 +59,18 @@ enum class ArenaStyle(
             Cyber -> listOf(Classic, Jungle, Forest)
             Forest -> listOf(Cyber, Industrial)
             Industrial -> listOf(Forest, Market)
+            Sky -> listOf(Classic)
         }
 
     /** מיקום האי במפה, כשבר מרוחב וגובה התמונה (0..1) */
     val mapX: Float
         get() = when (this) {
             Classic -> 0.15f; Tundra -> 0.16f; Jungle -> 0.37f; Military -> 0.56f; Ruins -> 0.83f
-            Market -> 0.88f; Cyber -> 0.48f; Forest -> 0.68f; Industrial -> 0.88f
+            Market -> 0.88f; Cyber -> 0.48f; Forest -> 0.68f; Industrial -> 0.88f; Sky -> 0.5f
         }
     val mapY: Float
         get() = when (this) {
             Classic -> 0.79f; Tundra -> 0.34f; Jungle -> 0.44f; Military -> 0.31f; Ruins -> 0.24f
-            Market -> 0.54f; Cyber -> 0.80f; Forest -> 0.78f; Industrial -> 0.87f
+            Market -> 0.54f; Cyber -> 0.80f; Forest -> 0.78f; Industrial -> 0.87f; Sky -> 0.5f
         }
 }

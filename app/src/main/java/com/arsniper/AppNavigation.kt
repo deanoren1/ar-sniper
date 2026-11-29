@@ -66,7 +66,7 @@ fun AppNavigation() {
             return
         }
         if (quick) {
-            val open = ArenaStyle.values().filter { PlayerProfile.isUnlocked(it) }
+            val open = ArenaStyle.values().filter { PlayerProfile.isUnlocked(it) && !it.testMode }
             val pick = open.randomOrNull() ?: ArenaStyle.values()[0]
             arenaIndex = pick.ordinal
             com.arsniper.ml.AiWorldWorker.startFor(context, pick)
@@ -182,7 +182,7 @@ fun AppNavigation() {
                     arenaFirst = false
                     screen = Screen.Game
                 } else if (quick) {
-                    val open = ArenaStyle.values().filter { PlayerProfile.isUnlocked(it) }
+                    val open = ArenaStyle.values().filter { PlayerProfile.isUnlocked(it) && !it.testMode }
                     arenaIndex = (open.randomOrNull() ?: ArenaStyle.values()[0]).ordinal
                     screen = Screen.Game
                 } else {

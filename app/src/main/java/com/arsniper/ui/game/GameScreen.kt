@@ -249,13 +249,17 @@ fun GameScreen(
     var reloadingShown by remember { mutableStateOf(false) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     val difficulty = remember { PlayerProfile.difficulty }
-    val director = remember { ArenaDirector(difficulty.apply(ArenaDirector.DEFAULT_WAVES)) }
+    val director = remember {
+        ArenaDirector(difficulty.apply(if (style.windowSniper) ArenaDirector.SNIPER_WAVES else ArenaDirector.DEFAULT_WAVES))
+    }
+    // עולם העננים (ניסוי): מפלצות רק בחלונות
+    remember(style) { engine.windowSniper = style.windowSniper; 0 }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
     // שיידר שאיבת הארנה לפני הבוס (Android 13+; בישנים רק שכבת האנרגיה)
     val suctionShader = remember { createBossSuctionShader() }
     // שלב הבוס הגדול (סרטונים): בטונדרה תמיד, ובעולם אחר אם יש לו סרטוני בוס (boss_<עולם>_breath) וקובץ מעקב
-    val bossWorldKey = style.name.lowercase()
+    val bossWorldKey = style.worldKey
     val bossTracksText = remember(bossWorldKey) {
         if (style == ArenaStyle.Tundra || com.arsniper.game.engine.BossEntrance.portalWorld(bossWorldKey)) {
             // עולם עם כניסת פורטל: הבוס הוא ספרייטים בתוך הארנה, לא הסרטונים
@@ -464,14 +468,20 @@ fun GameScreen(
     if (noRoom) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = {},
-            title = { androidx.compose.material3.Text("No room for monsters") },
+            title = { androidx.compose.material3.Text(if (style.windowSniper) "Not enough windows" else "No room for monsters") },
             text = {
                 // הטקסט (עם שורת האבחון) ארוך ממסך לרוחב: גלילה, כדי שאפשר יהיה לקרוא את כל המספרים
                 androidx.compose.material3.Text(
                     modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
-                    text = "This photo has no floor or hiding places the monsters can use.\n" +
-                        "Take a new photo with a visible floor or ground and a few objects (a table, a door, plants).\n" +
-                        "Or play anyway: monsters will appear in random places." +
+                    text = (if (style.windowSniper) {
+                        "Window sniping needs a photo with at least 2 windows the monsters can peek from.\n" +
+                            "Take a photo facing a building with several windows (or a room with windows).\n" +
+                            "Or play anyway: monsters will appear in random places."
+                    } else {
+                        "This photo has no floor or hiding places the monsters can use.\n" +
+                            "Take a new photo with a visible floor or ground and a few objects (a table, a door, plants).\n" +
+                            "Or play anyway: monsters will appear in random places."
+                    }) +
                         (if (noRoomInfo.isNotEmpty()) "\n\n$noRoomInfo" else "")
                 )
             },
@@ -1884,7 +1894,7 @@ fun GameScreen(
             // בלי קישוטים ואפקטים בכל הארנות: רק השלג בטונדרה
             // ערפל הטונדרה, המעבר האחורי: מאחורי המפלצות
             if (style == ArenaStyle.Tundra) TundraSnow(nowNanos = frameNanos)
-            EnemyLayer(enemies = enemies, scene = scene, monsterSet = style.name.lowercase())
+            EnemyLayer(enemies = enemies, scene = scene, monsterSet = style.worldKey)
             // ערפל צף מעל המפלצות: בטונדרה שני סוגי ערפל שמתחלפים (המעבר הקדמי), בשאר הארנות המעוצבות הכתמים הישנים
             CombatLayer(
                 shots = fire.shots.toList(),
@@ -1892,7 +1902,7 @@ fun GameScreen(
                 time = fire.time,
                 shotRadius = { fire.currentRadius(it) },
                 altShots = style == ArenaStyle.Tundra || style == ArenaStyle.Cyber || style == ArenaStyle.Industrial || style == ArenaStyle.Ruins,
-                arena = style.name.lowercase()
+                arena = style.worldKey
             )
             LootLayer(loot = loot, nowNanos = frameNanos)
             EffectsLayer(blasts = blasts, nowNanos = frameNanos)

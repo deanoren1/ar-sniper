@@ -52,7 +52,7 @@ object Journey {
         JourneyWorld("HAUNTED WORLD", null, 6027f, 587f),
         JourneyWorld("CRYSTAL CAVE", null, 6487f, 324f),
         JourneyWorld("PIRATE", null, 7073f, 573f),
-        JourneyWorld("CLOUD WORLD", null, 7673f, 387f)
+        JourneyWorld("CLOUD WORLD", ArenaStyle.Sky, 7673f, 387f)
     ).map { it.copy(x = it.x / MAP_W, y = it.y / MAP_H) }
 
     /** האיים בערפל בסוף המפה: מקום לעולמות עתידיים */
@@ -78,8 +78,10 @@ object Journey {
         val world = worlds.getOrNull(index) ?: return false
         val style = world.style ?: return false
         if (index == 0) return true
+        // מצב ניסוי (צליפה בחלונות בעולם העננים): פתוח תמיד
+        if (style.testMode) return true
         if (stars(style) >= 1) return true
-        val prev = (index - 1 downTo 0).firstOrNull { worlds[it].style != null } ?: return true
+        val prev = (index - 1 downTo 0).firstOrNull { worlds[it].style.let { st -> st != null && !st.testMode } } ?: return true
         val prevStyle = worlds[prev].style ?: return true
         return stars(prevStyle) >= 1 && total >= gateStarsFor(index)
     }
@@ -90,7 +92,9 @@ object Journey {
     /** העולם הנוכחי: הפתוח הראשון שעוד אין בו כוכב, ואם כולם נוצחו, הפתוח האחרון */
     fun currentIndex(stars: (ArenaStyle) -> Int, total: Int): Int {
         val open = worlds.indices.filter { isUnlocked(it, stars, total) }
-        return open.firstOrNull { worlds[it].style?.let(stars) == 0 } ?: open.lastOrNull() ?: 0
+        // עולם ניסוי לא נחשב "העולם הנוכחי" של המסע
+        val real = open.filter { worlds[it].style?.testMode != true }
+        return real.firstOrNull { worlds[it].style?.let(stars) == 0 } ?: real.lastOrNull() ?: 0
     }
 
     /** סך הכוכבים האפשרי בעולמות שקיימים במשחק */

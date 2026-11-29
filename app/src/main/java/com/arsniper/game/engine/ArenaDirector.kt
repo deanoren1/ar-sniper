@@ -655,6 +655,36 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
 
         /** בוס פורטל: כמה שניות בלי מפלצות עזר לפני שמגיעה הבאה (אחת בכל פעם) */
         const val PORTAL_MINION_GAP = 9f
+        /**
+         * צליפה בחלונות (עולם העננים): 5 גלים בלי בוס, רק מפלצות שעומדות בחלון (בלי הבלון שמרחף).
+         * יותר מפלצות בכל גל, הן מציצות לרגע ויורות, והקצב עולה מגל לגל
+         */
+        val SNIPER_WAVES: List<WaveSpec> = listOf(
+            WaveSpec(
+                foes = listOf(Foe.Octopus, Foe.Octopus, Foe.Octopus, Foe.Octopus, Foe.Alien),
+                maxThreat = 4, maxAttacks = 1, cooldownMin = 3.6f, cooldownMax = 5.6f, flightScale = 1.25f
+            ),
+            WaveSpec(
+                foes = listOf(Foe.Octopus, Foe.Alien, Foe.Octopus, Foe.Alien, Foe.Octopus, Foe.Hedgehog),
+                maxThreat = 5, maxAttacks = 1, cooldownMin = 3.2f, cooldownMax = 5.0f, flightScale = 1.15f
+            ),
+            WaveSpec(
+                foes = listOf(Foe.Alien, Foe.Octopus, Foe.Hedgehog, Foe.Alien, Foe.Octopus, Foe.Hedgehog, Foe.Giant),
+                maxThreat = 6, maxAttacks = 2, cooldownMin = 2.8f, cooldownMax = 4.6f, flightScale = 1.1f
+            ),
+            WaveSpec(
+                foes = listOf(Foe.Hedgehog, Foe.Alien, Foe.Giant, Foe.Octopus, Foe.Hedgehog, Foe.Alien, Foe.Giant, Foe.Octopus),
+                maxThreat = 7, maxAttacks = 2, cooldownMin = 2.4f, cooldownMax = 4.0f, flightScale = 1.05f
+            ),
+            WaveSpec(
+                foes = listOf(
+                    Foe.Giant, Foe.Hedgehog, Foe.Alien, Foe.Octopus, Foe.Giant,
+                    Foe.Hedgehog, Foe.Alien, Foe.Octopus, Foe.Giant, Foe.Hedgehog
+                ),
+                maxThreat = 8, maxAttacks = 3, cooldownMin = 2.0f, cooldownMax = 3.6f, flightScale = 1.0f
+            )
+        )
+
         val DEFAULT_WAVES: List<WaveSpec> = listOf(
             // גל 1: תמנונים (קלים לפגיעה), ובסוף הבלון הראשון
             WaveSpec(

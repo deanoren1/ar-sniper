@@ -146,7 +146,8 @@ class GameEngine(
             val exposure = min(enemy.exposure + dt / PEEK_SECONDS, 1f)
             val moved = enemy.copy(exposure = exposure, position = placeAt(enemy, exposure))
             if (exposure >= 1f) {
-                moved.copy(state = EnemyState.Exposed, timer = randomBetween(1.0f, 1.8f))
+                // צליפה בחלונות: הצצה קצרה, צריך לזהות ולירות מהר
+                moved.copy(state = EnemyState.Exposed, timer = if (windowSniper) randomBetween(0.8f, 1.4f) else randomBetween(1.0f, 1.8f))
             } else {
                 moved
             }
@@ -171,7 +172,7 @@ class GameEngine(
                 if (relocated != null) {
                     relocated.copy(id = enemy.id, timer = randomBetween(1.0f, 2.5f))
                 } else {
-                    moved.copy(state = EnemyState.Hidden, timer = randomBetween(1.2f, 3.0f))
+                    moved.copy(state = EnemyState.Hidden, timer = if (windowSniper) randomBetween(0.8f, 2.6f) else randomBetween(1.2f, 3.0f))
                 }
             } else {
                 moved
@@ -429,8 +430,15 @@ class GameEngine(
         return result
     }
 
+    /**
+     * מצב צליפה בחלונות (עולם העננים): מפלצות רק בחלונות, גם בקומות גבוהות וגם קטנות ורחוקות (צריך זום),
+     * הצצות קצרות יותר, ובלי מפלצות שהולכות על הרצפה.
+     */
+    var windowSniper: Boolean = false
+
     private fun spawnOne(existing: List<Enemy>, targetCount: Int): Enemy? {
         val ctx = scene ?: return spawnStatic(existing)
+        if (windowSniper) return spawnCover(existing, windowsOnly = true)
         val coverCount = existing.count { it.kind == EnemyKind.Peek || it.kind == EnemyKind.Window }
         // פחות מציצים ויותר דמויות שהולכות ומתקרבות (היו כמעט רק מציצים ומעופפים)
         val coverWanted = ceil(targetCount * 0.4f).toInt()
@@ -441,11 +449,12 @@ class GameEngine(
         return spawnEntrant(existing) ?: spawnCover(existing)
     }
 
-    private fun spawnCover(existing: List<Enemy>): Enemy? {
+    private fun spawnCover(existing: List<Enemy>, windowsOnly: Boolean = false): Enemy? {
         val ctx = scene ?: return null
         val usedIds = existing.mapNotNull { it.spot?.id }.toSet()
         val candidates = ctx.spots
             .filter { it.id !in usedIds }
+            .filter { !windowsOnly || it.kind == SpotKind.WINDOW }
             // עצם גדול שסומן "קיר" הוא בדרך כלל פתח או חדר ברקע (למשל מבט דרך דלת), לא עצם להסתתר מאחוריו
             .filter { !(it.kind == SpotKind.COVER && it.classIndex == 0 && it.cellCount.toFloat() / (it.gridWidth * it.gridHeight) >= 0.04f) }
             // עדיפות למחבואים גדולים, עם מעט אקראיות
@@ -616,11 +625,19 @@ class GameEngine(
             val wRight = mapper.worldX(rect.maxX)
             val wTop = mapper.worldY(rect.minY)
             val sill = mapper.worldY(rect.maxY)
-            // אדם עומד מאחורי חלון רק אם אדן החלון בגובה סביר (לא חלון גבוה ליד התקרה)
-            if (sill < WINDOW_MIN_SILL || sill > 0.95f) return null
+            // אדם עומד מאחורי חלון רק אם אדן החלון בגובה סביר (לא חלון גבוה ליד התקרה).
+            // בצליפה בחלונות: גם חלונות בקומות גבוהות (המפלצת בחדר שמאחורי החלון)
+            if (sill < (if (windowSniper) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
 
-            val r = radiusForDepth(spot.depth)
-            if (!sizeOk(r)) return null
+            var r = radiusForDepth(spot.depth)
+            if (windowSniper) {
+                // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
+                r = min(r, min((wRight - wLeft) * aspect / (2.3f * FIGURE_HALF_WIDTH), (sill - wTop) / 1.35f))
+                val h = r * FIGURE_HEIGHT_RADII
+                if (h < SNIPER_MIN_HEIGHT || h > SPOT_MAX_HEIGHT) return null
+            } else if (!sizeOk(r)) {
+                return null
+            }
             // האדם צריך להיכנס בחלון: רואים רק את החלק העליון (עד המותניים), כמו מי שמציץ מבפנים
             val halfW = FIGURE_HALF_WIDTH * r / aspect
             if (wRight - wLeft < 2.2f * halfW) return null
@@ -1266,6 +1283,10 @@ class GameEngine(
 
         /** אדן חלון נמוך מזה (גבוה על המסך) לא מתאים לאדם עומד */
         private const val WINDOW_MIN_SILL = 0.45f
+
+        /** צליפה בחלונות: גם חלונות גבוהים, ומפלצות קטנות יותר (רחוקות) */
+        private const val SNIPER_MIN_SILL = 0.08f
+        private const val SNIPER_MIN_HEIGHT = 0.04f
 
         /** צפיפות הדגימה בבדיקות הכיסוי (COVERAGE_STEPS בריבוע נקודות) */
         private const val COVERAGE_STEPS = 5

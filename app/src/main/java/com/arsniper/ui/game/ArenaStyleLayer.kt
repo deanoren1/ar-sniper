@@ -159,6 +159,7 @@ private fun gradeOf(style: ArenaStyle): Grade? = when (style) {
     ArenaStyle.Cyber -> Grade(0xFF6A3AD0, 0xFF5CF2FF, 1.18f, 1.25f, false)
     ArenaStyle.Forest -> Grade(0xFF4AA088, 0xFFC8FFE0, 1.10f, 1.15f, true)
     ArenaStyle.Industrial -> Grade(0xFF8A5A3A, 0xFFFF9A3C, 1.15f, 0.95f, true)
+    ArenaStyle.Sky -> null
 }
 
 /** מסנן צבע (ניגודיות ורוויה) לתמונת הרקע של הארנה */
@@ -314,7 +315,7 @@ private class ArenaAssets(val frame: ImageBitmap?, val decals: List<ImageBitmap>
         fun load(context: Context, style: ArenaStyle, frameOnly: Boolean = false, variant: Int = -1): ArenaAssets? {
             val res = context.resources
             val pkg = context.packageName
-            val key = style.name.lowercase()
+            val key = style.worldKey
             fun id(name: String) = res.getIdentifier(name, "drawable", pkg)
             val frameId = if (variant >= 0) id("arena_frame_${key}_v$variant") else id("arena_frame_$key")
             val frame = if (frameId != 0 && !(style == ArenaStyle.Tundra && variant == 0)) ImageBitmap.imageResource(res, frameId) else null // מסגרות הטונדרה כבויות כרגע
