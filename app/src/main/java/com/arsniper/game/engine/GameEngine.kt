@@ -534,7 +534,8 @@ class GameEngine(
         val ys = if (strictSpots) floatArrayOf(feetY - 0.2f * r, feetY - r, feetY - 1.8f * r, feetY - 2.4f * r) else floatArrayOf(feetY - 0.2f * r, feetY - r, feetY - 1.8f * r)
         val dxs = if (strictSpots) floatArrayOf(-1.0f, -0.5f, 0f, 0.5f, 1.0f) else floatArrayOf(-0.4f, 0f, 0.4f)
         for (spot in ctx.spots) {
-            if (spot === ignore) continue
+            // חלון הוא פתח בקיר, לא עצם שעומד על הרצפה: הוא לא מסתיר דמות שהולכת
+            if (spot === ignore || spot.kind == SpotKind.WINDOW) continue
             for (y in ys) {
                 for (dx in dxs) {
                     val px = x + dx * r / aspect
@@ -580,6 +581,7 @@ class GameEngine(
         val ys = floatArrayOf(feetY - 1.8f * r, feetY - 2.3f * r)
         val dxs = if (strictSpots) floatArrayOf(-0.8f, -0.4f, 0f, 0.4f, 0.8f) else floatArrayOf(-0.4f, 0f, 0.4f)
         for (spot in ctx.spots) {
+            if (spot.kind == SpotKind.WINDOW) continue
             for (y in ys) {
                 for (dx in dxs) {
                     val px = x + dx * r / aspect

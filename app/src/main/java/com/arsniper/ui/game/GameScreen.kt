@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -465,8 +466,10 @@ fun GameScreen(
             onDismissRequest = {},
             title = { androidx.compose.material3.Text("No room for monsters") },
             text = {
+                // הטקסט (עם שורת האבחון) ארוך ממסך לרוחב: גלילה, כדי שאפשר יהיה לקרוא את כל המספרים
                 androidx.compose.material3.Text(
-                    "This photo has no floor or hiding places the monsters can use.\n" +
+                    modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    text = "This photo has no floor or hiding places the monsters can use.\n" +
                         "Take a new photo with a visible floor or ground and a few objects (a table, a door, plants).\n" +
                         "Or play anyway: monsters will appear in random places." +
                         (if (noRoomInfo.isNotEmpty()) "\n\n$noRoomInfo" else "")

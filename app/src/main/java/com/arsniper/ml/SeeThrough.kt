@@ -10,10 +10,12 @@ object SeeThrough {
 
     private val SEE_THROUGH_NAMES = listOf("railing", "bannister", "fence")
 
-    /** קרקע ומים: מה שרואים בין הקורות ולא שייך למעקה */
+    /** קרקע, מים וצמחייה: מה שרואים בין הקורות ולא שייך למעקה */
     private val GROUND_NAMES = listOf(
         "floor", "earth", "road", "sidewalk", "path", "grass", "sand", "dirt track", "land",
-        "field", "water", "river", "sea", "lake", "runway", "rug"
+        "field", "water", "river", "sea", "lake", "runway", "rug",
+        // צמחייה שנראית בין הקורות (גדה עם עשב, שיחים): לא חלק מהמעקה
+        "plant", "tree", "flower", "palm"
     )
 
     /** אם לפחות חלק כזה מהמסכה מסווג כמעקה/גדר, זה עצם שקוף */
