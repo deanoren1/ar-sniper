@@ -647,6 +647,8 @@ class GameEngine(
             if (centerX < 0.05f || centerX > 0.95f) return null
             // צליפה בחלונות: לא בחלון שמוסתר מאחורי הממשק (לבבות, מטבעות, זום למעלה; ג'ויסטיק וכפתור ירי למטה)
             if (windowSniper && underHud(centerX, sill - 1.2f * r, sill)) return null
+            // "חלון" שהתחתית שלו על הרצפה הוא בעצם דלת (דלת זכוכית/סורג): מפלצת שנחתכת בגובה הרצפה נראית חתוכה באוויר
+            if (ctx.isWalkable(centerX, sill + 0.02f) || ctx.isWalkable(centerX, sill + 0.05f)) return null
             // במצב חשוף המותניים באדן: ראש וחזה בלבד נראים, והחצי התחתון חתוך באדן
             val peek = Vec2(centerX, sill)
             val hide = Vec2(centerX, sill + WINDOW_HIDE_OFFSET * r)
@@ -698,6 +700,8 @@ class GameEngine(
         if (headY < HUD_TOP) return true
         // ג'ויסטיק משמאל למטה, כפתור ירי ומד מימין למטה
         if (sillY > HUD_BOTTOM && (x < HUD_LEFT || x > HUD_RIGHT)) return true
+        // הרובה בתחתית המרכז
+        if (sillY > WEAPON_TOP && x > WEAPON_LEFT && x < WEAPON_RIGHT) return true
         return false
     }
 
@@ -1307,6 +1311,9 @@ class GameEngine(
         private const val HUD_BOTTOM = 0.56f
         private const val HUD_LEFT = 0.29f
         private const val HUD_RIGHT = 0.76f
+        private const val WEAPON_TOP = 0.6f
+        private const val WEAPON_LEFT = 0.36f
+        private const val WEAPON_RIGHT = 0.64f
 
         /** צפיפות הדגימה בבדיקות הכיסוי (COVERAGE_STEPS בריבוע נקודות) */
         private const val COVERAGE_STEPS = 5

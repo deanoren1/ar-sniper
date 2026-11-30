@@ -2147,8 +2147,21 @@ fun GameScreen(
 
         // הרובה בתחתית המסך (בלי מגע), ומד הכדורים מעל כפתור הירי
         if (weaponArt != null) {
+            // מפלצת מאחורי הרובה: הרובה נעשה שקוף למחצה, כדי שיראו אותה ויוכלו לירות בה
+            val weaponCovers = enemies.any { e ->
+                if (!e.isAlive) return@any false
+                val center = camera.worldToScreen(e.position)
+                val head = camera.worldToScreen(e.position.copy(y = e.position.y - 0.7f * e.radius))
+                (center.x in WEAPON_ZONE_LEFT..WEAPON_ZONE_RIGHT && center.y > WEAPON_ZONE_TOP) ||
+                    (head.x in WEAPON_ZONE_LEFT..WEAPON_ZONE_RIGHT && head.y > WEAPON_ZONE_TOP)
+            }
+            val weaponAlpha by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (weaponCovers) WEAPON_SEE_THROUGH_ALPHA else 1f,
+                animationSpec = androidx.compose.animation.core.tween(180),
+                label = "weaponAlpha"
+            )
             // בזמן השאיבה הרובה נשאב יחד עם העולם (אותו עיוות)
-            Box(Modifier.fillMaxSize().graphicsLayer { renderEffect = bossSuctionEffect(suctionShader, realm.suctionProgress, size.width, size.height) }) {
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = weaponAlpha; renderEffect = bossSuctionEffect(suctionShader, realm.suctionProgress, size.width, size.height) }) {
                 WeaponLayer(art = weaponArt, weapon = weapon, nowNanos = frameNanos, tracerTarget = tracerTarget, aimX = crosshairOnScreen.x, aimY = crosshairOnScreen.y)
             }
         }
@@ -2342,3 +2355,11 @@ private fun bossHitVibrate(context: android.content.Context) {
         vib?.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 180, 60, 120), intArrayOf(0, 255, 0, 200), -1))
     }
 }
+
+/** אזור הרובה במסך (0..1): מפלצת שהגוף או הראש שלה כאן מוסתרת מאחוריו */
+private const val WEAPON_ZONE_LEFT = 0.36f
+private const val WEAPON_ZONE_RIGHT = 0.64f
+private const val WEAPON_ZONE_TOP = 0.56f
+
+/** שקיפות הרובה כשמפלצת מאחוריו */
+private const val WEAPON_SEE_THROUGH_ALPHA = 0.3f
