@@ -86,6 +86,7 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 
@@ -505,8 +506,9 @@ fun GameScreen(
         spots = if (wraps) SceneSession.spots.filter { (it.minX + it.maxX) / 2f in (ext + 0.01f)..(1f - ext - 0.01f) } else SceneSession.spots,
         mapper = WorldMapper(analysis.width.toFloat() / analysis.height, aspect),
         luma = SceneSession.luma,
-        walkMinX = if (wraps) ext + 0.02f else 0.04f,
-        walkMaxX = if (wraps) 1f - ext - 0.02f else 0.96f
+        // בתמונה צרה מהמסך: הולכים רק על התמונה עצמה, לא על הצדדים המטושטשים
+        walkMinX = if (wraps) ext + 0.02f else maxOf(0.04f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect).photoLeft + 0.02f),
+        walkMaxX = if (wraps) 1f - ext - 0.02f else minOf(0.96f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect).photoRight - 0.02f)
     )
 
     // מוסיף מחבואי צמחים מתמונת העולם (ג'ונגל), ומעדכן את המשחק בלי להפסיק אותו
@@ -1894,7 +1896,22 @@ fun GameScreen(
             // בלי קישוטים ואפקטים בכל הארנות: רק השלג בטונדרה
             // ערפל הטונדרה, המעבר האחורי: מאחורי המפלצות
             if (style == ArenaStyle.Tundra) TundraSnow(nowNanos = frameNanos)
-            EnemyLayer(enemies = enemies, scene = scene, monsterSet = style.worldKey)
+            // המפלצות רק על התמונה: בתמונה צרה מהמסך הן נכנסות מקצה התמונה ולא מופיעות על הצדדים המטושטשים
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxSize().drawWithContent {
+                    val m = scene?.mapper
+                    if (m == null) {
+                        drawContent()
+                    } else {
+                        clipRect(
+                            left = m.photoLeft * size.width,
+                            right = m.photoRight * size.width
+                        ) { this@drawWithContent.drawContent() }
+                    }
+                }
+            ) {
+                EnemyLayer(enemies = enemies, scene = scene, monsterSet = style.worldKey)
+            }
             // ערפל צף מעל המפלצות: בטונדרה שני סוגי ערפל שמתחלפים (המעבר הקדמי), בשאר הארנות המעוצבות הכתמים הישנים
             CombatLayer(
                 shots = fire.shots.toList(),

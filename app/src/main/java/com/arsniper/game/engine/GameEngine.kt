@@ -991,7 +991,10 @@ class GameEngine(
             // בניסיונות זוגיים בלבד, כדי שצד שאי אפשר ליצור בו דמויות (למשל מדרגות) לא יחסום את השני
             val fromLeft = if (attempt % 2 == 0 && onLeft != onRight) onLeft < onRight else random.nextBoolean()
             val inward = if (fromLeft) 1f else -1f
-            val gateX = if (fromLeft) EDGE_GATE else 1f - EDGE_GATE
+            // נכנסים מקצה התמונה (בתמונה צרה מהמסך: לא מהצדדים המטושטשים)
+            val edgeLeft = ctx.mapper.photoLeft
+            val edgeRight = ctx.mapper.photoRight
+            val gateX = if (fromLeft) edgeLeft + EDGE_GATE else edgeRight - EDGE_GATE
             // יותר ניסיונות לרחוק (למעלה במסך) כדי שהחלל הגדול יתמלא בדמויות קטנות
             val farLimit = (ctx.mapper.worldY(ground.horizon) + 0.05f).coerceIn(0.3f, 0.8f)
             val feetY = farLimit + (0.95f - farLimit) * Math.pow(random.nextDouble(), 1.5).toFloat()
@@ -1013,8 +1016,8 @@ class GameEngine(
             if (tooClose(Vec2(gateX, feetY - r), r, existing, aspect, 0.2f)) return@repeat
 
             // מתחילים כולה מחוץ לעולם, כך שאי אפשר לראות אותה "צצה"
-            val startX = if (fromLeft) -(FIGURE_HALF_WIDTH * r / aspect) - 0.01f
-            else 1f + (FIGURE_HALF_WIDTH * r / aspect) + 0.01f
+            val startX = if (fromLeft) edgeLeft - (FIGURE_HALF_WIDTH * r / aspect) - 0.01f
+            else edgeRight + (FIGURE_HALF_WIDTH * r / aspect) + 0.01f
             val candidate = Enemy(
                 id = nextEnemyId,
                 position = Vec2(startX, feetY - r),

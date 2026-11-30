@@ -4,7 +4,9 @@ import kotlin.math.max
 
 /**
  * ממיר בין קואורדינטות התמונה (0..1) לקואורדינטות העולם של המשחק (0..1 ביחס למסך).
- * התמונה מוצגת במצב Crop: ממלאת את המסך וחותכת את העודף.
+ * התמונה תמיד ממלאת את כל גובה המסך (לא חותכים למעלה ולמטה: שמיים, גגות וחלונות נשארים).
+ * תמונה צרה מהמסך מוצגת במרכז, והצדדים מתמלאים ברקע מטושטש (BackgroundLayer).
+ * תמונה רחבה מהמסך (פנורמה) נחתכת בצדדים כמו קודם.
  * אורכים בציר y וברדיוסים נמדדים ביחידות של גובה המסך.
  */
 class WorldMapper(
@@ -14,8 +16,12 @@ class WorldMapper(
     val screenAspect: Float
 ) {
     // גודל התמונה כפי שהיא מוצגת, ביחידות של גובה המסך
-    private val displayedWidth = max(screenAspect, photoAspect)
-    private val displayedHeight = max(screenAspect / photoAspect, 1f)
+    private val displayedWidth = photoAspect
+    private val displayedHeight = 1f
+
+    /** קצוות התמונה בעולם (0..1): בתמונה צרה מהמסך, מחוץ להם רואים רק את הרקע המטושטש */
+    val photoLeft: Float get() = max(0f, worldX(0f))
+    val photoRight: Float get() = kotlin.math.min(1f, worldX(1f))
 
     fun worldX(photoX: Float): Float =
         (photoX * displayedWidth + (screenAspect - displayedWidth) / 2f) / screenAspect
