@@ -13,8 +13,26 @@ object WindowFinder {
 
     private val WALL_NAMES = listOf("wall", "building", "house", "skyscraper")
 
+    /** פתח כהה יכול להיות מסווג גם כחלון או דלת (כשהמודל לא הצליח לסגור אותו לחלון שלם) */
+    private val OPENING_NAMES = listOf("windowpane", "door", "screen door")
+
+    /**
+     * מה שמותר מסביב לפתח בחזית: קיר, וגם תריסים, מעקה מרפסת, אדניות ופרחים.
+     * קודם רק קיר נחשב, ופתח בין שני תריסים פתוחים (רוב החלונות בחזית איטלקית) נפסל
+     */
+    private val FACADE_NAMES = WALL_NAMES + OPENING_NAMES + listOf(
+        "blind", "shutter", "railing", "bannister", "awning", "plant", "flower", "pot", "column", "signboard"
+    )
+
     /** תא כהה מ-DARK_RATIO כפול הבהירות הממוצעת של הקיר סביבו הוא מועמד לפתח */
-    private const val DARK_RATIO = 0.6f
+    private const val DARK_RATIO = 0.5f
+
+    /** הרבע הכהה של פתח אמיתי: לא בהיר מ-(יחס * בהירות הקיר + בסיס) */
+    private const val OPENING_P25_RATIO = 0.12f
+    private const val OPENING_P25_BASE = 8f
+
+    /** פתח לא בהיר מזה (0..255) גם כשהקיר בהיר מאוד */
+    private const val MAX_OPENING_LUMA = 75
 
     /** קיר כהה מזה (0..255) בממוצע: אין ניגודיות לסמוך עליה (תמונה חשוכה לגמרי) */
     private const val MIN_WALL_LUMA = 28f
@@ -36,7 +54,7 @@ object WindowFinder {
     /** חלק מהמסגרת (שמאל, ימין, למעלה) שחייב להיות קיר */
     private const val MIN_WALL_RING = 0.6f
 
-    private const val MAX_WINDOWS = 4
+    private const val MAX_WINDOWS = 12
 
     /**
      * מחפש פתחים. luma = בהירות לכל תא ברשת הניתוח. existing = מחבואים שכבר נמצאו (לא מוסיפים חלון עליהם).
@@ -50,7 +68,15 @@ object WindowFinder {
 
         val wallLabel = BooleanArray(256)
         for (n in WALL_NAMES) { val i = Ade20kClasses.NAMES.indexOf(n); if (i in 0..255) wallLabel[i] = true }
+        val openingLabel = BooleanArray(256)
+        for (n in OPENING_NAMES) { val i = Ade20kClasses.NAMES.indexOf(n); if (i in 0..255) openingLabel[i] = true }
+        val facadeLabel = BooleanArray(256)
+        for (n in FACADE_NAMES) { val i = Ade20kClasses.NAMES.indexOf(n); if (i in 0..255) facadeLabel[i] = true }
+        // בהירות הקיר מחושבת רק מהקיר עצמו
         val wall = BooleanArray(total) { wallLabel[analysis.labelIndex(it)] }
+        // מועמד לפתח: תא של קיר, חלון או דלת
+        val host = BooleanArray(total) { val l = analysis.labelIndex(it); wallLabel[l] || openingLabel[l] }
+        val facade = BooleanArray(total) { facadeLabel[analysis.labelIndex(it)] }
 
         // בהירות ממוצעת של הקיר סביב כל תא (תמונה אינטגרלית של בהירות ושל מספר תאי קיר)
         val sum = DoubleArray((w + 1) * (h + 1))
@@ -73,7 +99,7 @@ object WindowFinder {
             val y1 = minOf(h, y + r + 1)
             for (x in 0 until w) {
                 val i = y * w + x
-                if (!wall[i]) continue
+                if (!host[i]) continue
                 val x0 = max(0, x - r)
                 val x1 = minOf(w, x + r + 1)
                 val a = y1 * (w + 1) + x1
@@ -84,7 +110,9 @@ object WindowFinder {
                 if (n < 20) continue
                 val mean = ((sum[a] - sum[b] - sum[c] + sum[d]) / n).toFloat()
                 if (mean < MIN_WALL_LUMA) continue
-                if ((luma[i].toInt() and 0xFF) < mean * DARK_RATIO) candidate[i] = true
+                val v = luma[i].toInt() and 0xFF
+                // פתח אמיתי כהה מאוד (חדר חשוך מאחוריו). תריס עץ סגור כהה רק במעט מהקיר ולא נכנס
+                if (v < mean * DARK_RATIO && v < MAX_OPENING_LUMA) candidate[i] = true
             }
         }
         // מחברים חלקים קרובים (מסגרת או סורג בתוך החלון) ומנקים נקודות בודדות
@@ -126,7 +154,20 @@ object WindowFinder {
             if (aspect < MIN_ASPECT || aspect > MAX_ASPECT) continue
             // לא נוגע בשוליים של התמונה (פתח חתוך, או סתם אזור חשוך בקצה)
             if (minX < 3 || minY < 3 || maxX > w - 4) continue
-            if (wallRing(wall, w, h, minX, maxX, minY, maxY) < MIN_WALL_RING) continue
+            if (wallRing(facade, w, h, minX, maxX, minY, maxY) < MIN_WALL_RING) continue
+
+            // פתח אמיתי (חלון פתוח לחדר חשוך) שחור כמעט לגמרי ברובו. תריס סגור, אדנית או זכוכית שמשקפת
+            // כהים רק בינונית: הרבע הכהה שלהם עדיין בהיר יחסית לקיר
+            val values = IntArray(count) { luma[queue[it]].toInt() and 0xFF }
+            values.sort()
+            val p25 = values[count / 4]
+            val ax0 = max(0, minX - r); val ax1 = minOf(w, maxX + r + 1)
+            val ay0 = max(0, minY - r); val ay1 = minOf(h, maxY + r + 1)
+            val na = cnt[ay1 * (w + 1) + ax1] - cnt[ay0 * (w + 1) + ax1] - cnt[ay1 * (w + 1) + ax0] + cnt[ay0 * (w + 1) + ax0]
+            if (na > 0) {
+                val wallMean = ((sum[ay1 * (w + 1) + ax1] - sum[ay0 * (w + 1) + ax1] - sum[ay1 * (w + 1) + ax0] + sum[ay0 * (w + 1) + ax0]) / na).toFloat()
+                if (p25 > OPENING_P25_RATIO * wallMean + OPENING_P25_BASE) continue
+            }
 
             val mask = BooleanArray(bw * bh)
             for (i in 0 until count) {

@@ -645,6 +645,8 @@ class GameEngine(
 
             val centerX = wLeft + halfW + (wRight - wLeft - 2f * halfW) * random.nextFloat()
             if (centerX < 0.05f || centerX > 0.95f) return null
+            // צליפה בחלונות: לא בחלון שמוסתר מאחורי הממשק (לבבות, מטבעות, זום למעלה; ג'ויסטיק וכפתור ירי למטה)
+            if (windowSniper && underHud(centerX, sill - 1.2f * r, sill)) return null
             // במצב חשוף המותניים באדן: ראש וחזה בלבד נראים, והחצי התחתון חתוך באדן
             val peek = Vec2(centerX, sill)
             val hide = Vec2(centerX, sill + WINDOW_HIDE_OFFSET * r)
@@ -688,6 +690,15 @@ class GameEngine(
                 spawnRise(spot, ctx, rr, widthInHeights)
             }
         }
+    }
+
+    /** האם הראש/החזה של דמות בחלון (headY..sillY, במרכז x) נופלים מתחת לכפתורים ולוחות הממשק */
+    private fun underHud(x: Float, headY: Float, sillY: Float): Boolean {
+        // פס הלוחות העליון (מטבעות, לבבות, גל, זום) לכל הרוחב
+        if (headY < HUD_TOP) return true
+        // ג'ויסטיק משמאל למטה, כפתור ירי ומד מימין למטה
+        if (sillY > HUD_BOTTOM && (x < HUD_LEFT || x > HUD_RIGHT)) return true
+        return false
     }
 
     /** גודל סביר לדמות שקשורה למחבוא: לא זעירה ולא ענקית */
@@ -1287,6 +1298,12 @@ class GameEngine(
         /** צליפה בחלונות: גם חלונות גבוהים, ומפלצות קטנות יותר (רחוקות) */
         private const val SNIPER_MIN_SILL = 0.08f
         private const val SNIPER_MIN_HEIGHT = 0.04f
+
+        /** אזורי הממשק במסך (עולם 0..1): פס עליון, ופינות תחתונות עם הג'ויסטיק וכפתור הירי */
+        private const val HUD_TOP = 0.25f
+        private const val HUD_BOTTOM = 0.56f
+        private const val HUD_LEFT = 0.29f
+        private const val HUD_RIGHT = 0.76f
 
         /** צפיפות הדגימה בבדיקות הכיסוי (COVERAGE_STEPS בריבוע נקודות) */
         private const val COVERAGE_STEPS = 5
