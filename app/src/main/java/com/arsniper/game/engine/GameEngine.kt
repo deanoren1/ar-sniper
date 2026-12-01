@@ -647,8 +647,10 @@ class GameEngine(
             if (centerX < 0.05f || centerX > 0.95f) return null
             // צליפה בחלונות: לא בחלון שמוסתר מאחורי הממשק (לבבות, מטבעות, זום למעלה; ג'ויסטיק וכפתור ירי למטה)
             if (windowSniper && underHud(centerX, sill - 1.2f * r, sill)) return null
-            // "חלון" שהתחתית שלו על הרצפה הוא בעצם דלת (דלת זכוכית/סורג): מפלצת שנחתכת בגובה הרצפה נראית חתוכה באוויר
-            if (ctx.isWalkable(centerX, sill + 0.02f) || ctx.isWalkable(centerX, sill + 0.05f)) return null
+            // "חלון" שהתחתית שלו קרובה לרצפה הוא בעצם דלת (דלת זכוכית/סורג): מפלצת שנחתכת שם נראית חתוכה באוויר.
+            // אדן של חלון אמיתי גבוה מהרצפה (כמעט חצי גובה אדם). בודקים אם יש רצפה עד DOOR_SILL_RADII רדיוסים
+            // מתחת לתחתית, בשלוש נקודות לרוחב (עציצים מול הדלת לא מסתירים את הרצפה בכל הרוחב)
+            if (looksLikeDoor(ctx, wLeft, wRight, sill, r)) return null
             // במצב חשוף המותניים באדן: ראש וחזה בלבד נראים, והחצי התחתון חתוך באדן
             val peek = Vec2(centerX, sill)
             val hide = Vec2(centerX, sill + WINDOW_HIDE_OFFSET * r)
@@ -692,6 +694,19 @@ class GameEngine(
                 spawnRise(spot, ctx, rr, widthInHeights)
             }
         }
+    }
+
+    private fun looksLikeDoor(ctx: SceneContext, left: Float, right: Float, bottom: Float, r: Float): Boolean {
+        val steps = 8
+        for (i in 0..2) {
+            val x = left + (right - left) * (0.2f + 0.3f * i)
+            for (k in 1..steps) {
+                val y = bottom + DOOR_SILL_RADII * r * k / steps
+                if (y > 0.99f) break
+                if (ctx.isWalkable(x, y)) return true
+            }
+        }
+        return false
     }
 
     /** האם הראש/החזה של דמות בחלון (headY..sillY, במרכז x) נופלים מתחת לכפתורים ולוחות הממשק */
@@ -1312,6 +1327,9 @@ class GameEngine(
         private const val HUD_LEFT = 0.29f
         private const val HUD_RIGHT = 0.76f
         private const val WEAPON_TOP = 0.6f
+
+        /** רצפה במרחק כזה (ברדיוסי דמות) מתחת לתחתית "חלון": זו דלת */
+        private const val DOOR_SILL_RADII = 0.8f
         private const val WEAPON_LEFT = 0.36f
         private const val WEAPON_RIGHT = 0.64f
 

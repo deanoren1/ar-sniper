@@ -61,7 +61,8 @@ object SceneSession {
         } else {
             emptyList()
         }
-        val found = byClass + extraWindows
+        // "חלון" שהתחתית שלו קרובה לרצפה הוא דלת (דלת זכוכית, דלת עם סורג): לא חלון למפלצות
+        val found = (byClass + extraWindows).filter { it.kind != com.arsniper.game.spots.SpotKind.WINDOW || !isDoorLike(analysis, it) }
         this.autoSpots = if (guide != null) {
             found.map { SpotRefiner.refine(it, guide) }
         } else {
@@ -299,4 +300,29 @@ object SceneSession {
         }
         return out
     }
+
+    /** רצפה עד DOOR_FLOOR_GAP מגובה התמונה מתחת לתחתית החלון, בשלוש נקודות לרוחבו */
+    private fun isDoorLike(analysis: SceneAnalysis, spot: com.arsniper.game.spots.HidingSpot): Boolean {
+        val walk = BooleanArray(256)
+        for (n in com.arsniper.game.engine.SceneContext.WALKABLE_NAMES) {
+            val i = Ade20kClasses.NAMES.indexOf(n)
+            if (i in 0..255) walk[i] = true
+        }
+        val w = analysis.width
+        val h = analysis.height
+        val bottom = spot.cellY + spot.maskHeight
+        // תחתית כמעט בקצה התמונה: מה שמתחת חתוך, ואי אפשר לדעת שזה חלון. כמעט תמיד דלת או ויטרינה
+        if (bottom >= h * (1f - DOOR_FLOOR_GAP)) return true
+        val gap = (h * DOOR_FLOOR_GAP).toInt().coerceAtLeast(2)
+        for (i in 0..2) {
+            val x = (spot.cellX + spot.maskWidth * (0.2f + 0.3f * i)).toInt().coerceIn(0, w - 1)
+            for (y in bottom until minOf(h, bottom + gap)) {
+                if (walk[analysis.labelIndex(y * w + x)]) return true
+            }
+        }
+        return false
+    }
+
+    /** כמה (חלק מגובה התמונה) מתחת לתחתית "חלון" מחפשים רצפה כדי לקבוע שזו דלת */
+    private const val DOOR_FLOOR_GAP = 0.06f
 }

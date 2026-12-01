@@ -65,7 +65,7 @@ class SceneContext(
         spot.contains(mapper.photoX(worldX), mapper.photoY(worldY))
 
     companion object {
-        private val WALKABLE_NAMES = listOf(
+        val WALKABLE_NAMES = listOf(
             "road", "sidewalk", "floor", "earth", "path", "grass", "field",
             "sand", "dirt track", "land", "runway", "rug"
         )
