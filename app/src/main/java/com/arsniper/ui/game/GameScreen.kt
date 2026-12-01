@@ -2147,13 +2147,29 @@ fun GameScreen(
 
         // הרובה בתחתית המסך (בלי מגע), ומד הכדורים מעל כפתור הירי
         if (weaponArt != null) {
-            // מפלצת מאחורי הרובה: הרובה נעשה שקוף למחצה, כדי שיראו אותה ויוכלו לירות בה
-            val weaponCovers = enemies.any { e ->
-                if (!e.isAlive) return@any false
-                val center = camera.worldToScreen(e.position)
-                val head = camera.worldToScreen(e.position.copy(y = e.position.y - 0.7f * e.radius))
-                (center.x in WEAPON_ZONE_LEFT..WEAPON_ZONE_RIGHT && center.y > WEAPON_ZONE_TOP) ||
-                    (head.x in WEAPON_ZONE_LEFT..WEAPON_ZONE_RIGHT && head.y > WEAPON_ZONE_TOP)
+            // מפלצת (או הכוונת) מאחורי הרובה: הרובה נעשה שקוף למחצה. הרובה מסתובב לכיוון הכוונת, אז בודקים מול
+            // הקו שלו בפועל: מהבסיס בתחתית המרכז לכיוון הכוונת, באורך ורוחב של הרובה על המסך
+            val weaponCovers = run {
+                val va = viewAspect
+                val bx = 0.5f * va; val by = 1.02f
+                var dx = crosshairOnScreen.x * va - bx
+                var dy = crosshairOnScreen.y - by
+                val len = kotlin.math.sqrt(dx * dx + dy * dy).coerceAtLeast(1e-3f)
+                dx /= len; dy /= len
+                val tx = bx + dx * WEAPON_LENGTH; val ty = by + dy * WEAPON_LENGTH
+                fun near(px: Float, py: Float, reach: Float): Boolean {
+                    val x = px * va
+                    val ex = tx - bx; val ey = ty - by
+                    val t = (((x - bx) * ex + (py - by) * ey) / (ex * ex + ey * ey)).coerceIn(0f, 1f)
+                    val cx = bx + ex * t; val cy = by + ey * t
+                    return (x - cx) * (x - cx) + (py - cy) * (py - cy) < reach * reach
+                }
+                near(crosshairOnScreen.x, crosshairOnScreen.y, WEAPON_HALF_WIDTH) || enemies.any { e ->
+                    if (!e.isAlive) return@any false
+                    val center = camera.worldToScreen(e.position)
+                    val head = camera.worldToScreen(e.position.copy(y = e.position.y - 0.7f * e.radius))
+                    near(center.x, center.y, WEAPON_HALF_WIDTH) || near(head.x, head.y, WEAPON_HALF_WIDTH)
+                }
             }
             val weaponAlpha by androidx.compose.animation.core.animateFloatAsState(
                 targetValue = if (weaponCovers) WEAPON_SEE_THROUGH_ALPHA else 1f,
@@ -2356,10 +2372,9 @@ private fun bossHitVibrate(context: android.content.Context) {
     }
 }
 
-/** אזור הרובה במסך (0..1): מפלצת שהגוף או הראש שלה כאן מוסתרת מאחוריו */
-private const val WEAPON_ZONE_LEFT = 0.36f
-private const val WEAPON_ZONE_RIGHT = 0.64f
-private const val WEAPON_ZONE_TOP = 0.56f
+/** הרובה על המסך, ביחידות של גובה המסך: אורך מהבסיס לכיוון הכוונת, וחצי רוחב (כולל מרווח קטן) */
+private const val WEAPON_LENGTH = 0.42f
+private const val WEAPON_HALF_WIDTH = 0.09f
 
 /** שקיפות הרובה כשמפלצת מאחוריו */
 private const val WEAPON_SEE_THROUGH_ALPHA = 0.3f
