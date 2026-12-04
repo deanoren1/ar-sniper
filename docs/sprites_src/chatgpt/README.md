@@ -18,6 +18,7 @@
 | space | astro_octopus, planet_balloon, crater_lurker, satellite_mimic, crystal_creep, mech_alien_brute, ray_gunner, ufo_eye |
 | bazaar | spice_octopus, lantern_balloon, carpet_mimic, pot_lurker, stall_bandit, merchant_giant, dart_thrower, magic_carpet_imp |
 | candy | gummy_octopus, gumball_balloon, cupcake_lurker, candy_box_mimic, licorice_creeper, jawbreaker_brute, sprinkle_gunner, cotton_candy_imp (כולם על ירוק) |
+| desert | sand_octopus, sunstone_balloon, dune_lurker, pharaoh_chest_mimic, cactus_creep (כחול), sandstone_golem_brute, mirage_slinger, dust_devil_imp (השאר על ירוק) |
 | forest (Rocky Forest) | moss_octopus, spore_balloon, boulder_lurker, stump_mimic, granite_brute, thorn_slinger, pinecone_roller, leafwing_sprite |
 
 ## בוסים (פורמט bossbuild, 6 גיליונות 3x2)
