@@ -17,6 +17,7 @@
 | ruins | relic_balloon, urn_creeper, vine_creeper, cursed_idol, rune_spirit, relic_crawler |
 | space | astro_octopus, planet_balloon, crater_lurker, satellite_mimic, crystal_creep, mech_alien_brute, ray_gunner, ufo_eye |
 | bazaar | spice_octopus, lantern_balloon, carpet_mimic, pot_lurker, stall_bandit, merchant_giant, dart_thrower, magic_carpet_imp |
+| candy | gummy_octopus, gumball_balloon, cupcake_lurker, candy_box_mimic, licorice_creeper, jawbreaker_brute, sprinkle_gunner, cotton_candy_imp (כולם על ירוק) |
 | forest (Rocky Forest) | moss_octopus, spore_balloon, boulder_lurker, stump_mimic, granite_brute, thorn_slinger, pinecone_roller, leafwing_sprite |
 
 ## בוסים (פורמט bossbuild, 6 גיליונות 3x2)
@@ -38,10 +39,10 @@
 
 ## רוסטרים
 `rosters/`: space, bazaar (+ bazaar_b, הגרסה שלא נבחרה), forest.
-ממתינים לאישור (2026-12-04): candy, desert (desert_roster_v1 = הגרסה הראשונה בגוון חול אחיד), haunted, crystal_cave, pirate, cloud.
+אושרו (2026-12-04): candy, desert (desert_roster_v1 = הגרסה הראשונה בגוון חול אחיד), haunted, crystal_cave, pirate, cloud.
 
-## עיצובי בוסים שממתינים לאישור
-`boss_designs_pending/`: candy_colossus, sand_pharaoh, grave_king, crystal_tyrant, kraken_captain, storm_titan.
+## עיצובי בוסים שאושרו (2026-12-04)
+`boss_designs/` (Grave King ו-Kraken Captain: נבחרו גרסאות v2): candy_colossus, sand_pharaoh, grave_king, crystal_tyrant, kraken_captain, storm_titan.
 
 ## bossbuild
 מצבי אבני חן: green, orange, teal (גם לציאן), red, magenta, yellow. הבחירה של 5 הנקודות היא לפי מיקום על הגוף (ראש, כתפיים, אגרופים).
