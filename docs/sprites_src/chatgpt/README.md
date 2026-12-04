@@ -13,7 +13,7 @@
 
 | עולם | מפלצות |
 |---|---|
-| underwater | deep_diver_octopus, tidal_spiker, treasure_creeper, coral_brute, ink_ooze, anchor_gremlin, depth_torpedo (חסר sheet4), wreck_crawler |
+| underwater | deep_diver_octopus, tidal_spiker, treasure_creeper, coral_brute, ink_ooze, anchor_gremlin, depth_torpedo, wreck_crawler |
 | ruins | relic_balloon, urn_creeper, vine_creeper, cursed_idol, rune_spirit, relic_crawler |
 | space | astro_octopus, planet_balloon, crater_lurker, satellite_mimic, crystal_creep, mech_alien_brute, ray_gunner, ufo_eye |
 | bazaar | spice_octopus, lantern_balloon, carpet_mimic, pot_lurker, stall_bandit, merchant_giant, dart_thrower, magic_carpet_imp |
@@ -38,3 +38,11 @@
 
 ## רוסטרים
 `rosters/`: space, bazaar (+ bazaar_b, הגרסה שלא נבחרה), forest.
+ממתינים לאישור (2026-12-04): candy, desert (desert_roster_v1 = הגרסה הראשונה בגוון חול אחיד), haunted, crystal_cave, pirate, cloud.
+
+## עיצובי בוסים שממתינים לאישור
+`boss_designs_pending/`: candy_colossus, sand_pharaoh, grave_king, crystal_tyrant, kraken_captain, storm_titan.
+
+## bossbuild
+מצבי אבני חן: green, orange, teal (גם לציאן), red, magenta, yellow. הבחירה של 5 הנקודות היא לפי מיקום על הגוף (ראש, כתפיים, אגרופים).
+בדיקה על idle של כל 11 הבוסים: Ruin Colossus, Asterox Prime ו-Forest Titan במצב magenta; Bazaar Jinn, Reef Titan, War Titan, Magma King ו-Ironhaul Titan במצב teal; Classic Behemoth, Glacier Titan ו-Neon Overlord במצב orange.

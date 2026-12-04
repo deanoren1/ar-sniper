@@ -4,7 +4,7 @@ input dir must hold <world>_boss_{idle,prepare,attack1,attack2,hit,death}.png (3
 and <world>_boss_bg.png (empty arena background).
 output: boss_<world>_<clip>.mp4 (864x496, 24 fps, AAC) + boss_<world>_tracks.txt
 
-usage: bossbuild.py <world> <key: green|blue|magenta> <gem: green|orange|teal|red> <in_dir> <out_dir> <sfx_dir>
+usage: bossbuild.py <world> <key: green|blue|magenta> <gem: green|orange|teal|red|magenta|yellow> <in_dir> <out_dir> <sfx_dir>
 """
 import os
 import subprocess
@@ -26,6 +26,26 @@ DUR = dict(intro=6667, breath=5042, prepare=5042, attack1=4042, attack3=4042, at
            hit=2000, death=4042)
 IMPACT = dict(attack1=2083, attack3=1750, attack4=1750, attack5=2625)
 
+
+
+GEM_GLOW = dict(green=(0.4, 1.0, 0.5), orange=(1.0, 0.6, 0.2), teal=(0.3, 1.0, 0.9), red=(1.0, 0.3, 0.3),
+                magenta=(1.0, 0.35, 1.0), yellow=(1.0, 0.9, 0.3))
+
+
+def gem_colour(rgb, gem):
+    """pixels of the glowing weak-point gems for a gem colour (cyan gems use 'teal')"""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    if gem == 'green':
+        return (g > 0.85) & (g > r * 1.25) & (g > b * 1.6)
+    if gem == 'teal':
+        return (g > 0.8) & (b > 0.7) & (r < 0.6 * np.minimum(g, b))
+    if gem == 'orange':
+        return (r > 0.9) & (g > 0.4) & (g < 0.8) & (b < 0.4)
+    if gem == 'magenta':
+        return (r > 0.8) & (b > 0.55) & (g < 0.5 * np.minimum(r, b))
+    if gem == 'yellow':
+        return (r > 0.9) & (g > 0.75) & (b < 0.45 * g)
+    return (r > 0.85) & (r > g * 1.8) & (r > b * 1.8)
 
 
 def hold(k):
@@ -116,39 +136,19 @@ class Boss:
 
     def gem_mask(self, sheet, i):
         f = self.sprite(sheet, i)
-        rgb = f[..., :3]
-        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        solid = f[..., 3] > 0.8
-        if self.gem == 'green':
-            m = (g > 0.85) & (g > r * 1.25) & (g > b * 1.6)
-        elif self.gem == 'teal':
-            m = (g > 0.8) & (b > 0.7) & (r < 0.6 * np.minimum(g, b))
-        elif self.gem == 'orange':
-            m = (r > 0.9) & (g > 0.4) & (g < 0.8) & (b < 0.4)
-        else:
-            m = (r > 0.85) & (r > g * 1.8) & (r > b * 1.8)
-        return ndimage.binary_opening(m & solid, iterations=1)
+        return ndimage.binary_opening(gem_colour(f[..., :3], self.gem) & (f[..., 3] > 0.8), iterations=1)
 
     def gems(self, sheet, i):
         """5 weak points in video px: head, right shoulder (screen left), left shoulder, right fist (screen left), left fist"""
         f = self.sprite(sheet, i)
-        rgb = f[..., :3]
-        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        solid = f[..., 3] > 0.8
-        if self.gem == 'green':
-            m = (g > 0.85) & (g > r * 1.25) & (g > b * 1.6)
-        elif self.gem == 'teal':
-            m = (g > 0.8) & (b > 0.7) & (r < 0.6 * np.minimum(g, b))
-        elif self.gem == 'orange':
-            m = (r > 0.9) & (g > 0.4) & (g < 0.8) & (b < 0.4)
-        else:
-            m = (r > 0.85) & (r > g * 1.8) & (r > b * 1.8)
-        m = m & solid
-        m = ndimage.binary_opening(m, iterations=1)
+        m = self.gem_mask(sheet, i)
         lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=3))
         if n < 5:
             return None
         sizes = ndimage.sum(m, lab, range(n + 1))
+        picked = self.pick_by_place(f, m, lab, n, sizes)
+        if picked:
+            return picked
         order = np.argsort(sizes[1:])[::-1][:5] + 1
         pts = [ndimage.center_of_mass(m, lab, k)[::-1] for k in order]   # (x, y)
         rad = [max(34.0, np.sqrt(sizes[k] / np.pi) * 1.8) for k in order]
@@ -160,6 +160,35 @@ class Boss:
         upper.sort(key=lambda p: p[0][0])
         lower.sort(key=lambda p: p[0][0])
         return [head, upper[0], upper[1], lower[0], lower[1]]
+
+    @staticmethod
+    def pick_by_place(f, m, lab, n, sizes):
+        """choose the 5 weak points by where they sit on the body (head centre-top, shoulders upper sides,
+        fists lower sides), biggest glow in each zone; None when a zone is empty (falls back to the 5 biggest)"""
+        ys, xs = np.where(f[..., 3] > 0.5)
+        if not len(xs):
+            return None
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        bw, bh, cx = x1 - x0, y1 - y0, (x0 + x1) / 2
+        zones = dict(head=[], ls=[], rs=[], lf=[], rf=[])
+        for k in range(1, n + 1):
+            if sizes[k] <= 25:
+                continue
+            y, x = ndimage.center_of_mass(m, lab, k)
+            fy = (y - y0) / max(1, bh)
+            if abs(x - cx) < 0.15 * bw:
+                if fy < 0.45:
+                    zones['head'].append((sizes[k], (x, y)))
+                continue
+            side = 'l' if x < cx else 'r'
+            zones[side + ('s' if fy < 0.52 else 'f')].append((sizes[k], (x, y)))
+        if any(not v for v in zones.values()):
+            return None
+        out = []
+        for z in ('head', 'ls', 'rs', 'lf', 'rf'):
+            sz, pt = max(zones[z], key=lambda v: v[0])
+            out.append((pt, max(34.0, np.sqrt(sz / np.pi) * 1.8)))
+        return out
 
 
 def render(boss, name, n_frames, fn, sfx, out_dir, sfx_dir):
@@ -234,7 +263,7 @@ def nf(ms):
 def build(world, kind, gem, d, out_dir, sfx_dir):
     boss = Boss(world, kind, gem, d)
     os.makedirs(out_dir, exist_ok=True)
-    gc = dict(green=(0.4, 1.0, 0.5), orange=(1.0, 0.6, 0.2), teal=(0.3, 1.0, 0.9), red=(1.0, 0.3, 0.3))[gem]
+    gc = GEM_GLOW[gem]
 
     # ---- tracks: weak points over Breath and Prepare, every 2 frames ----
     base = boss.gems('idle', 0)
