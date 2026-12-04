@@ -1,0 +1,40 @@
+# מקורות ChatGPT (גיליונות גולמיים, עוד לא מוטמעים במשחק)
+
+כל הקבצים כאן הם הגיליונות המקוריים מ-ChatGPT, שמורים כ-WebP (איכות 92) על הרקע הירוק (#00FF00) או הכחול (#0000FF) שלהם.
+שום דבר כאן לא מחובר למשחק. בניית rig2 / boss_anim נעשית בהמשך עם `docs/tools/rig2build.py` ו-`docs/tools/bossbuild.py`.
+
+## מפלצות (פורמט rig2, 4 גיליונות 6x2)
+`<עולם>/<מפלצת>/sheet1..4.webp`
+- sheet1: סיבוב (turnaround) למעלה + מחזור תנועה מהצד למטה
+- sheet2: תנועה אל המצלמה / ממנה
+- sheet3: הכנה + פגיעה מלפנים, מוות מהצד
+- sheet4: הכנה + פגיעה מהצד, ירייה מלפנים
+- `sheet1_old`: גרסה ראשונה שהוחלפה (Spice Octopus, Pinecone Roller). `_b`: גרסה חלופית שנוצרה פעמיים.
+
+| עולם | מפלצות |
+|---|---|
+| underwater | deep_diver_octopus, tidal_spiker, treasure_creeper, coral_brute, ink_ooze, anchor_gremlin, depth_torpedo (חסר sheet4), wreck_crawler |
+| ruins | relic_balloon, urn_creeper, vine_creeper, cursed_idol, rune_spirit, relic_crawler |
+| space | astro_octopus, planet_balloon, crater_lurker, satellite_mimic, crystal_creep, mech_alien_brute, ray_gunner, ufo_eye |
+| bazaar | spice_octopus, lantern_balloon, carpet_mimic, pot_lurker, stall_bandit, merchant_giant, dart_thrower, magic_carpet_imp |
+| forest (Rocky Forest) | moss_octopus, spore_balloon, boulder_lurker, stump_mimic, granite_brute, thorn_slinger, pinecone_roller, leafwing_sprite |
+
+## בוסים (פורמט bossbuild, 6 גיליונות 3x2)
+`bosses/<בוס>/<בוס>_{idle,prepare,attack1,attack2,hit,death}.webp` + `_design.webp` (העיצוב המאושר).
+
+| בוס | רקע | אבני חן |
+|---|---|---|
+| classic_behemoth | כחול | כתום |
+| glacier_titan | ירוק | כתום |
+| neon_overlord | ירוק | כתום (`idle_b` = הגרסה שלא נבחרה) |
+| war_titan | כחול | טורקיז |
+| magma_king | ירוק | ציאן |
+| ironhaul_titan | ירוק | ציאן |
+| ruin_colossus | כחול | מגנטה |
+| reef_titan | ירוק | ציאן (`attack2_b` חלופה) |
+| asterox_prime | ירוק | מגנטה |
+| bazaar_jinn | ירוק | ציאן |
+| forest_titan | כחול | מגנטה-ורוד (`death_b` = הגרסה השנייה מבחירת A/B) |
+
+## רוסטרים
+`rosters/`: space, bazaar (+ bazaar_b, הגרסה שלא נבחרה), forest.
