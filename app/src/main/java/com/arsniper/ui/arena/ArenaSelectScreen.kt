@@ -151,7 +151,8 @@ fun ArenaSelectScreen(
                     val unlocked = Journey.isUnlocked(i, stars, total)
                     val style = world.style
                     when {
-                        style == null -> hint = "${world.title}: coming soon"
+                        // עולם שעוד לא קיים: בינתיים פותח את מצב הניסוי "צליפה בחלונות"
+                        style == null -> { hint = "${world.title}: coming soon - window test"; onPick(ArenaStyle.Sky) }
                         unlocked -> onPick(style)
                         total < Journey.gateStarsFor(i) && i >= Journey.gates.first().firstIndex ->
                             hint = "Collect ${Journey.gateStarsFor(i)} stars in total to open ${world.title} (you have $total)"

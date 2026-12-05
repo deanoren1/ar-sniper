@@ -35,12 +35,13 @@ enum class ArenaStyle(
     Haunted("HAUNTED WORLD", 0xFF5A3A8A, 0.30f, 0.55f, ParticleKind.Rise, 0xFF9CFFD8, 26, fog = 0.22f),
     Crystal("CRYSTAL CAVE", 0xFF8A4AD0, 0.26f, 0.50f, ParticleKind.Drift, 0xFFE6B8FF, 34, fog = 0.16f),
     Pirate("PIRATE", 0xFF2A7A9A, 0.22f, 0.40f, ParticleKind.Drift, 0xFFFFE6A8, 28, fog = 0.14f),
+    Cloud("CLOUD WORLD", 0xFF8FCBFF, 0.18f, 0.25f, ParticleKind.Drift, 0xFFFFFFFF, 30, fog = 0.20f),
 
     /**
-     * עולם העננים: כרגע מצב ניסוי "צליפה בחלונות" (בלי קשר לעננים): התמונה כמו שהיא, ורק מפלצות שמציצות
+     * מצב הניסוי "צליפה בחלונות" (היה בעבר עולם העננים; נפתח בלחיצה על עולם "בקרוב" במפה): "צליפה בחלונות" (בלי קשר לעננים): התמונה כמו שהיא, ורק מפלצות שמציצות
      * מחלונות. פתוח תמיד כדי שאפשר יהיה לנסות אותו.
      */
-    Sky("CLOUD WORLD", 0xFF000000, 0f, 0f, ParticleKind.Drift, 0xFFFFFFFF, 0, fog = 0f);
+    Sky("WINDOW TEST", 0xFF000000, 0f, 0f, ParticleKind.Drift, 0xFFFFFFFF, 0, fog = 0f);
 
     /** מצב צליפה בחלונות: מפלצות רק בחלונות, בלי מפלצות שהולכות */
     val windowSniper: Boolean get() = this == Sky
@@ -72,7 +73,8 @@ enum class ArenaStyle(
             Desert -> listOf(Candy, Haunted)
             Haunted -> listOf(Desert, Crystal)
             Crystal -> listOf(Haunted, Pirate)
-            Pirate -> listOf(Crystal)
+            Pirate -> listOf(Crystal, Cloud)
+            Cloud -> listOf(Pirate)
             Sky -> listOf(Classic)
         }
 
@@ -81,12 +83,12 @@ enum class ArenaStyle(
         get() = when (this) {
             Classic -> 0.15f; Tundra -> 0.16f; Jungle -> 0.37f; Military -> 0.56f; Ruins -> 0.83f
             Market -> 0.88f; Cyber -> 0.48f; Forest -> 0.68f; Industrial -> 0.88f; Sky -> 0.5f
-            Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate -> 0.5f
+            Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate, Cloud -> 0.5f
         }
     val mapY: Float
         get() = when (this) {
             Classic -> 0.79f; Tundra -> 0.34f; Jungle -> 0.44f; Military -> 0.31f; Ruins -> 0.24f
             Market -> 0.54f; Cyber -> 0.80f; Forest -> 0.78f; Industrial -> 0.87f; Sky -> 0.5f
-            Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate -> 0.5f
+            Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate, Cloud -> 0.5f
         }
 }

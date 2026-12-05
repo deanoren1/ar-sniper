@@ -125,6 +125,7 @@ object AiWorld {
         com.arsniper.game.progress.ArenaStyle.Haunted -> "haunted_mid"
         com.arsniper.game.progress.ArenaStyle.Crystal -> "crystal_mid"
         com.arsniper.game.progress.ArenaStyle.Pirate -> "pirate_mid"
+        com.arsniper.game.progress.ArenaStyle.Cloud -> "cloud_mid"
         else -> null
     }
 
