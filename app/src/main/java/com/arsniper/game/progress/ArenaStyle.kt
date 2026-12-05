@@ -33,6 +33,8 @@ enum class ArenaStyle(
     Candy("CANDY WORLD", 0xFFFF7AC8, 0.20f, 0.30f, ParticleKind.Drift, 0xFFFFD6F0, 30),
     Desert("DESERT", 0xFFE0A84A, 0.24f, 0.38f, ParticleKind.Drift, 0xFFFFE6B0, 36, fog = 0.16f),
     Haunted("HAUNTED WORLD", 0xFF5A3A8A, 0.30f, 0.55f, ParticleKind.Rise, 0xFF9CFFD8, 26, fog = 0.22f),
+    Crystal("CRYSTAL CAVE", 0xFF8A4AD0, 0.26f, 0.50f, ParticleKind.Drift, 0xFFE6B8FF, 34, fog = 0.16f),
+    Pirate("PIRATE", 0xFF2A7A9A, 0.22f, 0.40f, ParticleKind.Drift, 0xFFFFE6A8, 28, fog = 0.14f),
 
     /**
      * עולם העננים: כרגע מצב ניסוי "צליפה בחלונות" (בלי קשר לעננים): התמונה כמו שהיא, ורק מפלצות שמציצות
@@ -68,7 +70,9 @@ enum class ArenaStyle(
             Space -> listOf(Underwater, Market)
             Candy -> listOf(Forest, Desert)
             Desert -> listOf(Candy, Haunted)
-            Haunted -> listOf(Desert)
+            Haunted -> listOf(Desert, Crystal)
+            Crystal -> listOf(Haunted, Pirate)
+            Pirate -> listOf(Crystal)
             Sky -> listOf(Classic)
         }
 
@@ -77,12 +81,12 @@ enum class ArenaStyle(
         get() = when (this) {
             Classic -> 0.15f; Tundra -> 0.16f; Jungle -> 0.37f; Military -> 0.56f; Ruins -> 0.83f
             Market -> 0.88f; Cyber -> 0.48f; Forest -> 0.68f; Industrial -> 0.88f; Sky -> 0.5f
-            Underwater, Space, Candy, Desert, Haunted -> 0.5f
+            Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate -> 0.5f
         }
     val mapY: Float
         get() = when (this) {
             Classic -> 0.79f; Tundra -> 0.34f; Jungle -> 0.44f; Military -> 0.31f; Ruins -> 0.24f
             Market -> 0.54f; Cyber -> 0.80f; Forest -> 0.78f; Industrial -> 0.87f; Sky -> 0.5f
-            Underwater, Space, Candy, Desert, Haunted -> 0.5f
+            Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate -> 0.5f
         }
 }

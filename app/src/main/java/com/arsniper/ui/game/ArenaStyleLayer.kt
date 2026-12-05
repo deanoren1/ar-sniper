@@ -164,6 +164,8 @@ private fun gradeOf(style: ArenaStyle): Grade? = when (style) {
     ArenaStyle.Candy -> Grade(0xFFC87AB0, 0xFFFFE0F4, 1.08f, 1.25f, true)
     ArenaStyle.Desert -> Grade(0xFFC0904A, 0xFFFFE2A0, 1.10f, 1.05f, true)
     ArenaStyle.Haunted -> Grade(0xFF4A3A7A, 0xFF9CFFD8, 1.15f, 0.85f, false)
+    ArenaStyle.Crystal -> Grade(0xFF6A3AB0, 0xFFF0C8FF, 1.12f, 1.2f, true)
+    ArenaStyle.Pirate -> Grade(0xFF3A6A8A, 0xFFFFE0A0, 1.10f, 1.1f, true)
     ArenaStyle.Sky -> null
 }
 

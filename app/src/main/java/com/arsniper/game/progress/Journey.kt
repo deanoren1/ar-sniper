@@ -50,8 +50,8 @@ object Journey {
         JourneyWorld("CANDY WORLD", ArenaStyle.Candy, 5253f, 533f),
         JourneyWorld("DESERT", ArenaStyle.Desert, 5680f, 320f),
         JourneyWorld("HAUNTED WORLD", ArenaStyle.Haunted, 6027f, 587f),
-        JourneyWorld("CRYSTAL CAVE", null, 6487f, 324f),
-        JourneyWorld("PIRATE", null, 7073f, 573f),
+        JourneyWorld("CRYSTAL CAVE", ArenaStyle.Crystal, 6487f, 324f),
+        JourneyWorld("PIRATE", ArenaStyle.Pirate, 7073f, 573f),
         JourneyWorld("CLOUD WORLD", ArenaStyle.Sky, 7673f, 387f)
     ).map { it.copy(x = it.x / MAP_W, y = it.y / MAP_H) }
 
