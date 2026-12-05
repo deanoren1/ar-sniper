@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- גרסת דיבאג בלבד: מסך תצוגה של קליעים, לצילומים בבדיקת האמולטור -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.arsniper.ui.game.ShotPreviewActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape" />
+    </application>
+</manifest>

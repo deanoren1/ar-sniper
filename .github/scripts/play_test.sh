@@ -35,6 +35,14 @@ launch() {
   sleep 8
 }
 
+# Debug preview of the monster projectiles (only in debug builds): a few screenshots mid-flight
+if adb shell am start -n "$PKG/com.arsniper.ui.game.ShotPreviewActivity" 2>&1 | grep -qv "Error"; then
+  sleep 6
+  for k in 1 2 3 4; do shot "shots_preview_$k"; sleep 0.35; done
+  adb shell am force-stop "$PKG"
+  sleep 1
+fi
+
 CRASHES=0
 launch
 shot "00_launch"

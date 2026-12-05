@@ -221,6 +221,13 @@ private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, spr
     val p = ((time - s.born) / s.flight).coerceIn(0f, 1f)
     val center = Offset(cx, cy)
 
+    // כדור האנרגיה: נבנה בזמן אמת (שובל, חלקיקים, ליבת שיידר). לעולם עם כדור משלו, הציור שלו יושב בתוך האנרגיה
+    if (s.kind == ShotKind.Orb) {
+        val orb = sprites.get(ShotKind.Orb)
+        val art = if (orb != null && orb.world) orb.big else null
+        drawEnergyOrb(s, time, r, p, center, orb?.glow ?: Color(0xFF7CFF4F), art)
+        return
+    }
     val pair = sprites.get(s.kind)
     if (pair != null) {
         drawShotSprite(s, pair, center, r, p, time)

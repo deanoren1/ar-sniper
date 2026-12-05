@@ -24,7 +24,9 @@ class ShotPair(
     val side: SideSprite? = null,
     val flight: FlightSprite? = null,
     /** כדור סליים שגדל בטיסה (החילזון): 6 פריימים, הכדור באותו גודל, בלי שובל (השובל נוצר בקוד) */
-    val grow: FlightSprite? = null
+    val grow: FlightSprite? = null,
+    /** ציור מעולם מסוים (shot_<סוג>_<עולם>), לא מהסט הכללי */
+    val world: Boolean = false
 ) {
     /** צבע הזוהר: ממוצע הפיקסלים הרוויים בציור עצמו, כך שהזוהר תמיד תואם את הגרסה (כחול, זהוב, ירוק...) */
     val glow: androidx.compose.ui.graphics.Color = computeGlow(big ?: small)
@@ -111,7 +113,7 @@ class ShotSprites private constructor(
                 if (arena != null) {
                     val ab = decode(context, "shot_${name}_${arena}_big")
                     if (ab != null) {
-                        map[kind] = ShotPair(decode(context, "shot_${name}_${arena}_small") ?: ab, ab)
+                        map[kind] = ShotPair(decode(context, "shot_${name}_${arena}_small") ?: ab, ab, world = true)
                         continue
                     }
                 }

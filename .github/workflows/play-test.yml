@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: play-test-main
@@ -77,3 +77,13 @@ jobs:
           name: play-test-results
           path: play-test-results/
           retention-days: 3
+
+      - name: Publish shot preview screenshots (previews branch)
+        if: always()
+        run: |
+          ls play-test-results/screens/shots_preview_*.png >/dev/null 2>&1 || exit 0
+          mkdir -p pub && cp play-test-results/screens/shots_preview_*.png pub/ && cd pub
+          git init -q && git checkout -q -b shot-previews
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "Shot previews ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shot-previews
