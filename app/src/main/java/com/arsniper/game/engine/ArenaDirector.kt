@@ -89,6 +89,8 @@ object ShotStyle {
         "cyber" -> mapOf(Foe.Hedgehog to ShotKind.Burst)
         "industrial" -> mapOf(Foe.Giant to ShotKind.Rocket)
         "market" -> mapOf(Foe.Hedgehog to ShotKind.Burst)
+        // חלל: הענק המכני יורה טיל, והתותחן (Ray Gunner) יורה קרן עם קו לייזר
+        "space" -> mapOf(Foe.Giant to ShotKind.Rocket, Foe.Alien to ShotKind.Burst)
         else -> emptyMap()
     }
 }
