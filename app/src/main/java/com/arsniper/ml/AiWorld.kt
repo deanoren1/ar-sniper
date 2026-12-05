@@ -120,7 +120,7 @@ object AiWorld {
         com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_mid"
         com.arsniper.game.progress.ArenaStyle.Underwater -> "underwater_mid"
         com.arsniper.game.progress.ArenaStyle.Space -> "space_mid"
-        com.arsniper.game.progress.ArenaStyle.Candy -> "candy_mid"
+        com.arsniper.game.progress.ArenaStyle.Candy -> "candy_v2"
         com.arsniper.game.progress.ArenaStyle.Desert -> "desert_mid"
         com.arsniper.game.progress.ArenaStyle.Haunted -> "haunted_mid"
         com.arsniper.game.progress.ArenaStyle.Crystal -> "crystal_mid"

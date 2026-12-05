@@ -191,7 +191,7 @@ object SceneSession {
         return removed.size
     }
 
-    private const val PRUNE_BACKGROUND_SHARE = 0.7f
+    private const val PRUNE_BACKGROUND_SHARE = 0.55f
 
     /** עצם SAM שחלק כזה ממנו (לפי הסגמנטציה) הוא רצפה, כביש או מדרכה: לא מחבוא (צל, כתם, משטח) */
     private const val SAM_GROUND_SHARE = 0.5f

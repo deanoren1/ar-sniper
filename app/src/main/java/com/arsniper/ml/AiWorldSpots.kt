@@ -23,6 +23,9 @@ object AiWorldSpots {
     /** על אילו אזורים במקור מותר "לצייר" צמח: רק רקע, לא עצם קיים (שולחן עם אזוב נשאר שולחן) */
     private val BACKGROUND_NAMES = listOf("wall", "floor", "ceiling", "building", "sky", "earth", "road", "sidewalk", "grass", "rug", "windowpane")
 
+    /** מה שנחשב "נבלע ברקע" כשבודקים אם מחבוא מהמקור עוד קיים בעולם ה-AI: גם דוכן, בית או במה (גדר שהפכה לקיר של דוכן) */
+    private val PRUNE_NAMES = BACKGROUND_NAMES - "windowpane" + listOf("booth", "house", "stage", "skyscraper")
+
     private fun indices(names: List<String>): Set<Int> =
         names.map { Ade20kClasses.NAMES.indexOf(it) }.filter { it >= 0 }.toSet()
 
@@ -55,7 +58,7 @@ object AiWorldSpots {
         }
         if (cachedAi == null && cacheKey != null) AnalysisCache.save(context.filesDir, cacheKey, ai)
         // מחבואים מהמקור שעולם ה-AI מחק: דמות מאחוריהם הייתה נראית חתוכה באוויר
-        val pruned = SceneSession.pruneMissing(ai, indices(BACKGROUND_NAMES - "windowpane"))
+        val pruned = SceneSession.pruneMissing(ai, indices(PRUNE_NAMES))
         // קצוות המחבואים לפי עולם ה-AI (עמוד שהתרחב/זז קצת): בלי זה נשאר פס דק מהדמות על פני העמוד
         val guide = buildGuide(aiWorld, original.width, original.height)
         val refined = SceneSession.refineEdges(guide)

@@ -206,7 +206,7 @@ fun EnemyLayer(
 
             // התאמה לתאורה בתמונה: באזור כהה האויב כהה יותר, באזור בהיר בהיר יותר
             val shade = if (scene != null) {
-                (0.55f + 0.6f * scene.lumaAt(enemy.position.x, enemy.position.y)).coerceIn(0.55f, 1.1f)
+                (0.55f + 0.6f * (SceneTint.lumaAt(scene, enemy.position.x, enemy.position.y) ?: scene.lumaAt(enemy.position.x, enemy.position.y))).coerceIn(0.55f, 1.1f)
             } else {
                 1f
             }
