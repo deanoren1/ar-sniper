@@ -52,10 +52,10 @@ class ShotPreviewActivity : ComponentActivity() {
                     Triple(0.2f, Color(0xFFFF6FB5), arts[0]),
                     Triple(0.8f, Color(0xFF64FFDA), arts[1])
                 )
+                // כל כדור קפוא בשלב אחר של הטיסה (30%, 60%, 85%), והאנימציה הפנימית רצה
+                val stages = listOf(0.6f, 0.3f, 0.85f)
                 setups.forEachIndexed { i, (x, color, art) ->
-                    val loop = flight * 0.92f
-                    val local = (time + i * 0.45f) % loop
-                    val born = time - local
+                    val born = time - stages[i] * flight
                     val s = Shot(id = i + 1, x = x, y = 0.28f, kind = ShotKind.Orb, born = born, flight = flight, baseRadius = 0.07f, maxHp = 1, hp = 1)
                     val p = s.progressAt(time)
                     val pos = s.posAt(time)

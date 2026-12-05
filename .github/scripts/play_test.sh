@@ -35,14 +35,6 @@ launch() {
   sleep 8
 }
 
-# Debug preview of the monster projectiles (only in debug builds): a few screenshots mid-flight
-if adb shell am start -n "$PKG/com.arsniper.ui.game.ShotPreviewActivity" 2>&1 | grep -qv "Error"; then
-  sleep 6
-  for k in 1 2 3 4; do shot "shots_preview_$k"; sleep 0.35; done
-  adb shell am force-stop "$PKG"
-  sleep 1
-fi
-
 CRASHES=0
 launch
 shot "00_launch"
@@ -68,6 +60,17 @@ for i in $(seq 1 $ROUNDS); do
     echo "Round $i: OK" | tee -a "$OUT/summary.txt"
   fi
 done
+
+# Debug preview of the monster projectiles (only in debug builds): a few screenshots mid-flight
+adb shell am force-stop "$PKG"
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+adb shell am start -n "$PKG/com.arsniper.ui.game.ShotPreviewActivity" > /dev/null 2>&1
+sleep 8
+for k in 1 2 3 4; do
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+  shot "shots_preview_$k"; sleep 0.5
+done
+adb shell am force-stop "$PKG"
 
 sleep 2
 kill $LOGCAT_PID 2>/dev/null || true
