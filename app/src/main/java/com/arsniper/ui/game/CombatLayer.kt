@@ -100,6 +100,8 @@ private fun DrawScope.drawPatternCue(s: Shot, time: Float, radiusUnits: Float) {
 }
 
 private const val MAX_SHOT_DRAW_RADIUS = 0.17f
+/** טבעת האזהרה סביב קליעים (בוטלה לבקשת דין: הקליעים עצמם בולטים מספיק) */
+private const val SHOW_SHOT_RING = false
 private const val MUZZLE_SECONDS = 0.09f
 
 private fun DrawScope.drawTelegraph(t: TelegraphView, time: Float) {
@@ -324,7 +326,7 @@ private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, spr
     // לקליע מציור: הטבעת צמודה לציור (רק קצת גדולה בתחילת הדרך), כדי שהגודל יתאים
     val ringRadius = if (pair != null) r * 1.15f * (1f + 0.5f * (1f - p)) else full * (1f + 1.4f * (1f - p))
     val urgent = p > 0.7f && (time * 10f).toInt() % 2 == 0
-    drawCircle(
+    if (SHOW_SHOT_RING) drawCircle(
         color = if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f),
         radius = ringRadius,
         center = center,
@@ -450,7 +452,7 @@ private fun DrawScope.drawBoulder(s: Shot, time: Float, radiusUnits: Float, spri
     if (s.armorUntil > 0f && p < s.armorUntil) return
     val ring = r * 1.3f * (1f + 0.5f * (1f - p))
     val urgent = p > 0.7f && (time * 10f).toInt() % 2 == 0
-    drawCircle(if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f), ring, c, style = Stroke(width = r * 0.08f + 3f))
+    if (SHOW_SHOT_RING) drawCircle(if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f), ring, c, style = Stroke(width = r * 0.08f + 3f))
 }
 
 /**
@@ -511,7 +513,7 @@ private fun DrawScope.drawRocket(s: Shot, time: Float, radiusUnits: Float, art: 
     }
     val ring = r * 1.25f * (1f + 0.5f * (1f - p))
     val urgent = p > 0.7f && (time * 10f).toInt() % 2 == 0
-    drawCircle(if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f), ring, c, style = Stroke(width = r * 0.1f + 3f))
+    if (SHOW_SHOT_RING) drawCircle(if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f), ring, c, style = Stroke(width = r * 0.1f + 3f))
 }
 
 /**
@@ -552,7 +554,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
         if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
         val ring = r * 1.15f * (1f + 0.5f * (1f - p))
         val urgentSpike = p > 0.7f && (time * 10f).toInt() % 2 == 0
-        drawCircle(
+        if (SHOW_SHOT_RING) drawCircle(
             color = if (urgentSpike) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f),
             radius = ring,
             center = center,
@@ -621,7 +623,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
         if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
         val ringRock = r * 1.15f * (1f + 0.5f * (1f - p))
         val urgentRock = p > 0.7f && (time * 10f).toInt() % 2 == 0
-        drawCircle(
+        if (SHOW_SHOT_RING) drawCircle(
             color = if (urgentRock) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f),
             radius = ringRock,
             center = center,
