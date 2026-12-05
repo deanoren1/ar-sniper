@@ -1,0 +1,75 @@
+name: World preview
+
+# Runs the AI backdrop prompts of chosen worlds on a few public test photos (Wikimedia Commons)
+# and uploads a comparison sheet, so new world prompts can be judged before players see them.
+on:
+  workflow_dispatch:
+    inputs:
+      styles:
+        description: "Server styles, space separated"
+        default: "underwater_mid space_mid candy_mid desert_mid haunted_mid"
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test photos
+        run: |
+          pip install -q pillow
+          mkdir -p src out
+          i=0
+          for f in "Hotel-suite-living-room.jpg" "Living_room_of_a_typical_rural_house_in_northeast_Brazil.jpg" "A_drawing_room_in_the_Faculty_of_Architecture,_FUASK.jpg"; do
+            curl -fsSL --retry 3 -A "SnapBooPreview/1.0 (github actions)" -o "src/p$i.jpg" "https://commons.wikimedia.org/wiki/Special:FilePath/$f?width=1280" || echo "::warning::could not fetch $f"
+            i=$((i+1))
+          done
+          ls -la src
+      - name: Generate
+        env:
+          STYLES: ${{ inputs.styles }}
+        run: |
+          dev="preview$(date +%s)"
+          for p in src/*.jpg; do
+            b=$(basename "$p" .jpg)
+            aspect=$(python3 -c "from PIL import Image;i=Image.open('$p');print('%.4f'%(i.width/i.height))" 2>/dev/null || echo 1.5)
+            for s in $STYLES; do
+              code=$(curl -s -o "out/${b}_$s.jpg" -w "%{http_code}" --max-time 300 -X POST \
+                -H "x-device: $dev" -H "content-type: image/jpeg" --data-binary "@$p" \
+                "https://snapboo-front.pages.dev/restyle?style=$s&size=landscape&aspect=$aspect&provider=muapi&model=seedream-5.0-flash-edit")
+              echo "$b $s -> $code"
+              if [ "$code" != "200" ]; then cat "out/${b}_$s.jpg"; echo; rm -f "out/${b}_$s.jpg"; fi
+            done
+          done
+      - name: Contact sheet
+        env:
+          STYLES: ${{ inputs.styles }}
+        run: |
+          python3 - <<'EOF'
+          import os, glob
+          from PIL import Image, ImageDraw
+          styles = os.environ["STYLES"].split()
+          photos = sorted(glob.glob("src/*.jpg"))
+          W = 420
+          def fit(path):
+              im = Image.open(path).convert("RGB")
+              return im.resize((W, int(im.height * W / im.width)))
+          rows = []
+          for p in photos:
+              b = os.path.basename(p)[:-4]
+              cells = [fit(p)] + [fit(f"out/{b}_{s}.jpg") if os.path.exists(f"out/{b}_{s}.jpg") else None for s in styles]
+              h = max(c.height for c in cells if c)
+              rows.append((cells, h))
+          sheet = Image.new("RGB", (W * (len(styles) + 1), 30 + sum(h for _, h in rows)), (20, 24, 32))
+          d = ImageDraw.Draw(sheet)
+          for k, name in enumerate(["photo"] + styles):
+              d.text((k * W + 8, 8), name, fill=(230, 230, 230))
+          y = 30
+          for cells, h in rows:
+              for k, c in enumerate(cells):
+                  if c: sheet.paste(c, (k * W, y))
+              y += h
+          sheet.save("out/preview_sheet.jpg", quality=88)
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-preview
+          path: out/
