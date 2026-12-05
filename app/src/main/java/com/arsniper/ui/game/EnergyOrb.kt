@@ -48,13 +48,13 @@ internal fun DrawScope.drawEnergyOrb(
     val pulse = 0.85f + 0.15f * sin(time * 11f + s.id)
     drawCircle(
         brush = Brush.radialGradient(
-            0f to color.copy(alpha = 0.55f * pulse),
-            0.45f to color.copy(alpha = 0.22f * pulse),
+            0f to color.copy(alpha = 0.75f * pulse),
+            0.4f to color.copy(alpha = 0.3f * pulse),
             1f to Color.Transparent,
             center = center,
-            radius = r * 2.1f
+            radius = r * 2.7f
         ),
-        radius = r * 2.1f,
+        radius = r * 2.7f,
         center = center,
         blendMode = BlendMode.Plus
     )
@@ -91,15 +91,15 @@ internal fun DrawScope.drawEnergyOrb(
     val ring = r * 1.15f * (1f + 0.5f * (1f - p))
     val urgent = p > 0.7f && (time * 10f).toInt() % 2 == 0
     drawCircle(
-        color = if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.9f),
+        color = if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.7f),
         radius = ring,
         center = center,
-        style = Stroke(width = r * 0.16f + 3f)
+        style = Stroke(width = r * 0.07f + 2f)
     )
 }
 
-private const val TRAIL_POINTS = 20
-private const val TRAIL_SECONDS = 0.34f
+private const val TRAIL_POINTS = 30
+private const val TRAIL_SECONDS = 1.1f
 
 /** השובל: נקודות לאורך מסלול הטיסה בעבר. רוחב יורד לאורך השובל, ושני סיבים מתפתלים סביב הציר */
 private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color) {
@@ -117,13 +117,13 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
     // הרצועה הראשית: מקטעים עם קצוות עגולים, מתחדדים ודועכים
     for (i in 0 until TRAIL_POINTS - 1) {
         val f = i / (TRAIL_POINTS - 1f)
-        val w = r * 1.5f * (1f - f).pow(1.3f) + 1f
-        val a = (1f - f).pow(1.6f)
+        val w = r * 1.55f * (1f - f).pow(0.9f) + 1.5f
+        val a = (1f - f).pow(1.1f)
         val st = Offset(xs[i], ys[i])
         val en = Offset(xs[i + 1], ys[i + 1])
-        drawLine(color.copy(alpha = 0.32f * a), st, en, strokeWidth = w * 1.7f, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
-        drawLine(color.copy(alpha = 0.75f * a), st, en, strokeWidth = w, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
-        drawLine(Color.White.copy(alpha = 0.6f * a), st, en, strokeWidth = w * 0.3f, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+        drawLine(color.copy(alpha = 0.3f * a), st, en, strokeWidth = w * 2.2f, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+        drawLine(color.copy(alpha = 0.85f * a), st, en, strokeWidth = w, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+        drawLine(Color.White.copy(alpha = 0.75f * a), st, en, strokeWidth = w * 0.35f, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
     }
     // שני סיבים מתפתלים (רצועת אנרגיה, לא קו פשוט)
     for (strand in 0..1) {
@@ -153,8 +153,8 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
 }
 
 private const val SPARK_STEP = 0.04f
-private const val SPARK_COUNT = 16
-private const val SPARK_LIFE = 0.5f
+private const val SPARK_COUNT = 26
+private const val SPARK_LIFE = 0.65f
 
 /** מספר פסאודו-אקראי יציב 0..1 */
 private fun hash01(a: Int, b: Int): Float {
@@ -176,11 +176,11 @@ private fun DrawScope.drawOrbSparks(s: Shot, time: Float, r: Float, color: Color
         val life = 1f - age / SPARK_LIFE
         val at = s.posAt(tb)
         val ang = hash01(s.id, n) * 2f * PI.toFloat()
-        val speed = r * (1.6f + 3.2f * hash01(n, s.id + 7))
+        val speed = r * (2.2f + 4.5f * hash01(n, s.id + 7))
         val x = at.x * size.width + cos(ang) * speed * age
         val y = at.y * size.height + sin(ang) * speed * age + r * 1.2f * age * age
         val drop = hash01(n + 3, s.id) > 0.55f
-        val sz = r * (if (drop) 0.16f else 0.1f) * (0.4f + 0.6f * life)
+        val sz = r * (if (drop) 0.2f else 0.13f) * (0.4f + 0.6f * life)
         val c = if (drop) color else Color.White
         drawCircle(c.copy(alpha = 0.35f * life), sz * 2.4f, Offset(x, y), blendMode = BlendMode.Plus)
         drawCircle(c.copy(alpha = 0.95f * life), sz, Offset(x, y), blendMode = BlendMode.Plus)
