@@ -227,6 +227,7 @@ fun EffectsLayer(blasts: List<Blast>, nowNanos: Long, modifier: Modifier = Modif
             val cy = blast.y * size.height
             val maxR = max(blast.radius * size.height, size.height * 0.06f)
             if (blast.orb) {
+                drawEnergyBurst(cx, cy, maxR * 1.6f, age)
                 with(OrbFx) { drawHit(orbArt, cx, cy, maxR * 3.4f, age) }
                 continue
             }

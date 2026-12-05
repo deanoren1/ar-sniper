@@ -306,3 +306,44 @@ half4 main(float2 xy) {
         canvas.drawCircle(cx, cy, rad, paint)
     }
 }
+
+/**
+ * פיצוץ של כדור אנרגיה שיורט (מתחת לפריימים המצוירים של הפגיעה): פלאש, גל הדף כפול וחלקיקים שמתפזרים.
+ * age בשניות מרגע הפגיעה. דטרמיניסטי לפי המיקום, בלי מצב.
+ */
+internal fun DrawScope.drawEnergyBurst(cx: Float, cy: Float, radius: Float, age: Float, color: Color = Color(0xFF7CFFB0)) {
+    if (age < 0f || age > 0.75f) return
+    val c = Offset(cx, cy)
+    // פלאש קצר
+    val f = (1f - age / 0.16f).coerceIn(0f, 1f)
+    if (f > 0f) drawCircle(
+        brush = Brush.radialGradient(0f to Color.White.copy(alpha = f), 0.4f to color.copy(alpha = 0.7f * f), 1f to Color.Transparent, center = c, radius = radius * 1.4f),
+        radius = radius * 1.4f, center = c, blendMode = BlendMode.Plus
+    )
+    // שני גלי הדף
+    for (w in 0..1) {
+        val t = ((age - w * 0.07f) / 0.5f).coerceIn(0f, 1f)
+        if (t <= 0f || t >= 1f) continue
+        val e = 1f - (1f - t) * (1f - t)
+        drawCircle(
+            color = (if (w == 0) Color.White else color).copy(alpha = (1f - t) * 0.85f),
+            radius = radius * (0.4f + 1.9f * e),
+            center = c,
+            style = Stroke(width = radius * 0.16f * (1f - t) + 1.5f),
+            blendMode = BlendMode.Plus
+        )
+    }
+    // חלקיקים
+    val seed = (cx * 7.31f + cy * 3.17f).toInt()
+    val t = age / 0.75f
+    for (i in 0 until 22) {
+        val ang = hash01(seed, i) * 2f * PI.toFloat()
+        val sp = radius * (1.2f + 2.8f * hash01(i, seed + 5))
+        val e = 1f - (1f - t) * (1f - t)
+        val p = Offset(cx + cos(ang) * sp * e, cy + sin(ang) * sp * e + radius * 0.6f * t * t)
+        val sz = radius * 0.07f * (1f - t) + 1f
+        val col = if (i % 3 == 0) Color.White else color
+        drawCircle(col.copy(alpha = 0.35f * (1f - t)), sz * 2.5f, p, blendMode = BlendMode.Plus)
+        drawCircle(col.copy(alpha = 1f - t), sz, p, blendMode = BlendMode.Plus)
+    }
+}
