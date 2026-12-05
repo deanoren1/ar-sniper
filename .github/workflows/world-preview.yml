@@ -9,6 +9,9 @@ on:
         description: "Server styles, space separated"
         default: "underwater_mid space_mid candy_mid desert_mid haunted_mid"
 
+permissions:
+  contents: write
+
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -73,3 +76,18 @@ jobs:
         with:
           name: world-preview
           path: out/
+      - name: Push to the previews branch
+        run: |
+          mkdir pub && cd pub
+          python3 -c "
+          import glob
+          from PIL import Image
+          for p in glob.glob('../out/*.jpg'):
+              im = Image.open(p).convert('RGB')
+              if 'preview_sheet' not in p: im.thumbnail((1280, 1280))
+              im.save(p.split('/')[-1], quality=85)
+          "
+          git init -q && git checkout -q -b previews
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "World preview ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" previews
