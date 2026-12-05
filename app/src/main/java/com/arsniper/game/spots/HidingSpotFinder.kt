@@ -47,6 +47,12 @@ object HidingSpotFinder {
     private const val MIN_AREA_FRACTION = 0.0006f
 
     /** רכיב גדול מזה (ברוחב או בגובה התמונה) הוא לא מחבוא אלא רקע */
+    /** חפצים שהחלק העליון שלהם (מכסה, שפה, עלים) נבלע לעתים ברקע */
+    private val CAPPED_PROPS = setOf("ashcan", "barrel", "box", "basket", "pot", "flowerpot", "bucket", "case", "chest of drawers", "cabinet")
+
+    /** גובה ה"כובע" כחלק מגובה העצם */
+    private const val CAP_SHARE = 0.14f
+
     private const val MAX_SIZE_FRACTION = 0.65f
 
     /** דלת היא מחבוא גם כשהיא גבוהה (דלת רגילה תופסת כ-65% מגובה התמונה ויותר, והיא נחתכה בטעות) */
@@ -194,6 +200,30 @@ object HidingSpotFinder {
                     finalHeight = trimmed.height
                     finalX = trimmed.x
                     finalY = trimmed.y
+                }
+            }
+
+            // חפץ קומפקטי (פח, חבית, ארגז, עציץ): המכסה/השפה העליונה לרוב מסווגת כרקע, ואז המפלצת נראית לפניה.
+            // ממלאים כל שורה מקצה לקצה ומוסיפים "כובע" קטן מעל העצם ברוחב החלק העליון שלו.
+            if (kind == SpotKind.COVER && Ade20kClasses.NAMES.getOrNull(dominant) in CAPPED_PROPS) {
+                val capRows = kotlin.math.ceil(finalHeight * CAP_SHARE).toInt().coerceIn(1, finalY)
+                if (finalY > 0 && capRows > 0) {
+                    val nh = finalHeight + capRows
+                    val nm = BooleanArray(finalWidth * nh)
+                    var topL = finalWidth; var topR = -1
+                    for (ly in 0 until finalHeight) {
+                        var l = -1; var r = -1
+                        for (lx in 0 until finalWidth) if (finalMask[ly * finalWidth + lx]) { if (l < 0) l = lx; r = lx }
+                        if (l < 0) continue
+                        for (lx in l..r) nm[(ly + capRows) * finalWidth + lx] = true
+                        if (ly < 3) { topL = minOf(topL, l); topR = maxOf(topR, r) }
+                    }
+                    if (topR >= topL) {
+                        for (cy in 0 until capRows) for (lx in topL..topR) nm[cy * finalWidth + lx] = true
+                        finalMask = nm
+                        finalHeight = nh
+                        finalY -= capRows
+                    }
                 }
             }
 
