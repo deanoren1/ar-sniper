@@ -87,15 +87,7 @@ internal fun DrawScope.drawEnergyOrb(
         drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
     }
     if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
-    // טבעת האזהרה (רמז לשחקן), כמו בשאר הקליעים
-    val ring = r * 1.15f * (1f + 0.5f * (1f - p))
-    val urgent = p > 0.7f && (time * 10f).toInt() % 2 == 0
-    drawCircle(
-        color = if (urgent) Color(0xFFFF1744) else Color.White.copy(alpha = 0.7f),
-        radius = ring,
-        center = center,
-        style = Stroke(width = r * 0.07f + 2f)
-    )
+    // בלי טבעת אזהרה: הכדור עצמו (הילה, שובל וגודל שגדל) מספיק בולט
 }
 
 private const val TRAIL_POINTS = 30
