@@ -28,6 +28,11 @@ enum class ArenaStyle(
     Cyber("CYBERPUNK", 0xFFB02CFF, 0.30f, 0.50f, ParticleKind.Rain, 0xFF5CF2FF, 36, fog = 0.18f),
     Forest("ROCKY FOREST", 0xFF3FBF8F, 0.24f, 0.45f, ParticleKind.Rise, 0xFFB9FFE6, 30),
     Industrial("INDUSTRIAL", 0xFF8A5A3A, 0.28f, 0.50f, ParticleKind.Rise, 0xFFFF9A3C, 32),
+    Underwater("UNDERWATER", 0xFF1E6FA8, 0.26f, 0.45f, ParticleKind.Rise, 0xFFBFEFFF, 30, fog = 0.18f),
+    Space("SPACE", 0xFF3A2A8A, 0.28f, 0.55f, ParticleKind.Drift, 0xFFFFFFFF, 40, fog = 0.10f),
+    Candy("CANDY WORLD", 0xFFFF7AC8, 0.20f, 0.30f, ParticleKind.Drift, 0xFFFFD6F0, 30),
+    Desert("DESERT", 0xFFE0A84A, 0.24f, 0.38f, ParticleKind.Drift, 0xFFFFE6B0, 36, fog = 0.16f),
+    Haunted("HAUNTED WORLD", 0xFF5A3A8A, 0.30f, 0.55f, ParticleKind.Rise, 0xFF9CFFD8, 26, fog = 0.22f),
 
     /**
      * עולם העננים: כרגע מצב ניסוי "צליפה בחלונות" (בלי קשר לעננים): התמונה כמו שהיא, ורק מפלצות שמציצות
@@ -59,6 +64,11 @@ enum class ArenaStyle(
             Cyber -> listOf(Classic, Jungle, Forest)
             Forest -> listOf(Cyber, Industrial)
             Industrial -> listOf(Forest, Market)
+            Underwater -> listOf(Ruins, Space)
+            Space -> listOf(Underwater, Market)
+            Candy -> listOf(Forest, Desert)
+            Desert -> listOf(Candy, Haunted)
+            Haunted -> listOf(Desert)
             Sky -> listOf(Classic)
         }
 
@@ -67,10 +77,12 @@ enum class ArenaStyle(
         get() = when (this) {
             Classic -> 0.15f; Tundra -> 0.16f; Jungle -> 0.37f; Military -> 0.56f; Ruins -> 0.83f
             Market -> 0.88f; Cyber -> 0.48f; Forest -> 0.68f; Industrial -> 0.88f; Sky -> 0.5f
+            Underwater, Space, Candy, Desert, Haunted -> 0.5f
         }
     val mapY: Float
         get() = when (this) {
             Classic -> 0.79f; Tundra -> 0.34f; Jungle -> 0.44f; Military -> 0.31f; Ruins -> 0.24f
             Market -> 0.54f; Cyber -> 0.80f; Forest -> 0.78f; Industrial -> 0.87f; Sky -> 0.5f
+            Underwater, Space, Candy, Desert, Haunted -> 0.5f
         }
 }
