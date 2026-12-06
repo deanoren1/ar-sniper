@@ -72,6 +72,15 @@ for k in 1 2 3 4; do
 done
 adb shell am force-stop "$PKG"
 
+# Debug preview of the per-world screen
+for st in Tundra Underwater; do
+  adb shell am start -n "$PKG/com.arsniper.ui.arena.ArenaModePreviewActivity" --es style $st > /dev/null 2>&1
+  sleep 6
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+  shot "shots_preview_world_$st"
+  adb shell am force-stop "$PKG"
+done
+
 sleep 2
 kill $LOGCAT_PID 2>/dev/null || true
 

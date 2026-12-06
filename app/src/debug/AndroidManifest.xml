@@ -6,5 +6,9 @@
             android:name="com.arsniper.ui.game.ShotPreviewActivity"
             android:exported="true"
             android:screenOrientation="sensorLandscape" />
+        <activity
+            android:name="com.arsniper.ui.arena.ArenaModePreviewActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape" />
     </application>
 </manifest>
