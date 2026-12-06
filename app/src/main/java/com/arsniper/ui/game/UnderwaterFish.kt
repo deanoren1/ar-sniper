@@ -134,7 +134,7 @@ private fun DrawScope.drawBubbles(t: Float) {
 }
 
 /**
- * אור השמש שנשבר בגלים ורוקד על הרצפה: רשת בהירה שזזה כל הזמן, בפרספקטיבה (צפופה יותר לכיוון האופק),
+ * אור השמש שנשבר בגלים ורוקד על הרצפה: רשת תאים בהירה ומתפתלת (כמו בקרקעית בריכה) שזזה כל הזמן, בפרספקטיבה (צפופה יותר לכיוון האופק),
  * רק בחצי התחתון של המסך ונמוגה כלפי מעלה. מתווספת באור (PLUS), כך שהיא רק מאירה ולא מכהה.
  */
 @androidx.annotation.RequiresApi(33)
@@ -142,27 +142,39 @@ private object CausticShader {
     private const val SRC = """
 uniform float2 res;
 uniform float time;
+float2 h2(float2 c) {
+    return fract(sin(float2(dot(c, float2(127.1, 311.7)), dot(c, float2(269.5, 183.3)))) * 43758.5453);
+}
+// מרחק בין שתי הנקודות הקרובות (F2-F1): קטן על קווי הגבול בין התאים = רשת האור
+float edge(float2 p, float t) {
+    float2 ip = floor(p);
+    float2 fp = p - ip;
+    float f1 = 9.0;
+    float f2 = 9.0;
+    for (int y = -1; y <= 1; y++) {
+        for (int x = -1; x <= 1; x++) {
+            float2 o = float2(float(x), float(y));
+            float2 h = h2(ip + o);
+            float2 q = o + 0.5 + 0.4 * sin(float2(t * 0.9, t * 0.7) + 6.2831 * h) - fp;
+            float d = length(q);
+            if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) { f2 = d; }
+        }
+    }
+    return f2 - f1;
+}
 half4 main(float2 fc) {
     float fy = fc.y / res.y;
     float mask = smoothstep(0.40, 0.78, fy);
     if (mask <= 0.0) return half4(0.0);
-    float d = max(fy - 0.30, 0.05);
-    float2 uv = float2((fc.x / res.x - 0.5) * 1.6 / d, 0.55 / d);
-    float tau = 6.28318;
-    float2 p = mod(uv * tau, tau) - 250.0;
-    float2 i = p;
-    float c = 1.0;
-    float inten = 0.005;
-    float t = time * 0.45 + 23.0;
-    for (int n = 0; n < 4; n++) {
-        float tt = t * (1.0 - (3.5 / float(n + 1)));
-        i = p + float2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
-        c += 1.0 / length(float2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
-    }
-    c /= 4.0;
-    c = 1.17 - pow(c, 1.4);
-    float v = clamp(pow(abs(c), 8.0), 0.0, 1.0);
-    float a = v * mask * 0.55;
+    float d = max(fy - 0.30, 0.04);
+    float2 uv = float2((fc.x / res.x - 0.5) * 14.0 / d, 3.5 / d);
+    float t = time;
+    uv += float2(0.22 * sin(uv.y * 2.3 + t * 0.8) + 0.12 * sin(uv.y * 5.1 - t * 1.1),
+                 0.22 * sin(uv.x * 2.1 + t * 0.9) + 0.12 * sin(uv.x * 4.7 + t * 1.2));
+    float l1 = 1.0 - clamp(edge(uv, t) / 0.16, 0.0, 1.0);
+    float l2 = 1.0 - clamp(edge(uv * 1.7 + float2(3.1, 1.3), t * 1.3) / 0.19, 0.0, 1.0);
+    float v = clamp(pow(l1, 2.2) * 0.85 + pow(l2, 2.5) * 0.45, 0.0, 1.0);
+    float a = v * mask * 0.5;
     return half4(half3(0.70, 0.90, 1.0) * a, a);
 }
 """
