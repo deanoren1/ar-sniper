@@ -111,13 +111,13 @@ object AiWorld {
     fun serverStyle(style: com.arsniper.game.progress.ArenaStyle): String? = when (style) {
         // טונדרה: סגנון משחק כהה (כחולים עמוקים, נטיפים, גבישים, מנורות חמות), נבחר בדף הבדיקה
         com.arsniper.game.progress.ArenaStyle.Tundra -> "tundra_v6"
-        com.arsniper.game.progress.ArenaStyle.Jungle -> "jungle_mid"
-        com.arsniper.game.progress.ArenaStyle.Forest -> "rockforest_mid"
-        com.arsniper.game.progress.ArenaStyle.Cyber -> "cyber_mid"
+        com.arsniper.game.progress.ArenaStyle.Jungle -> "jungle_v2"
+        com.arsniper.game.progress.ArenaStyle.Forest -> "rockforest_v2"
+        com.arsniper.game.progress.ArenaStyle.Cyber -> "cyber_v2"
         com.arsniper.game.progress.ArenaStyle.Military -> "military_mid"
         com.arsniper.game.progress.ArenaStyle.Ruins -> "ruins_mid"
-        com.arsniper.game.progress.ArenaStyle.Market -> "market_mid"
-        com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_mid"
+        com.arsniper.game.progress.ArenaStyle.Market -> "market_v2"
+        com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_v2"
         com.arsniper.game.progress.ArenaStyle.Underwater -> "underwater_v11"
         com.arsniper.game.progress.ArenaStyle.Space -> "space_mid"
         com.arsniper.game.progress.ArenaStyle.Candy -> "candy_v3"
