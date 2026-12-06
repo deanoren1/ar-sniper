@@ -30,14 +30,16 @@ fun UnderwaterFish(
     floorAt: ((Float, Float) -> Boolean)? = null
 ) {
     val stars = androidx.compose.runtime.remember(floorAt) { placeStarfish(floorAt) }
+    val floorMask = androidx.compose.runtime.remember(floorAt) { buildFloorMask(floorAt) }
     Canvas(modifier = modifier.fillMaxSize()) {
         val t = nowNanos / 1e9f
+        val w = size.width
+        val hh = size.height
+        // הרצפה נצבעת בכחול של המים (גוון בלבד, הבהירות והפרטים נשארים), רק על הרצפה שזוהתה
+        if (Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = true) }
         for (st in stars) drawStarfish(st)
-        if (Build.VERSION.SDK_INT >= 33) {
-            val w = size.width
-            val hh = size.height
-            drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t) }
-        }
+        // רשת האור הכחולה-לבנה מעל הרצפה וכוכבי הים
+        if (Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = false) }
         drawBubbles(t)
         for (i in 0 until FISH_COUNT) drawFish(i, t)
     }
@@ -149,6 +151,10 @@ private object CausticShader {
     private const val SRC = """
 uniform float2 res;
 uniform float time;
+uniform float2 maskScale;
+uniform float useMask;
+uniform float tintMode;
+uniform shader floorMask;
 float2 h2(float2 c) {
     return fract(sin(float2(dot(c, float2(127.1, 311.7)), dot(c, float2(269.5, 183.3)))) * 43758.5453);
 }
@@ -171,8 +177,13 @@ float edge(float2 p, float t) {
 }
 half4 main(float2 fc) {
     float fy = fc.y / res.y;
-    float mask = smoothstep(0.40, 0.78, fy);
-    if (mask <= 0.0) return half4(0.0);
+    float floorA = useMask > 0.5 ? float(floorMask.eval(fc * maskScale).a) : smoothstep(0.55, 0.75, fy);
+    float mask = smoothstep(0.36, 0.62, fy) * floorA;
+    if (mask <= 0.001) return half4(0.0);
+    if (tintMode > 0.5) {
+        float a = mask * 0.70;
+        return half4(half3(0.16, 0.55, 1.0) * a, a);
+    }
     float d = max(fy - 0.30, 0.04);
     float2 uv = float2((fc.x / res.x - 0.5) * 14.0 / d, 3.5 / d);
     float t = time;
@@ -181,22 +192,74 @@ half4 main(float2 fc) {
     float l1 = 1.0 - clamp(edge(uv, t) / 0.16, 0.0, 1.0);
     float l2 = 1.0 - clamp(edge(uv * 1.7 + float2(3.1, 1.3), t * 1.3) / 0.19, 0.0, 1.0);
     float v = clamp(pow(l1, 2.2) * 0.85 + pow(l2, 2.5) * 0.45, 0.0, 1.0);
-    float a = v * mask * 0.5;
-    return half4(half3(0.70, 0.90, 1.0) * a, a);
+    float a = v * mask * 0.6;
+    return half4(half3(0.55, 0.95, 1.0) * a, a);
 }
 """
     private val shader = android.graphics.RuntimeShader(SRC)
-    private val paint = android.graphics.Paint().apply {
+    private val webPaint = android.graphics.Paint().apply {
         shader = this@CausticShader.shader
         blendMode = android.graphics.BlendMode.PLUS
     }
+    private val tintPaint = android.graphics.Paint().apply {
+        shader = this@CausticShader.shader
+        blendMode = android.graphics.BlendMode.COLOR
+    }
+    private val empty = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+    private var boundMask: android.graphics.Bitmap? = null
 
-    fun draw(canvas: android.graphics.Canvas, w: Float, h: Float, t: Float) {
+    fun draw(canvas: android.graphics.Canvas, w: Float, h: Float, t: Float, mask: android.graphics.Bitmap?, tint: Boolean) {
         if (w < 1f || h < 1f) return
+        if (boundMask !== mask || boundMask == null) {
+            val bmp = mask ?: empty
+            shader.setInputShader(
+                "floorMask",
+                android.graphics.BitmapShader(bmp, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP).apply {
+                    filterMode = android.graphics.BitmapShader.FILTER_MODE_LINEAR
+                }
+            )
+            boundMask = bmp
+        }
         shader.setFloatUniform("res", w, h)
         shader.setFloatUniform("time", t)
-        canvas.drawRect(0f, h * 0.38f, w, h, paint)
+        shader.setFloatUniform("useMask", if (mask != null) 1f else 0f)
+        shader.setFloatUniform("maskScale", (mask?.width ?: 1) / w, (mask?.height ?: 1) / h)
+        shader.setFloatUniform("tintMode", if (tint) 1f else 0f)
+        canvas.drawRect(0f, h * 0.34f, w, h, if (tint) tintPaint else webPaint)
     }
+}
+
+/**
+ * מסכת הרצפה (אלפא 0..1 ברזולוציה נמוכה, מטושטשת) לפי ניתוח התמונה, כדי שהצביעה ורשת האור יהיו רק על הרצפה
+ * ולא על האלמוגים, הספסלים והקירות. בלי ניתוח: null (השיידר משתמש בחלק התחתון של התמונה).
+ */
+private fun buildFloorMask(floorAt: ((Float, Float) -> Boolean)?): android.graphics.Bitmap? {
+    val f = floorAt ?: return null
+    val gw = 128
+    val gh = 80
+    var a = FloatArray(gw * gh)
+    var n = 0
+    for (j in 0 until gh) for (i in 0 until gw) {
+        val ok = runCatching { f((i + 0.5f) / gw, (j + 0.5f) / gh) }.getOrDefault(false)
+        if (ok) { a[j * gw + i] = 1f; n++ }
+    }
+    if (n < 40) return null
+    repeat(2) {
+        val b = FloatArray(a.size)
+        for (j in 0 until gh) for (i in 0 until gw) {
+            var sum = 0f
+            var c = 0
+            for (dj in -1..1) for (di in -1..1) {
+                val x = i + di
+                val y = j + dj
+                if (x in 0 until gw && y in 0 until gh) { sum += a[y * gw + x]; c++ }
+            }
+            b[j * gw + i] = sum / c
+        }
+        a = b
+    }
+    val px = IntArray(gw * gh) { ((a[it] * 255f).toInt().coerceIn(0, 255)) shl 24 }
+    return android.graphics.Bitmap.createBitmap(px, gw, gh, android.graphics.Bitmap.Config.ARGB_8888)
 }
 
 /** כוכב ים על הרצפה: מיקום בעולם (0..1), גודל יחסי לגובה, סיבוב וגוון */
