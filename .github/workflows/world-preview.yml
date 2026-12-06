@@ -8,6 +8,9 @@ on:
       styles:
         description: "Server styles, space separated"
         default: "underwater_mid space_mid candy_mid desert_mid haunted_mid"
+      wide:
+        description: "Test AI widening: pad each photo to 21:9 with gray sides before restyling"
+        default: ""
       photo:
         description: "Optional: a photo path in the repo (e.g. docs/preview_photos/promenade.jpg) used instead of the test photos"
         default: ""
@@ -41,6 +44,16 @@ jobs:
           STYLES: ${{ inputs.styles }}
         run: |
           dev="preview$(date +%s)"
+          if [ -n "${{ inputs.wide }}" ]; then
+            for p in src/*.jpg; do
+              python3 -c "
+          from PIL import Image
+          im=Image.open('$p').convert('RGB')
+          if im.width/im.height>1.4: im=im.crop(((im.width-int(im.height*4/3))//2,0,(im.width+int(im.height*4/3))//2,im.height))
+          im.save('$p.orig.png')
+          W=int(im.height*21/9); c=Image.new('RGB',(W,im.height),(128,128,128)); c.paste(im,((W-im.width)//2,0)); c.save('$p',quality=92)"
+            done
+          fi
           for p in src/*.jpg; do
             b=$(basename "$p" .jpg)
             aspect=$(python3 -c "from PIL import Image;i=Image.open('$p');print('%.4f'%(i.width/i.height))" 2>/dev/null || echo 1.5)
