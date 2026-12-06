@@ -11,6 +11,9 @@ on:
       wide:
         description: "Widening test: 1 = pad to 21:9 and restyle in one call; 2 = restyle, then widen (wide_fill) and keep the restyled pixels in the center"
         default: ""
+      wiki:
+        description: "Optional: Wikimedia Commons file names separated by | used instead of the default test photos"
+        default: ""
       photo:
         description: "Optional: a photo path in the repo (e.g. docs/preview_photos/promenade.jpg) used instead of the test photos"
         default: ""
@@ -25,6 +28,7 @@ jobs:
       - name: Test photos
         env:
           PHOTO: ${{ inputs.photo }}
+          WIKI: ${{ inputs.wiki }}
           GH_TOKEN: ${{ github.token }}
         run: |
           pip install -q pillow
@@ -34,7 +38,10 @@ jobs:
             ls -la src; exit 0
           fi
           i=0
-          for f in "Hotel-suite-living-room.jpg" "Living_room_of_a_typical_rural_house_in_northeast_Brazil.jpg" "A_drawing_room_in_the_Faculty_of_Architecture,_FUASK.jpg"; do
+          LIST="Hotel-suite-living-room.jpg|Living_room_of_a_typical_rural_house_in_northeast_Brazil.jpg|A_drawing_room_in_the_Faculty_of_Architecture,_FUASK.jpg"
+          if [ -n "$WIKI" ]; then LIST="$WIKI"; fi
+          IFS='|' read -ra FILES <<< "$LIST"
+          for f in "${FILES[@]}"; do
             curl -fsSL --retry 3 -A "SnapBooPreview/1.0 (github actions)" -o "src/p$i.jpg" "https://commons.wikimedia.org/wiki/Special:FilePath/$f?width=1280" || echo "::warning::could not fetch $f"
             i=$((i+1))
           done
