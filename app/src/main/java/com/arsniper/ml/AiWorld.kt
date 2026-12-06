@@ -115,7 +115,7 @@ object AiWorld {
         com.arsniper.game.progress.ArenaStyle.Jungle -> "jungle_s"
         com.arsniper.game.progress.ArenaStyle.Forest -> "rockforest_s"
         com.arsniper.game.progress.ArenaStyle.Cyber -> "cyber_s"
-        com.arsniper.game.progress.ArenaStyle.Military -> "military_mid"
+        com.arsniper.game.progress.ArenaStyle.Military -> "military_s2"
         com.arsniper.game.progress.ArenaStyle.Ruins -> "ruins_s"
         com.arsniper.game.progress.ArenaStyle.Market -> "market_s"
         com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_s"
@@ -198,9 +198,9 @@ object AiWorld {
         return made
     }
 
-    /** יחס ההרחבה (כמו המסך הרחב); עולמות עם הפרומפטים הקצרים (_s) מורחבים, הבסיס הצבאי עדיין לא */
+    /** יחס ההרחבה (כמו המסך הרחב); עולמות עם הפרומפטים הקצרים (_s, _s2) מורחבים */
     private const val WIDE_ASPECT = 21f / 9f
-    private fun widens(serverStyle: String) = serverStyle.endsWith("_s")
+    private fun widens(serverStyle: String) = Regex(".*_s\\d*$").matches(serverStyle)
 
     /** העולם המורחב לרוחב המסך (לתצוגה בלבד) */
     fun wideFile(context: Context, photoKey: String, serverStyle: String) =
