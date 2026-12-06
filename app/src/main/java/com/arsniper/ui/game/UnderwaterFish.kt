@@ -162,7 +162,7 @@ half4 main(float2 fc) {
     c /= 4.0;
     c = 1.17 - pow(c, 1.4);
     float v = clamp(pow(abs(c), 8.0), 0.0, 1.0);
-    float a = v * mask * 0.38;
+    float a = v * mask * 0.55;
     return half4(half3(0.70, 0.90, 1.0) * a, a);
 }
 """
