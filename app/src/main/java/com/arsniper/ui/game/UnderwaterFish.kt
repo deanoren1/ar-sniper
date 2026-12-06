@@ -36,15 +36,17 @@ fun UnderwaterFish(
         val w = size.width
         val hh = size.height
         // הרצפה נצבעת בכחול של המים (גוון בלבד, הבהירות והפרטים נשארים), רק על הרצפה שזוהתה
-        if (Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = true) }
+        if (FLOOR_FX && Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = true) }
         for (st in stars) drawStarfish(st)
         // רשת האור הכחולה-לבנה מעל הרצפה וכוכבי הים
-        if (Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = false) }
+        if (FLOOR_FX && Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = false) }
         drawBubbles(t)
         for (i in 0 until FISH_COUNT) drawFish(i, t)
     }
 }
 
+/** הרצפה הכחולה ורשת האור מגיעות עכשיו מהרקע של ה-AI (underwater_v11); השיידר נשאר כגיבוי */
+private const val FLOOR_FX = false
 private const val FISH_COUNT = 11
 private const val BUBBLES = 28
 
