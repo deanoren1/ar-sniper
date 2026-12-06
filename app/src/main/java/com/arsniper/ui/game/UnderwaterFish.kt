@@ -9,13 +9,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import android.os.Build
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import kotlin.math.floor
 import kotlin.math.sin
 
 /**
- * רקע חי לעולם המים: דגים קטנים וצבעוניים שוחים מצד לצד, ובועות שעולות.
+ * רקע חי לעולם המים: רשת אור זזה על הרצפה (קאוסטיקה, בשיידר), דגים קטנים וצבעוניים שוחים מצד לצד, ובועות שעולות.
  * קישוט בלבד: מצויר מתחת למפלצות, בלי אזור פגיעה ובלי השפעה על המשחק.
  * שלוש שכבות עומק: רחוקים (קטנים, שקופים, איטיים) עד קרובים (גדולים יותר ומהירים).
  */
@@ -23,13 +26,18 @@ import kotlin.math.sin
 fun UnderwaterFish(nowNanos: Long, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val t = nowNanos / 1e9f
+        if (Build.VERSION.SDK_INT >= 33) {
+            val w = size.width
+            val hh = size.height
+            drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t) }
+        }
         drawBubbles(t)
         for (i in 0 until FISH_COUNT) drawFish(i, t)
     }
 }
 
 private const val FISH_COUNT = 11
-private const val BUBBLES = 16
+private const val BUBBLES = 28
 
 private fun h(i: Int, k: Int): Float {
     var x = i * 374761393 + k * 668265263
@@ -122,5 +130,52 @@ private fun DrawScope.drawBubbles(t: Float) {
         drawCircle(Color.White.copy(alpha = 0.18f), r, c)
         drawCircle(Color.White.copy(alpha = 0.55f), r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = r * 0.25f))
         drawCircle(Color.White.copy(alpha = 0.7f), r * 0.25f, Offset(c.x - r * 0.35f, c.y - r * 0.35f))
+    }
+}
+
+/**
+ * אור השמש שנשבר בגלים ורוקד על הרצפה: רשת בהירה שזזה כל הזמן, בפרספקטיבה (צפופה יותר לכיוון האופק),
+ * רק בחצי התחתון של המסך ונמוגה כלפי מעלה. מתווספת באור (PLUS), כך שהיא רק מאירה ולא מכהה.
+ */
+@androidx.annotation.RequiresApi(33)
+private object CausticShader {
+    private const val SRC = """
+uniform float2 res;
+uniform float time;
+half4 main(float2 fc) {
+    float fy = fc.y / res.y;
+    float mask = smoothstep(0.40, 0.78, fy);
+    if (mask <= 0.0) return half4(0.0);
+    float d = max(fy - 0.30, 0.05);
+    float2 uv = float2((fc.x / res.x - 0.5) * 1.6 / d, 0.55 / d);
+    float tau = 6.28318;
+    float2 p = mod(uv * tau, tau) - 250.0;
+    float2 i = p;
+    float c = 1.0;
+    float inten = 0.005;
+    float t = time * 0.45 + 23.0;
+    for (int n = 0; n < 4; n++) {
+        float tt = t * (1.0 - (3.5 / float(n + 1)));
+        i = p + float2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+        c += 1.0 / length(float2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
+    }
+    c /= 4.0;
+    c = 1.17 - pow(c, 1.4);
+    float v = clamp(pow(abs(c), 8.0), 0.0, 1.0);
+    float a = v * mask * 0.38;
+    return half4(half3(0.70, 0.90, 1.0) * a, a);
+}
+"""
+    private val shader = android.graphics.RuntimeShader(SRC)
+    private val paint = android.graphics.Paint().apply {
+        shader = this@CausticShader.shader
+        blendMode = android.graphics.BlendMode.PLUS
+    }
+
+    fun draw(canvas: android.graphics.Canvas, w: Float, h: Float, t: Float) {
+        if (w < 1f || h < 1f) return
+        shader.setFloatUniform("res", w, h)
+        shader.setFloatUniform("time", t)
+        canvas.drawRect(0f, h * 0.38f, w, h, paint)
     }
 }
