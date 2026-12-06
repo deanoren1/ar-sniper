@@ -60,9 +60,9 @@ fun HeartIcon(filled: Boolean, modifier: Modifier = Modifier) {
 
 /** לבבות החיים בעיצוב ה-HUD החדש: תא עם לבבות אדומים (חיים) ואפורים (אבדו) */
 @Composable
-fun HeartsRow(hearts: Int, max: Int, modifier: Modifier = Modifier) {
-    val k = 190f / 400f
-    Box(modifier = modifier.size(width = 190.dp, height = 46.dp)) {
+fun HeartsRow(hearts: Int, max: Int, modifier: Modifier = Modifier, scale: Float = 1f) {
+    val k = 190f / 400f * scale
+    Box(modifier = modifier.size(width = (190 * scale).dp, height = (46 * scale).dp)) {
         GlowPill(Modifier.fillMaxSize())
         for (i in 0 until max) {
             val fx = 0.5f + (i - (max - 1) / 2f) * 0.275f
@@ -70,7 +70,7 @@ fun HeartsRow(hearts: Int, max: Int, modifier: Modifier = Modifier) {
                 if (i < hearts) com.arsniper.R.drawable.hud_heart_red else com.arsniper.R.drawable.hud_heart_gray,
                 Modifier
                     .size(width = (96f * k).dp, height = (75f * k).dp)
-                    .offset(x = (190f * fx - 96f * k / 2f).dp, y = (23f - 75f * k / 2f).dp)
+                    .offset(x = (190f * scale * fx - 96f * k / 2f).dp, y = (23f * scale - 75f * k / 2f).dp)
             )
         }
     }

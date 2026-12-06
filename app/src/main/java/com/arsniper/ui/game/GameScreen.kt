@@ -2012,8 +2012,8 @@ fun GameScreen(
         val tundraHud = TUNDRA_HUD_FRAME && style == ArenaStyle.Tundra && themed != null
         if (tundraHud) {
             TundraHudFrame(
-                currency = { CurrencyBar(coins = score / COINS_DIVISOR, diamonds = PlayerProfile.diamonds) },
-                hearts = { HeartsRow(hearts = director.hearts, max = ArenaDirector.MAX_HEARTS) },
+                currency = { CurrencyBar(coins = score / COINS_DIVISOR, diamonds = PlayerProfile.diamonds, scale = HUD_SCALE) },
+                hearts = { HeartsRow(hearts = director.hearts, max = ArenaDirector.MAX_HEARTS, scale = HUD_SCALE) },
                 zoom = {
                     ZoomControls(
                         zoom = zoom / BASE_ZOOM,
@@ -2044,6 +2044,7 @@ fun GameScreen(
         } else CurrencyBar(
             coins = score / COINS_DIVISOR,
             diamonds = PlayerProfile.diamonds,
+            scale = HUD_SCALE,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(16.dp)
@@ -2114,6 +2115,7 @@ fun GameScreen(
         if (!tundraHud) HeartsRow(
             hearts = director.hearts,
             max = ArenaDirector.MAX_HEARTS,
+            scale = HUD_SCALE,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 8.dp)
@@ -2383,3 +2385,6 @@ private const val WEAPON_HALF_WIDTH = 0.09f
 
 /** שקיפות הרובה כשמפלצת מאחוריו */
 private const val WEAPON_SEE_THROUGH_ALPHA = 0.3f
+
+/** גודל הלבבות, המטבעות והיהלומים במשחק (70% מהגודל המקורי) */
+private const val HUD_SCALE = 0.7f

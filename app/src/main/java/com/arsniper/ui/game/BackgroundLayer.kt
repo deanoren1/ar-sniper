@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * תמונת הארנה. התמונה תמיד ממלאת את כל הגובה (כמו WorldMapper), כדי שלא ייחתכו שמיים, גגות וחלונות.
- * תמונה צרה מהמסך: במרכז, ובצדדים אותה תמונה מוגדלת, מטושטשת ומוחשכת, עם מעבר רך בין השתיים.
+ * תמונה צרה מהמסך: במרכז, והצדדים כהים (בלי הרחבה מטושטשת), עם מעבר רך לקצוות.
  * תמונה רחבה מהמסך (פנורמה): נחתכת בצדדים כמו קודם.
  */
 @Composable
@@ -50,20 +50,6 @@ fun BackgroundLayer(
             )
             return@BoxWithConstraints
         }
-        // הצדדים: אותה תמונה ממלאת את כל המסך, מטושטשת ומוחשכת
-        Image(
-            bitmap = photo,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            colorFilter = colorFilter,
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(28.dp)
-                .drawWithContent {
-                    drawContent()
-                    drawRect(Color.Black.copy(alpha = SIDE_DARKEN))
-                }
-        )
         // התמונה עצמה, כל הגובה, במרכז. הקצוות שלה נמוגים לתוך הרקע (בלי קו חד)
         val photoWidth = maxHeight * photoAspect
         Image(

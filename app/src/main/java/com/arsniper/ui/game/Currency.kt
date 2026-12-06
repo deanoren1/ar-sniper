@@ -42,31 +42,31 @@ fun DiamondIcon(size: Dp = 22.dp, modifier: Modifier = Modifier) {
 
 /** מונה מטבעות וגם יהלומים בעיצוב ה-HUD החדש: שני תאים עם האייקון שבתמונה והמספר מצויר עליהם */
 @Composable
-fun CurrencyBar(coins: Int, diamonds: Int, modifier: Modifier = Modifier, flat: Boolean = false) {
+fun CurrencyBar(coins: Int, diamonds: Int, modifier: Modifier = Modifier, flat: Boolean = false, scale: Float = 1f) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy((4 * scale).dp),
         modifier = modifier
     ) {
-        HudCurrencyPill(true, coins, flat)
-        HudCurrencyPill(false, diamonds, flat)
+        HudCurrencyPill(true, coins, flat, scale)
+        HudCurrencyPill(false, diamonds, flat, scale)
     }
 }
 
 @Composable
-private fun HudCurrencyPill(coin: Boolean, value: Int, flat: Boolean) {
-    androidx.compose.foundation.layout.Box(modifier = Modifier.size(width = 100.dp, height = 46.dp)) {
+private fun HudCurrencyPill(coin: Boolean, value: Int, flat: Boolean, k: Float) {
+    androidx.compose.foundation.layout.Box(modifier = Modifier.size(width = (100 * k).dp, height = (46 * k).dp)) {
         GlowPill(Modifier.fillMaxSize(), flat = flat)
-        if (coin) CoinIcon(size = 38.dp, modifier = Modifier.align(Alignment.CenterStart).padding(start = 5.dp))
-        else DiamondIcon(size = 38.dp, modifier = Modifier.align(Alignment.CenterStart).padding(start = 5.dp))
+        if (coin) CoinIcon(size = (38 * k).dp, modifier = Modifier.align(Alignment.CenterStart).padding(start = (5 * k).dp))
+        else DiamondIcon(size = (38 * k).dp, modifier = Modifier.align(Alignment.CenterStart).padding(start = (5 * k).dp))
         Text(
             text = "$value",
             color = Color.White,
-            fontSize = 16.sp,
+            fontSize = (16 * k).sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             softWrap = false,
-            modifier = Modifier.align(Alignment.CenterStart).padding(start = 49.dp)
+            modifier = Modifier.align(Alignment.CenterStart).padding(start = (49 * k).dp)
         )
     }
 }
