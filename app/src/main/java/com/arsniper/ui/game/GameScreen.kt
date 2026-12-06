@@ -1897,7 +1897,10 @@ fun GameScreen(
             // ערפל הטונדרה, המעבר האחורי: מאחורי המפלצות
             if (style == ArenaStyle.Tundra) TundraSnow(nowNanos = frameNanos)
             // עולם המים: דגים קטנים ובועות ברקע (קישוט בלבד, אי אפשר לירות בהם), מתחת למפלצות
-            if (style == ArenaStyle.Underwater) UnderwaterFish(nowNanos = frameNanos)
+            if (style == ArenaStyle.Underwater) UnderwaterFish(
+                nowNanos = frameNanos,
+                floorAt = remember(scene) { scene?.let { sc -> { x: Float, y: Float -> sc.isWalkable(x, y) } } }
+            )
             // המפלצות רק על התמונה: בתמונה צרה מהמסך הן נכנסות מקצה התמונה ולא מופיעות על הצדדים המטושטשים
             androidx.compose.foundation.layout.Box(
                 Modifier.fillMaxSize().drawWithContent {

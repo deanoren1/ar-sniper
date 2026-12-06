@@ -18,14 +18,21 @@ import kotlin.math.floor
 import kotlin.math.sin
 
 /**
- * רקע חי לעולם המים: רשת אור זזה על הרצפה (קאוסטיקה, בשיידר), דגים קטנים וצבעוניים שוחים מצד לצד, ובועות שעולות.
+ * רקע חי לעולם המים: שלושה כוכבי ים על הרצפה (נשארים במקום בעולם), רשת אור זזה על הרצפה (קאוסטיקה, בשיידר), דגים קטנים וצבעוניים שוחים מצד לצד, ובועות שעולות.
  * קישוט בלבד: מצויר מתחת למפלצות, בלי אזור פגיעה ובלי השפעה על המשחק.
  * שלוש שכבות עומק: רחוקים (קטנים, שקופים, איטיים) עד קרובים (גדולים יותר ומהירים).
  */
 @Composable
-fun UnderwaterFish(nowNanos: Long, modifier: Modifier = Modifier) {
+fun UnderwaterFish(
+    nowNanos: Long,
+    modifier: Modifier = Modifier,
+    /** האם נקודה בעולם (0..1) היא רצפה, לפי ניתוח התמונה; null = החלק התחתון של התמונה */
+    floorAt: ((Float, Float) -> Boolean)? = null
+) {
+    val stars = androidx.compose.runtime.remember(floorAt) { placeStarfish(floorAt) }
     Canvas(modifier = modifier.fillMaxSize()) {
         val t = nowNanos / 1e9f
+        for (st in stars) drawStarfish(st)
         if (Build.VERSION.SDK_INT >= 33) {
             val w = size.width
             val hh = size.height
@@ -190,4 +197,78 @@ half4 main(float2 fc) {
         shader.setFloatUniform("time", t)
         canvas.drawRect(0f, h * 0.38f, w, h, paint)
     }
+}
+
+/** כוכב ים על הרצפה: מיקום בעולם (0..1), גודל יחסי לגובה, סיבוב וגוון */
+private class Starfish(val x: Float, val y: Float, val size: Float, val angle: Float, val hue: Int)
+
+/**
+ * שלושה כוכבי ים מפוזרים על הרצפה: אחד קרוב (גדול) ושניים רחוקים יותר (קטנים), רחוקים זה מזה.
+ * הרצפה מגיעה מניתוח התמונה, כך שהם לא נוחתים על קיר, ספסל או פח.
+ */
+private fun placeStarfish(floorAt: ((Float, Float) -> Boolean)?): List<Starfish> {
+    val gx = 48
+    val gy = 32
+    val cells = ArrayList<Pair<Float, Float>>()
+    for (j in 0 until gy) for (i in 0 until gx) {
+        val x = (i + 0.5f) / gx
+        val y = (j + 0.5f) / gy
+        if (x < 0.08f || x > 0.92f || y < 0.45f || y > 0.93f) continue
+        val ok = floorAt?.let { f -> runCatching { f(x, y) && f(x - 0.03f, y) && f(x + 0.03f, y) && f(x, y + 0.025f) }.getOrDefault(false) } ?: (y > 0.66f)
+        if (ok) cells.add(x to y)
+    }
+    if (cells.isEmpty()) return emptyList()
+    val top = cells.minOf { it.second }
+    val span = (0.95f - top).coerceAtLeast(0.1f)
+    val rnd = kotlin.random.Random(cells.size * 31 + 7)
+    // יעדים: קרוב באמצע-צד, ושניים רחוקים יותר משני צדדים
+    val wants = listOf(
+        (0.32f + 0.36f * rnd.nextFloat()) to (top + 0.82f * span),
+        (0.15f + 0.25f * rnd.nextFloat()) to (top + 0.45f * span),
+        (0.60f + 0.25f * rnd.nextFloat()) to (top + 0.30f * span)
+    )
+    val out = ArrayList<Starfish>()
+    val colors = intArrayOf(0, 1, 0)
+    for ((k, w) in wants.withIndex()) {
+        val c = cells.filter { cc -> out.none { o -> kotlin.math.hypot(o.x - cc.first, (o.y - cc.second) * 1.8f) < 0.16f } }
+            .minByOrNull { cc -> kotlin.math.hypot(cc.first - w.first, (cc.second - w.second) * 1.5f) } ?: continue
+        val persp = ((c.second - top) / span).coerceIn(0.2f, 1f)
+        out.add(Starfish(c.first, c.second, 0.022f + 0.032f * persp, rnd.nextFloat() * 72f, colors[k]))
+    }
+    return out
+}
+
+private fun DrawScope.drawStarfish(st: Starfish) {
+    val cx = st.x * size.width
+    val cy = st.y * size.height
+    val r = st.size * size.height
+    // על רצפה: משטוח אנכי לפי הפרספקטיבה
+    val squash = 0.55f
+    val base = if (st.hue == 0) Color(0xFFFF7A2E) else Color(0xFFFF5A5F)
+    val dark = if (st.hue == 0) Color(0xFFB8420F) else Color(0xFFA82A3A)
+    val light = if (st.hue == 0) Color(0xFFFFC27A) else Color(0xFFFFA8A0)
+    fun star(rad: Float): Path = Path().apply {
+        for (k in 0 until 10) {
+            val a = Math.toRadians((st.angle + k * 36f - 90f).toDouble())
+            val rr = if (k % 2 == 0) rad else rad * 0.42f
+            val px = cx + (kotlin.math.cos(a) * rr).toFloat()
+            val py = cy + (kotlin.math.sin(a) * rr).toFloat() * squash
+            if (k == 0) moveTo(px, py) else lineTo(px, py)
+        }
+        close()
+    }
+    // צל רך מתחת
+    drawOval(Color.Black.copy(alpha = 0.22f), Offset(cx - r * 1.05f, cy - r * squash * 0.75f), Size(r * 2.1f, r * squash * 1.9f))
+    drawPath(star(r * 1.04f), dark)
+    drawPath(star(r * 0.94f), base)
+    drawPath(star(r * 0.55f), light.copy(alpha = 0.55f))
+    // נקודות לאורך הזרועות
+    for (k in 0 until 5) {
+        val a = Math.toRadians((st.angle + k * 72f - 90f).toDouble())
+        for (m in 1..3) {
+            val rr = r * (0.25f + 0.2f * m)
+            drawCircle(light.copy(alpha = 0.85f), r * 0.055f, Offset(cx + (kotlin.math.cos(a) * rr).toFloat(), cy + (kotlin.math.sin(a) * rr).toFloat() * squash))
+        }
+    }
+    drawCircle(light, r * 0.12f, Offset(cx, cy))
 }
