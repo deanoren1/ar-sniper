@@ -331,6 +331,8 @@ const PROMPT_LIMIT = 750;
 const WIDE_PREFIX = "Fill the gray side areas by naturally continuing the scene to the left and right (same perspective, floor and light) into one seamless wide image. ";
 
 const SHORT_PROMPTS: Record<string, string> = {
+  // הבסיס הצבאי נשאר כמו שהוא (Dean): מה שנשלח בפועל עד היום, מקוצר לגבול 750 בסוף משפט
+  military_mid: "This is the SAME place, transformed into an abandoned military base, painterly game concept art, stylized realism, soft visible brushwork, slightly saturated colors, gentle glow and rim light. Every object stays exactly what it is and where it is, just transformed by the theme: olive drab and khaki paint, scuffed steel plates, sandbags and camouflage netting draped over edges and tops of objects, stencil-free metal crates, rust and dust, hazard-stripe accents on ledges, cool overcast light with warm lamp spots. Every car, van and truck becomes a military vehicle of about the same size and position, and the vehicles must be VARIED, never all the same model: mix armored jeeps, a boxy armored personnel carrier with a small turret.",
   tundra:
     "Transform this exact photo into a frozen tundra winter scene, photorealistic, AAA game look. " +
     "Heavy snow on every upward-facing surface, frost on walls and objects, long icicles hanging from every overhead edge, glossy icy floor with snow patches. " +

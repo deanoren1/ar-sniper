@@ -55,7 +55,7 @@ object AiWorld {
     }
 
     /** חוסם: להריץ מחוץ לתהליך הראשי. style: למשל "tundra". provider: null = ברירת המחדל של השרת */
-    fun generate(context: Context, style: String, source: Bitmap, provider: String? = null, quality: String? = null, model: String? = null, sandbox: Boolean = false): Result {
+    fun generate(context: Context, style: String, source: Bitmap, provider: String? = null, quality: String? = null, model: String? = null, sandbox: Boolean = false, wide: Boolean = false): Result {
         val server = CoopClient.savedServer(context).trim()
             .removePrefix("https://").removePrefix("http://").trimEnd('/')
         if (server.isEmpty()) return Result.Error("Set the server address first (Co-op screen)")
@@ -72,6 +72,7 @@ object AiWorld {
                 if (quality != null) append("&quality=$quality")
                 if (model != null) append("&model=$model")
                 if (sandbox) append("&sandbox=1")
+                if (wide) append("&wide=1")
             }
             val request = Request.Builder()
                 .url("https://$server/restyle?$query")
@@ -110,22 +111,22 @@ object AiWorld {
     /** הסגנון בשרת לכל ארנה, או null אם אין עדיין עולם AI לארנה הזאת */
     fun serverStyle(style: com.arsniper.game.progress.ArenaStyle): String? = when (style) {
         // טונדרה: סגנון משחק כהה (כחולים עמוקים, נטיפים, גבישים, מנורות חמות), נבחר בדף הבדיקה
-        com.arsniper.game.progress.ArenaStyle.Tundra -> "tundra_v6"
-        com.arsniper.game.progress.ArenaStyle.Jungle -> "jungle_v2"
-        com.arsniper.game.progress.ArenaStyle.Forest -> "rockforest_v2"
-        com.arsniper.game.progress.ArenaStyle.Cyber -> "cyber_v2"
+        com.arsniper.game.progress.ArenaStyle.Tundra -> "tundra_s"
+        com.arsniper.game.progress.ArenaStyle.Jungle -> "jungle_s"
+        com.arsniper.game.progress.ArenaStyle.Forest -> "rockforest_s"
+        com.arsniper.game.progress.ArenaStyle.Cyber -> "cyber_s"
         com.arsniper.game.progress.ArenaStyle.Military -> "military_mid"
-        com.arsniper.game.progress.ArenaStyle.Ruins -> "ruins_mid"
-        com.arsniper.game.progress.ArenaStyle.Market -> "market_v2"
-        com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_v2"
-        com.arsniper.game.progress.ArenaStyle.Underwater -> "underwater_v11"
-        com.arsniper.game.progress.ArenaStyle.Space -> "space_mid"
-        com.arsniper.game.progress.ArenaStyle.Candy -> "candy_v3"
-        com.arsniper.game.progress.ArenaStyle.Desert -> "desert_v2"
-        com.arsniper.game.progress.ArenaStyle.Haunted -> "haunted_v2"
-        com.arsniper.game.progress.ArenaStyle.Crystal -> "crystal_mid"
-        com.arsniper.game.progress.ArenaStyle.Pirate -> "pirate_v2"
-        com.arsniper.game.progress.ArenaStyle.Cloud -> "cloud_v2"
+        com.arsniper.game.progress.ArenaStyle.Ruins -> "ruins_s"
+        com.arsniper.game.progress.ArenaStyle.Market -> "market_s"
+        com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_s"
+        com.arsniper.game.progress.ArenaStyle.Underwater -> "underwater_s"
+        com.arsniper.game.progress.ArenaStyle.Space -> "space_s"
+        com.arsniper.game.progress.ArenaStyle.Candy -> "candy_s"
+        com.arsniper.game.progress.ArenaStyle.Desert -> "desert_s"
+        com.arsniper.game.progress.ArenaStyle.Haunted -> "haunted_s"
+        com.arsniper.game.progress.ArenaStyle.Crystal -> "crystal_s"
+        com.arsniper.game.progress.ArenaStyle.Pirate -> "pirate_s"
+        com.arsniper.game.progress.ArenaStyle.Cloud -> "cloud_s"
         else -> null
     }
 
@@ -169,6 +170,26 @@ object AiWorld {
     fun createWorld(context: Context, photoKey: String, serverStyle: String, source: Bitmap): Bitmap? {
         // פנורמה 180: דגמי התמונה לא תומכים ביחס רחב כל כך, לכן יוצרים בכמה חלקים ומחברים
         if (source.width.toFloat() / source.height >= 2.6f) return createWorldTiled(context, photoKey, serverStyle, source)
+        val aspect = source.width.toFloat() / source.height
+        if (widens(serverStyle) && aspect < WIDE_ASPECT - 0.1f) {
+            // הרחבה לרוחב המסך באותה קריאה: צדדים אפורים, והמודל ממשיך לתוכם את הסצנה.
+            // המרכז (ביחס המקורי) נשמר כעולם הרגיל, שעליו עובדים הניתוח והמחבואים; התמונה הרחבה רק לתצוגה
+            val padW = Math.round(source.height * WIDE_ASPECT)
+            val padded = Bitmap.createBitmap(padW, source.height, Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(padded).apply {
+                drawColor(android.graphics.Color.rgb(128, 128, 128))
+                drawBitmap(source, ((padW - source.width) / 2).toFloat(), 0f, null)
+            }
+            val wide = restyleBest(context, serverStyle, padded, wide = true) ?: return null
+            val cw = Math.round(wide.height * aspect).coerceIn(1, wide.width)
+            val center = Bitmap.createBitmap(wide, (wide.width - cw) / 2, 0, cw, wide.height)
+            try {
+                wideFile(context, photoKey, serverStyle).outputStream().use { wide.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                worldFile(context, photoKey, serverStyle).outputStream().use { center.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+            } catch (_: Exception) {
+            }
+            return center
+        }
         val made = restyleBest(context, serverStyle, source) ?: return null
         try {
             worldFile(context, photoKey, serverStyle).outputStream().use { made.compress(Bitmap.CompressFormat.JPEG, 92, it) }
@@ -177,10 +198,28 @@ object AiWorld {
         return made
     }
 
+    /** יחס ההרחבה (כמו המסך הרחב); עולמות עם הפרומפטים הקצרים (_s) מורחבים, הבסיס הצבאי עדיין לא */
+    private const val WIDE_ASPECT = 21f / 9f
+    private fun widens(serverStyle: String) = serverStyle.endsWith("_s")
+
+    /** העולם המורחב לרוחב המסך (לתצוגה בלבד) */
+    fun wideFile(context: Context, photoKey: String, serverStyle: String) =
+        java.io.File(java.io.File(context.filesDir, "ai_world").apply { mkdirs() }, "${photoKey}_$serverStyle.wide.jpg")
+
+    /** העולם המורחב אם נוצר (מוקטן לרוחב של עד ~3000), או null */
+    fun cachedWideWorld(context: Context, photoKey: String, serverStyle: String): Bitmap? {
+        val f = wideFile(context, photoKey, serverStyle).takeIf { it.exists() } ?: return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.absolutePath, bounds)
+        var sample = 1
+        while (bounds.outWidth / sample > 3200) sample *= 2
+        return BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
     /** seedream, ואם נכשל muse. null בכישלון (lastError ו-statusFile מעודכנים) */
-    private fun restyleBest(context: Context, serverStyle: String, source: Bitmap): Bitmap? {
+    private fun restyleBest(context: Context, serverStyle: String, source: Bitmap, wide: Boolean = false): Bitmap? {
         for (model in listOf(WORLD_MODEL, WORLD_FALLBACK_MODEL)) {
-            val result = generate(context, serverStyle, source, provider = "muapi", model = model)
+            val result = generate(context, serverStyle, source, provider = "muapi", model = model, wide = wide)
             if (result is Result.Image) return result.bitmap
             // מכסה יומית או תקציב: אין טעם לנסות דגם אחר
             val message = (result as Result.Error).message

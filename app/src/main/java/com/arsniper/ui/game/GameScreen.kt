@@ -206,6 +206,8 @@ fun GameScreen(
     var themed by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     // עולם AI שנוצר עכשיו (לא מהמטמון): נחשף במעבר דרמטי. מהמטמון או מהעיצוב המקומי: דהייה רגילה
     var themedFresh by remember { mutableStateOf(false) }
+    // עולם AI מורחב לרוחב המסך (לתצוגה בלבד; הניתוח והמחבואים לפי המרכז)
+    var themedWide by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     // העולם נוצר עכשיו (השחקן כבר חיכה): ההפיכה מתחילה מיד, בלי ההמתנה של המטמון
     var justCreatedWorld by remember { mutableStateOf(false) }
     // מסך יצירת עולם AI (המשחק מושהה עד שהעולם מוכן, או עד ש"PLAY NOW")
@@ -566,6 +568,9 @@ fun GameScreen(
                     if (cached != null) {
                         // תמיד: הארנה עולה קודם כמו שהיא (התמונה המקורית), ואחרי כמה שניות הופכת לעולם, כמו בפעם הראשונה
                         themedFresh = true
+                        themedWide = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            com.arsniper.ml.AiWorld.cachedWideWorld(context, key, aiStyle)?.asImageBitmap()
+                        }
                         themed = cached.asImageBitmap()
                         aiHandled = true
                         // ניתוח העולם שמור בדיסק: מהיר, ואפשר לחכות לו לפני הגל הראשון (המחבואים החדשים מוכנים כשהמפלצות נוצרות).
@@ -610,6 +615,9 @@ fun GameScreen(
                             if (made != null) {
                                 themedFresh = true
                                 justCreatedWorld = true
+                                themedWide = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    com.arsniper.ml.AiWorld.cachedWideWorld(context, key, aiStyle)?.asImageBitmap()
+                                }
                                 themed = made.asImageBitmap()
                             } else if (style == ArenaStyle.Tundra) {
                                 // אין AI (בלי רשת, מכסה או תקלה): העיצוב המקומי של הטונדרה
@@ -1885,11 +1893,11 @@ fun GameScreen(
                             }
                         }
                     ) {
-                        BackgroundLayer(photo = t, colorFilter = null)
+                        BackgroundLayer(photo = themedWide ?: t, colorFilter = null)
                     }
                 } else {
                     androidx.compose.foundation.layout.Box(Modifier.graphicsLayer { alpha = themedAlpha }) {
-                        BackgroundLayer(photo = t, colorFilter = null)
+                        BackgroundLayer(photo = themedWide ?: t, colorFilter = null)
                     }
                 }
             }
