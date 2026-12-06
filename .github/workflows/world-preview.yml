@@ -44,6 +44,7 @@ jobs:
           STYLES: ${{ inputs.styles }}
         run: |
           dev="preview$(date +%s)"
+          WIDEQ=""; if [ "${{ inputs.wide }}" = "1" ]; then WIDEQ="&wide=1"; fi
           if [ "${{ inputs.wide }}" = "1" ]; then
             for p in src/*.jpg; do
               python3 -c "
@@ -60,7 +61,7 @@ jobs:
             for s in $STYLES; do
               code=$(curl -s -o "out/${b}_$s.jpg" -w "%{http_code}" --max-time 300 -X POST \
                 -H "x-device: $dev" -H "content-type: image/jpeg" --data-binary "@$p" \
-                "https://snapboo-front.pages.dev/restyle?style=$s&size=landscape&aspect=$aspect&provider=muapi&model=seedream-5.0-flash-edit")
+                "https://snapboo-front.pages.dev/restyle?style=$s&size=landscape&aspect=$aspect&provider=muapi&model=seedream-5.0-flash-edit$WIDEQ")
               echo "$b $s -> $code"
               if [ "$code" != "200" ]; then cat "out/${b}_$s.jpg"; echo; rm -f "out/${b}_$s.jpg"; fi
             done
