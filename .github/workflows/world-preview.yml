@@ -68,6 +68,7 @@ jobs:
       - name: Widen (two steps)
         if: ${{ inputs.wide == '2' }}
         run: |
+          pip install -q numpy pillow
           dev="preview$(date +%s)w"
           for f in out/*.jpg; do
             python3 -c "
