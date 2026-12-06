@@ -120,12 +120,12 @@ object AiWorld {
         com.arsniper.game.progress.ArenaStyle.Industrial -> "industrial_mid"
         com.arsniper.game.progress.ArenaStyle.Underwater -> "underwater_v11"
         com.arsniper.game.progress.ArenaStyle.Space -> "space_mid"
-        com.arsniper.game.progress.ArenaStyle.Candy -> "candy_v2"
-        com.arsniper.game.progress.ArenaStyle.Desert -> "desert_mid"
-        com.arsniper.game.progress.ArenaStyle.Haunted -> "haunted_mid"
+        com.arsniper.game.progress.ArenaStyle.Candy -> "candy_v3"
+        com.arsniper.game.progress.ArenaStyle.Desert -> "desert_v2"
+        com.arsniper.game.progress.ArenaStyle.Haunted -> "haunted_v2"
         com.arsniper.game.progress.ArenaStyle.Crystal -> "crystal_mid"
-        com.arsniper.game.progress.ArenaStyle.Pirate -> "pirate_mid"
-        com.arsniper.game.progress.ArenaStyle.Cloud -> "cloud_mid"
+        com.arsniper.game.progress.ArenaStyle.Pirate -> "pirate_v2"
+        com.arsniper.game.progress.ArenaStyle.Cloud -> "cloud_v2"
         else -> null
     }
 
