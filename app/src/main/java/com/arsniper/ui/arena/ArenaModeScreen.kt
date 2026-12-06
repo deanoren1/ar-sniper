@@ -219,7 +219,7 @@ fun ArenaModeScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = maxWidth
             val h = maxHeight
-            val topH = h * 0.17f
+            val topH = h * 0.15f
             // שורה עליונה: חזרה, כוכבים, שם העולם, מטבעות
             Box(Modifier.fillMaxWidth().height(topH).padding(horizontal = 10.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterStart)) {
@@ -270,15 +270,20 @@ fun ArenaModeScreen(
                     BoardImage(res, Modifier.at(x, 200f, if (d == com.arsniper.game.progress.Difficulty.EASY) 500f else 505f, 195f), onClick = { PlayerProfile.difficulty = d })
                 }
 
-                // CREATE AI WORLD
-                BoardImage(com.arsniper.R.drawable.wm_card_create, Modifier.at(50f, 410f, 1447f, 975f))
+                // CREATE AI WORLD: דוגמה לפני/אחרי של העולם בחלון, כרטיסים, מצלמה וגלריה
+                Box(Modifier.at(140f, 630f, 1265f, 443f).clip(RoundedCornerShape(unit * 46f)).background(Color(0xFF1A0B36))) {
+                    WORLD_EXAMPLES.getOrNull(journeyIndex)?.let {
+                        Image(androidx.compose.ui.res.painterResource(it), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
+                }
+                BoardImage(com.arsniper.R.drawable.wm_card_create, Modifier.at(50f, 420f, 1447f, 954f))
                 OutlinedText(
-                    "${PlayerProfile.aiTickets}", fontSize = (unit.value * 62f).sp, color = Color(0xFFFFE03A), outlineWidth = 9f,
+                    "${PlayerProfile.aiTickets}", fontSize = (unit.value * 95f).sp, color = Color(0xFFFFE03A), outlineWidth = 10f,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.at(1328f, 465f, 86f, 100f).wrapContentSize(Alignment.Center)
+                    modifier = Modifier.at(1313f, 463f, 100f, 120f).wrapContentSize(Alignment.Center)
                 )
-                HotSpot(Modifier.at(140f, 1110f, 636f, 170f)) { createWith(onCamera) }
-                HotSpot(Modifier.at(806f, 1110f, 618f, 170f)) { createWith { picker.launch() } }
+                HotSpot(Modifier.at(134f, 1113f, 637f, 173f)) { createWith(onCamera) }
+                HotSpot(Modifier.at(795f, 1113f, 618f, 173f)) { createWith { picker.launch() } }
 
                 // OFFICIAL WORLD: תמונת העולם בחלון, כוכבים ו-PLAY
                 Box(
@@ -345,7 +350,7 @@ fun ArenaModeScreen(
                     if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
                 })
                 OutlinedText(
-                    "${thisArenaWorlds.size}", fontSize = (unit.value * 58f).sp, color = Color.White, outlineWidth = 8f,
+                    "${thisArenaWorlds.size}", fontSize = (unit.value * 80f).sp, color = Color.White, outlineWidth = 9f,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.at(2540f, 1440f, 82f, 84f).wrapContentSize(Alignment.Center)
                 )
@@ -578,6 +583,14 @@ private val WORLD_TITLES = listOf(
     com.arsniper.R.drawable.wm_title_10, com.arsniper.R.drawable.wm_title_11, com.arsniper.R.drawable.wm_title_12,
     com.arsniper.R.drawable.wm_title_13, com.arsniper.R.drawable.wm_title_14, com.arsniper.R.drawable.wm_title_15,
     com.arsniper.R.drawable.wm_title_16, com.arsniper.R.drawable.wm_title_17, com.arsniper.R.drawable.wm_title_18
+)
+private val WORLD_EXAMPLES = listOf(
+    com.arsniper.R.drawable.wm_example_01, com.arsniper.R.drawable.wm_example_02, com.arsniper.R.drawable.wm_example_03,
+    com.arsniper.R.drawable.wm_example_04, com.arsniper.R.drawable.wm_example_05, com.arsniper.R.drawable.wm_example_06,
+    com.arsniper.R.drawable.wm_example_07, com.arsniper.R.drawable.wm_example_08, com.arsniper.R.drawable.wm_example_09,
+    com.arsniper.R.drawable.wm_example_10, com.arsniper.R.drawable.wm_example_11, com.arsniper.R.drawable.wm_example_12,
+    com.arsniper.R.drawable.wm_example_13, com.arsniper.R.drawable.wm_example_14, com.arsniper.R.drawable.wm_example_15,
+    com.arsniper.R.drawable.wm_example_16, com.arsniper.R.drawable.wm_example_17, com.arsniper.R.drawable.wm_example_18
 )
 private val WORLD_BACKGROUNDS = listOf(
     com.arsniper.R.drawable.wm_bg_01, com.arsniper.R.drawable.wm_bg_02, com.arsniper.R.drawable.wm_bg_03,
