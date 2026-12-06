@@ -763,6 +763,29 @@ export default {
     if (url.pathname === "/app/latest.json" || url.pathname === "/app/snapboo.apk") {
       if (!env.WORLDS) return new Response("Not found", { status: 404 });
       const apk = url.pathname.endsWith(".apk");
+      if (apk) {
+        // APK גדול מ-300MB מועלה בחלקים (מגבלת wrangler); מגישים אותם ברצף כקובץ אחד
+        const info = await env.WORLDS.get("app/latest.json");
+        const parts = info ? Number(((await info.json()) as { parts?: number }).parts ?? 0) : 0;
+        if (parts > 0) {
+          const heads = await Promise.all(Array.from({ length: parts }, (_, i) => env.WORLDS!.head(`app/snapboo.apk.part${i}`)));
+          if (heads.every(Boolean)) {
+            const total = heads.reduce((n, h) => n + (h as R2Object).size, 0);
+            const { readable, writable } = new FixedLengthStream(total);
+            (async () => {
+              for (let i = 0; i < parts; i++) {
+                const part = await env.WORLDS!.get(`app/snapboo.apk.part${i}`);
+                if (!part) break;
+                await part.body.pipeTo(writable, { preventClose: true });
+              }
+              await writable.close();
+            })().catch(async () => { try { await writable.abort(); } catch { /* */ } });
+            return new Response(readable, {
+              headers: { "content-type": "application/vnd.android.package-archive", "content-length": String(total), "cache-control": "no-store" },
+            });
+          }
+        }
+      }
       const obj = await env.WORLDS.get(apk ? "app/snapboo.apk" : "app/latest.json");
       if (!obj) return new Response("Not found", { status: 404 });
       return new Response(obj.body, {

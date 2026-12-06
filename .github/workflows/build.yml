@@ -67,9 +67,15 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           SIZE=$(stat -c %s "$APK")
           NOTES=$(git log -1 --pretty=%s | head -c 300)
-          jq -n --argjson v ${{ github.run_number }} --arg n "$NOTES" --argjson s "$SIZE" '{versionCode:$v, notes:$n, size:$s}' > latest.json
+          # wrangler מעלה עד 300MB לקובץ: מחלקים את ה-APK לחלקים של 150MB, והשרת מגיש אותם ברצף כקובץ אחד
+          split -b 150M -d -a 1 "$APK" apkpart
+          PARTS=$(ls apkpart* | wc -l)
+          for f in apkpart*; do
+            i=${f#apkpart}
+            npx --yes wrangler@4 r2 object put snapboo-worlds/app/snapboo.apk.part$i --file "$f" --content-type application/octet-stream --remote
+          done
+          jq -n --argjson v ${{ github.run_number }} --arg n "$NOTES" --argjson s "$SIZE" --argjson p "$PARTS" '{versionCode:$v, notes:$n, size:$s, parts:$p}' > latest.json
           cat latest.json
-          npx --yes wrangler@4 r2 object put snapboo-worlds/app/snapboo.apk --file "$APK" --content-type application/vnd.android.package-archive --remote
           npx --yes wrangler@4 r2 object put snapboo-worlds/app/latest.json --file latest.json --content-type application/json --remote
           echo "::notice title=In-app update::Published build ${{ github.run_number }} ($SIZE bytes)"
           # בדיקה שהשרת מגיש את העדכון (דרך pages.dev, כמו הטלפון)
