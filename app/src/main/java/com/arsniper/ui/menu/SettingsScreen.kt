@@ -91,6 +91,15 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                             fontSize = 16.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        // כרטיסי AI לבדיקות: ממלא ל-10
+                        GameButton(
+                            text = "REFILL AI TICKETS (${PlayerProfile.aiTickets} → 10)",
+                            onClick = { if (PlayerProfile.aiTickets < 10) PlayerProfile.addTickets(10 - PlayerProfile.aiTickets) },
+                            style = GameButtonStyle.Secondary,
+                            height = 44.dp,
+                            fontSize = 16.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                         var confirmReset by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                         GameButton(
                             text = "RESET COINS & GEMS (TEST)",

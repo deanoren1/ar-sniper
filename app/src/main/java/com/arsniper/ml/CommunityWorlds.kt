@@ -64,11 +64,18 @@ object CommunityWorlds {
     }
 
     /** מוריד עולם אקראי של הארנה, מתקין אותו מקומית (ספרייה + ניתוח + עולם) ומחזיר את קובץ התמונה בספרייה */
-    fun downloadRandom(context: Context, serverStyle: String, seenIds: Set<String>): Result<Pair<File, String>> {
+    fun downloadRandom(context: Context, serverStyle: String, seenIds: Set<String>): Result<Pair<File, String>> =
+        download(context, serverStyle, "random?style=$serverStyle&exclude=${seenIds.take(50).joinToString(",")}")
+
+    /** עולם רשמי (שהמנהל סימן) של הארנה; כרגע מהשרת, בהמשך גם שלב שמגיע עם המשחק */
+    fun downloadOfficial(context: Context, serverStyle: String): Result<Pair<File, String>> =
+        download(context, serverStyle, "official?style=$serverStyle")
+
+    private fun download(context: Context, serverStyle: String, query: String): Result<Pair<File, String>> {
         val server = base(context) ?: return Result.Error("Set the server address first")
         return try {
             val device = deviceId(context)
-            val pick = Request.Builder().url("$server/worlds/random?style=$serverStyle&exclude=${seenIds.take(50).joinToString(",")}")
+            val pick = Request.Builder().url("$server/worlds/$query")
                 .header("x-device", device).build()
             val id = http.newCall(pick).execute().use { r ->
                 val text = r.body?.string().orEmpty()

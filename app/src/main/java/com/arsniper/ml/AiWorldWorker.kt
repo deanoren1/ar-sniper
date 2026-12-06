@@ -39,8 +39,19 @@ class AiWorldWorker(private val ctx: Context, params: WorkerParameters) : Corout
             return Result.failure()
         }
         // רץ כשירות קדמי: לא נהרג כשיוצאים מהאפליקציה, ולכן לא מתחיל מחדש (ולא מחויב שוב)
+        // כרטיס AI: נגבה פעם אחת לכל תמונה וסגנון, ומוחזר אם היצירה נכשלה סופית
+        com.arsniper.data.PlayerProfile.init(ctx)
+        val paid = ctx.getSharedPreferences("aiworld_paid", Context.MODE_PRIVATE)
+        val payKey = "${key}_$style"
+        if (!paid.getBoolean(payKey, false)) {
+            if (!com.arsniper.data.PlayerProfile.useTicket()) {
+                AiWorld.statusFile(ctx).writeText("${java.util.Date()} skipped: no AI tickets")
+                return Result.failure()
+            }
+            paid.edit().putBoolean(payKey, true).apply()
+        }
         try { setForeground(foregroundInfo()) } catch (_: Throwable) { }
-        val bmp = BitmapFactory.decodeFile(src.absolutePath) ?: return Result.failure()
+        val bmp = BitmapFactory.decodeFile(src.absolutePath) ?: return refund(paid, payKey)
         val made = AiWorld.createWorld(ctx, key, style, bmp)
         return if (made != null) {
             notifyReady()
@@ -48,8 +59,16 @@ class AiWorldWorker(private val ctx: Context, params: WorkerParameters) : Corout
         } else if (runAttemptCount < 1 && !AiWorld.lastError.contains("limit", true) && !AiWorld.lastError.contains("budget", true)) {
             Result.retry()
         } else {
-            Result.failure()
+            refund(paid, payKey)
         }
+    }
+
+    private fun refund(paid: android.content.SharedPreferences, payKey: String): Result {
+        if (paid.getBoolean(payKey, false)) {
+            paid.edit().remove(payKey).apply()
+            com.arsniper.data.PlayerProfile.addTickets(1)
+        }
+        return Result.failure()
     }
 
     private fun allowStart(context: Context, key: String, style: String): Boolean {
@@ -139,6 +158,10 @@ class AiWorldWorker(private val ctx: Context, params: WorkerParameters) : Corout
                     val file = com.arsniper.data.PhotoRepository.currentFile(app) ?: return@Thread
                     val key = AnalysisCache.keyFor(file)
                     if (AiWorld.cachedWorld(app, key, server) != null) return@Thread
+                    // אין כרטיסי AI (ולא שולם כבר על התמונה הזו): משחקים על התמונה המקורית
+                    com.arsniper.data.PlayerProfile.init(app)
+                    val paidBefore = app.getSharedPreferences("aiworld_paid", Context.MODE_PRIVATE).getBoolean("${key}_$server", false)
+                    if (!paidBefore && com.arsniper.data.PlayerProfile.aiTickets <= 0) return@Thread
                     val bmp = com.arsniper.data.PhotoRepository.load(app) ?: return@Thread
                     // פנורמה רחבה (180/360): המודל לא יוצר יחס כזה ויהיה עיוות, אז לא מייצרים עולם AI
                     if (bmp.width.toFloat() / bmp.height >= 2.6f) return@Thread

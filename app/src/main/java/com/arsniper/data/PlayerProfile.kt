@@ -50,6 +50,23 @@ object PlayerProfile {
         putInt("diamonds", 0)
     }
 
+    /** כרטיסי AI: כל עולם AI חדש עולה כרטיס אחד. שחקן חדש מקבל START_TICKETS */
+    val aiTickets: Int get() = getInt("ai_tickets", START_TICKETS).also { revision.hashCode() }
+
+    fun addTickets(amount: Int) {
+        if (amount > 0) putInt("ai_tickets", aiTickets + amount)
+    }
+
+    /** מוריד כרטיס אחד; false אם אין */
+    fun useTicket(): Boolean {
+        val n = aiTickets
+        if (n <= 0) return false
+        putInt("ai_tickets", n - 1)
+        return true
+    }
+
+    const val START_TICKETS = 2
+
     fun addCoins(amount: Int) {
         if (amount > 0) {
             putInt("lifetime_coins", getInt("lifetime_coins") + amount)

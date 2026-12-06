@@ -528,7 +528,13 @@ async function adminApi(request: Request, env: Env, url: URL): Promise<Response>
     const obj = await env.WORLDS.get(`worlds/${img[1]}.jpg`);
     return obj ? new Response(obj.body, { headers: { "content-type": "image/jpeg", "cache-control": "no-store" } }) : new Response("gone", { status: 404 });
   }
+  if (url.pathname === "/admin/api/worlds" && request.method === "GET") {
+    const style = (url.searchParams.get("style") ?? "").replace(/[^a-z0-9_]/g, "");
+    const res = await index.fetch(`https://idx/list?style=${style}`);
+    return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
   if (request.method !== "POST") return new Response("not found", { status: 404 });
+  if (url.pathname === "/admin/api/official") { const id = idOf(); return id ? pass(`mark?id=${id}&on=${url.searchParams.get("on") === "1" ? 1 : 0}`) : new Response("bad id", { status: 400 }); }
   if (url.pathname === "/admin/api/restore") { const id = idOf(); return id ? pass(`restore?id=${id}`) : new Response("bad id", { status: 400 }); }
   if (url.pathname === "/admin/api/remove") {
     const id = idOf();
@@ -598,6 +604,13 @@ async function worldsApi(request: Request, env: Env, url: URL): Promise<Response
     return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
   }
 
+  if (url.pathname === "/worlds/official" && request.method === "GET") {
+    const style = url.searchParams.get("style") ?? "";
+    if (!WORLD_STYLES.has(style)) return json({ error: "bad-style" }, 400);
+    const res = await index.fetch(`https://idx/official?style=${style}`);
+    return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
+
   if ((url.pathname === "/worlds/report" || url.pathname === "/worlds/unshare") && request.method === "POST") {
     const id = url.searchParams.get("id") ?? "";
     if (!/^[a-f0-9]{16,64}$/.test(id)) return json({ error: "bad-id" }, 400);
@@ -622,6 +635,8 @@ export class WorldsIndex implements DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS banned (device TEXT PRIMARY KEY)");
     // חסימת יוצר על ידי שחקן: עולמות של היוצר לא יוצגו לו שוב ב-RANDOM
     this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (device TEXT NOT NULL, creator TEXT NOT NULL, PRIMARY KEY (device, creator))");
+    // עולם רשמי: עולם שהמנהל סימן; מופיע ב-PLAY של העולם הרשמי וגם ב-RANDOM
+    try { this.sql.exec("ALTER TABLE worlds ADD COLUMN official INTEGER NOT NULL DEFAULT 0"); } catch { /* כבר קיימת */ }
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -642,16 +657,35 @@ export class WorldsIndex implements DurableObject {
       this.sql.exec("INSERT INTO worlds (id, style, device, at) VALUES (?, ?, ?, ?)", id, q.get("style") ?? "", device, Date.now());
       return reply({ status: "new" });
     }
+    // סגנון = משפחה (tundra) + גרסת פרומפט (tundra_v6); מחפשים לפי המשפחה, כדי שעולמות מגרסאות קודמות לא ייעלמו
+    const family = (q.get("style") ?? "").split("_")[0];
+    const famWhere = "(style = ? OR substr(style, 1, ?) = ?)";
+    const famArgs = [family, family.length + 1, family + "_"];
     if (url.pathname === "/random") {
-      const style = q.get("style") ?? "";
       const exclude = (q.get("exclude") ?? "").split(",").filter(Boolean);
       const marks = exclude.map(() => "?").join(",");
+      // עולמות רשמיים ועולמות של שחקנים, בסיכוי שווה (שלי לא נכללים, אלא אם הם רשמיים)
       const rows = this.sql.exec(
-        `SELECT id FROM worlds WHERE style = ? AND hidden = 0 AND device != ? AND device NOT IN (SELECT creator FROM blocks WHERE device = ?)${exclude.length ? ` AND id NOT IN (${marks})` : ""} ORDER BY RANDOM() LIMIT 1`,
-        style, device, device, ...exclude
+        `SELECT id FROM worlds WHERE ${famWhere} AND hidden = 0 AND (device != ? OR official = 1) AND device NOT IN (SELECT creator FROM blocks WHERE device = ?)${exclude.length ? ` AND id NOT IN (${marks})` : ""} ORDER BY RANDOM() LIMIT 1`,
+        ...famArgs, device, device, ...exclude
       ).toArray();
       if (!rows.length) return reply({ error: "none" }, 404);
       return reply({ id: rows[0].id });
+    }
+    if (url.pathname === "/official") {
+      const rows = this.sql.exec(`SELECT id FROM worlds WHERE ${famWhere} AND hidden = 0 AND official = 1 ORDER BY RANDOM() LIMIT 1`, ...famArgs).toArray();
+      if (!rows.length) return reply({ error: "none" }, 404);
+      return reply({ id: rows[0].id });
+    }
+    if (url.pathname === "/mark") {
+      this.sql.exec("UPDATE worlds SET official = ? WHERE id = ?", q.get("on") === "1" ? 1 : 0, id);
+      return reply({ status: "ok" });
+    }
+    if (url.pathname === "/list") {
+      const rows = family
+        ? this.sql.exec(`SELECT id, style, device, hidden, official, at FROM worlds WHERE ${famWhere} ORDER BY official DESC, at DESC LIMIT 80`, ...famArgs).toArray()
+        : this.sql.exec("SELECT id, style, device, hidden, official, at FROM worlds ORDER BY official DESC, at DESC LIMIT 80").toArray();
+      return reply(rows);
     }
     if (url.pathname === "/report") {
       const row = this.sql.exec("SELECT device FROM worlds WHERE id = ?", id).toArray()[0];

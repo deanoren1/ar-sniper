@@ -78,6 +78,21 @@ fun AppNavigation() {
         }
     }
 
+    /**
+     * אחרי צילום או בחירה מהגלריה: בעולם AI ממשיכים ישר לטעינה ולמשחק (ה-AI מסיר אנשים בעצמו),
+     * ורק בקלאסי (בלי AI) עוברים במסך הבדיקה שמסיר אנשים.
+     */
+    fun afterPhotoPicked() {
+        val style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
+        if (modeArena && !coopPick && coopRole.isEmpty() && com.arsniper.ml.AiWorld.serverStyle(style) != null) {
+            try { com.arsniper.pano.PanoGame.finalizeReview(context) } catch (e: Throwable) { android.util.Log.w("SnapBoo", "finalizeReview failed", e) }
+            goScene()
+        } else {
+            screen = Screen.Review
+        }
+    }
+
+
 
     BackHandler(enabled = screen != Screen.Start) {
         screen = when (screen) {
@@ -155,9 +170,9 @@ fun AppNavigation() {
             }
         )
         Screen.Capture -> CaptureScreen(
-            onPhotoCaptured = { com.arsniper.pano.PanoramaStore.clearPendingGame(context); screen = Screen.Review },
+            onPhotoCaptured = { com.arsniper.pano.PanoramaStore.clearPendingGame(context); afterPhotoPicked() },
             onBack = { screen = if (coopPick) { coopPick = false; Screen.Coop } else if (modeArena) Screen.ArenaMode else Screen.Play },
-            onGalleryPicked = { screen = Screen.Review },
+            onGalleryPicked = { afterPhotoPicked() },
             onPanorama = { screen = Screen.PanoView }
         )
         Screen.PanoView -> com.arsniper.ui.capture.PanoViewScreen(
@@ -243,7 +258,7 @@ fun AppNavigation() {
                 com.arsniper.pano.PanoramaStore.clearPendingGame(context)
                 quick = false
                 modeArena = true
-                screen = Screen.Review
+                afterPhotoPicked()
             }
         )
         Screen.Game -> if (coopRole.isEmpty() && com.arsniper.ml.SceneSession.analysis == null && !restoreTried) {

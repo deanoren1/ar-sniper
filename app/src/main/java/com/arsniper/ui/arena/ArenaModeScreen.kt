@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -193,76 +196,133 @@ fun ArenaModeScreen(
         if (message != null) { kotlinx.coroutines.delay(2500); message = null }
     }
 
-    val tint = Color(style.tint)
-    val top = lerp(tint, Color(0xFF0B1B3A), 0.55f)
-    val bottom = lerp(tint, Color(0xFF050B1C), 0.8f)
+    val journeyIndex = com.arsniper.game.progress.Journey.indexOf(style)
+    val titleRes = WORLD_TITLES.getOrNull(journeyIndex)
+    val bgRes = WORLD_BACKGROUNDS.getOrNull(journeyIndex)
+    var outOfTickets by remember { mutableStateOf(false) }
+    var officialBusy by remember { mutableStateOf(false) }
+    // יצירת עולם AI עולה כרטיס: בלי כרטיסים מציגים חלון במקום לפתוח מצלמה או גלריה
+    fun createWith(action: () -> Unit) {
+        if (aiStyleName != null && PlayerProfile.aiTickets <= 0) outOfTickets = true else action()
+    }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(top, bottom)))
-            .drawBehind {
-                // קישוט עדין לפי המוטיב: אור מלמעלה וכתמי הילה
-                drawCircle(Color.White.copy(alpha = 0.10f), radius = size.minDimension * 0.9f, center = Offset(size.width * 0.5f, -size.height * 0.1f))
-                drawCircle(tint.copy(alpha = 0.18f), radius = size.minDimension * 0.5f, center = Offset(size.width * 0.1f, size.height * 0.9f))
-                drawCircle(tint.copy(alpha = 0.18f), radius = size.minDimension * 0.5f, center = Offset(size.width * 0.9f, size.height * 0.9f))
-            }
-    ) {
-        // שורה עליונה: חזרה, כותרת, יתרות וחנות
-        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
-            GameIconButton(
-                icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = 36.dp,
-                modifier = Modifier.align(Alignment.TopStart)
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp)) {
-                OutlinedText(style.title, fontSize = 20.sp, color = Color.White, outlineWidth = 10f)
-                OutlinedText(
-                    aiLeft?.let { "Choose how to play  ·  AI worlds left today: ${it.first}/${it.second}" } ?: "Choose how to play",
-                    fontSize = 13.sp, color = GameColors.Ice, outline = null
-                )
-                // רמת הקושי נבחרת כאן, לפני המשחק (הוסרה ממפת המסע)
-                com.arsniper.ui.components.DifficultyPills(modifier = Modifier.padding(top = 4.dp))
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.align(Alignment.TopEnd)
-            ) {
-                CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds)
-                GameIconButton(icon = GameIcon.Cart, onClick = onShop, style = GameButtonStyle.Secondary, size = 36.dp)
-            }
+    Box(modifier = modifier.fillMaxSize().background(Color(0xFF050B1C))) {
+        // רקע העולם
+        if (bgRes != null) {
+            Image(androidx.compose.ui.res.painterResource(bgRes), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            val tint = Color(style.tint)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(tint, Color(0xFF0B1B3A), 0.55f), lerp(tint, Color(0xFF050B1C), 0.8f)))))
         }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0x11000000), Color(0x55000000)))))
 
-        // הכרטיסים
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .fillMaxHeight(0.66f)
-                .padding(start = 16.dp, end = 16.dp, bottom = 18.dp)
-        ) {
-            ModeCard(
-                title = "PLAY",
-                color = Color(0xFF3A4A8A),
-                caption = "Official ${style.title.lowercase().replaceFirstChar { it.uppercase() }} world: coming soon",
-                modifier = Modifier.weight(1f),
-                onClick = { message = "The official world for this arena is coming soon" }
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    OutlinedText("SOON", fontSize = 28.sp, color = Color(0xFFB8C4E0), outlineWidth = 8f)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val w = maxWidth
+            val h = maxHeight
+            val topH = h * 0.17f
+            // שורה עליונה: חזרה, כוכבים, שם העולם, מטבעות
+            Box(Modifier.fillMaxWidth().height(topH).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterStart)) {
+                    GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = 38.dp)
+                    val maxStars = 3 * com.arsniper.game.progress.Journey.worlds.count { it.style != null && !it.style.testMode }
+                    OutlinedText(
+                        "★ ${PlayerProfile.totalStars}/$maxStars", fontSize = 15.sp, color = Color.White, outline = null,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xCC0B1636))
+                            .border(2.dp, Color(0xFFFFC83A), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 3.dp)
+                    )
+                }
+                if (titleRes != null) {
+                    Image(
+                        androidx.compose.ui.res.painterResource(titleRes), style.title, contentScale = ContentScale.Fit,
+                        modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(0.42f)
+                    )
+                } else {
+                    OutlinedText(style.title, fontSize = 22.sp, color = Color.White, outlineWidth = 10f, modifier = Modifier.align(Alignment.Center))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterEnd)) {
+                    CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds)
+                    GameIconButton(icon = GameIcon.Cart, onClick = onShop, style = GameButtonStyle.Secondary, size = 38.dp)
                 }
             }
-            ModeCard(
-                title = "RANDOM",
-                color = Color(0xFFFF8A2B),
-                caption = if (busy) "Looking for a world..." else "Play a community world",
-                modifier = Modifier.weight(1f),
-                onClick = {
+
+            // הלוח (מהעיצוב, בקואורדינטות של התמונה המקורית 2898x1460)
+            val availW = w * 0.96f
+            val availH = h - topH - 8.dp
+            val unit = minOf(availW / BOARD_W, availH / BOARD_H) // dp לכל פיקסל בעיצוב
+            val boardW = unit * BOARD_W
+            val boardH = unit * BOARD_H
+            Box(
+                Modifier.align(Alignment.TopCenter)
+                    .padding(top = topH + (availH - boardH) / 2)
+                    .size(boardW, boardH)
+            ) {
+                fun Modifier.at(x: Float, y: Float, ww: Float, hh: Float) =
+                    this.then(Modifier.padding(start = unit * (x - BX), top = unit * (y - BY)).size(unit * ww, unit * hh))
+
+                // קושי
+                val diff = PlayerProfile.difficulty
+                val pills = listOf(
+                    Triple(com.arsniper.game.progress.Difficulty.EASY, 745f, if (diff == com.arsniper.game.progress.Difficulty.EASY) com.arsniper.R.drawable.wm_pill_easy_on else com.arsniper.R.drawable.wm_pill_easy_off),
+                    Triple(com.arsniper.game.progress.Difficulty.NORMAL, 1243f, if (diff == com.arsniper.game.progress.Difficulty.NORMAL) com.arsniper.R.drawable.wm_pill_normal_on else com.arsniper.R.drawable.wm_pill_normal_off),
+                    Triple(com.arsniper.game.progress.Difficulty.HARD, 1748f, if (diff == com.arsniper.game.progress.Difficulty.HARD) com.arsniper.R.drawable.wm_pill_hard_on else com.arsniper.R.drawable.wm_pill_hard_off)
+                )
+                for ((d, x, res) in pills) {
+                    BoardImage(res, Modifier.at(x, 200f, if (d == com.arsniper.game.progress.Difficulty.EASY) 500f else 505f, 195f), onClick = { PlayerProfile.difficulty = d })
+                }
+
+                // CREATE AI WORLD
+                BoardImage(com.arsniper.R.drawable.wm_card_create, Modifier.at(50f, 410f, 1447f, 975f))
+                OutlinedText(
+                    "${PlayerProfile.aiTickets}", fontSize = (unit.value * 62f).sp, color = Color(0xFFFFE03A), outlineWidth = 9f,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.at(1328f, 465f, 86f, 100f).wrapContentSize(Alignment.Center)
+                )
+                HotSpot(Modifier.at(140f, 1110f, 636f, 170f)) { createWith(onCamera) }
+                HotSpot(Modifier.at(806f, 1110f, 618f, 170f)) { createWith { picker.launch() } }
+
+                // OFFICIAL WORLD: תמונת העולם בחלון, כוכבים ו-PLAY
+                Box(
+                    Modifier.at(1572f, 608f, 1290f, 383f).clip(RoundedCornerShape(unit * 44f)).background(Color(0xFF0B1636))
+                ) {
+                    if (bgRes != null) Image(androidx.compose.ui.res.painterResource(bgRes), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+                BoardImage(com.arsniper.R.drawable.wm_card_official, Modifier.at(1497f, 410f, 1451f, 975f))
+                val stars = PlayerProfile.starsOf(style)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(unit * 18f), verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.at(1961f, 1008f, 522f, 140f).wrapContentSize(Alignment.Center)
+                ) {
+                    for (i in 0 until 3) {
+                        Image(
+                            androidx.compose.ui.res.painterResource(if (i < stars) com.arsniper.R.drawable.wm_star_gold else com.arsniper.R.drawable.wm_star_grey),
+                            null, modifier = Modifier.size(unit * 112f)
+                        )
+                    }
+                }
+                HotSpot(Modifier.at(1736f, 1150f, 944f, 160f)) {
+                    val serverStyle = aiStyleName
+                    if (officialBusy) return@HotSpot
+                    if (serverStyle == null) { message = "No official world for this arena yet"; return@HotSpot }
+                    officialBusy = true
+                    message = "Loading the official world..."
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) { CommunityWorlds.downloadOfficial(context, serverStyle) }
+                        officialBusy = false
+                        when (result) {
+                            is CommunityWorlds.Result.Ok -> { message = null; onPlayWorld(result.value.first, style, null) }
+                            is CommunityWorlds.Result.Error ->
+                                message = if (result.message == "none") "The official world is coming soon" else "No connection to load the official world"
+                        }
+                    }
+                }
+
+                // RANDOM ו-MY WORLDS
+                BoardImage(com.arsniper.R.drawable.wm_btn_random, Modifier.at(238f, 1393f, 1264f, 267f), onClick = {
                     val serverStyle = AiWorld.serverStyle(style)
-                    if (busy) return@ModeCard
-                    if (serverStyle == null) { message = "No community worlds for this arena"; return@ModeCard }
+                    if (busy) return@BoardImage
+                    if (serverStyle == null) { message = "No worlds to explore for this arena"; return@BoardImage }
                     busy = true
+                    message = "Looking for a world..."
                     scope.launch {
                         val result = withContext(Dispatchers.IO) {
                             CommunityWorlds.downloadRandom(context, serverStyle, CommunityState.seen(context))
@@ -270,80 +330,40 @@ fun ArenaModeScreen(
                         busy = false
                         when (result) {
                             is CommunityWorlds.Result.Ok -> {
+                                message = null
                                 val (file, id) = result.value
                                 CommunityState.setOrigin(context, file.nameWithoutExtension, id)
                                 CommunityState.addSeen(context, id)
                                 onPlayWorld(file, style, null)
                             }
                             is CommunityWorlds.Result.Error ->
-                                message = if (result.message == "none") "No community worlds here yet. Share one!" else "Could not load a world (${result.message})"
+                                message = if (result.message == "none") "No worlds here yet. Create one and share it!" else "RANDOM needs an internet connection"
                         }
                     }
-                }
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    OutlinedText("?", fontSize = 64.sp, color = Color.White, outlineWidth = 12f)
-                }
+                })
+                BoardImage(com.arsniper.R.drawable.wm_btn_myworlds, Modifier.at(1500f, 1393f, 1265f, 267f), onClick = {
+                    if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
+                })
+                OutlinedText(
+                    "${thisArenaWorlds.size}", fontSize = (unit.value * 58f).sp, color = Color.White, outlineWidth = 8f,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.at(2540f, 1440f, 82f, 84f).wrapContentSize(Alignment.Center)
+                )
             }
-            if (thisArenaWorlds.isNotEmpty()) {
-                ModeCard(
-                    title = "MY WORLDS",
-                    color = Color(0xFF8E4DFF),
-                    caption = "Your saved ${style.title.lowercase().replaceFirstChar { it.uppercase() }} worlds",
-                    modifier = Modifier.weight(1f),
-                    onClick = { filter = style; showWorlds = true }
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxSize()) {
-                        for (rowItems in worldThumbs.chunked(2)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
-                                for (bmp in rowItems) {
-                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(Color(0x55000000))) {
-                                        if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                                    }
-                                }
-                                if (rowItems.size == 1) Box(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                    OutlinedText("${thisArenaWorlds.size}", fontSize = 13.sp, color = Color.White, outline = null,
-                        modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFF6A2BD9), RoundedCornerShape(10.dp)).padding(horizontal = 7.dp, vertical = 1.dp))
+        }
+
+        if (outOfTickets) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { outOfTickets = false },
+                title = { androidx.compose.material3.Text("Out of AI tickets") },
+                text = { androidx.compose.material3.Text("Every new AI world uses one ticket. Get more tickets in the shop, or play the official world, RANDOM and your saved worlds for free.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = { outOfTickets = false; onShop() }) { androidx.compose.material3.Text("SHOP") }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { outOfTickets = false }) { androidx.compose.material3.Text("CLOSE") }
                 }
-            }
-            if (lastFile != null) {
-                ModeCard(
-                    title = if (aiStyleName == null) "USE LAST PHOTO" else "CREATE MY WORLD",
-                    color = Color(0xFF2A8CFF),
-                    caption = when {
-                        aiStyleName == null -> "Play ${style.title.lowercase().replaceFirstChar { it.uppercase() }} on your last photo"
-                        lastWorldReady -> "Your AI world is ready"
-                        else -> "Creates a new AI world (about a minute)"
-                    },
-                    modifier = Modifier.weight(1f),
-                    onClick = { onUseLast(lastFile) }
-                ) {
-                    Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(Color(0x55000000))) {
-                        if (lastThumb != null) Image(lastThumb.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        if (aiStyleName != null) {
-                            OutlinedText(if (lastWorldReady) "AI READY" else "AI NEW", fontSize = 12.sp, color = Color.White, outline = null,
-                                modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
-                                    .background(if (lastWorldReady) Color(0xFF22B83E) else Color(0xFF6A2BD9), RoundedCornerShape(10.dp))
-                                    .padding(horizontal = 7.dp, vertical = 2.dp))
-                        }
-                    }
-                }
-            }
-            ModeCard(
-                title = "NEW PHOTO",
-                color = Color(0xFF2FCB5B),
-                caption = "Take a new photo or pick one",
-                modifier = Modifier.weight(1f),
-                onClick = null
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
-                    SourceButton("CAMERA", GameIcon.Photo, Modifier.weight(1f).fillMaxWidth()) { onCamera() }
-                    SourceButton("GALLERY", GameIcon.Gallery, Modifier.weight(1f).fillMaxWidth()) { picker.launch() }
-                }
-            }
+            )
         }
 
         if (showWorlds) {
@@ -542,6 +562,56 @@ fun ArenaModeScreen(
             )
         }
     }
+}
+
+/** הלוח בקואורדינטות של העיצוב המקורי (3000x1690): התחלה ומידות */
+private const val BX = 50f
+private const val BY = 200f
+private const val BOARD_W = 2898f
+private const val BOARD_H = 1460f
+
+/** שלטי השם והרקעים של העולמות, לפי הסדר במסע */
+private val WORLD_TITLES = listOf(
+    com.arsniper.R.drawable.wm_title_01, com.arsniper.R.drawable.wm_title_02, com.arsniper.R.drawable.wm_title_03,
+    com.arsniper.R.drawable.wm_title_04, com.arsniper.R.drawable.wm_title_05, com.arsniper.R.drawable.wm_title_06,
+    com.arsniper.R.drawable.wm_title_07, com.arsniper.R.drawable.wm_title_08, com.arsniper.R.drawable.wm_title_09,
+    com.arsniper.R.drawable.wm_title_10, com.arsniper.R.drawable.wm_title_11, com.arsniper.R.drawable.wm_title_12,
+    com.arsniper.R.drawable.wm_title_13, com.arsniper.R.drawable.wm_title_14, com.arsniper.R.drawable.wm_title_15,
+    com.arsniper.R.drawable.wm_title_16, com.arsniper.R.drawable.wm_title_17, com.arsniper.R.drawable.wm_title_18
+)
+private val WORLD_BACKGROUNDS = listOf(
+    com.arsniper.R.drawable.wm_bg_01, com.arsniper.R.drawable.wm_bg_02, com.arsniper.R.drawable.wm_bg_03,
+    com.arsniper.R.drawable.wm_bg_04, com.arsniper.R.drawable.wm_bg_05, com.arsniper.R.drawable.wm_bg_06,
+    com.arsniper.R.drawable.wm_bg_07, com.arsniper.R.drawable.wm_bg_08, com.arsniper.R.drawable.wm_bg_09,
+    com.arsniper.R.drawable.wm_bg_10, com.arsniper.R.drawable.wm_bg_11, com.arsniper.R.drawable.wm_bg_12,
+    com.arsniper.R.drawable.wm_bg_13, com.arsniper.R.drawable.wm_bg_14, com.arsniper.R.drawable.wm_bg_15,
+    com.arsniper.R.drawable.wm_bg_16, com.arsniper.R.drawable.wm_bg_17, com.arsniper.R.drawable.wm_bg_18
+)
+
+/** תמונה מהעיצוב; לחיצה מקטינה אותה מעט */
+@Composable
+private fun BoardImage(res: Int, modifier: Modifier, onClick: (() -> Unit)? = null) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Image(
+        androidx.compose.ui.res.painterResource(res), null, contentScale = ContentScale.FillBounds,
+        modifier = modifier
+            .then(if (onClick != null) Modifier.graphicsLayer { val k = if (pressed) 0.95f else 1f; scaleX = k; scaleY = k } else Modifier)
+            .then(if (onClick != null) Modifier.clickable(interactionSource = src, indication = null, onClick = onClick) else Modifier)
+    )
+}
+
+/** אזור לחיצה שקוף מעל כפתור שמצויר בתוך כרטיס */
+@Composable
+private fun HotSpot(modifier: Modifier, onClick: () -> Unit) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Box(
+        modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (pressed) Color(0x33FFFFFF) else Color.Transparent)
+            .clickable(interactionSource = src, indication = null, onClick = onClick)
+    )
 }
 
 private fun lerp(a: Color, b: Color, t: Float) = Color(
