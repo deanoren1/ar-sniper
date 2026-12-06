@@ -9,7 +9,7 @@ on:
         description: "Server styles, space separated"
         default: "underwater_mid space_mid candy_mid desert_mid haunted_mid"
       wide:
-        description: "Test AI widening: pad each photo to 21:9 with gray sides before restyling"
+        description: "Widening test: 1 = pad to 21:9 and restyle in one call; 2 = restyle, then widen (wide_fill) and keep the restyled pixels in the center"
         default: ""
       photo:
         description: "Optional: a photo path in the repo (e.g. docs/preview_photos/promenade.jpg) used instead of the test photos"
@@ -44,7 +44,7 @@ jobs:
           STYLES: ${{ inputs.styles }}
         run: |
           dev="preview$(date +%s)"
-          if [ -n "${{ inputs.wide }}" ]; then
+          if [ "${{ inputs.wide }}" = "1" ]; then
             for p in src/*.jpg; do
               python3 -c "
           from PIL import Image
@@ -64,6 +64,34 @@ jobs:
               echo "$b $s -> $code"
               if [ "$code" != "200" ]; then cat "out/${b}_$s.jpg"; echo; rm -f "out/${b}_$s.jpg"; fi
             done
+          done
+      - name: Widen (two steps)
+        if: ${{ inputs.wide == '2' }}
+        run: |
+          dev="preview$(date +%s)w"
+          for f in out/*.jpg; do
+            python3 -c "
+          from PIL import Image
+          im=Image.open('$f').convert('RGB'); W=round(im.height*21/9)
+          c=Image.new('RGB',(W,im.height),(128,128,128)); c.paste(im,((W-im.width)//2,0)); c.save('$f.pad.jpg',quality=93)"
+            code=$(curl -s -o "$f.wide.jpg" -w "%{http_code}" --max-time 300 -X POST \
+              -H "x-device: $dev" -H "content-type: image/jpeg" --data-binary "@$f.pad.jpg" \
+              "https://snapboo-front.pages.dev/restyle?style=wide_fill&size=landscape&aspect=2.3333&provider=muapi&model=seedream-5.0-flash-edit")
+            echo "$f widen -> $code"
+            if [ "$code" != "200" ]; then cat "$f.wide.jpg"; echo; continue; fi
+            # המרכז: הפיקסלים של שלב א' בדיוק כמו שהם; מה-AI רק הצדדים, עם מעבר רך צר בתפר
+            python3 -c "
+          from PIL import Image
+          import numpy as np
+          R=Image.open('$f').convert('RGB'); H=R.height; W=round(H*21/9)
+          O=Image.open('$f.wide.jpg').convert('RGB').resize((W,H),Image.LANCZOS)
+          O.save('$f.raw2.png')
+          o=np.asarray(O).astype(np.float32); r=np.asarray(R).astype(np.float32)
+          x0=(W-R.width)//2; f=max(6,int(R.width*0.03))
+          a=np.ones(R.width,np.float32); ramp=np.linspace(0,1,f); a[:f]=ramp; a[-f:]=ramp[::-1]
+          seg=o[:,x0:x0+R.width]; o[:,x0:x0+R.width]=seg*(1-a[None,:,None])+r*a[None,:,None]
+          Image.fromarray(o.clip(0,255).astype(np.uint8)).save('$f',quality=92)"
+            rm -f "$f.pad.jpg" "$f.wide.jpg"
           done
       - name: Contact sheet
         env:
