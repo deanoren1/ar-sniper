@@ -287,7 +287,7 @@ fun ArenaModeScreen(
                     // קלאסי: בלי AI ובלי כרטיסים; מצלמה או גלריה, בחינם
                     BoardImage(com.arsniper.R.drawable.wm_card_create_classic, Modifier.at(50f, 420f, 1447f, 954f))
                     OutlinedText(
-                        "MY PHOTO ARENA", fontSize = (unit.value * 82f).sp, color = Color.White, outlineWidth = 10f,
+                        "MY PHOTO", fontSize = (unit.value * 86f).sp, color = Color.White, outlineWidth = 10f,
                         modifier = Modifier.at(352f, 457f, 700f, 143f).wrapContentSize(Alignment.CenterStart)
                     )
                     Box(
