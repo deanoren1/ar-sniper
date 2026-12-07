@@ -127,12 +127,18 @@ private fun DrawScope.drawTelegraph(t: TelegraphView, time: Float) {
         return
     }
     if (t.kind == ShotKind.Burst) drawLaserSight(t, cx, cy, r, time)
+    // מפלצת קרובה וגדולה: טבעת מוגבלת בגודל וסימן הקריאה נשאר בתוך המסך
+    val rr = minOf(r, size.height * 0.09f)
+    drawTelegraphMarks(cx, cy, rr, r, t.progress, pulse)
+}
+
+private fun DrawScope.drawTelegraphMarks(cx: Float, cy: Float, r: Float, bodyR: Float, progress: Float, pulse: Float) {
     val red = Color(0xFFFF1744)
     // הילה אדומה שמתחזקת, וטבעת שמתכווצת אל המפלצת
-    drawCircle(red.copy(alpha = 0.12f + 0.25f * t.progress * pulse), r * 1.25f, Offset(cx, cy))
+    drawCircle(red.copy(alpha = 0.12f + 0.25f * progress * pulse), r * 1.25f, Offset(cx, cy))
     drawCircle(
         color = red.copy(alpha = 0.85f),
-        radius = r * (1.9f - 0.8f * t.progress),
+        radius = r * (1.9f - 0.8f * progress),
         center = Offset(cx, cy),
         style = Stroke(width = r * 0.08f + 3f)
     )
@@ -151,7 +157,8 @@ private fun DrawScope.drawTelegraph(t: TelegraphView, time: Float) {
             strokeWidth = textSize * 0.2f
             color = android.graphics.Color.rgb(213, 0, 0)
         }
-        val y = cy - r * 1.35f
+        // מעל הראש, אבל לא מחוץ למסך
+        val y = (cy - bodyR * 1.05f - r * 0.3f).coerceIn(textSize * 1.05f, size.height - textSize * 0.2f)
         canvas.nativeCanvas.drawText("!", cx, y, stroke)
         canvas.nativeCanvas.drawText("!", cx, y, fill)
     }
@@ -465,12 +472,12 @@ private fun DrawScope.drawRocket(s: Shot, time: Float, radiusUnits: Float, art: 
     val c = Offset(pos.x * size.width, pos.y * size.height)
     val r = radiusUnits * size.height
     // שובל עשן: נקודות לאורך המסלול שכבר עבר, הולכות ומתפזרות
-    for (k in 14 downTo 1) {
-        val back = time - k * 0.045f
+    for (k in 7 downTo 1) {
+        val back = time - k * 0.04f
         if (back < s.born) continue
         val q = s.posAt(back)
         val o = Offset(q.x * size.width, q.y * size.height)
-        val age = k / 14f
+        val age = k / 7f
         val pr = ((back - s.born) / s.flight).coerceIn(0f, 1f)
         val rr = r * (0.35f + 0.25f * pr) * (0.6f + 0.9f * age)
         drawCircle(Color(0xFFB0BEC5).copy(alpha = 0.45f * (1f - age)), rr, o)

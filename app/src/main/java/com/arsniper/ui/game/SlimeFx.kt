@@ -70,7 +70,7 @@ object SlimeFx {
     }
 
     /** פיצוץ: מופיע בבת אחת, נשאר רגע ודועך מהר (חיים של כשנייה וחצי) */
-    fun boomAlphaAt(age: Float): Float = 0.95f * ramp(age, 0f, 0.03f) * (1f - ramp(age, 0.45f, 1.5f))
+    fun boomAlphaAt(age: Float): Float = 0.95f * ramp(age, 0f, 0.03f) * (1f - ramp(age, 0.16f, 0.62f))
 
     fun newBoomSplat(random: kotlin.random.Random, x: Float, y: Float, big: Boolean): SlimeSplat = SlimeSplat(
         variant = if (big) 3 + random.nextInt(3) else random.nextInt(3),
@@ -153,7 +153,8 @@ fun SlimeSplatOverlay(splats: List<SlimeSplat>, crosshairX: Float, crosshairY: F
             val life = (sp.age / SlimeFx.LIFE_SECONDS).coerceIn(0f, 1f)
             // נחיתה: קטן ומתרחב במהירות. אחר כך נוזלת: נמתחת למטה (העוגן בקצה העליון) ויורדת, בהתחלה לאט ואז מהר
             // קוצים: "נתקעים" בהגדלה קטנה שמתכווצת פנימה. סליים: קטן שמתרחב
-            val pop = if (sp.boom) 0.6f + 0.5f * (1f - (1f - (sp.age / 0.18f).coerceIn(0f, 1f)).let { it * it }) + 0.08f * (sp.age / 1.5f).coerceIn(0f, 1f)
+            // פיצוץ: נפתח מהר (0.12 שנ') וממשיך להתרחב תוך כדי דעיכה, כמו פיצוץ ולא תמונה שנשארת
+            val pop = if (sp.boom) 0.45f + 0.6f * (1f - (1f - (sp.age / 0.12f).coerceIn(0f, 1f)).let { it * it }) + 0.35f * (sp.age / 0.62f).coerceIn(0f, 1f)
             else if (sp.spikes) 1.18f - 0.18f * (1f - (1f - (sp.age / 0.1f).coerceIn(0f, 1f)).let { it * it })
             else 0.7f + 0.3f * (1f - (1f - (sp.age / 0.12f).coerceIn(0f, 1f)).let { it * it })
             val dia = sp.size * size.height * pop

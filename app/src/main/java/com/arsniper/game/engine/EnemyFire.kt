@@ -84,12 +84,12 @@ class Shot(
         }
         val e = Math.pow(p.toDouble(), 1.4).toFloat() * TRAVEL
         if (kind == ShotKind.Rocket) {
-            // טיל: מסתחרר בספירלה שהולכת ונפתחת ואז מתהדקת לקראת הפגיעה
-            val swirl = sin(p * 3.1416f) * 0.09f
-            val ang = p * 11f + id
+            // טיל: קשת חלקה אחת (לצד אחד לפי הטיל, ועולה מעט) במקום ספירלה מסתחררת, כך שהכיוון שלו משתנה בהדרגה
+            val side = if (id % 2 == 0) 1f else -1f
+            val bend = sin(p * 3.1416f)
             return Vec2(
-                x + (targetX + dx - x) * e + cos(ang) * swirl,
-                y + (targetY - y) * e + sin(ang) * swirl * 0.55f
+                x + (targetX + dx - x) * e + side * bend * 0.07f,
+                y + (targetY - y) * e - bend * 0.05f
             )
         }
         return Vec2(x + (targetX + dx - x) * e, y + (targetY - y) * e)
