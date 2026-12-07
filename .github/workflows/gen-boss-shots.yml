@@ -1,0 +1,37 @@
+name: Generate boss projectiles (OpenAI)
+
+on:
+  workflow_dispatch:
+    inputs:
+      worlds:
+        description: "worlds (space separated, empty = all)"
+        default: ""
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          pip install --quiet pillow
+          mkdir -p out
+          set -o pipefail
+          python docs/tools/gen_boss_shots_openai.py out ${{ inputs.worlds }} 2>&1 | tee out/gen.log
+      - name: Publish to the gen branch
+        if: always()
+        run: |
+          mkdir -p /tmp/pub
+          cp -r out/. /tmp/pub/ || true
+          cd /tmp/pub
+          git init -q -b gen-shots
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add .
+          git commit -q -m "Generated boss shots from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gen-shots
