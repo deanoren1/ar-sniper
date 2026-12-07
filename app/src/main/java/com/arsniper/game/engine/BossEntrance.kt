@@ -15,7 +15,7 @@ package com.arsniper.game.engine
  */
 object BossEntrance {
     /** העולמות שהבוס שלהם נכנס דרך פורטל */
-    private val PORTAL_WORLDS = setOf("jungle")
+    private val PORTAL_WORLDS = setOf("jungle", "cyber", "forest", "industrial", "market", "military", "ruins")
 
     fun portalWorld(key: String): Boolean = key in PORTAL_WORLDS
 
