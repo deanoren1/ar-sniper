@@ -43,14 +43,8 @@ fun DiamondIcon(size: Dp = 22.dp, modifier: Modifier = Modifier) {
 /** מונה מטבעות וגם יהלומים בעיצוב ה-HUD החדש: שני תאים עם האייקון שבתמונה והמספר מצויר עליהם */
 @Composable
 fun CurrencyBar(coins: Int, diamonds: Int, modifier: Modifier = Modifier, flat: Boolean = false, scale: Float = 1f) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy((4 * scale).dp),
-        modifier = modifier
-    ) {
-        HudCurrencyPill(true, coins, flat, scale)
-        HudCurrencyPill(false, diamonds, flat, scale)
-    }
+    // אותו גודל ומראה כמו בתפריטים
+    com.arsniper.ui.components.CurrencyRow(coins, diamonds, modifier)
 }
 
 @Composable

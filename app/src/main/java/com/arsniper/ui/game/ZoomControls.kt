@@ -46,3 +46,27 @@ fun ZoomControls(
         )
     }
 }
+
+/** פקדי זום בעמודה אנכית: פלוס למעלה, הרמה באמצע, מינוס למטה (ליד הג'ויסטיק, כמו מד התחמושת) */
+@Composable
+fun ZoomControlsVertical(
+    zoom: Float,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier.size(width = 46.dp, height = 130.dp)) {
+        GlowPill(Modifier.fillMaxSize(), corner = 0.5f)
+        GlowRoundButton(plus = true, modifier = Modifier.align(Alignment.TopCenter).offset(y = 4.dp).size(38.dp))
+        GlowRoundButton(plus = false, modifier = Modifier.align(Alignment.BottomCenter).offset(y = (-4).dp).size(38.dp))
+        Text(
+            text = "x${(zoom * 10).roundToInt() / 10f}",
+            color = Color.White,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.Center)
+        )
+        Box(Modifier.align(Alignment.TopCenter).size(46.dp).clip(CircleShape).clickable(onClick = onZoomIn))
+        Box(Modifier.align(Alignment.BottomCenter).size(46.dp).clip(CircleShape).clickable(onClick = onZoomOut))
+    }
+}

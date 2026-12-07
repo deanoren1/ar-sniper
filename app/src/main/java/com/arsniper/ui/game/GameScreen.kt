@@ -202,7 +202,7 @@ fun GameScreen(
     // צבע כדור האנרגיה של העולם (לפיצוץ כשמיירטים אותו); null = הכדור הירוק הקלאסי
     val orbTint = remember(style) {
         val altShots = style == ArenaStyle.Tundra || style == ArenaStyle.Cyber || style == ArenaStyle.Industrial || style == ArenaStyle.Ruins
-        ShotSprites.load(context, altShots, style.worldKey).get(com.arsniper.game.engine.ShotKind.Orb)?.takeIf { it.world }?.glow
+        ShotSprites.load(context, altShots, style.worldKey).get(com.arsniper.game.engine.ShotKind.Orb)?.glow ?: androidx.compose.ui.graphics.Color(0xFF7CFF4F)
     }
     val isGuest = coop == "guest"
     val isHost = coop == "host"
@@ -2058,10 +2058,9 @@ fun GameScreen(
         } else CurrencyBar(
             coins = score / COINS_DIVISOR,
             diamonds = PlayerProfile.diamonds,
-            scale = HUD_SCALE,
             modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(16.dp)
+                .align(Alignment.TopEnd)
+                .padding(top = 14.dp, end = 18.dp)
         )
 
         if (PlayerProfile.fpsMeter) {
@@ -2151,8 +2150,8 @@ fun GameScreen(
                 .padding(top = if (tundraHud) 74.dp else 56.dp)
         )
 
-        // זום: בפינה הימנית העליונה, מעל אזור ההליכה של המפלצות, כדי שלא יסתיר אותן
-        if (!tundraHud) ZoomControls(
+        // זום: עמודה אנכית בשמאל, ליד הג'ויסטיק (כמו מד התחמושת בצד ימין)
+        if (!tundraHud) ZoomControlsVertical(
             // לשחקן מוצג הזום ביחס לבסיס: הרמה ההתחלתית היא x1.0
             zoom = zoom / BASE_ZOOM,
             onZoomIn = {
@@ -2162,8 +2161,8 @@ fun GameScreen(
                 zoom = (zoom - ZOOM_STEP * BASE_ZOOM).coerceAtLeast(BASE_ZOOM)
             },
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 16.dp, end = 16.dp)
+                .align(Alignment.BottomStart)
+                .padding(start = 10.dp, bottom = 34.dp)
         )
 
         // הרובה בתחתית המסך (בלי מגע), ומד הכדורים מעל כפתור הירי
@@ -2231,7 +2230,7 @@ fun GameScreen(
             onMove = { joystick = it },
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 64.dp, bottom = 32.dp)
+                .padding(start = 74.dp, bottom = 32.dp)
         )
 
         if (!tundraHud) FireButton(

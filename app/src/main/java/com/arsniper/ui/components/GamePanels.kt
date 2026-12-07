@@ -129,15 +129,7 @@ fun PlusSquare(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 34
 /** מטבעות + יהלומים + כפתור + ירוק אחד בסוף, כמו בלוח העיצוב */
 @Composable
 fun CurrencyBar(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onPlus: (() -> Unit)? = null) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = modifier
-    ) {
-        CurrencyPill(coins, isGems = false)
-        CurrencyPill(diamonds, isGems = true)
-        if (onPlus != null) PlusSquare(onPlus)
-    }
+    CurrencyRow(coins, diamonds, modifier, onPlus)
 }
 
 /** כותרת מסך: כפתור חזרה, כותרת במרכז ומטבעות בצד */

@@ -367,11 +367,6 @@ fun ArenaModeScreen(
                 BoardImage(com.arsniper.R.drawable.wm_btn_myworlds, Modifier.at(1500f, 1393f, 1265f, 267f), onClick = {
                     if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
                 })
-                OutlinedText(
-                    "${thisArenaWorlds.size}", fontSize = (unit.value * 80f).sp, color = Color.White, outlineWidth = 9f,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.at(2540f, 1440f, 82f, 84f).wrapContentSize(Alignment.Center)
-                )
             }
         }
 

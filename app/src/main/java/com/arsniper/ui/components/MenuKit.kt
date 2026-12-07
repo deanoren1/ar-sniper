@@ -80,6 +80,23 @@ fun SpriteButton(
  * פריט מטבע/יהלום לפי הרפרנס: אייקון בולט ומספר לבן עבה עם קו מתאר כחול כהה, בלי פס רקע.
  * unit = גודל "פיקסל קנבס" (2560 רוחב) ב-dp.
  */
+/** גודל אייקון המטבע/היהלום בכל המשחק */
+val CURRENCY_ICON = 28.dp
+
+/** מטבעות ויהלומים (ו-+ ירוק אם יש לאן) בגודל האחיד, לכל המסכים ולמשחק */
+@Composable
+fun CurrencyRow(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onShop: (() -> Unit)? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        modifier = modifier
+    ) {
+        CurrencyItem(com.arsniper.R.drawable.ui_icon_coin, coins, "Coins", 0.dp)
+        CurrencyItem(com.arsniper.R.drawable.ui_icon_gem, diamonds, "Gems", 0.dp)
+        if (onShop != null) AddCurrencyButton(onClick = onShop, unit = 0.dp)
+    }
+}
+
 @Composable
 fun CurrencyItem(
     @DrawableRes icon: Int,
@@ -88,8 +105,9 @@ fun CurrencyItem(
     unit: Dp,
     modifier: Modifier = Modifier
 ) {
-    val iconSize = maxOf(unit * 90, 32.dp)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.height(maxOf(iconSize, 48.dp))) {
+    // אותו גודל בכל המסכים ובמשחק (לא תלוי בגודל המסך), קטן מספיק כדי לא לעלות על הכותרות
+    val iconSize = CURRENCY_ICON
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.height(iconSize + 6.dp)) {
         Image(painter = painterResource(icon), contentDescription = label, modifier = Modifier.size(iconSize))
         Spacer(Modifier.width(iconSize * 0.08f))
         OutlinedText(
@@ -105,7 +123,7 @@ fun CurrencyItem(
 /** כפתור + ירוק גדול שפותח את החנות */
 @Composable
 fun AddCurrencyButton(onClick: () -> Unit, unit: Dp, modifier: Modifier = Modifier) {
-    val size = maxOf(unit * 96, 36.dp)
+    val size = CURRENCY_ICON + 4.dp
     SpriteButton(
         sprite = com.arsniper.R.drawable.ui_btn_plus_green,
         contentDescription = "Add coins or gems",
