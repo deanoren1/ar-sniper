@@ -112,7 +112,6 @@ object WeakZones {
         "cloud" to brute(0.28f, 0.55f, 0.85f, 0.55f)
     )
     private val BRUTE = brute(0.3f, 0.6f, 0.78f, 0.72f)
-    )
 
     /** סוג המפלצת לפי המספר שלה (id % 5 = שורת הספרייט), או null */
     fun foeByRow(enemyId: Int): Foe? {
