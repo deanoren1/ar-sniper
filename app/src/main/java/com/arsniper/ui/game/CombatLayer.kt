@@ -225,11 +225,17 @@ private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, spr
     val pos = s.posAt(time)
     val cx = pos.x * size.width
     val cy = pos.y * size.height
-    val r = radiusUnits * size.height
+    val bossArt = if (s.boss) sprites.bossShot else null
+    // קליע הבוס: הציור שלו, וגדול יותר מקליע רגיל
+    val r = radiusUnits * size.height * (if (bossArt != null) 1.35f else 1f)
     val full = s.baseRadius * size.height
     val p = ((time - s.born) / s.flight).coerceIn(0f, 1f)
     val center = Offset(cx, cy)
 
+    if (bossArt != null) {
+        drawShotSprite(s, bossArt, Offset(cx, cy), r, ((time - s.born) / s.flight).coerceIn(0f, 1f), time)
+        return
+    }
     // כדור האנרגיה: נבנה בזמן אמת (שובל, חלקיקים, ליבת שיידר). לעולם עם כדור משלו, הציור שלו יושב בתוך האנרגיה
     if (s.kind == ShotKind.Orb) {
         val orb = sprites.get(ShotKind.Orb)

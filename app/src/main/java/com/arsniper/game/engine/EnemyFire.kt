@@ -38,7 +38,9 @@ class Shot(
     /** מאיזה גודל (שבר מהרדיוס הסופי) הקליע מתחיל: חצאי ענן הגז ממשיכים מהגודל של הענן שהתפצל */
     val growFrom: Float = 0.35f,
     /** עד איזה שלב בדרך (0..1) אי אפשר לפגוע בקליע: הסלע של הבוס בזמן שהוא עולה בקשת */
-    val armorUntil: Float = 0f
+    val armorUntil: Float = 0f,
+    /** נורה ע"י הבוס (לציור הקליע הייחודי של הבוס) */
+    val boss: Boolean = false
 ) {
     /** כמה מהדרך עבר (0..1) */
     fun progressAt(time: Float): Float = ((time - born) / flight).coerceIn(0f, 1f)
@@ -508,6 +510,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                 maxHp = if (triple) 1 else if (kind == ShotKind.Rocket) 2 else if (kind == ShotKind.Boulder) 3 else foe.shotHp,
                 hp = if (triple) 1 else if (kind == ShotKind.Rocket) 2 else if (kind == ShotKind.Boulder) 3 else foe.shotHp,
                 harmless = harmless,
+                boss = enemy.id == ArenaDirector.BOSS_ID,
                 dx = spread,
                 extra = index > 0,
                 pattern = if (triple) ShotPattern.Single else pattern

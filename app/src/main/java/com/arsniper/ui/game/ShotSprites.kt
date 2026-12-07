@@ -70,7 +70,9 @@ class ShotSprites private constructor(
     /** הבזקי לוע (fx_muzzle_0..5), על רקע שחור (מיזוג Screen) */
     val muzzles: List<ImageBitmap> = emptyList(),
     /** איזה טיל לעולם הזה */
-    val rocketIndex: Int = 0
+    val rocketIndex: Int = 0,
+    /** הקליע הייחודי של בוס העולם (shot_boss_<ארנה>_small/_big), אם צויר */
+    val bossShot: ShotPair? = null
 ) {
     fun get(kind: ShotKind): ShotPair? = map[kind]
 
@@ -133,7 +135,9 @@ class ShotSprites private constructor(
                 "market" -> 3
                 else -> 0
             }
-            return ShotSprites(map, seq("fx_boulder", 6), seq("fx_rocket", 4), seq("fx_muzzle", 6), rocketIndex)
+            val bossBig = arena?.let { decode(context, "shot_boss_${it}_big") }
+            val bossShot = bossBig?.let { ShotPair(decode(context, "shot_boss_${arena}_small") ?: it, it, world = true) }
+            return ShotSprites(map, seq("fx_boulder", 6), seq("fx_rocket", 4), seq("fx_muzzle", 6), rocketIndex, bossShot)
         }
     }
 }
