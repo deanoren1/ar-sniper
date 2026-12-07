@@ -269,7 +269,7 @@ fun GameScreen(
     // שלב הבוס הגדול (סרטונים): בטונדרה תמיד, ובעולם אחר אם יש לו סרטוני בוס (boss_<עולם>_breath) וקובץ מעקב
     val bossWorldKey = style.worldKey
     val bossTracksText = remember(bossWorldKey) {
-        if (style == ArenaStyle.Tundra || com.arsniper.game.engine.BossEntrance.portalWorld(bossWorldKey)) {
+        if (com.arsniper.game.engine.BossEntrance.portalWorld(bossWorldKey)) {
             // עולם עם כניסת פורטל: הבוס הוא ספרייטים בתוך הארנה, לא הסרטונים
             null
         } else {
@@ -278,7 +278,8 @@ fun GameScreen(
             else runCatching { context.resources.openRawResource(id).bufferedReader().use { it.readText() } }.getOrNull()
         }
     }
-    val bigBoss = style == ArenaStyle.Tundra || bossTracksText != null
+    // שלב בוס הסרטונים של הטונדרה הוסר (Dean): כל העולמות עם בוס נכנסים דרך פורטל
+    val bigBoss = bossTracksText != null
     // סוג הירי לכל מפלצת בעולם הזה (רובה/טיל בעולמות עם נשק חם)
     remember(bossWorldKey) { com.arsniper.game.engine.ShotStyle.overrides = com.arsniper.game.engine.ShotStyle.forArena(bossWorldKey); 0 }
     // הבוס של העולם הזה נכנס דרך פורטל בתוך הארנה (הג'ונגל): ערפל, מערבולת, צללית ופריצה

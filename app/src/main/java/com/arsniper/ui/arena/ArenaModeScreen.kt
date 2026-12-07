@@ -197,6 +197,10 @@ fun ArenaModeScreen(
     }
 
     val journeyIndex = com.arsniper.game.progress.Journey.indexOf(style)
+    // טעינה מוקדמת של המפלצות של העולם ברקע, כדי שהכניסה למשחק תהיה מהירה
+    androidx.compose.runtime.LaunchedEffect(style) {
+        withContext(Dispatchers.Default) { runCatching { com.arsniper.ui.game.MonsterSprites.load(context, style.worldKey) } }
+    }
     val titleRes = WORLD_TITLES.getOrNull(journeyIndex)
     val bgRes = WORLD_BACKGROUNDS.getOrNull(journeyIndex)
     var outOfTickets by remember { mutableStateOf(false) }

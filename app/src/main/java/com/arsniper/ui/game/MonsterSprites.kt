@@ -192,7 +192,26 @@ class MonsterSprites private constructor(
         /** בדיקה זולה: האם גיליון המפלצות הועלה לפרויקט */
         fun isAvailable(context: Context): Boolean = atlasId(context) != 0
 
-        fun load(context: Context, variant: String? = null): MonsterSprites? {
+        private val cacheLock = Any()
+        private var cachedKey: String? = null
+        private var cachedSet: MonsterSprites? = null
+
+        /**
+         * המפלצות של ארנה, עם מטמון של הסט האחרון: טעינה מחדש (RESTART, NEXT, חזרה לאותו עולם) מיידית,
+         * ומסך העולם מתחיל לטעון אותן ברקע עוד לפני שלוחצים PLAY.
+         */
+        fun load(context: Context, variant: String? = null): MonsterSprites? = synchronized(cacheLock) {
+            val key = variant ?: ""
+            if (cachedSet != null && cachedKey == key) return cachedSet
+            // משחררים את הסט הקודם לפני שטוענים חדש (זיכרון)
+            cachedSet = null
+            cachedKey = null
+            val set = loadUncached(context.applicationContext, variant)
+            if (set != null) { cachedSet = set; cachedKey = key }
+            set
+        }
+
+        private fun loadUncached(context: Context, variant: String? = null): MonsterSprites? {
             if (variant != null) loadRoster(context, variant)?.let { return it }
             val variantId = if (variant != null) atlasId(context, variant) else 0
             if (variantId != 0) loadVariant(context, variant!!, variantId)?.let { return it }
@@ -249,7 +268,7 @@ class MonsterSprites private constructor(
             val extraRows = intArrayOf(1, 0, 2, 4) // בלי שורה 3: שורה 3 מרחפת, ורק מפלצות בלונים אמיתיות מתאימות לה
             for (i in 5 until sheets.size) pools[extraRows[(i - 5) % extraRows.size]].add(sheets[i])
             // בכל ארנה מתערבבות גם המפלצות המקוריות, לא רק המחופשות
-            load(context, null)?.let { original ->
+            loadUncached(context, null)?.let { original ->
                 for (row in 0 until 5) pools[row].addAll(original.pools[row])
                 // מפלצת הבלונים (שורה 3) רק מהציורים המקוריים: רק להם יש ציור של 2 ושל בלון אחד, והבלונים מתפוצצים בזה אחר זה.
                 // בציור מעוצב (למשל טונדרה) הייתה תמיד עם שלושה בלונים גם אחרי פגיעות.
@@ -296,7 +315,7 @@ class MonsterSprites private constructor(
                 }
             }
             if (pools.any { it.isEmpty() }) {
-                val classic = load(context, null)
+                val classic = loadUncached(context, null)
                 if (classic != null) for (row in 0 until 5) if (pools[row].isEmpty()) pools[row].addAll(classic.pools[row])
             }
             if (pools.any { it.isEmpty() }) return null

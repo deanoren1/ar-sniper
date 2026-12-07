@@ -98,21 +98,8 @@ class BossVideoController(context: Context) {
         return tundraRaw(c)
     }
 
-    private fun tundraRaw(c: BossClip): Int = when (c) {
-        BossClip.Intro -> R.raw.boss_intro
-        BossClip.Breath -> R.raw.boss_breath
-        BossClip.Prepare -> R.raw.boss_prepare
-        BossClip.Attack1 -> R.raw.boss_attack1
-        BossClip.Attack3 -> R.raw.boss_attack3
-        BossClip.Attack4 -> R.raw.boss_attack4
-        BossClip.Attack5 -> R.raw.boss_attack5
-        BossClip.HitHead -> R.raw.boss_hit_head
-        BossClip.HitRightShoulder -> R.raw.boss_hit_rshoulder
-        BossClip.HitLeftShoulder -> R.raw.boss_hit_lshoulder
-        BossClip.HitRightHand -> R.raw.boss_hit_rhand
-        BossClip.HitLeftHand -> R.raw.boss_hit_lhand
-        BossClip.Death -> R.raw.boss_death
-    }
+    /** סרטוני בוס הקרח הוסרו: אין קליפ ברירת מחדל */
+    private fun tundraRaw(@Suppress("UNUSED_PARAMETER") c: BossClip): Int = 0
 
     fun attach(v: TextureView) {
         if (released || view === v) return

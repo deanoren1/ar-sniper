@@ -96,7 +96,7 @@ fun IceRealmLayer(
     val portal = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             runCatching {
-                (ImageDecoder.decodeDrawable(ImageDecoder.createSource(context.resources, R.raw.boss_portal)) as? AnimatedImageDrawable)
+                (ImageDecoder.decodeDrawable(ImageDecoder.createSource(context.resources, context.resources.getIdentifier("boss_portal", "raw", context.packageName).also { require(it != 0) })) as? AnimatedImageDrawable)
                     ?.apply { repeatCount = 0 }
             }.getOrNull()
         } else {
