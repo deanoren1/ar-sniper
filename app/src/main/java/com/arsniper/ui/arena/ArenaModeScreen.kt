@@ -230,7 +230,7 @@ fun ArenaModeScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = maxWidth
             val h = maxHeight
-            val topH = h * 0.13f
+            val topH = h * 0.12f
             // שורה עליונה: חזרה, כוכבים, שם העולם, מטבעות
             Box(Modifier.fillMaxWidth().height(topH).padding(horizontal = 10.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterStart)) {
@@ -245,7 +245,9 @@ fun ArenaModeScreen(
                 if (titleRes != null) {
                     Image(
                         androidx.compose.ui.res.painterResource(titleRes), style.title, contentScale = ContentScale.Fit,
+                        // כותרת גדולה, בשורה של המטבעות (לתמונות הכותרת יש שוליים שקופים)
                         modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(0.42f)
+                            .graphicsLayer { scaleX = 1.55f; scaleY = 1.55f }
                     )
                 } else {
                     OutlinedText(style.title, fontSize = 22.sp, color = Color.White, outlineWidth = 10f, modifier = Modifier.align(Alignment.Center))
@@ -258,7 +260,7 @@ fun ArenaModeScreen(
 
             // קושי: שורה מתחת לכותרת
             val diff = PlayerProfile.difficulty
-            val pillH = h * 0.085f
+            val pillH = h * 0.075f
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = topH)
@@ -273,9 +275,9 @@ fun ArenaModeScreen(
             }
 
             // הכרטיסים (מהעיצוב, בקואורדינטות של התמונה 1432x626): CREATE, QUICK PLAY, MY WORLDS, RANDOM
-            val cardsTop = topH + pillH + 8.dp
+            val cardsTop = topH + pillH + 6.dp
             val availW = w * 0.96f
-            val availH = h - cardsTop - 6.dp
+            val availH = h - cardsTop - 2.dp
             val unit = minOf(availW / MENU_W, availH / MENU_H) // dp לכל פיקסל בעיצוב
             Box(
                 Modifier.align(Alignment.TopCenter)
