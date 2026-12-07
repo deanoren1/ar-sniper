@@ -472,6 +472,8 @@ private fun CameraContent(
                         takePhoto(
                             context = context,
                             imageCapture = imageCapture,
+                            viewAspect = if (previewView.width > 0 && previewView.height > 0 &&
+                                previewView.scaleType == PreviewView.ScaleType.FILL_CENTER) previewView.width.toFloat() / previewView.height else 0f,
                             onSaved = onPhotoCaptured,
                             onFailure = { isCapturing = false }
                         )
@@ -506,6 +508,8 @@ private fun ModePill(label: String, selected: Boolean, onClick: () -> Unit) {
 private fun takePhoto(
     context: Context,
     imageCapture: ImageCapture,
+    /** יחס הרוחב/גובה של התצוגה על המסך (מה שהשחקן כיוון), 0 = בלי חיתוך */
+    viewAspect: Float,
     onSaved: () -> Unit,
     onFailure: () -> Unit
 ) {
@@ -521,9 +525,15 @@ private fun takePhoto(
                     val matrix = Matrix().apply {
                         postRotate(rotation.toFloat())
                     }
-                    val bitmap = Bitmap.createBitmap(
+                    val rotated = Bitmap.createBitmap(
                         raw, 0, 0, raw.width, raw.height, matrix, true
                     )
+                    // מה שרואים זה מה שמקבלים: התצוגה ממלאת את המסך (חותכת למעלה ולמטה), אז חותכים את התמונה באותו יחס.
+                    // כך צילום מתוך המשחק כבר ממלא את המסך ולא צריך להרחיב אותו בצדדים
+                    val bitmap = if (viewAspect > 0f && rotated.width.toFloat() / rotated.height < viewAspect - 0.01f) {
+                        val h = (rotated.width / viewAspect).toInt().coerceIn(1, rotated.height)
+                        Bitmap.createBitmap(rotated, 0, (rotated.height - h) / 2, rotated.width, h)
+                    } else rotated
 
                     PhotoRepository.save(context, bitmap)
                     onSaved()
