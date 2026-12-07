@@ -169,6 +169,8 @@ fun ArenaModeScreen(
     var worldsRevision by remember { mutableStateOf(0) }
     val worlds = remember(style, worldsRevision) { allSavedWorlds(context) }
     val thisArenaWorlds = remember(worlds) { worlds.filter { it.style == style } }
+    // QUICK PLAY: בחירה אקראית אחת לכל כניסה למסך
+    val quickWorld = remember(thisArenaWorlds) { thisArenaWorlds.randomOrNull() }
     var favorites by remember { mutableStateOf(WorldFavorites.all(context)) }
     var filter by remember { mutableStateOf<Any>(style) } // ArenaStyle, או "fav", או "all"
     val worldThumbs = remember(worlds, style) { worlds.filter { it.style == style }.take(4).map { PhotoLibrary.thumbnail(it.world, 240) } }
@@ -180,6 +182,7 @@ fun ArenaModeScreen(
         PhotoLibrary.list(context).filter { PhotoLibrary.isReviewed(it) }
     }
     var showPhotos by remember { mutableStateOf(false) }
+    val quickPhoto = remember(classicPhotos) { if (aiStyleName == null) classicPhotos.randomOrNull() else null }
     var confirmDeletePhoto by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
     var aiLeft by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -293,9 +296,14 @@ fun ArenaModeScreen(
                         Image(androidx.compose.ui.res.painterResource(it), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
                 }
-                // חלון QUICK PLAY: תמונה של השלב המוכן (בינתיים תמונת העולם)
+                // חלון QUICK PLAY: עד שיהיו שלבים מוכנים, עולם אקראי מהעולמות שכבר יצרת בעולם הזה
+                // (בקלאסי: תמונה אקראית מהתמונות שכבר נותחו). אין כאלה: תמונת העולם, וה-PLAY טוען עולם רשמי מהשרת
+                val quickBmp = remember(quickWorld, quickPhoto) {
+                    (quickWorld?.world ?: quickPhoto)?.let { PhotoLibrary.thumbnail(it, 480) }
+                }
                 Box(Modifier.at(722f, 141f, 307f, 238f).clip(RoundedCornerShape(unit * 30f)).background(Color(0xFF0B1636))) {
-                    if (bgRes != null) Image(androidx.compose.ui.res.painterResource(bgRes), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    if (quickBmp != null) Image(quickBmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else if (bgRes != null) Image(androidx.compose.ui.res.painterResource(bgRes), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
                 BoardImage(if (aiStyleName != null) com.arsniper.R.drawable.wm_menu else com.arsniper.R.drawable.wm_menu_classic, Modifier.fillMaxSize())
 
@@ -348,6 +356,8 @@ fun ArenaModeScreen(
                 HotSpot(Modifier.at(337f, 489f, 275f, 85f)) { createWith { picker.launch() } }
                 // QUICK PLAY: השלב המוכן (בינתיים העולם הרשמי מהשרת)
                 HotSpot(Modifier.at(687f, 492f, 310f, 82f)) {
+                    quickWorld?.let { onPlayWorld(it.source, it.style, it.key); return@HotSpot }
+                    quickPhoto?.let { onUseLast(it); return@HotSpot }
                     val serverStyle = aiStyleName
                     if (officialBusy) return@HotSpot
                     if (serverStyle == null) { message = "No official world for this arena yet"; return@HotSpot }
