@@ -463,15 +463,13 @@ private fun DrawScope.drawMonster(
     } else if (dead) {
         sheet.hit
     } else if (walking) {
-        // המבט נקבע לפי כיוון ההליכה: אל המצלמה = מבט קדמי, מתרחקת = גב, לרוחב = צד.
+        // המבט נקבע לפי כיוון ההליכה: אל המצלמה = מבט קדמי, אחרת צד (מתרחקת באלכסון = צד, לא גב אל השחקן).
         // התנועה עצמה נוצרת בקפיצות, הטיות ולחיצות של אותו ציור (החלפת תנוחות בהליכה נראתה קופצנית)
         val moves = movesFor(sheet, enemy)
         if (moves != null) {
             // פריימי הליכה אמיתיים: פריים לפי שלב המחזור (אותו קצב כמו התנועה, כך שהרגליים לא "מחליקות")
             val list = if (enemy.dirY > 0.5f) {
                 moves.front
-            } else if (enemy.dirY < -0.5f) {
-                moves.back
             } else if (gait.swing > 1.2f) {
                 moves.run
             } else {

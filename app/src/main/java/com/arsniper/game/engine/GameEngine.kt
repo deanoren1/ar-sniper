@@ -314,7 +314,8 @@ class GameEngine(
     private fun pickDepthDirection(enemy: Enemy): Float {
         val ctx = scene ?: return 0f
         val feetPhoto = ctx.mapper.photoY(enemy.position.y + enemy.radius)
-        if (feetPhoto > 0.85f) return -1f
+        // קרוב מאוד למצלמה: ממשיך לרוחב (לא מסתובב עם הגב לשחקן)
+        if (feetPhoto > 0.85f) return 0f
         if (feetPhoto - ground.horizon < 0.12f) return 1f
         val roll = random.nextFloat()
         return if (roll < 0.65f) 1f else if (roll < 0.72f) -1f else 0f
@@ -353,8 +354,9 @@ class GameEngine(
             newFeetY = mapper.worldY(newFeetPhoto)
             newRadius = radiusForFeet(newFeetY) * enemy.sizeScale
             // דמות שהולכת לעבר המצלמה לא נהיית ענקית: מגיעה לגודל מקסימלי ומסתובבת בחזרה
+            // הגיעה לגודל המקסימלי: ממשיכה לרוחב, לא מסתובבת והולכת עם הגב לשחקן
             if (enemy.dirY > 0f && newRadius * FIGURE_HEIGHT_RADII > MAX_WALK_HEIGHT) {
-                return enemy.copy(dirY = -1f)
+                return enemy.copy(dirY = 0f)
             }
         }
 
@@ -376,7 +378,8 @@ class GameEngine(
                 phase = phase
             )
         } else {
-            enemy.copy(direction = -enemy.direction, dirY = -enemy.dirY)
+            // חסום: מסתובבת לצד השני; מי שהלכה אל המצלמה ממשיכה לרוחב ולא חוזרת עם הגב
+            enemy.copy(direction = -enemy.direction, dirY = if (enemy.dirY > 0f) 0f else -enemy.dirY)
         }
     }
 
