@@ -141,8 +141,6 @@ internal fun MyWorldsGallery(
                         }
                     }
                 }
-            ) { change, amount -> change.consume(); dx += amount }
-                }
             ) {
                 fun Modifier.at(x: Float, y: Float, w: Float, h: Float) =
                     this.then(Modifier.padding(start = unit * x, top = unit * y).size(unit * w, unit * h))
