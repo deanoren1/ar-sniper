@@ -73,6 +73,8 @@ object AnalysisCache {
     fun load(baseDir: File, key: String): SceneAnalysis? {
         val file = File(cacheDir(baseDir), "$key.bin")
         if (!file.exists()) return null
+        // LRU: עולם ששיחקו בו לאחרונה לא נמחק כשהמטמון מתמלא (קודם נמחקו לפי זמן היצירה)
+        file.setLastModified(System.currentTimeMillis())
         return try {
             DataInputStream(BufferedInputStream(file.inputStream())).use { input ->
                 if (input.readInt() != MAGIC) return null
