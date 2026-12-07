@@ -100,7 +100,11 @@ class MonsterSheet(
     /** מפלצת הבלונים: הגיליון של כל מצב לפי מספר הבלונים שנשארו (0 = נפלה ומוממת, 1, 2). שלושה בלונים הוא הגיליון הזה עצמו */
     val balloonStates: Map<Int, MonsterSheet> = emptyMap(),
     /** מפלצת מעופפת (עטלף, דרקון מכונף, מסוק...): מרחפת באוויר ולא הולכת על הקרקע. נקבע לפי שם הקובץ rig2f_ */
-    val flies: Boolean = false
+    val flies: Boolean = false,
+    /** קצה הנשק בציור (שבר מרוחב/גובה התא, בפריים הירי מול המצלמה). כמה קנים = הכדורים מתחלפים ביניהם */
+    val muzzles: List<androidx.compose.ui.geometry.Offset> = emptyList(),
+    /** סוג ירייה שמתאים לציור, כשהוא שונה מהסוג של השורה בעולם */
+    val shotKind: com.arsniper.game.engine.ShotKind? = null
 )
 
 /** פריימים של מפלצת rig2, לפי הזווית: front = אל המצלמה, side = מהצד (פונה ימינה) */
@@ -367,6 +371,20 @@ class MonsterSprites private constructor(
 
         private const val RIG2_ROWS = 9
 
+        /** קנים לפי הגיליון (מפריים הירי): מכונת הירייה הצבאית, המסוק, תותחן החלל, החייל הקיפוד */
+        private val MUZZLES = mapOf(
+            "rig2_military_2_1" to listOf(androidx.compose.ui.geometry.Offset(0.13f, 0.58f), androidx.compose.ui.geometry.Offset(0.80f, 0.58f)),
+            "rig2f_military_1_1" to listOf(androidx.compose.ui.geometry.Offset(0.16f, 0.6f), androidx.compose.ui.geometry.Offset(0.80f, 0.6f)),
+            "rig2_space_4_0" to listOf(androidx.compose.ui.geometry.Offset(0.5f, 0.56f)),
+            "rig2_military_2_0" to listOf(androidx.compose.ui.geometry.Offset(0.5f, 0.8f))
+        )
+
+        /** המסוק יורה צרור מתת-המקלע; החייל הקיפוד (בלי רובה) יורה קוצים */
+        private val SHOT_KINDS = mapOf(
+            "rig2f_military_1_1" to com.arsniper.game.engine.ShotKind.Burst,
+            "rig2_military_2_0" to com.arsniper.game.engine.ShotKind.Spike
+        )
+
         /** חלק הגובה של הגוף בתא העמידה, בגיליון התמנון (נקודת הייחוס לגודל) */
         private const val RIG2_REF_BODY = 0.926f
 
@@ -547,6 +565,8 @@ class MonsterSprites private constructor(
                 sizeScale = sizeOverride ?: (1.08f * RIG2_REF_BODY / idleBodyFraction(bitmap, cw, ch)),
                 moves = WalkSet(walkSide, walkFront, walkBack, walkSide),
                 flies = flies,
+                muzzles = MUZZLES[context.resources.getResourceEntryName(id)] ?: emptyList(),
+                shotKind = SHOT_KINDS[context.resources.getResourceEntryName(id)],
                 rig = RigAnim(
                     idleFront = views[0],
                     idleSide = views[2],

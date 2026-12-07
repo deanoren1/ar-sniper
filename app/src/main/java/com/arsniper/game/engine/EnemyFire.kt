@@ -187,6 +187,17 @@ class EnemyFire(private val random: Random = Random.Default) {
     var launchCount: Int = 0
         private set
 
+    /**
+     * מקור הירייה לפי הציור (קצה הנשק של המפלצת), אם ידוע: (מזהה המפלצת, מספר הכדור) -> נקודה על המסך.
+     * כך רובאי, מכונת ירייה ומסוק יורים מהקנה ולא ממרכז הגוף. null = מרכז הגוף כמו קודם
+     */
+    var muzzleOf: ((Int, Int) -> com.arsniper.game.model.Vec2?)? = null
+
+    /** סוג ירייה לפי הציור של המפלצת (למשל המסוק יורה צרור, החייל הקיפוד יורה קוצים ולא כדורים) */
+    var kindOverride: ((Int) -> ShotKind?)? = null
+
+    private fun kindFor(enemyId: Int, foe: Foe): ShotKind = kindOverride?.invoke(enemyId) ?: ShotStyle.kindOf(foe)
+
     /** כמה התקפות הבוס שיגר */
     var bossLaunches: Int = 0
         private set
@@ -293,7 +304,7 @@ class EnemyFire(private val random: Random = Random.Default) {
             // הבוס תמיד יכול לתקוף: המפלצות הרגילות לא תופסות לו את המקום (קודם הוא כמעט לא תקף כשהיו מפלצות עזר)
             if (e.id != ArenaDirector.BOSS_ID && telegraphs.size + shots.count { !it.extra } >= capacity) continue
             val foe = director.foeOf(e.id)
-            val kind = foe?.let { ShotStyle.kindOf(it) }
+            val kind = foe?.let { kindFor(e.id, it) }
             // דפוס כבד (מניפה, קשת, פתיל): הבהוב קצת ארוך יותר, כדי שיהיה זמן לקרוא אותו ולעצור את היורה
             val heavy = foe != null && ShotStyle.patternOf(foe, director.shotTier).let { it == ShotPattern.Fan || it == ShotPattern.Lob || it == ShotPattern.Fuse }
             telegraphs.add(
@@ -376,7 +387,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                     radius = enemy.radius,
                     progress = ((time - t.start) / t.duration).coerceIn(0f, 1f),
                     enemyId = enemy.id,
-                    kind = director.foeOf(enemy.id)?.let { ShotStyle.kindOf(it) }
+                    kind = director.foeOf(enemy.id)?.let { kindFor(enemy.id, it) }
                 )
             )
         }
@@ -401,7 +412,7 @@ class EnemyFire(private val random: Random = Random.Default) {
         launchCount++
         if (enemy.id == ArenaDirector.BOSS_ID) bossLaunches++
         // הדרקון אחרי הנחיתה (השלב הכועס): שלושה כדורים במקביל, כל אחד קטן יותר וסופג פגיעה אחת
-        val kind = ShotStyle.kindOf(foe)
+        val kind = kindFor(enemy.id, foe)
         val harmless = time < (confusedUntil[enemy.id] ?: 0f)
         if (kind == ShotKind.Burst) {
             // צרור: 4 כדורי נותב בהפרש קצר, כל אחד רבע לב. מפלצת מוחלשת יורה פחות כדורים
@@ -409,8 +420,8 @@ class EnemyFire(private val random: Random = Random.Default) {
             for (i in 0 until count) shots.add(
                 Shot(
                     id = nextShotId++,
-                    x = enemy.position.x,
-                    y = enemy.position.y - enemy.radius * 0.1f,
+                    x = muzzleOf?.invoke(enemy.id, i)?.x ?: enemy.position.x,
+                    y = muzzleOf?.invoke(enemy.id, i)?.y ?: (enemy.position.y - enemy.radius * 0.1f),
                     kind = kind,
                     born = time + i * BURST_GAP,
                     flight = BURST_FLIGHT * wave.flightScale,
@@ -481,14 +492,14 @@ class EnemyFire(private val random: Random = Random.Default) {
         for ((index, spread) in offsets.withIndex()) shots.add(
             Shot(
                 id = nextShotId++,
-                x = enemy.position.x,
+                x = muzzleOf?.invoke(enemy.id, index)?.x ?: enemy.position.x,
                 // כדור האנרגיה יוצא מהבטן ולא ממרכז הגוף (כמו בהכנה שבציור)
                 // סליים החילזון יוצא מהפה: מעט מעל מרכז הגוף
-                y = enemy.position.y + when (kind) {
+                y = muzzleOf?.invoke(enemy.id, index)?.y ?: (enemy.position.y + when (kind) {
                     ShotKind.Orb -> enemy.radius * 0.45f
                     ShotKind.Gas -> -enemy.radius * 0.06f
                     else -> 0f
-                },
+                }),
                 kind = kind,
                 born = time,
                 flight = (if (kind == ShotKind.Rocket) ROCKET_FLIGHT else foe.flightSeconds) * patternTime * wave.flightScale * (1f + 0.2f * (weakened[enemy.id] ?: 0)) *

@@ -339,6 +339,19 @@ fun GameScreen(
         }
     }
     val fire = remember { EnemyFire() }
+    // הירי יוצא מקצה הנשק שבציור (רובאים, מסוק), וסוג הירייה מתאים לציור
+    LaunchedEffect(style) {
+        val ms = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { MonsterSprites.load(context, style.worldKey) }.getOrNull() }
+        fire.kindOverride = { id -> ms?.forEnemy(id)?.shotKind }
+        fire.muzzleOf = muzzle@{ id, i ->
+            val m = ms?.forEnemy(id)?.muzzles ?: return@muzzle null
+            if (m.isEmpty()) return@muzzle null
+            val r = BodyRegistry.rectOf(id) ?: return@muzzle null
+            val p = m[i % m.size]
+            val fx = if (r[4] > 0.5f) 1f - p.x else p.x
+            com.arsniper.game.model.Vec2(r[0] + r[2] * fx, r[1] + r[3] * p.y)
+        }
+    }
     val combo = remember { ComboTracker() }
     val haptic = LocalHapticFeedback.current
 

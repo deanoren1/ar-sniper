@@ -27,6 +27,9 @@ object BodyRegistry {
 
     fun clear() = entries.clear()
 
+    /** המלבן של הציור האחרון של המפלצת: (שמאל, למעלה, רוחב, גובה, הפוך) בשברי מסך */
+    fun rectOf(id: Int): FloatArray? = entries[id]?.let { floatArrayOf(it.left, it.top, it.w, it.h, if (it.flip) 1f else 0f) }
+
     fun register(id: Int, image: ImageBitmap, left: Float, top: Float, w: Float, h: Float, flip: Boolean) {
         entries[id] = Entry(image, left, top, w, h, flip)
     }
