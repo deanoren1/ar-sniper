@@ -16,7 +16,8 @@ object AnalysisCache {
     /** מעלים כשמשנים את אופן הניתוח (מודל, חלוקה לחלקים...), כדי שלא נטען תוצאה ישנה */
     private const val VERSION = 1
     private const val MAGIC = 0x41524E41 // "ARNA"
-    private const val MAX_FILES = 12
+    // כמו ספריית התמונות (PhotoLibrary.MAX): כל תמונה שמורה נפתחת בלי ניתוח מחדש
+    private const val MAX_FILES = 40
 
     /** מפתח לפי תוכן הקובץ */
     fun keyFor(photoFile: File): String {

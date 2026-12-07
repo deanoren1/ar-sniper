@@ -174,6 +174,13 @@ fun ArenaModeScreen(
     val worldThumbs = remember(worlds, style) { worlds.filter { it.style == style }.take(4).map { PhotoLibrary.thumbnail(it.world, 240) } }
     var message by remember { mutableStateOf<String?>(null) }
     var showWorlds by remember { mutableStateOf(false) }
+    // קלאסי (בלי AI): "העולמות שלי" הם התמונות שכבר צילמת ונותחו, ו-RANDOM מגריל אחת מהן (בלי אינטרנט)
+    var photosRevision by remember { mutableStateOf(0) }
+    val classicPhotos = remember(photosRevision) {
+        if (aiStyleName == null) PhotoLibrary.list(context).filter { PhotoLibrary.isReviewed(it) } else emptyList()
+    }
+    var showPhotos by remember { mutableStateOf(false) }
+    var confirmDeletePhoto by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
     var aiLeft by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     LaunchedEffect(Unit) { aiLeft = withContext(Dispatchers.IO) { AiWorld.quotaLeft(context) } }
@@ -345,6 +352,12 @@ fun ArenaModeScreen(
 
                 // RANDOM ו-MY WORLDS
                 BoardImage(com.arsniper.R.drawable.wm_btn_random, Modifier.at(238f, 1393f, 1264f, 267f), onClick = {
+                    if (aiStyleName == null) {
+                        // קלאסי: תמונה אקראית מהתמונות שלך (לא האחרונה, אם יש יותר מאחת)
+                        val pick = classicPhotos.drop(if (classicPhotos.size > 1) 1 else 0).randomOrNull()
+                        if (pick == null) message = "Take your first photo to play!" else onUseLast(pick)
+                        return@BoardImage
+                    }
                     val serverStyle = AiWorld.serverStyle(style)
                     if (busy) return@BoardImage
                     if (serverStyle == null) { message = "No worlds to explore for this arena"; return@BoardImage }
@@ -369,6 +382,10 @@ fun ArenaModeScreen(
                     }
                 })
                 BoardImage(com.arsniper.R.drawable.wm_btn_myworlds, Modifier.at(1500f, 1393f, 1265f, 267f), onClick = {
+                    if (aiStyleName == null) {
+                        if (classicPhotos.isEmpty()) message = "No photos yet: take your first photo!" else showPhotos = true
+                        return@BoardImage
+                    }
                     if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
                 })
             }
@@ -384,6 +401,73 @@ fun ArenaModeScreen(
                 },
                 dismissButton = {
                     androidx.compose.material3.TextButton(onClick = { outOfTickets = false }) { androidx.compose.material3.Text("CLOSE") }
+                }
+            )
+        }
+
+        if (showPhotos) {
+            // קלאסי: התמונות שכבר נותחו, לחיצה משחקת מיד (בלי סקירה ובלי ניתוח מחדש)
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color(0xF0050B1C)).clickable { showPhotos = false },
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.activity.compose.BackHandler { showPhotos = false }
+                GameIconButton(
+                    icon = GameIcon.Back, onClick = { showPhotos = false }, style = GameButtonStyle.Primary, size = 36.dp,
+                    modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.clickable(enabled = false) {}
+                ) {
+                    OutlinedText("MY PHOTOS", fontSize = 24.sp, color = Color.White, outlineWidth = 10f)
+                    androidx.compose.foundation.lazy.LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp)
+                    ) {
+                        items(classicPhotos.size) { i ->
+                            val f = classicPhotos[i]
+                            val bmp = remember(f.path) { PhotoLibrary.thumbnail(f, 480) }
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 230.dp, height = 140.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .border(3.dp, Color(0xFF8E4DFF), RoundedCornerShape(16.dp))
+                                    .background(Color(0x55000000))
+                                    .clickable { showPhotos = false; onUseLast(f) }
+                            ) {
+                                if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                OutlinedText("DELETE", fontSize = 11.sp, color = Color.White, outline = null,
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 76.dp, bottom = 6.dp)
+                                        .background(Color(0xCC8A1F2B), RoundedCornerShape(10.dp))
+                                        .clickable { confirmDeletePhoto = f }
+                                        .padding(horizontal = 8.dp, vertical = 3.dp))
+                                OutlinedText("PLAY", fontSize = 14.sp, color = Color.White, outline = null,
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
+                                        .background(Color(0xFF1E9E45), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
+                            }
+                        }
+                    }
+                    OutlinedText("Tap outside to close", fontSize = 12.sp, color = GameColors.Ice, outline = null)
+                }
+            }
+        }
+        confirmDeletePhoto?.let { f ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { confirmDeletePhoto = null },
+                title = { androidx.compose.material3.Text("Delete this photo?") },
+                text = { androidx.compose.material3.Text("The photo will be removed from the game on this device and cannot be recovered. Photos in your phone gallery are not affected.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        confirmDeletePhoto = null
+                        PhotoLibrary.delete(f)
+                        photosRevision++
+                        if (classicPhotos.size <= 1) showPhotos = false
+                    }) { androidx.compose.material3.Text("DELETE") }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { confirmDeletePhoto = null }) { androidx.compose.material3.Text("CANCEL") }
                 }
             )
         }
