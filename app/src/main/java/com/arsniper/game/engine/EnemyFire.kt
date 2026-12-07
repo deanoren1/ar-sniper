@@ -187,6 +187,10 @@ class EnemyFire(private val random: Random = Random.Default) {
     var launchCount: Int = 0
         private set
 
+    /** כמה התקפות הבוס שיגר */
+    var bossLaunches: Int = 0
+        private set
+
     fun reset() {
         shots.clear()
         telegraphs.clear()
@@ -200,6 +204,7 @@ class EnemyFire(private val random: Random = Random.Default) {
         chip = 0f
         chipHits = 0
         launchCount = 0
+        bossLaunches = 0
         time = 0f
     }
 
@@ -285,7 +290,8 @@ class EnemyFire(private val random: Random = Random.Default) {
             if (time < due) continue
             if (telegraphs.any { it.enemyId == e.id }) continue
             val capacity = wave.maxAttacks + if (director.bossEnraged) 1 else 0
-            if (telegraphs.size + shots.count { !it.extra } >= capacity) continue
+            // הבוס תמיד יכול לתקוף: המפלצות הרגילות לא תופסות לו את המקום (קודם הוא כמעט לא תקף כשהיו מפלצות עזר)
+            if (e.id != ArenaDirector.BOSS_ID && telegraphs.size + shots.count { !it.extra } >= capacity) continue
             val foe = director.foeOf(e.id)
             val kind = foe?.let { ShotStyle.kindOf(it) }
             // דפוס כבד (מניפה, קשת, פתיל): הבהוב קצת ארוך יותר, כדי שיהיה זמן לקרוא אותו ולעצור את היורה
@@ -393,6 +399,7 @@ class EnemyFire(private val random: Random = Random.Default) {
         val foe = director.foeOf(enemy.id) ?: return
         lastLaunchAt[enemy.id] = time
         launchCount++
+        if (enemy.id == ArenaDirector.BOSS_ID) bossLaunches++
         // הדרקון אחרי הנחיתה (השלב הכועס): שלושה כדורים במקביל, כל אחד קטן יותר וסופג פגיעה אחת
         val kind = ShotStyle.kindOf(foe)
         val harmless = time < (confusedUntil[enemy.id] ?: 0f)

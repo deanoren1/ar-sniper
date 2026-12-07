@@ -30,6 +30,12 @@ class MonsterSprite(
 
 /** אילו אויבים מתכוננים עכשיו לירות (GameScreen מעדכן בכל פריים): הם מציגים את תנוחת ההתקפה */
 object AttackPose {
+    /** הפגיעה האחרונה בנקודת תורפה של הבוס (מזהה האזור והזמן), לתגובה שונה לכל אזור */
+    @Volatile
+    var bossReactZone: String? = null
+    @Volatile
+    var bossReactAt: Long = 0L
+
     @Volatile
     var ids: Set<Int> = emptySet()
 

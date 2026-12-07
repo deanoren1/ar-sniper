@@ -19,6 +19,10 @@ object BossEntrance {
 
     fun portalWorld(key: String): Boolean = key in PORTAL_WORLDS
 
+    /** העולם של הבוס הנוכחי (לנקודות התורפה שמתאימות לציור שלו) */
+    @Volatile
+    var world: String = ""
+
     /** הבוס של הארנה הנוכחית נכנס דרך פורטל */
     @Volatile
     var portal: Boolean = false

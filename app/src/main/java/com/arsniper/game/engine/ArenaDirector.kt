@@ -214,7 +214,17 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
 
     /** הבוס מוגן כל עוד יש מפלצת רגילה חיה: אי אפשר לפגוע בבטן ובראש, רק בפה כשהוא נוצץ */
     // בוס שנכנס מפורטל: בלי מגן (היה לא ברור איפה פוגעים). במקום זה יש לו יותר חיים ונקודות תורפה בולטות
-    val bossShielded: Boolean get() = isBossWave && bossAlive && minionsAlive > 0 && !shieldBroken && !BossEntrance.portal
+    val bossShielded: Boolean get() = (isBossWave && bossAlive && minionsAlive > 0 && !shieldBroken && !BossEntrance.portal) || bossArmored
+
+    /** כמה התקפות הבוס כבר שיגר (מתעדכן מ-EnemyFire) */
+    var bossAttacks: Int = 0
+
+    /**
+     * בוס פורטל: שריון זמני. רבע מהחיים יורד, ואז הבוס חסין עד שהוא תוקף; כך הוא תמיד מספיק לתקוף (לפחות 3 פעמים)
+     * ולא מת מירי רצוף בלי לעשות כלום
+     */
+    val bossArmored: Boolean get() = isBossWave && bossAlive && BossEntrance.portal && bossMax > 0 &&
+        bossAttacks < 3 && bossHp * 4 <= bossMax * (3 - bossAttacks)
 
     /** גיבוי נגד תקיעה: אם המגן נשאר זמן רב (מפלצת שאי אפשר להגיע אליה או לראות), הוא נשבר עד שהמפלצות נהרגות */
     private var shieldTime = 0f
@@ -274,6 +284,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         killedInWave = 0
         totalInWave = waves[index].foes.size
         bossHp = 0
+        bossAttacks = 0
         bossMax = 0
         bossAlive = false
         minionCycle = 0
@@ -403,7 +414,13 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
             // נכנס דרך פורטל: עומד מההתחלה במקומו ובגודלו הסופי (החשיפה עצמה בציור)
             BossEntrance.age = bossAge
             // קרוב לשחקן: הרגליים כמעט בתחתית המסך, הראש ברבע העליון
-            val end = Vec2(0.5f, PORTAL_BOSS_Y)
+            // אחרי הפריצה הבוס זז לאט מצד לצד (לא עומד קפוא), כך שצריך לעקוב אחריו
+            val sway = if (bossAge > BossEntrance.BURST) {
+                val t = bossAge - BossEntrance.BURST
+                val ramp = (t / 1.5f).coerceIn(0f, 1f)
+                PORTAL_BOSS_SWAY * ramp * kotlin.math.sin(t * 0.55f)
+            } else 0f
+            val end = Vec2(0.5f + sway, PORTAL_BOSS_Y)
             return list.map {
                 if (it.id == BOSS_ID && it.isAlive) it.copy(position = end, radius = PORTAL_BOSS_RADIUS, hidePos = end, peekPos = end) else it
             }
@@ -595,8 +612,17 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                     assigned = true
                     continue
                 }
-                val id = ID_BASE + nextSeq * 5 + foe.row
+                // מציץ מאחורי עצם / חלון: רק מראה שלא עף (מעופף שצץ ונעלם מאחורי חפץ נראה סטטי ומוזר). מעופפים רק בחוץ
+                var id = ID_BASE + nextSeq * 5 + foe.row
                 nextSeq++
+                if (e.kind == EnemyKind.Peek || e.kind == EnemyKind.Window) {
+                    var tries = 0
+                    while (tries < 8 && Hover.isFlyer(e.copy(id = id))) {
+                        id = ID_BASE + nextSeq * 5 + foe.row
+                        nextSeq++
+                        tries++
+                    }
+                }
                 foeById[id] = foe
                 out.add(e.copy(id = id, maxHp = foe.hp * HP_SCALE, hp = foe.hp * HP_SCALE))
                 assigned = true
@@ -649,11 +675,14 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         const val BOSS_APPROACH_SECONDS = 6f
 
         /** בוס שנכנס מפורטל: עומד קרוב וגדול */
-        const val PORTAL_BOSS_Y = 0.76f
-        const val PORTAL_BOSS_RADIUS = 0.2f
+        const val PORTAL_BOSS_Y = 0.64f
+        const val PORTAL_BOSS_RADIUS = 0.18f
+
+        /** כמה הבוס זז לצדדים (ביחידות רוחב מסך) */
+        const val PORTAL_BOSS_SWAY = 0.13f
 
         /** בוס הפורטל: יותר חיים (אין לו מגן, ויש לו נקודות תורפה של נזק כפול ומשולש) */
-        const val PORTAL_BOSS_HP_SCALE = 1.8f
+        const val PORTAL_BOSS_HP_SCALE = 2.6f
 
         /** בוס פורטל: כמה שניות בלי מפלצות עזר לפני שמגיעה הבאה (אחת בכל פעם) */
         const val PORTAL_MINION_GAP = 9f

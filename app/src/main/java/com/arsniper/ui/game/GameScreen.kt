@@ -286,6 +286,7 @@ fun GameScreen(
     remember(bossWorldKey) {
         com.arsniper.game.engine.ShotStyle.tierCap = com.arsniper.game.engine.ShotStyle.capFor(bossWorldKey)
         com.arsniper.game.engine.BossEntrance.portal = com.arsniper.game.engine.BossEntrance.portalWorld(bossWorldKey)
+        com.arsniper.game.engine.BossEntrance.world = bossWorldKey
         com.arsniper.game.engine.BossEntrance.reset()
         0
     }
@@ -812,6 +813,7 @@ fun GameScreen(
                             if (t < AttackPose.RELEASE_SECONDS) e.id to t else null
                         }.toMap()
                         AttackPose.bossStunned = fire.isDisabled(ArenaDirector.BOSS_ID)
+                        director.bossAttacks = fire.bossLaunches
                         AttackPose.bossEnraged = director.bossEnraged
                         for (spot in out.stopped) {
                             award(STOP_POINTS, spot.x, spot.y)
@@ -1484,7 +1486,7 @@ fun GameScreen(
             // בוס מוגן: הבטן והראש חסינים כל עוד יש מפלצת רגילה חיה. רק הפה (ההכנה לירי) פגיע תמיד
             if (target != null && target.id == ArenaDirector.BOSS_ID && director.bossShielded && !zone.onlyTelegraph) {
                 soundPlayer.play(Sfx.Deflect)
-                showToast("SHIELDED!")
+                showToast(if (director.bossArmored) "ARMORED! DODGE ITS ATTACK" else "SHIELDED!")
                 combo.reset()
                 return
             }
@@ -1505,6 +1507,11 @@ fun GameScreen(
                     }
                 }
                 fire.applyZone(target.id, zone)
+                // בוס: כל אזור פגיעה מגיב אחרת (ראש נזרק אחורה, יד נהדפת הצידה, חזה מתכווץ)
+                if (target.id == ArenaDirector.BOSS_ID) {
+                    AttackPose.bossReactZone = zone.id
+                    AttackPose.bossReactAt = System.nanoTime()
+                }
                 val balloons = zone.id == WeakZones.BALLOONS.id
                 soundPlayer.play(
                     if (balloons) Sfx.BalloonPop else if (killed) Sfx.EnemyDie else Sfx.Zone,
@@ -1543,7 +1550,7 @@ fun GameScreen(
             when (result) {
                 is FireResult.Hit -> if (result.enemy.id == ArenaDirector.BOSS_ID && director.bossShielded) {
                     soundPlayer.play(Sfx.Deflect)
-                    showToast("SHIELDED!")
+                    showToast(if (director.bossArmored) "ARMORED! DODGE ITS ATTACK" else "SHIELDED!")
                     combo.reset()
                 } else if (Hover.isBalloonMonster(result.enemy) && Hover.lift(result.enemy, nowSeconds()) > 0f) {
                     // מפלצת בלונים: הגוף חסין, רק פיצוץ בלונים פוגע בה (אזור הבלונים מטופל למעלה)
@@ -2132,9 +2139,10 @@ fun GameScreen(
             scale = HUD_SCALE,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 8.dp)
+                // קרב בוס: קו החיים של הבוס למעלה, הלבבות מתחתיו ושקופים למחצה כדי לא להסתיר את הבוס
+                .padding(top = if (bossFight) 54.dp else 8.dp)
                 .graphicsLayer {
-                    alpha = if (bossView) 0.45f else 1f
+                    alpha = if (bossView || bossFight) 0.5f else 1f
                     val k = if (bossFight) 0.62f else 1f
                     scaleX = k
                     scaleY = k
@@ -2257,7 +2265,7 @@ fun GameScreen(
                 big = true,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 40.dp)
+                    .padding(top = 2.dp)
             )
         }
 

@@ -569,6 +569,25 @@ private fun DrawScope.drawMonster(
             silhouette = 0.93f * (1f - s) * (1f - s)
         }
     }
+    // תגובה לפגיעה בנקודת תורפה של בוס פורטל, לפי האזור (דועכת תוך ~0.45 שניות)
+    var reactDx = 0f
+    var reactDy = 0f
+    if (!dead && !entering && enemy.id == ArenaDirector.BOSS_ID && BossEntrance.portal) {
+        val zoneId = AttackPose.bossReactZone
+        val age = (System.nanoTime() - AttackPose.bossReactAt) / 1e9f
+        if (zoneId != null && age in 0f..0.45f) {
+            val k = (1f - age / 0.45f).let { it * it }
+            when (zoneId) {
+                // ראש: נזרק אחורה (קטן ועולה מעט)
+                "head" -> { sx *= 1f - 0.07f * k; sy *= 1f - 0.07f * k; reactDy = -r * 0.12f * k; tilt += 4f * k * sin(age * 40f) }
+                // חזה: מתכווץ ונלחץ
+                "chest" -> { sx *= 1f + 0.05f * k; sy *= 1f - 0.08f * k }
+                // יד: נהדף לכיוון היד שנפגעה ונוטה
+                "handL" -> { tilt -= 9f * k; reactDx = -r * 0.18f * k }
+                "handR" -> { tilt += 9f * k; reactDx = r * 0.18f * k }
+            }
+        }
+    }
     val alpha = if (dead && sheet.bossAnim != null) {
         if (progress < 0.9f) 1f else (1f - (progress - 0.9f) * 10f).coerceIn(0f, 1f)
     } else if (dead && sheet.rig != null) {
@@ -618,8 +637,8 @@ private fun DrawScope.drawMonster(
     val width = sprite.image.width * k * sx
     val height = sprite.image.height * k * sy
     val padPx = sprite.pad * k * sy
-    val left = cx - width / 2f + shakeX
-    val top = feetY + padPx - height - hop
+    val left = cx - width / 2f + shakeX + reactDx
+    val top = feetY + padPx - height - hop + reactDy
     val flip = sheet.bossAnim == null && (walking || dead) && enemy.direction < 0f && (dead || abs(enemy.dirY) <= 0.5f)
 
     // מפלצת בלונים שנפגעה למוות: הבלונים התפוצצו, אז מציירים רק את הגוף (בלי החלק העליון עם הבלונים)

@@ -86,6 +86,17 @@ object WeakZones {
         Zone("core", "CORE HIT!", 0.08f, 0.47f, 0.095f, damage = 2, points = 250)
     )
 
+    /**
+     * שאר בוסי הפורטל (יטי הקרח, הרובוט, הקוף...): מפלצות רחבות, ראש באמצע למעלה וידיים גדולות בצדדים.
+     * ראש = נזק כפול 3 והבוס נזרק אחורה. חזה = כפול 2 והבוס מתכווץ. יד = נזק רגיל, היד נהדפת הצידה וההתקפה הבאה נחלשת.
+     */
+    private val BRUTE = listOf(
+        Zone("head", "HEAD!", 0f, 0.3f, 0.085f, damage = 3, points = 400),
+        Zone("chest", "CHEST!", 0f, 0.6f, 0.1f, damage = 2, points = 250),
+        Zone("handL", "ARM!", -0.78f, 0.72f, 0.085f, damage = 1, points = 150, slow = 1),
+        Zone("handR", "ARM!", 0.78f, 0.72f, 0.085f, damage = 1, points = 150, slow = 1)
+    )
+
     /** סוג המפלצת לפי המספר שלה (id % 5 = שורת הספרייט), או null */
     fun foeByRow(enemyId: Int): Foe? {
         if (enemyId == ArenaDirector.BOSS_ID) return Foe.Dragon
@@ -98,7 +109,7 @@ object WeakZones {
         Foe.Alien -> ALIEN
         Foe.Giant -> GIANT
         Foe.Hedgehog -> HEDGEHOG
-        Foe.Dragon -> if (BossEntrance.portal) COLOSSUS else DRAGON
+        Foe.Dragon -> if (!BossEntrance.portal) DRAGON else if (BossEntrance.world == "jungle") COLOSSUS else BRUTE
         else -> emptyList()
     }
 
