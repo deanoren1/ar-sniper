@@ -2,6 +2,8 @@ package com.arsniper.ui.arena
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -100,7 +102,20 @@ internal fun MyWorldsGallery(
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val unit: Dp = minOf(maxWidth / 1895f, maxHeight / 830f)
-            Box(Modifier.size(unit * 1895f, unit * 830f)) {
+            // החלקה ימינה/שמאלה מדפדפת (וגורר לא נחשב ללחיצה על עולם)
+            val swipeMin = with(androidx.compose.ui.platform.LocalDensity.current) { (unit * 60f).toPx() }
+            Box(
+                Modifier.size(unit * 1895f, unit * 830f).pointerInput(pages) {
+                    var dx = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dx = 0f },
+                        onDragEnd = {
+                            if (dx < -swipeMin && page < pages - 1) page++
+                            else if (dx > swipeMin && page > 0) page--
+                        }
+                    ) { change, amount -> change.consume(); dx += amount }
+                }
+            ) {
                 fun Modifier.at(x: Float, y: Float, w: Float, h: Float) =
                     this.then(Modifier.padding(start = unit * x, top = unit * y).size(unit * w, unit * h))
 
