@@ -40,7 +40,7 @@ object Journey {
         JourneyWorld("JUNGLE", ArenaStyle.Jungle, 1167f, 627f),
         JourneyWorld("CYBERPUNK", ArenaStyle.Cyber, 1533f, 327f),
         JourneyWorld("MILITARY BASE", ArenaStyle.Military, 2053f, 607f),
-        JourneyWorld("VOLCANO", null, 2353f, 311f),
+        JourneyWorld("VOLCANO", ArenaStyle.Volcano, 2353f, 311f),
         JourneyWorld("INDUSTRIAL", ArenaStyle.Industrial, 2780f, 600f),
         JourneyWorld("RUINS", ArenaStyle.Ruins, 3180f, 317f),
         JourneyWorld("UNDERWATER", ArenaStyle.Underwater, 3673f, 600f),

@@ -56,6 +56,7 @@ internal fun worldIcon(style: ArenaStyle): Int? = when (style) {
     ArenaStyle.Haunted -> R.drawable.wm_icon_haunted
     ArenaStyle.Crystal -> R.drawable.wm_icon_crystal
     ArenaStyle.Pirate -> R.drawable.wm_icon_pirate
+    ArenaStyle.Volcano -> R.drawable.wm_icon_volcano
     ArenaStyle.Cloud -> R.drawable.wm_icon_cloud
     else -> null
 }
