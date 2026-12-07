@@ -36,7 +36,9 @@ class Blast(
     val radius: Float,
     val bornNanos: Long,
     /** פיצוץ של כדור אנרגיה (פריימים מצוירים) במקום הטבעת והניצוצות הרגילים */
-    val orb: Boolean = false
+    val orb: Boolean = false,
+    /** צבע הכדור שיורט (צבע העולם). null = הירוק הקלאסי. הפיצוץ נשאר בצבע של הכדור עצמו */
+    val tint: androidx.compose.ui.graphics.Color? = null
 )
 
 /** רדיוס הפגיעה ביחס לרדיוס הציור של האביזר (קצת נדיב, כי האביזר קטן) */
@@ -227,8 +229,13 @@ fun EffectsLayer(blasts: List<Blast>, nowNanos: Long, modifier: Modifier = Modif
             val cy = blast.y * size.height
             val maxR = max(blast.radius * size.height, size.height * 0.06f)
             if (blast.orb) {
-                drawEnergyBurst(cx, cy, maxR * 1.6f, age)
-                with(OrbFx) { drawHit(orbArt, cx, cy, maxR * 3.4f, age) }
+                if (blast.tint != null) {
+                    // כדור בצבע של עולם: פיצוץ אנרגיה בצבע שלו, בלי פריימי הפיצוץ הירוקים
+                    drawEnergyBurst(cx, cy, maxR * 2.1f, age, blast.tint)
+                } else {
+                    drawEnergyBurst(cx, cy, maxR * 1.6f, age)
+                    with(OrbFx) { drawHit(orbArt, cx, cy, maxR * 3.4f, age) }
+                }
                 continue
             }
 

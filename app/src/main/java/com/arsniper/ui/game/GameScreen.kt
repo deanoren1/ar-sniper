@@ -199,6 +199,11 @@ fun GameScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    // צבע כדור האנרגיה של העולם (לפיצוץ כשמיירטים אותו); null = הכדור הירוק הקלאסי
+    val orbTint = remember(style) {
+        val altShots = style == ArenaStyle.Tundra || style == ArenaStyle.Cyber || style == ArenaStyle.Industrial || style == ArenaStyle.Ruins
+        ShotSprites.load(context, altShots, style.worldKey).get(com.arsniper.game.engine.ShotKind.Orb)?.takeIf { it.world }?.glow
+    }
     val isGuest = coop == "guest"
     val isHost = coop == "host"
     val photo = remember { PhotoRepository.load(context)?.asImageBitmap() }
@@ -1438,7 +1443,8 @@ fun GameScreen(
                 label = "",
                 radius = fire.currentRadius(shot) * 1.5f,
                 bornNanos = frameNanos,
-                orb = shot.kind == com.arsniper.game.engine.ShotKind.Orb
+                orb = shot.kind == com.arsniper.game.engine.ShotKind.Orb,
+                tint = if (shot.kind == com.arsniper.game.engine.ShotKind.Orb) orbTint else null
             )
         } else {
             award(CRACK_POINTS, shotPos.x, shotPos.y, register = false, showText = false)
