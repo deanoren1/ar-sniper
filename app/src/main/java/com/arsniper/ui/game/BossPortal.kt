@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -36,8 +37,33 @@ import kotlin.math.sin
  * הציורים של הפורטל (מ-ChatGPT): מערבולת וענן ערפל על רקע שחור (מצוירים במיזוג Screen, השחור נעלם),
  * ואבני מקדש שקופות. חסר קובץ: null והפורטל מצויר רק בצורות.
  */
-class BossPortalArt(val vortex: ImageBitmap?, val fog: ImageBitmap?, val rocks: List<ImageBitmap>) {
+class BossPortalArt(
+    val vortex: ImageBitmap?,
+    val fog: ImageBitmap?,
+    val rocks: List<ImageBitmap>,
+    /** סרטון הפורטל (OpenArt, הירוק הוסר מראש): פתיחה פעם אחת ואז לולאה. null = הפורטל המצויר בקוד */
+    val videoOpen: android.graphics.drawable.Drawable? = null,
+    val videoLoop: android.graphics.drawable.Drawable? = null
+) {
+    /** מצב הניגון של הסרטון לבוס הנוכחי */
+    internal var videoStartNanos = -1L
+    internal var looping = false
+    internal var lastAge = -1f
+
     companion object {
+        /** אורך סרטון הפתיחה (42 פריימים של 42ms) */
+        const val OPEN_MS = 1764L
+
+        private fun animated(context: Context, name: String, repeat: Int): android.graphics.drawable.Drawable? {
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return null
+            val id = context.resources.getIdentifier(name, "raw", context.packageName)
+            if (id == 0) return null
+            return runCatching {
+                (android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(context.resources, id))
+                    as? android.graphics.drawable.AnimatedImageDrawable)?.apply { repeatCount = repeat }
+            }.getOrNull()
+        }
+
         fun load(context: Context): BossPortalArt {
             val options = BitmapFactory.Options().apply {
                 inScaled = false
@@ -51,7 +77,9 @@ class BossPortalArt(val vortex: ImageBitmap?, val fog: ImageBitmap?, val rocks: 
             return BossPortalArt(
                 open("fx_portal_vortex"),
                 open("fx_portal_fog"),
-                (0 until 8).mapNotNull { open("fx_portal_rock_$it") }
+                (0 until 8).mapNotNull { open("fx_portal_rock_$it") },
+                animated(context, "portal_open", 0),
+                animated(context, "portal_loop", android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE)
             )
         }
     }
@@ -118,7 +146,50 @@ private fun portalCenter(box: MonsterBox) = Offset(box.cx, box.headY + box.heigh
 
 private fun portalRadius(box: MonsterBox) = max(box.halfWidth * 1.02f, box.height * 0.6f)
 
+/**
+ * הפורטל מהסרטון: נפתח מסדק אור (סרטון הפתיחה), ממשיך להסתחרר בלולאה, ובפריצה מתכווץ ונעלם.
+ * מקום הסרטון: מרכז האליפסה במרכז הפורטל של הבוס, וגובה האליפסה לפי גובה הבוס, כך שהוא תמיד גדול ממנו ועומד על הרצפה.
+ */
+private fun DrawScope.drawPortalVideo(box: MonsterBox, age: Float, art: BossPortalArt): Boolean {
+    val open = art.videoOpen ?: return false
+    val loop = art.videoLoop ?: return false
+    if (age < 0f || age >= BossEntrance.CLOSE) {
+        if (age < 0f) { art.videoStartNanos = -1L; art.looping = false }
+        art.lastAge = age
+        return age >= 0f
+    }
+    val now = System.nanoTime()
+    // בוס חדש (הזמן חזר אחורה): מתחילים מההתחלה
+    if (art.videoStartNanos < 0L || age < art.lastAge - 0.05f) {
+        art.videoStartNanos = now
+        art.looping = false
+        runCatching { (open as android.graphics.drawable.Animatable).stop(); (open as android.graphics.drawable.Animatable).start() }
+    }
+    art.lastAge = age
+    if (!art.looping && (now - art.videoStartNanos) / 1_000_000L >= BossPortalArt.OPEN_MS) {
+        art.looping = true
+        runCatching { (loop as android.graphics.drawable.Animatable).start() }
+    }
+    val d = if (art.looping) loop else open
+    // בסגירה: מתכווץ לנקודה ונמוג
+    val close = if (age < BossEntrance.BURST) 1f else {
+        val c = ((age - BossEntrance.BURST) / (BossEntrance.CLOSE - BossEntrance.BURST)).coerceIn(0f, 1f)
+        (1f - c) * (1f - c)
+    }
+    if (close <= 0.01f) return true
+    val c = portalCenter(box)
+    // בפריים (360x432): האליפסה במרכז x=180, y=208, חצי גובה 186
+    val k = portalRadius(box) * 1.15f / 186f * (0.1f + 0.9f * close)
+    val left = c.x - 180f * k
+    val top = c.y - 208f * k
+    d.setBounds(left.toInt(), top.toInt(), (left + 360f * k).toInt(), (top + 432f * k).toInt())
+    d.alpha = (255 * close.coerceIn(0f, 1f)).toInt()
+    drawContext.canvas.nativeCanvas.let { d.draw(it) }
+    return true
+}
+
 internal fun DrawScope.drawBossPortalBack(box: MonsterBox, age: Float, anim: Float, art: BossPortalArt?) {
+    if (art != null && drawPortalVideo(box, age, art)) return
     val o = openness(age)
     if (o <= 0.001f) return
     val c = portalCenter(box)

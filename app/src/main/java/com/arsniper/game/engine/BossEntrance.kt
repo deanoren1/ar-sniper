@@ -27,10 +27,11 @@ object BossEntrance {
     @Volatile
     var age: Float = -1f
 
-    const val OPEN = 0.9f
-    const val REVEAL = 1.9f
-    const val BURST = 2.3f
-    const val CLOSE = 3.3f
+    // מותאם לסרטון הפורטל: הפתיחה (סדק אור שנקרע) נמשכת ~1.4 שניות
+    const val OPEN = 1.4f
+    const val REVEAL = 2.4f
+    const val BURST = 2.8f
+    const val CLOSE = 3.6f
 
     /** הבוס עוד בתוך הפורטל: לא פגיע, לא יורה */
     val entering: Boolean get() = portal && age in 0f..BURST
