@@ -230,7 +230,7 @@ fun ArenaModeScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = maxWidth
             val h = maxHeight
-            val topH = h * 0.15f
+            val topH = h * 0.13f
             // שורה עליונה: חזרה, כוכבים, שם העולם, מטבעות
             Box(Modifier.fillMaxWidth().height(topH).padding(horizontal = 10.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterStart)) {
@@ -256,84 +256,96 @@ fun ArenaModeScreen(
                 }
             }
 
-            // הלוח (מהעיצוב, בקואורדינטות של התמונה המקורית 2898x1460)
+            // קושי: שורה מתחת לכותרת
+            val diff = PlayerProfile.difficulty
+            val pillH = h * 0.085f
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = topH)
+            ) {
+                for ((d, res) in listOf(
+                    com.arsniper.game.progress.Difficulty.EASY to if (diff == com.arsniper.game.progress.Difficulty.EASY) com.arsniper.R.drawable.wm_pill_easy_on else com.arsniper.R.drawable.wm_pill_easy_off,
+                    com.arsniper.game.progress.Difficulty.NORMAL to if (diff == com.arsniper.game.progress.Difficulty.NORMAL) com.arsniper.R.drawable.wm_pill_normal_on else com.arsniper.R.drawable.wm_pill_normal_off,
+                    com.arsniper.game.progress.Difficulty.HARD to if (diff == com.arsniper.game.progress.Difficulty.HARD) com.arsniper.R.drawable.wm_pill_hard_on else com.arsniper.R.drawable.wm_pill_hard_off
+                )) {
+                    BoardImage(res, Modifier.size(pillH * 2.58f, pillH), onClick = { PlayerProfile.difficulty = d })
+                }
+            }
+
+            // הכרטיסים (מהעיצוב, בקואורדינטות של התמונה 1432x626): CREATE, QUICK PLAY, MY WORLDS, RANDOM
+            val cardsTop = topH + pillH + 8.dp
             val availW = w * 0.96f
-            val availH = h - topH - 8.dp
-            val unit = minOf(availW / BOARD_W, availH / BOARD_H) // dp לכל פיקסל בעיצוב
-            val boardW = unit * BOARD_W
-            val boardH = unit * BOARD_H
+            val availH = h - cardsTop - 6.dp
+            val unit = minOf(availW / MENU_W, availH / MENU_H) // dp לכל פיקסל בעיצוב
             Box(
                 Modifier.align(Alignment.TopCenter)
-                    .padding(top = topH + (availH - boardH) / 2)
-                    .size(boardW, boardH)
+                    .padding(top = cardsTop + (availH - unit * MENU_H) / 2)
+                    .size(unit * MENU_W, unit * MENU_H)
             ) {
                 fun Modifier.at(x: Float, y: Float, ww: Float, hh: Float) =
-                    this.then(Modifier.padding(start = unit * (x - BX), top = unit * (y - BY)).size(unit * ww, unit * hh))
+                    this.then(Modifier.padding(start = unit * x, top = unit * y).size(unit * ww, unit * hh))
 
-                // קושי
-                val diff = PlayerProfile.difficulty
-                val pills = listOf(
-                    Triple(com.arsniper.game.progress.Difficulty.EASY, 745f, if (diff == com.arsniper.game.progress.Difficulty.EASY) com.arsniper.R.drawable.wm_pill_easy_on else com.arsniper.R.drawable.wm_pill_easy_off),
-                    Triple(com.arsniper.game.progress.Difficulty.NORMAL, 1243f, if (diff == com.arsniper.game.progress.Difficulty.NORMAL) com.arsniper.R.drawable.wm_pill_normal_on else com.arsniper.R.drawable.wm_pill_normal_off),
-                    Triple(com.arsniper.game.progress.Difficulty.HARD, 1748f, if (diff == com.arsniper.game.progress.Difficulty.HARD) com.arsniper.R.drawable.wm_pill_hard_on else com.arsniper.R.drawable.wm_pill_hard_off)
-                )
-                for ((d, x, res) in pills) {
-                    BoardImage(res, Modifier.at(x, 200f, if (d == com.arsniper.game.progress.Difficulty.EASY) 500f else 505f, 195f), onClick = { PlayerProfile.difficulty = d })
-                }
-
-                // CREATE AI WORLD: דוגמה לפני/אחרי של העולם בחלון, כרטיסים, מצלמה וגלריה
-                Box(Modifier.at(140f, 630f, 1265f, 443f).clip(RoundedCornerShape(unit * 46f)).background(Color(0xFF1A0B36))) {
+                // חלון CREATE: דוגמה לפני/אחרי של העולם
+                Box(Modifier.at(60f, 116f, 608f, 351f).clip(RoundedCornerShape(unit * 40f)).background(Color(0xFF1A0B36))) {
                     WORLD_EXAMPLES.getOrNull(journeyIndex)?.let {
                         Image(androidx.compose.ui.res.painterResource(it), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
                 }
-                if (aiStyleName != null) {
-                    BoardImage(com.arsniper.R.drawable.wm_card_create, Modifier.at(50f, 420f, 1447f, 954f))
-                    OutlinedText(
-                        "${PlayerProfile.aiTickets}", fontSize = (unit.value * 95f).sp, color = Color(0xFFFFE03A), outlineWidth = 10f,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.at(1313f, 463f, 100f, 120f).wrapContentSize(Alignment.Center)
-                    )
-                } else {
-                    // קלאסי: בלי AI ובלי כרטיסים; מצלמה או גלריה, בחינם
-                    BoardImage(com.arsniper.R.drawable.wm_card_create_classic, Modifier.at(50f, 420f, 1447f, 954f))
-                    OutlinedText(
-                        "MY PHOTO", fontSize = (unit.value * 86f).sp, color = Color.White, outlineWidth = 10f,
-                        modifier = Modifier.at(352f, 457f, 700f, 143f).wrapContentSize(Alignment.CenterStart)
-                    )
-                    Box(
-                        Modifier.at(1072f, 458f, 376f, 144f)
-                            .clip(RoundedCornerShape(50))
-                            .background(Brush.verticalGradient(listOf(Color(0xFF3A1070), Color(0xFF22084A))))
-                            .border((unit.value * 8f).dp, Color(0xFF39E26A), RoundedCornerShape(50)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        OutlinedText("FREE", fontSize = (unit.value * 80f).sp, color = Color(0xFF6BFF8E), outlineWidth = 9f)
-                    }
-                }
-                HotSpot(Modifier.at(134f, 1113f, 637f, 173f)) { createWith(onCamera) }
-                HotSpot(Modifier.at(795f, 1113f, 618f, 173f)) { createWith { picker.launch() } }
-
-                // OFFICIAL WORLD: תמונת העולם בחלון, כוכבים ו-PLAY
-                Box(
-                    Modifier.at(1572f, 608f, 1290f, 383f).clip(RoundedCornerShape(unit * 44f)).background(Color(0xFF0B1636))
-                ) {
+                // חלון QUICK PLAY: תמונה של השלב המוכן (בינתיים תמונת העולם)
+                Box(Modifier.at(722f, 141f, 307f, 238f).clip(RoundedCornerShape(unit * 30f)).background(Color(0xFF0B1636))) {
                     if (bgRes != null) Image(androidx.compose.ui.res.painterResource(bgRes), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
-                BoardImage(com.arsniper.R.drawable.wm_card_official, Modifier.at(1497f, 410f, 1451f, 975f))
-                val stars = PlayerProfile.starsOf(style)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(unit * 18f), verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.at(1961f, 1008f, 522f, 140f).wrapContentSize(Alignment.Center)
-                ) {
-                    for (i in 0 until 3) {
-                        Image(
-                            androidx.compose.ui.res.painterResource(if (i < stars) com.arsniper.R.drawable.wm_star_gold else com.arsniper.R.drawable.wm_star_grey),
-                            null, modifier = Modifier.size(unit * 112f)
-                        )
+                BoardImage(if (aiStyleName != null) com.arsniper.R.drawable.wm_menu else com.arsniper.R.drawable.wm_menu_classic, Modifier.fillMaxSize())
+
+                if (aiStyleName != null) {
+                    // כרטיסי AI: המספר מתעדכן
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.at(604f, 42f, 90f, 46f).wrapContentSize(Alignment.CenterStart)
+                    ) {
+                        OutlinedText("AI ", fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 6f)
+                        OutlinedText("${PlayerProfile.aiTickets}", fontSize = (unit.value * 32f).sp, color = Color(0xFFFFD21F), outlineWidth = 6f)
+                    }
+                } else {
+                    // קלאסי: בלי AI ובלי כרטיסים; מצלמה או גלריה, בחינם
+                    OutlinedText(
+                        "MY PHOTO", fontSize = (unit.value * 40f).sp, color = Color.White, outlineWidth = 8f,
+                        modifier = Modifier.at(200f, 34f, 360f, 60f).wrapContentSize(Alignment.CenterStart)
+                    )
+                    Box(
+                        Modifier.at(548f, 38f, 140f, 54f)
+                            .clip(RoundedCornerShape(50))
+                            .background(Brush.verticalGradient(listOf(Color(0xFF3A1070), Color(0xFF22084A))))
+                            .border((unit.value * 4f).dp, Color(0xFF39E26A), RoundedCornerShape(50)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        OutlinedText("FREE", fontSize = (unit.value * 34f).sp, color = Color(0xFF6BFF8E), outlineWidth = 6f)
                     }
                 }
-                HotSpot(Modifier.at(1736f, 1150f, 944f, 160f)) {
+
+                // הכוכבים של העולם
+                val stars = PlayerProfile.starsOf(style)
+                Box(
+                    Modifier.at(730f, 398f, 262f, 78f)
+                        .clip(RoundedCornerShape(50))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF0A2390), Color(0xFF020F5E))))
+                        .border((unit.value * 4f).dp, Color(0xFF2FA8FF), RoundedCornerShape(50)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(unit * 8f), verticalAlignment = Alignment.CenterVertically) {
+                        for (i in 0 until 3) {
+                            Image(
+                                androidx.compose.ui.res.painterResource(if (i < stars) com.arsniper.R.drawable.wm_star_gold else com.arsniper.R.drawable.wm_star_grey),
+                                null, modifier = Modifier.size(unit * 60f)
+                            )
+                        }
+                    }
+                }
+
+                HotSpot(Modifier.at(52f, 489f, 270f, 85f)) { createWith(onCamera) }
+                HotSpot(Modifier.at(337f, 489f, 275f, 85f)) { createWith { picker.launch() } }
+                // QUICK PLAY: השלב המוכן (בינתיים העולם הרשמי מהשרת)
+                HotSpot(Modifier.at(687f, 492f, 310f, 82f)) {
                     val serverStyle = aiStyleName
                     if (officialBusy) return@HotSpot
                     if (serverStyle == null) { message = "No official world for this arena yet"; return@HotSpot }
@@ -349,18 +361,23 @@ fun ArenaModeScreen(
                         }
                     }
                 }
-
-                // RANDOM ו-MY WORLDS
-                BoardImage(com.arsniper.R.drawable.wm_btn_random, Modifier.at(238f, 1393f, 1264f, 267f), onClick = {
+                HotSpot(Modifier.at(1067f, 9f, 355f, 295f)) {
+                    if (aiStyleName == null) {
+                        if (classicPhotos.isEmpty()) message = "No photos yet: take your first photo!" else showPhotos = true
+                        return@HotSpot
+                    }
+                    if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
+                }
+                HotSpot(Modifier.at(1042f, 319f, 360f, 295f)) {
                     if (aiStyleName == null) {
                         // קלאסי: תמונה אקראית מהתמונות שלך (לא האחרונה, אם יש יותר מאחת)
                         val pick = classicPhotos.drop(if (classicPhotos.size > 1) 1 else 0).randomOrNull()
                         if (pick == null) message = "Take your first photo to play!" else onUseLast(pick)
-                        return@BoardImage
+                        return@HotSpot
                     }
                     val serverStyle = AiWorld.serverStyle(style)
-                    if (busy) return@BoardImage
-                    if (serverStyle == null) { message = "No worlds to explore for this arena"; return@BoardImage }
+                    if (busy) return@HotSpot
+                    if (serverStyle == null) { message = "No worlds to explore for this arena"; return@HotSpot }
                     busy = true
                     message = "Looking for a world..."
                     scope.launch {
@@ -380,14 +397,7 @@ fun ArenaModeScreen(
                                 message = if (result.message == "none") "No worlds here yet. Create one and share it!" else "RANDOM needs an internet connection"
                         }
                     }
-                })
-                BoardImage(com.arsniper.R.drawable.wm_btn_myworlds, Modifier.at(1500f, 1393f, 1265f, 267f), onClick = {
-                    if (aiStyleName == null) {
-                        if (classicPhotos.isEmpty()) message = "No photos yet: take your first photo!" else showPhotos = true
-                        return@BoardImage
-                    }
-                    if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
-                })
+                }
             }
         }
 
@@ -671,10 +681,8 @@ fun ArenaModeScreen(
 }
 
 /** הלוח בקואורדינטות של העיצוב המקורי (3000x1690): התחלה ומידות */
-private const val BX = 50f
-private const val BY = 200f
-private const val BOARD_W = 2898f
-private const val BOARD_H = 1460f
+private const val MENU_W = 1432f
+private const val MENU_H = 626f
 
 /** שלטי השם והרקעים של העולמות, לפי הסדר במסע */
 private val WORLD_TITLES = listOf(
