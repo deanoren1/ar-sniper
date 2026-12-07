@@ -20,6 +20,7 @@
 | candy | gummy_octopus, gumball_balloon, cupcake_lurker, candy_box_mimic, licorice_creeper, jawbreaker_brute, sprinkle_gunner, cotton_candy_imp (כולם על ירוק) |
 | desert | sand_octopus, sunstone_balloon, dune_lurker, pharaoh_chest_mimic, cactus_creep (כחול), sandstone_golem_brute, mirage_slinger, dust_devil_imp (השאר על ירוק) |
 | haunted | phantom_octopus, ghost_lantern_balloon, grave_lurker (כחול), coffin_mimic, shadow_creep, stitched_brute (כחול), hex_slinger (כחול), wisp_wraith |
+| volcano | magma_octopus, ember_balloon, lava_lurker, rock_mimic, ash_wraith, obsidian_brute, flame_slinger, cinder_wing (כולם על ירוק) |
 | forest (Rocky Forest) | moss_octopus, spore_balloon, boulder_lurker, stump_mimic, granite_brute, thorn_slinger, pinecone_roller, leafwing_sprite |
 
 ## בוסים (פורמט bossbuild, 6 גיליונות 3x2)
@@ -38,6 +39,7 @@
 | asterox_prime | ירוק | מגנטה |
 | bazaar_jinn | ירוק | ציאן |
 | forest_titan | כחול | מגנטה-ורוד (`death_b` = הגרסה השנייה מבחירת A/B) |
+| storm_titan | ירוק | צהוב (6/6 גיליונות) |
 
 ## רוסטרים
 `rosters/`: space, bazaar (+ bazaar_b, הגרסה שלא נבחרה), forest.
