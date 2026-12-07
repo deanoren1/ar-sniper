@@ -485,115 +485,41 @@ fun ArenaModeScreen(
         }
 
         if (showWorlds) {
-            // גלריית העולמות: סינון לפי ארנה או מועדפים, כוכב לכל עולם, ולחיצה מפעילה אותו
-            val shown = when (val f = filter) {
-                "fav" -> worlds.filter { it.key in favorites }
-                "all" -> worlds
-                is ArenaStyle -> worlds.filter { it.style == f }
-                else -> worlds
-            }
-            val arenasWithWorlds = ArenaStyle.values().filter { st -> worlds.any { it.style == st } }
-            Box(
-                modifier = Modifier.fillMaxSize().background(Color(0xF0050B1C)).clickable { showWorlds = false },
-                contentAlignment = Alignment.Center
-            ) {
-                androidx.activity.compose.BackHandler { showWorlds = false }
-                GameIconButton(
-                    icon = GameIcon.Back, onClick = { showWorlds = false }, style = GameButtonStyle.Primary, size = 36.dp,
-                    modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
-                )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.clickable(enabled = false) {}
-                ) {
-                    OutlinedText("MY WORLDS", fontSize = 24.sp, color = Color.White, outlineWidth = 10f)
-                    androidx.compose.foundation.lazy.LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp)
-                    ) {
-                        item { FilterChip("ALL (${worlds.size})", filter == "all") { filter = "all" } }
-                        item { FilterChip("★ (${worlds.count { it.key in favorites }})", filter == "fav") { filter = "fav" } }
-                        items(arenasWithWorlds.size) { i ->
-                            val st = arenasWithWorlds[i]
-                            FilterChip("${st.title} (${worlds.count { it.style == st }})", filter == st) { filter = st }
-                        }
+            MyWorldsGallery(
+                worlds = worlds,
+                favorites = favorites,
+                initialFilter = filter,
+                shareState = { w ->
+                    when {
+                        CommunityState.originId(context, w.key) != null -> ShareState.Community
+                        CommunityState.sharedId(context, w.key) != null -> ShareState.Shared
+                        w.world.name == "${w.key}_${AiWorld.serverStyle(w.style)}.jpg" -> ShareState.Share
+                        else -> ShareState.None
                     }
-                    if (shown.isEmpty()) {
-                        OutlinedText(
-                            if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet.",
-                            fontSize = 14.sp, color = GameColors.Ice, outline = null,
-                            modifier = Modifier.padding(vertical = 40.dp)
-                        )
-                    } else {
-                        androidx.compose.foundation.lazy.LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp)
-                        ) {
-                            items(shown.size) { i ->
-                                val w = shown[i]
-                                val bmp = remember(w) { PhotoLibrary.thumbnail(w.world, 480) }
-                                val fav = w.key in favorites
-                                Box(
-                                    modifier = Modifier
-                                        .size(width = 230.dp, height = 140.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .border(3.dp, Color(0xFF8E4DFF), RoundedCornerShape(16.dp))
-                                        .background(Color(0x55000000))
-                                        .clickable { onPlayWorld(w.source, w.style, w.key) }
-                                ) {
-                                    if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                                    OutlinedText(w.style.title, fontSize = 11.sp, color = Color.White, outline = null,
-                                        modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)
-                                            .background(Color(0xAA000000), RoundedCornerShape(8.dp)).padding(horizontal = 7.dp, vertical = 1.dp))
-                                    OutlinedText(if (fav) "★" else "☆", fontSize = 22.sp, color = if (fav) GameColors.Yellow else Color.White, outline = null,
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
-                                            .background(Color(0xAA000000), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp)
-                                            .clickable {
-                                                WorldFavorites.toggle(context, w.key)
-                                                favorites = WorldFavorites.all(context)
-                                            })
-                                    val origin = remember(w, communityRevision) { CommunityState.originId(context, w.key) }
-                                    val sharedId = remember(w, communityRevision) { CommunityState.sharedId(context, w.key) }
-                                    val canShare = w.world.name == "${w.key}_${AiWorld.serverStyle(w.style)}.jpg"
-                                    val label = when {
-                                        origin != null -> "REPORT"
-                                        sharedId != null -> "UNSHARE"
-                                        canShare -> "SHARE"
-                                        else -> null
-                                    }
-                                    if (label != null) {
-                                        OutlinedText(label, fontSize = 11.sp, color = Color.White, outline = null,
-                                            modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
-                                                .background(Color(0xCC1A2550), RoundedCornerShape(10.dp))
-                                                .clickable {
-                                                    when {
-                                                        origin != null -> confirmReport = origin
-                                                        sharedId != null -> scope.launch {
-                                                            val ok = withContext(Dispatchers.IO) { CommunityWorlds.unshare(context, sharedId) }
-                                                            if (ok) { CommunityState.setShared(context, w.key, null); communityRevision++ }
-                                                            message = if (ok) "World removed from the community" else "Could not remove, try again"
-                                                        }
-                                                        else -> confirmShare = w
-                                                    }
-                                                }
-                                                .padding(horizontal = 8.dp, vertical = 3.dp))
-                                    }
-                                    OutlinedText("DELETE", fontSize = 11.sp, color = Color.White, outline = null,
-                                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 76.dp, bottom = 6.dp)
-                                            .background(Color(0xCC8A1F2B), RoundedCornerShape(10.dp))
-                                            .clickable { confirmDelete = w }
-                                            .padding(horizontal = 8.dp, vertical = 3.dp))
-                                    OutlinedText("PLAY", fontSize = 14.sp, color = Color.White, outline = null,
-                                        modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
-                                            .background(Color(0xFF1E9E45), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
-                                }
-                            }
+                },
+                onBack = { showWorlds = false },
+                onPlay = { w -> onPlayWorld(w.source, w.style, w.key) },
+                onShare = { w ->
+                    val origin = CommunityState.originId(context, w.key)
+                    val sharedId = CommunityState.sharedId(context, w.key)
+                    when {
+                        // עולם מהקהילה: הכפתור מדווח עליו
+                        origin != null -> confirmReport = origin
+                        sharedId != null -> scope.launch {
+                            val ok = withContext(Dispatchers.IO) { CommunityWorlds.unshare(context, sharedId) }
+                            if (ok) { CommunityState.setShared(context, w.key, null); communityRevision++ }
+                            message = if (ok) "World removed from the community" else "Could not remove, try again"
                         }
+                        w.world.name == "${w.key}_${AiWorld.serverStyle(w.style)}.jpg" -> confirmShare = w
+                        else -> message = "This world can't be shared"
                     }
-                    OutlinedText("Tap outside to close", fontSize = 12.sp, color = GameColors.Ice, outline = null)
+                },
+                onDelete = { w -> confirmDelete = w },
+                onToggleFavorite = { w ->
+                    WorldFavorites.toggle(context, w.key)
+                    favorites = WorldFavorites.all(context)
                 }
-            }
+            )
         }
         confirmDelete?.let { w ->
             val sharedId = CommunityState.sharedId(context, w.key)

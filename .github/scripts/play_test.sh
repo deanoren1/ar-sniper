@@ -80,6 +80,11 @@ for st in Classic Tundra Underwater; do
   shot "shots_preview_world_$st"
   adb shell am force-stop "$PKG"
 done
+adb shell am start -n "$PKG/com.arsniper.ui.arena.ArenaModePreviewActivity" --es gallery 1 > /dev/null 2>&1
+sleep 6
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+shot "shots_preview_gallery"
+adb shell am force-stop "$PKG"
 
 sleep 2
 kill $LOGCAT_PID 2>/dev/null || true

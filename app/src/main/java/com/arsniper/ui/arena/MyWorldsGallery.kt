@@ -1,0 +1,227 @@
+package com.arsniper.ui.arena
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import com.arsniper.R
+import com.arsniper.data.PhotoLibrary
+import com.arsniper.game.progress.ArenaStyle
+import com.arsniper.ui.components.OutlinedText
+
+/** סמל של כל עולם ברשימת הקטגוריות (מהעיצוב של Dean) */
+internal fun worldIcon(style: ArenaStyle): Int? = when (style) {
+    ArenaStyle.Tundra -> R.drawable.wm_icon_tundra
+    ArenaStyle.Jungle -> R.drawable.wm_icon_jungle
+    ArenaStyle.Cyber -> R.drawable.wm_icon_cyber
+    ArenaStyle.Military -> R.drawable.wm_icon_military
+    ArenaStyle.Industrial -> R.drawable.wm_icon_industrial
+    ArenaStyle.Ruins -> R.drawable.wm_icon_ruins
+    ArenaStyle.Underwater -> R.drawable.wm_icon_underwater
+    ArenaStyle.Space -> R.drawable.wm_icon_space
+    ArenaStyle.Market -> R.drawable.wm_icon_market
+    ArenaStyle.Forest -> R.drawable.wm_icon_forest
+    ArenaStyle.Candy -> R.drawable.wm_icon_candy
+    ArenaStyle.Desert -> R.drawable.wm_icon_desert
+    ArenaStyle.Haunted -> R.drawable.wm_icon_haunted
+    ArenaStyle.Crystal -> R.drawable.wm_icon_crystal
+    ArenaStyle.Pirate -> R.drawable.wm_icon_pirate
+    ArenaStyle.Cloud -> R.drawable.wm_icon_cloud
+    else -> null
+}
+
+private fun niceTitle(t: String) = t.lowercase().split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+
+/** מה מציגים על כרטיס עולם: שיתוף/דיווח */
+internal enum class ShareState { Share, Shared, Community, None }
+
+/**
+ * גלריית "העולמות שלי" (העיצוב של Dean): רשימת קטגוריות משמאל (הכל, מועדפים, ולפי עולם) עם חיצים,
+ * ומימין 4 עולמות בעמוד עם חיצים ונקודות. בכל כרטיס: שיתוף, מחיקה, PLAY וכוכב למועדפים.
+ * המיקומים בקואורדינטות של העיצוב (1895x830).
+ */
+@Composable
+internal fun MyWorldsGallery(
+    worlds: List<SavedWorld>,
+    favorites: Set<String>,
+    initialFilter: Any,
+    shareState: (SavedWorld) -> ShareState,
+    onBack: () -> Unit,
+    onPlay: (SavedWorld) -> Unit,
+    onShare: (SavedWorld) -> Unit,
+    onDelete: (SavedWorld) -> Unit,
+    onToggleFavorite: (SavedWorld) -> Unit
+) {
+    val context = LocalContext.current
+    var filter by remember { mutableStateOf(initialFilter) }
+    var page by remember { mutableStateOf(0) }
+    var listTop by remember { mutableStateOf(0) }
+
+    // הקטגוריות: הכל, מועדפים, ואז כל עולם שיש בו עולמות שמורים
+    val arenas = ArenaStyle.values().filter { st -> worlds.any { it.style == st } }
+    val categories: List<Any> = listOf<Any>("all", "fav") + arenas
+    val shown = when (val f = filter) {
+        "fav" -> worlds.filter { it.key in favorites }
+        is ArenaStyle -> worlds.filter { it.style == f }
+        else -> worlds
+    }
+    val pages = maxOf(1, (shown.size + 3) / 4)
+    if (page >= pages) page = pages - 1
+
+    androidx.activity.compose.BackHandler { onBack() }
+    Box(Modifier.fillMaxSize().background(Color(0xFF120A2A)).clickable(enabled = false) {}) {
+        Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val unit: Dp = minOf(maxWidth / 1895f, maxHeight / 830f)
+            Box(Modifier.size(unit * 1895f, unit * 830f)) {
+                fun Modifier.at(x: Float, y: Float, w: Float, h: Float) =
+                    this.then(Modifier.padding(start = unit * x, top = unit * y).size(unit * w, unit * h))
+
+                // כותרת וחזרה
+                Image(painterResource(R.drawable.wm_gal_title), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(140f, 6f, 700f, 98f))
+                PressImage(R.drawable.wm_gal_back, Modifier.at(48f, 6f, 106f, 98f)) { onBack() }
+
+                // רשימת הקטגוריות: 5 שורות בכל פעם
+                Image(painterResource(R.drawable.wm_gal_panel), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(52f, 112f, 430f, 628f))
+                val k = 430f / 414f
+                val rowYs = listOf(100f, 180f, 258f, 336f, 414f)
+                for (i in 0 until 5) {
+                    val c = categories.getOrNull(listTop + i)
+                    val x = 52f + 33f * k
+                    val y = 112f + rowYs[i] * k
+                    val w = 308f * k
+                    val h = 76f * k
+                    if (c == null) continue
+                    val selected = c == filter
+                    PressImage(if (selected) R.drawable.wm_gal_row_on else R.drawable.wm_gal_row, Modifier.at(x, y, w, h)) { filter = c; page = 0 }
+                    val (icon, label) = when (c) {
+                        "all" -> R.drawable.wm_icon_all to "All (${worlds.size})"
+                        "fav" -> R.drawable.wm_star_gold to "Favorites (${worlds.count { it.key in favorites }})"
+                        is ArenaStyle -> worldIcon(c) to "${niceTitle(c.title)} (${worlds.count { it.style == c }})"
+                        else -> null to ""
+                    }
+                    if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 18f, y + 8f, h - 16f, h - 16f))
+                    OutlinedText(
+                        label, fontSize = (unit.value * 26f).sp, color = Color.White, outlineWidth = 6f,
+                        modifier = Modifier.at(x + h + 10f, y, w - h - 22f, h).wrapContentSize(Alignment.Center)
+                    )
+                }
+                // חיצים של הרשימה
+                HotArea(Modifier.at(52f + 135f * k, 112f + 15f * k, 143f * k, 67f * k)) { if (listTop > 0) listTop-- }
+                HotArea(Modifier.at(52f + 135f * k, 112f + 505f * k, 143f * k, 67f * k)) { if (listTop + 5 < categories.size) listTop++ }
+
+                // 4 עולמות בעמוד
+                val cardW = 585f
+                val cardH = cardW * 530f / 972f
+                val slots = listOf(562f to 118f, 1168f to 118f, 562f to 118f + cardH + 14f, 1168f to 118f + cardH + 14f)
+                if (shown.isEmpty()) {
+                    OutlinedText(
+                        if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet. Create your first world!",
+                        fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 8f, textAlign = TextAlign.Center,
+                        modifier = Modifier.at(562f, 300f, 1190f, 200f).wrapContentSize(Alignment.Center)
+                    )
+                }
+                for ((i, slot) in slots.withIndex()) {
+                    val w = shown.getOrNull(page * 4 + i) ?: continue
+                    val (x, y) = slot
+                    val s = cardW / 972f
+                    val bmp = remember(w.world.path) { PhotoLibrary.thumbnail(w.world, 480) }
+                    Box(Modifier.at(x + 40f * s, y + 38f * s, 893f * s, 300f * s).clip(RoundedCornerShape(unit * 22f)).background(Color(0xFF1A0B36))
+                        .clickable { onPlay(w) }) {
+                        if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        val tag = when (shareState(w)) {
+                            ShareState.Shared -> "SHARED"
+                            ShareState.Community -> "COMMUNITY"
+                            else -> null
+                        }
+                        // עולם מכל הקטגוריות: שם העולם; ועולם ששותף או שהגיע מהקהילה: סימון
+                        val name = if (filter is ArenaStyle) tag else listOfNotNull(niceTitle(w.style.title), tag).joinToString(" · ")
+                        if (name != null) {
+                            OutlinedText(
+                                name, fontSize = (unit.value * 20f).sp, color = Color.White, outline = null,
+                                modifier = Modifier.align(Alignment.BottomStart).padding(unit * 10f)
+                                    .background(Color(0xAA000000), RoundedCornerShape(50)).padding(horizontal = unit * 12f, vertical = unit * 2f)
+                            )
+                        }
+                    }
+                    Image(painterResource(R.drawable.wm_gal_card), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x, y, cardW, cardH))
+                    // כוכב: מועדף (זהב, מהציור) או לא (אפור מעליו)
+                    val fav = w.key in favorites
+                    if (!fav) {
+                        Image(painterResource(R.drawable.wm_star_grey), null, contentScale = ContentScale.Fit,
+                            modifier = Modifier.at(x + 796f * s, y + 42f * s, 120f * s, 118f * s))
+                    }
+                    HotArea(Modifier.at(x + 790f * s, y + 36f * s, 132f * s, 130f * s)) { onToggleFavorite(w) }
+                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { onShare(w) }
+                    HotArea(Modifier.at(x + 286f * s, y + 357f * s, 155f * s, 110f * s)) { onDelete(w) }
+                    HotArea(Modifier.at(x + 481f * s, y + 357f * s, 420f * s, 110f * s)) { onPlay(w) }
+                }
+
+                // עמודים
+                if (pages > 1) {
+                    PressImage(R.drawable.wm_gal_prev, Modifier.at(482f, 372f, 80f, 80f).graphicsLayer { alpha = if (page > 0) 1f else 0.4f }) { if (page > 0) page-- }
+                    PressImage(R.drawable.wm_gal_next, Modifier.at(1772f, 372f, 80f, 80f).graphicsLayer { alpha = if (page < pages - 1) 1f else 0.4f }) { if (page < pages - 1) page++ }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(unit * 12f), verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.at(562f, 738f, 1190f, 40f).wrapContentSize(Alignment.Center)
+                    ) {
+                        for (p in 0 until pages) {
+                            Image(painterResource(if (p == page) R.drawable.wm_gal_dot_on else R.drawable.wm_gal_dot), null,
+                                modifier = Modifier.size(unit * (if (p == page) 36f else 30f)).clickable { page = p })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PressImage(res: Int, modifier: Modifier, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Image(
+        painterResource(res), null, contentScale = ContentScale.FillBounds,
+        modifier = modifier
+            .graphicsLayer { val s = if (pressed) 0.94f else 1f; scaleX = s; scaleY = s }
+            .clickable(interactionSource = src, indication = null, onClick = onClick)
+    )
+}
+
+@Composable
+private fun HotArea(modifier: Modifier, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Box(
+        modifier.clip(RoundedCornerShape(50))
+            .background(if (pressed) Color(0x33FFFFFF) else Color.Transparent)
+            .clickable(interactionSource = src, indication = null, onClick = onClick)
+    )
+}
