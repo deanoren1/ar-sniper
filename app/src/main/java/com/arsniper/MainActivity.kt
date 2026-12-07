@@ -45,6 +45,12 @@ class MainActivity : ComponentActivity() {
 
         // מסך מלא: מסתיר את סרגלי המערכת (נחשפים בהחלקה)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // גם באזור המצלמה הקדמית (חור במסך): בלי פס שחור בצד
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

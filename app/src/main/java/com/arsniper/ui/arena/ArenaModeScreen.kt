@@ -177,7 +177,7 @@ fun ArenaModeScreen(
     // קלאסי (בלי AI): "העולמות שלי" הם התמונות שכבר צילמת ונותחו, ו-RANDOM מגריל אחת מהן (בלי אינטרנט)
     var photosRevision by remember { mutableStateOf(0) }
     val classicPhotos = remember(photosRevision) {
-        if (aiStyleName == null) PhotoLibrary.list(context).filter { PhotoLibrary.isReviewed(it) } else emptyList()
+        PhotoLibrary.list(context).filter { PhotoLibrary.isReviewed(it) }
     }
     var showPhotos by remember { mutableStateOf(false) }
     var confirmDeletePhoto by remember { mutableStateOf<File?>(null) }
@@ -365,7 +365,7 @@ fun ArenaModeScreen(
                 }
                 HotSpot(Modifier.at(1067f, 9f, 355f, 295f)) {
                     if (aiStyleName == null) {
-                        if (classicPhotos.isEmpty()) message = "No photos yet: take your first photo!" else showPhotos = true
+                        if (classicPhotos.isEmpty()) message = "No photos yet: take your first photo!" else { filter = ArenaStyle.Classic; showWorlds = true }
                         return@HotSpot
                     }
                     if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
@@ -487,6 +487,7 @@ fun ArenaModeScreen(
         if (showWorlds) {
             MyWorldsGallery(
                 worlds = worlds,
+                photos = classicPhotos,
                 favorites = favorites,
                 initialFilter = filter,
                 shareState = { w ->
@@ -518,7 +519,10 @@ fun ArenaModeScreen(
                 onToggleFavorite = { w ->
                     WorldFavorites.toggle(context, w.key)
                     favorites = WorldFavorites.all(context)
-                }
+                },
+                onPlayPhoto = { f -> showWorlds = false; onUseLast(f) },
+                onDeletePhoto = { f -> confirmDeletePhoto = f },
+                onClassicShare = { message = "Classic photos stay private on your phone" }
             )
         }
         confirmDelete?.let { w ->

@@ -2,7 +2,7 @@ package com.arsniper.ui.arena
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,6 +40,7 @@ import com.arsniper.ui.components.OutlinedText
 
 /** סמל של כל עולם ברשימת הקטגוריות (מהעיצוב של Dean) */
 internal fun worldIcon(style: ArenaStyle): Int? = when (style) {
+    ArenaStyle.Classic -> R.drawable.wm_icon_all
     ArenaStyle.Tundra -> R.drawable.wm_icon_tundra
     ArenaStyle.Jungle -> R.drawable.wm_icon_jungle
     ArenaStyle.Cyber -> R.drawable.wm_icon_cyber
@@ -72,6 +73,8 @@ internal enum class ShareState { Share, Shared, Community, None }
 @Composable
 internal fun MyWorldsGallery(
     worlds: List<SavedWorld>,
+    /** תמונות הקלאסי שכבר נותחו (קטגוריה Classic) */
+    photos: List<java.io.File>,
     favorites: Set<String>,
     initialFilter: Any,
     shareState: (SavedWorld) -> ShareState,
@@ -79,20 +82,26 @@ internal fun MyWorldsGallery(
     onPlay: (SavedWorld) -> Unit,
     onShare: (SavedWorld) -> Unit,
     onDelete: (SavedWorld) -> Unit,
-    onToggleFavorite: (SavedWorld) -> Unit
+    onToggleFavorite: (SavedWorld) -> Unit,
+    onPlayPhoto: (java.io.File) -> Unit = {},
+    onDeletePhoto: (java.io.File) -> Unit = {},
+    onClassicShare: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var filter by remember { mutableStateOf(initialFilter) }
     var page by remember { mutableStateOf(0) }
     var listTop by remember { mutableStateOf(0) }
 
-    // הקטגוריות: הכל, מועדפים, ואז כל עולם שיש בו עולמות שמורים
-    val arenas = ArenaStyle.values().filter { st -> worlds.any { it.style == st } }
+    // תמונות הקלאסי מוצגות ככרטיסים כמו העולמות (סגנון Classic, מפתח photo:)
+    val photoWorlds = photos.map { SavedWorld(it, it, ArenaStyle.Classic, "photo:" + it.name) }
+    val all = worlds + photoWorlds
+    // הקטגוריות: הכל, מועדפים, ואז העולמות לפי סדר המסע (קלאסי, טונדרה, ג'ונגל...)
+    val arenas = com.arsniper.game.progress.Journey.worlds.mapNotNull { it.style }.filter { st -> all.any { it.style == st } }
     val categories: List<Any> = listOf<Any>("all", "fav") + arenas
     val shown = when (val f = filter) {
-        "fav" -> worlds.filter { it.key in favorites }
-        is ArenaStyle -> worlds.filter { it.style == f }
-        else -> worlds
+        "fav" -> all.filter { it.key in favorites }
+        is ArenaStyle -> all.filter { it.style == f }
+        else -> all
     }
     val pages = maxOf(1, (shown.size + 3) / 4)
     if (page >= pages) page = pages - 1
@@ -102,18 +111,37 @@ internal fun MyWorldsGallery(
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val unit: Dp = minOf(maxWidth / 1895f, maxHeight / 830f)
-            // החלקה ימינה/שמאלה מדפדפת (וגורר לא נחשב ללחיצה על עולם)
-            val swipeMin = with(androidx.compose.ui.platform.LocalDensity.current) { (unit * 60f).toPx() }
+            // החלקה: על הרשימה משמאל למעלה/למטה גוללת את הקטגוריות, בשאר המסך ימינה/שמאלה מדפדפת.
+            // גרירה לא נחשבת ללחיצה על עולם
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val swipeMin = with(density) { (unit * 60f).toPx() }
+            val rowStep = with(density) { (unit * 80f).toPx() }
+            val panelRight = with(density) { (unit * 500f).toPx() }
             Box(
-                Modifier.size(unit * 1895f, unit * 830f).pointerInput(pages) {
+                Modifier.size(unit * 1895f, unit * 830f).pointerInput(pages, categories.size) {
                     var dx = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { dx = 0f },
+                    var dy = 0f
+                    var onList = false
+                    detectDragGestures(
+                        onDragStart = { o -> dx = 0f; dy = 0f; onList = o.x < panelRight },
                         onDragEnd = {
-                            if (dx < -swipeMin && page < pages - 1) page++
-                            else if (dx > swipeMin && page > 0) page--
+                            if (!onList) {
+                                if (dx < -swipeMin && page < pages - 1) page++
+                                else if (dx > swipeMin && page > 0) page--
+                            }
                         }
-                    ) { change, amount -> change.consume(); dx += amount }
+                    ) { change, amount ->
+                        change.consume()
+                        dx += amount.x
+                        dy += amount.y
+                        if (onList) {
+                            // שורה אחת לכל גרירה של גובה שורה
+                            while (dy <= -rowStep) { dy += rowStep; if (listTop + 5 < categories.size) listTop++ }
+                            while (dy >= rowStep) { dy -= rowStep; if (listTop > 0) listTop-- }
+                        }
+                    }
+                }
+            ) { change, amount -> change.consume(); dx += amount }
                 }
             ) {
                 fun Modifier.at(x: Float, y: Float, w: Float, h: Float) =
@@ -137,9 +165,9 @@ internal fun MyWorldsGallery(
                     val selected = c == filter
                     PressImage(if (selected) R.drawable.wm_gal_row_on else R.drawable.wm_gal_row, Modifier.at(x, y, w, h)) { filter = c; page = 0 }
                     val (icon, label) = when (c) {
-                        "all" -> R.drawable.wm_icon_all to "All (${worlds.size})"
-                        "fav" -> R.drawable.wm_star_gold to "Favorites (${worlds.count { it.key in favorites }})"
-                        is ArenaStyle -> worldIcon(c) to "${niceTitle(c.title)} (${worlds.count { it.style == c }})"
+                        "all" -> R.drawable.wm_icon_all to "All (${all.size})"
+                        "fav" -> R.drawable.wm_fav_on to "Favorites (${all.count { it.key in favorites }})"
+                        is ArenaStyle -> worldIcon(c) to "${niceTitle(c.title)} (${all.count { it.style == c }})"
                         else -> null to ""
                     }
                     if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 18f, y + 8f, h - 16f, h - 16f))
@@ -169,7 +197,7 @@ internal fun MyWorldsGallery(
                     val s = cardW / 972f
                     val bmp = remember(w.world.path) { PhotoLibrary.thumbnail(w.world, 480) }
                     Box(Modifier.at(x + 40f * s, y + 38f * s, 893f * s, 300f * s).clip(RoundedCornerShape(unit * 22f)).background(Color(0xFF1A0B36))
-                        .clickable { onPlay(w) }) {
+                        .clickable { if (w.style == ArenaStyle.Classic) onPlayPhoto(w.world) else onPlay(w) }) {
                         if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         val tag = when (shareState(w)) {
                             ShareState.Shared -> "SHARED"
@@ -187,16 +215,19 @@ internal fun MyWorldsGallery(
                         }
                     }
                     Image(painterResource(R.drawable.wm_gal_card), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x, y, cardW, cardH))
-                    // כוכב: מועדף (זהב, מהציור) או לא (אפור מעליו)
+                    // כוכב: זהב = מועדף, אפור = לא, באותו מקום ובאותו גודל
                     val fav = w.key in favorites
-                    if (!fav) {
-                        Image(painterResource(R.drawable.wm_star_grey), null, contentScale = ContentScale.Fit,
-                            modifier = Modifier.at(x + 796f * s, y + 42f * s, 120f * s, 118f * s))
-                    }
+                    Image(painterResource(if (fav) R.drawable.wm_fav_on else R.drawable.wm_fav_off), null, contentScale = ContentScale.Fit,
+                        modifier = Modifier.at(x + 796f * s, y + 40f * s, 122f * s, 118f * s))
                     HotArea(Modifier.at(x + 790f * s, y + 36f * s, 132f * s, 130f * s)) { onToggleFavorite(w) }
-                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { onShare(w) }
-                    HotArea(Modifier.at(x + 286f * s, y + 357f * s, 155f * s, 110f * s)) { onDelete(w) }
-                    HotArea(Modifier.at(x + 481f * s, y + 357f * s, 420f * s, 110f * s)) { onPlay(w) }
+                    val classic = w.style == ArenaStyle.Classic
+                    if (classic) {
+                        // תמונות קלאסי נשארות פרטיות: כפתור השיתוף מעומעם
+                        Box(Modifier.at(x + 92f * s, y + 360f * s, 150f * s, 104f * s).clip(RoundedCornerShape(unit * 18f)).background(Color(0x99140828)))
+                    }
+                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { if (classic) onClassicShare() else onShare(w) }
+                    HotArea(Modifier.at(x + 286f * s, y + 357f * s, 155f * s, 110f * s)) { if (classic) onDeletePhoto(w.world) else onDelete(w) }
+                    HotArea(Modifier.at(x + 481f * s, y + 357f * s, 420f * s, 110f * s)) { if (classic) onPlayPhoto(w.world) else onPlay(w) }
                 }
 
                 // עמודים

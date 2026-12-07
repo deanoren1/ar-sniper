@@ -29,7 +29,7 @@ class ArenaModePreviewActivity : ComponentActivity() {
             }
             setContent {
                 MyWorldsGallery(
-                    worlds = worlds, favorites = setOf("pv0", "pv3"), initialFilter = "all",
+                    worlds = worlds.drop(1), photos = listOf(worlds[0].world), favorites = setOf("pv1", "pv3"), initialFilter = "all",
                     shareState = { if (it.key == "pv1") ShareState.Shared else ShareState.Share },
                     onBack = {}, onPlay = {}, onShare = {}, onDelete = {}, onToggleFavorite = {}
                 )
