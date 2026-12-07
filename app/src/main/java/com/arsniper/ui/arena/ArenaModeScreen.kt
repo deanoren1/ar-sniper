@@ -276,12 +276,30 @@ fun ArenaModeScreen(
                         Image(androidx.compose.ui.res.painterResource(it), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
                 }
-                BoardImage(com.arsniper.R.drawable.wm_card_create, Modifier.at(50f, 420f, 1447f, 954f))
-                OutlinedText(
-                    "${PlayerProfile.aiTickets}", fontSize = (unit.value * 95f).sp, color = Color(0xFFFFE03A), outlineWidth = 10f,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.at(1313f, 463f, 100f, 120f).wrapContentSize(Alignment.Center)
-                )
+                if (aiStyleName != null) {
+                    BoardImage(com.arsniper.R.drawable.wm_card_create, Modifier.at(50f, 420f, 1447f, 954f))
+                    OutlinedText(
+                        "${PlayerProfile.aiTickets}", fontSize = (unit.value * 95f).sp, color = Color(0xFFFFE03A), outlineWidth = 10f,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.at(1313f, 463f, 100f, 120f).wrapContentSize(Alignment.Center)
+                    )
+                } else {
+                    // קלאסי: בלי AI ובלי כרטיסים; מצלמה או גלריה, בחינם
+                    BoardImage(com.arsniper.R.drawable.wm_card_create_classic, Modifier.at(50f, 420f, 1447f, 954f))
+                    OutlinedText(
+                        "MY PHOTO ARENA", fontSize = (unit.value * 82f).sp, color = Color.White, outlineWidth = 10f,
+                        modifier = Modifier.at(352f, 457f, 700f, 143f).wrapContentSize(Alignment.CenterStart)
+                    )
+                    Box(
+                        Modifier.at(1072f, 458f, 376f, 144f)
+                            .clip(RoundedCornerShape(50))
+                            .background(Brush.verticalGradient(listOf(Color(0xFF3A1070), Color(0xFF22084A))))
+                            .border((unit.value * 8f).dp, Color(0xFF39E26A), RoundedCornerShape(50)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        OutlinedText("FREE", fontSize = (unit.value * 80f).sp, color = Color(0xFF6BFF8E), outlineWidth = 9f)
+                    }
+                }
                 HotSpot(Modifier.at(134f, 1113f, 637f, 173f)) { createWith(onCamera) }
                 HotSpot(Modifier.at(795f, 1113f, 618f, 173f)) { createWith { picker.launch() } }
 

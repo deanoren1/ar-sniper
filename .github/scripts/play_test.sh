@@ -73,7 +73,7 @@ done
 adb shell am force-stop "$PKG"
 
 # Debug preview of the per-world screen
-for st in Tundra Underwater; do
+for st in Classic Tundra Underwater; do
   adb shell am start -n "$PKG/com.arsniper.ui.arena.ArenaModePreviewActivity" --es style $st > /dev/null 2>&1
   sleep 6
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
