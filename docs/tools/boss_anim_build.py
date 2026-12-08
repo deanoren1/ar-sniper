@@ -17,10 +17,14 @@ OUT = f'{os.path.dirname(__file__)}/../../app/src/main/res/drawable-nodpi/boss_a
 def cells(k):
     im = np.asarray(Image.open(D + k + '.webp').convert('RGB')).astype(np.float32) / 255
     h, w = im.shape[:2]
+    # each sheet keyed by its own background (the walk sheets are green even where the others are blue)
+    c = im[4, 4]
+    kind_here = 'blue' if c[2] > c[1] else 'green'
+
     out = []
     for r in range(2):
         for c in range(3):
-            a = key(im[r * h // 2:(r + 1) * h // 2, c * w // 3:(c + 1) * w // 3], kind)
+            a = key(im[r * h // 2:(r + 1) * h // 2, c * w // 3:(c + 1) * w // 3], kind_here)
             out.append(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA'))
     return out
 

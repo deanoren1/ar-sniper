@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import android.os.Build
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.res.imageResource
 import kotlin.math.floor
 import kotlin.math.sin
 
@@ -30,6 +31,12 @@ fun UnderwaterFish(
     floorAt: ((Float, Float) -> Boolean)? = null
 ) {
     val stars = androidx.compose.runtime.remember(floorAt) { placeStarfish(floorAt) }
+    // ציורי ה-AI (ChatGPT): דגי פנטזיה עם 3 פריימים של שחייה, כוכבי ים ובועות
+    val fishSheet = androidx.compose.ui.graphics.ImageBitmap.imageResource(com.arsniper.R.drawable.uw_fish)
+    val starArt = listOf(com.arsniper.R.drawable.uw_starfish_0, com.arsniper.R.drawable.uw_starfish_1, com.arsniper.R.drawable.uw_starfish_2)
+        .map { androidx.compose.ui.graphics.ImageBitmap.imageResource(it) }
+    val bubbleArt = listOf(com.arsniper.R.drawable.uw_bubbles_0, com.arsniper.R.drawable.uw_bubbles_1, com.arsniper.R.drawable.uw_bubbles_2)
+        .map { androidx.compose.ui.graphics.ImageBitmap.imageResource(it) }
     val floorMask = androidx.compose.runtime.remember(floorAt) { buildFloorMask(floorAt) }
     Canvas(modifier = modifier.fillMaxSize()) {
         val t = nowNanos / 1e9f
@@ -37,18 +44,19 @@ fun UnderwaterFish(
         val hh = size.height
         // הרצפה נצבעת בכחול של המים (גוון בלבד, הבהירות והפרטים נשארים), רק על הרצפה שזוהתה
         if (FLOOR_FX && Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = true) }
-        for (st in stars) drawStarfish(st)
+        for (st in stars) drawStarfish(st, starArt)
         // רשת האור הכחולה-לבנה מעל הרצפה וכוכבי הים
         if (FLOOR_FX && Build.VERSION.SDK_INT >= 33) drawIntoCanvas { CausticShader.draw(it.nativeCanvas, w, hh, t, floorMask, tint = false) }
-        drawBubbles(t)
-        for (i in 0 until FISH_COUNT) drawFish(i, t)
+        drawBubbles(t, bubbleArt)
+        for (i in 0 until FISH_COUNT) drawFish(i, t, fishSheet)
     }
 }
 
 /** הרצפה הכחולה ורשת האור מגיעות עכשיו מהרקע של ה-AI (underwater_v11); השיידר נשאר כגיבוי */
 private const val FLOOR_FX = false
 private const val FISH_COUNT = 11
-private const val BUBBLES = 28
+private const val BUBBLES = 10
+private const val BUBBLE_GROUPS = 7
 
 private fun h(i: Int, k: Int): Float {
     var x = i * 374761393 + k * 668265263
@@ -69,7 +77,7 @@ private val PALETTES = listOf(
     Palette(Color(0xFF3CE0C8), Color(0xFF1C9C9C), Color(0xFF0E5E6E))           // טורקיז
 )
 
-private fun DrawScope.drawFish(i: Int, t: Float) {
+private fun DrawScope.drawFish(i: Int, t: Float, sheet: androidx.compose.ui.graphics.ImageBitmap) {
     val layer = i % 3 // 0 רחוק, 1 בינוני, 2 קרוב
     val depth = 0.55f + 0.25f * layer
     val dir = if (h(i, 1) > 0.5f) 1f else -1f
@@ -82,14 +90,27 @@ private fun DrawScope.drawFish(i: Int, t: Float) {
     val baseY = 0.18f + 0.52f * h(i, 4 + cycle.toInt())
     val y = baseY + 0.02f * sin(t * (0.9f + h(i, 5)) + i)
     val len = size.height * (0.028f + 0.018f * layer) * (0.85f + 0.3f * h(i, 6))
-    val alpha = 0.45f + 0.2f * layer
-    val pal = PALETTES[(i + cycle.toInt()) % PALETTES.size]
+    val alpha = 0.6f + 0.18f * layer
     val c = Offset(x * size.width, y * size.height)
     val tilt = 6f * sin(t * 1.3f + i)
-    val wag = sin(t * (7f + 3f * h(i, 7)) + i) // תנועת זנב
+    // מין הדג (שורה בגיליון) מתחלף בכל מעבר, ופריים השחייה הלוך-חזור 0,1,2,1
+    val species = (i + cycle.toInt()) % 4
+    val step = ((t * (5f + 3f * h(i, 7)) + i).toInt() % 4)
+    val frame = if (step == 3) 1 else step
+    val cw = sheet.width / 3
+    val ch = sheet.height / 4
+    val dw = len * 2.6f
+    val dh = dw * ch / cw
     rotate(tilt, c) {
         scale(dir, 1f, c) {
-            fishShape(c, len, wag, pal, alpha)
+            drawImage(
+                sheet,
+                srcOffset = androidx.compose.ui.unit.IntOffset(frame * cw, species * ch),
+                srcSize = androidx.compose.ui.unit.IntSize(cw, ch),
+                dstOffset = androidx.compose.ui.unit.IntOffset((c.x - dw / 2f).toInt(), (c.y - dh / 2f).toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(dw.toInt().coerceAtLeast(1), dh.toInt().coerceAtLeast(1)),
+                alpha = alpha
+            )
         }
     }
 }
@@ -131,7 +152,22 @@ private fun DrawScope.fishShape(c: Offset, len: Float, wag: Float, pal: Palette,
     drawCircle(Color(0xFF10202A).copy(alpha = alpha), bodyH * 0.09f, Offset(c.x + bodyW * 0.30f, c.y - bodyH * 0.08f))
 }
 
-private fun DrawScope.drawBubbles(t: Float) {
+/** קבוצות בועות (ציור) שעולות לאט ומתנודדות, בגדלים שונים */
+private fun DrawScope.drawBubbles(t: Float, art: List<androidx.compose.ui.graphics.ImageBitmap>) {
+    for (i in 0 until BUBBLE_GROUPS) {
+        val y = 1.1f - 1.25f * frac(h(i, 21) + t * (0.03f + 0.035f * h(i, 22)))
+        val x = 0.04f + 0.92f * h(i, 23) + 0.012f * sin(t * 1.6f + i)
+        val img = art[i % art.size]
+        val hgt = size.height * (0.035f + 0.045f * h(i, 24))
+        val wdt = hgt * img.width / img.height
+        drawImage(
+            img,
+            dstOffset = androidx.compose.ui.unit.IntOffset((x * size.width - wdt / 2f).toInt(), (y * size.height - hgt / 2f).toInt()),
+            dstSize = androidx.compose.ui.unit.IntSize(wdt.toInt().coerceAtLeast(1), hgt.toInt().coerceAtLeast(1)),
+            alpha = 0.8f
+        )
+    }
+    // ועוד כמה בועות קטנטנות בודדות
     val unit = size.minDimension * 0.006f
     for (i in 0 until BUBBLES) {
         val y = 1f - frac(h(i, 11) + t * (0.04f + 0.05f * h(i, 12)))
@@ -293,7 +329,7 @@ private fun placeStarfish(floorAt: ((Float, Float) -> Boolean)?): List<Starfish>
         (0.60f + 0.25f * rnd.nextFloat()) to (top + 0.30f * span)
     )
     val out = ArrayList<Starfish>()
-    val colors = intArrayOf(0, 1, 0)
+    val colors = intArrayOf(0, 1, 2)
     for ((k, w) in wants.withIndex()) {
         val c = cells.filter { cc -> out.none { o -> kotlin.math.hypot(o.x - cc.first, (o.y - cc.second) * 1.8f) < 0.16f } }
             .minByOrNull { cc -> kotlin.math.hypot(cc.first - w.first, (cc.second - w.second) * 1.5f) } ?: continue
@@ -303,7 +339,7 @@ private fun placeStarfish(floorAt: ((Float, Float) -> Boolean)?): List<Starfish>
     return out
 }
 
-private fun DrawScope.drawStarfish(st: Starfish) {
+private fun DrawScope.drawStarfish(st: Starfish, art: List<androidx.compose.ui.graphics.ImageBitmap>) {
     val cx = st.x * size.width
     val cy = st.y * size.height
     val r = st.size * size.height
@@ -324,6 +360,23 @@ private fun DrawScope.drawStarfish(st: Starfish) {
     }
     // צל רך מתחת
     drawOval(Color.Black.copy(alpha = 0.22f), Offset(cx - r * 1.05f, cy - r * squash * 0.75f), Size(r * 2.1f, r * squash * 1.9f))
+    // הציור (ChatGPT): מסובב על הרצפה ומשוטח לפי הפרספקטיבה
+    val img = art.getOrNull(st.hue)
+    if (img != null) {
+        val c = Offset(cx, cy)
+        val d = r * 2.2f
+        val dh = d * img.height / img.width
+        scale(1f, squash, c) {
+            rotate(st.angle, c) {
+                drawImage(
+                    img,
+                    dstOffset = androidx.compose.ui.unit.IntOffset((cx - d / 2f).toInt(), (cy - dh / 2f).toInt()),
+                    dstSize = androidx.compose.ui.unit.IntSize(d.toInt().coerceAtLeast(1), dh.toInt().coerceAtLeast(1))
+                )
+            }
+        }
+        return
+    }
     drawPath(star(r * 1.04f), dark)
     drawPath(star(r * 0.94f), base)
     drawPath(star(r * 0.55f), light.copy(alpha = 0.55f))
