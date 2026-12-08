@@ -61,6 +61,15 @@ internal fun worldIcon(style: ArenaStyle): Int? = when (style) {
     else -> null
 }
 
+/** רוחב הרשימה (מוגדלת עד קרוב לתחתית: 628/430 * 506 ≈ 745) */
+private const val PANEL_W = 506f
+
+/** שם קצר בשורה, כדי שהמספר ייכנס (Frozen Tundra → Frozen) */
+private fun shortTitle(s: ArenaStyle) = when (s) {
+    ArenaStyle.Tundra -> "Frozen"
+    else -> niceTitle(s.title)
+}
+
 private fun niceTitle(t: String) = t.lowercase().split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
 
 /** מה מציגים על כרטיס עולם: שיתוף/דיווח */
@@ -111,15 +120,15 @@ internal fun MyWorldsGallery(
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2A)).clickable(enabled = false) {}) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val unit: Dp = minOf(maxWidth / 1895f, maxHeight / 830f)
+            val unit: Dp = minOf(maxWidth / 1895f, maxHeight / 875f)
             // החלקה: על הרשימה משמאל למעלה/למטה גוללת את הקטגוריות, בשאר המסך ימינה/שמאלה מדפדפת.
             // גרירה לא נחשבת ללחיצה על עולם
             val density = androidx.compose.ui.platform.LocalDensity.current
             val swipeMin = with(density) { (unit * 60f).toPx() }
-            val rowStep = with(density) { (unit * 80f).toPx() }
-            val panelRight = with(density) { (unit * 500f).toPx() }
+            val rowStep = with(density) { (unit * 94f).toPx() }
+            val panelRight = with(density) { (unit * 562f).toPx() }
             Box(
-                Modifier.size(unit * 1895f, unit * 830f).pointerInput(pages, categories.size) {
+                Modifier.size(unit * 1895f, unit * 875f).pointerInput(pages, categories.size) {
                     var dx = 0f
                     var dy = 0f
                     var onList = false
@@ -151,8 +160,9 @@ internal fun MyWorldsGallery(
                 PressImage(R.drawable.wm_gal_back, Modifier.at(48f, 6f, 106f, 98f)) { onBack() }
 
                 // רשימת הקטגוריות: 5 שורות בכל פעם
-                Image(painterResource(R.drawable.wm_gal_panel), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(52f, 112f, 430f, 628f))
-                val k = 430f / 414f
+                Image(painterResource(R.drawable.wm_gal_panel), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(52f, 112f, PANEL_W, PANEL_W * 628f / 430f))
+                // הרשימה מוגדלת עד קרוב לתחתית המסך (אותן 5 שורות, גדולות יותר)
+                val k = PANEL_W / 414f
                 val rowYs = listOf(100f, 180f, 258f, 336f, 414f)
                 for (i in 0 until 5) {
                     val c = categories.getOrNull(listTop + i)
@@ -166,12 +176,12 @@ internal fun MyWorldsGallery(
                     val (icon, label) = when (c) {
                         "all" -> R.drawable.wm_icon_all to "All (${all.size})"
                         "fav" -> R.drawable.wm_fav_on to "Favorites (${all.count { it.key in favorites }})"
-                        is ArenaStyle -> worldIcon(c) to "${niceTitle(c.title)} (${all.count { it.style == c }})"
+                        is ArenaStyle -> worldIcon(c) to "${shortTitle(c)} (${all.count { it.style == c }})"
                         else -> null to ""
                     }
-                    if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 18f, y + 8f, h - 16f, h - 16f))
+                    if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 20f, y + 9f, h - 18f, h - 18f))
                     OutlinedText(
-                        label, fontSize = (unit.value * 26f).sp, color = Color.White, outlineWidth = 6f,
+                        label, fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 6f,
                         modifier = Modifier.at(x + h + 10f, y, w - h - 22f, h).wrapContentSize(Alignment.Center)
                     )
                 }
@@ -180,9 +190,12 @@ internal fun MyWorldsGallery(
                 HotArea(Modifier.at(52f + 135f * k, 112f + 505f * k, 143f * k, 67f * k)) { if (listTop + 5 < categories.size) listTop++ }
 
                 // 4 עולמות בעמוד
-                val cardW = 585f
+                // הכרטיסים גדולים ככל האפשר: כל הרוחב שמימין לרשימה (החיצים עברו לשורת הנקודות למטה)
+                val cardW = 650f
                 val cardH = cardW * 530f / 972f
-                val slots = listOf(562f to 118f, 1168f to 118f, 562f to 118f + cardH + 14f, 1168f to 118f + cardH + 14f)
+                val gx = 572f
+                val gy = 108f
+                val slots = listOf(gx to gy, gx + cardW + 12f to gy, gx to gy + cardH + 10f, gx + cardW + 12f to gy + cardH + 10f)
                 if (shown.isEmpty()) {
                     OutlinedText(
                         if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet. Create your first world!",
@@ -231,16 +244,16 @@ internal fun MyWorldsGallery(
 
                 // עמודים
                 if (pages > 1) {
-                    PressImage(R.drawable.wm_gal_prev, Modifier.at(482f, 372f, 80f, 80f).graphicsLayer { alpha = if (page > 0) 1f else 0.4f }) { if (page > 0) page-- }
-                    PressImage(R.drawable.wm_gal_next, Modifier.at(1772f, 372f, 80f, 80f).graphicsLayer { alpha = if (page < pages - 1) 1f else 0.4f }) { if (page < pages - 1) page++ }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(unit * 12f), verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.at(562f, 738f, 1190f, 40f).wrapContentSize(Alignment.Center)
+                        modifier = Modifier.at(gx, gy + 2f * cardH + 14f, 2f * cardW + 12f, 56f).wrapContentSize(Alignment.Center)
                     ) {
+                        PressImage(R.drawable.wm_gal_prev, Modifier.size(unit * 52f).graphicsLayer { alpha = if (page > 0) 1f else 0.4f }) { if (page > 0) page-- }
                         for (p in 0 until pages) {
                             Image(painterResource(if (p == page) R.drawable.wm_gal_dot_on else R.drawable.wm_gal_dot), null,
                                 modifier = Modifier.size(unit * (if (p == page) 36f else 30f)).clickable { page = p })
                         }
+                        PressImage(R.drawable.wm_gal_next, Modifier.size(unit * 52f).graphicsLayer { alpha = if (page < pages - 1) 1f else 0.4f }) { if (page < pages - 1) page++ }
                     }
                 }
             }
