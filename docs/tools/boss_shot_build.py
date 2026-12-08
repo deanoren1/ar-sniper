@@ -1,7 +1,7 @@
 """Boss projectiles from the ChatGPT images (green screen, LEFT = small/far, RIGHT = big/close):
 key the green out, split the halves, crop each projectile tightly with a small margin and save
 app/src/main/res/drawable-nodpi/shot_boss_<world>_small.webp / _big.webp.
-usage: boss_shot_build.py <image.png> <world>"""
+usage: boss_shot_build.py <image.png> <world> [out_prefix, default shot_boss_<world>]"""
 import os, sys
 import numpy as np
 from PIL import Image
@@ -9,6 +9,7 @@ from scipy import ndimage
 sys.path.insert(0, os.path.dirname(__file__))
 
 src, world = sys.argv[1], sys.argv[2]
+prefix = sys.argv[3] if len(sys.argv) > 3 else f'shot_boss_{world}'
 OUT = os.path.join(os.path.dirname(__file__), '../../app/src/main/res/drawable-nodpi')
 # רק הירוק של הרקע (מחובר לשוליים) וחורים ירוקים "טהורים" יוצאים; עלים ירוקים בקליע (היער) נשארים
 im = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
@@ -42,6 +43,6 @@ for name, (x0, x1), size in (('small', (0, w // 2), 192), ('big', (w // 2, w), 3
     half = max(ys.max() - ys.min(), xs.max() - xs.min()) / 2 * 1.08 + 4
     box = (int(cx - half), int(cy - half), int(cx + half), int(cy + half))
     img = Image.fromarray(part, 'RGBA').crop(box).resize((size, size), Image.LANCZOS)
-    out = f'{OUT}/shot_boss_{world}_{name}.webp'
+    out = f'{OUT}/{prefix}_{name}.webp'
     img.save(out, 'WEBP', quality=92)
     print(out, img.size)

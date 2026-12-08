@@ -374,11 +374,13 @@ fun ArenaModeScreen(
                     }
                 }
                 HotSpot(Modifier.at(1067f, 9f, 355f, 295f)) {
-                    if (aiStyleName == null) {
-                        if (classicPhotos.isEmpty()) message = "No photos yet: take your first photo!" else { filter = ArenaStyle.Classic; showWorlds = true }
-                        return@HotSpot
+                    // תמיד פותחים את הגלריה: על העולם הזה אם יש בו עולמות, אחרת על הכל (ואם אין כלום בכלל, הגלריה עצמה אומרת)
+                    filter = when {
+                        aiStyleName == null && classicPhotos.isNotEmpty() -> ArenaStyle.Classic
+                        aiStyleName != null && thisArenaWorlds.isNotEmpty() -> style
+                        else -> "all"
                     }
-                    if (thisArenaWorlds.isEmpty()) message = "No saved worlds yet: create your first world!" else { filter = style; showWorlds = true }
+                    showWorlds = true
                 }
                 HotSpot(Modifier.at(1042f, 319f, 360f, 295f)) {
                     if (aiStyleName == null) {

@@ -593,7 +593,9 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                 // מפלצת בלונים אחת לכל היותר באוויר: אם כבר אחת מרחפת, מקדימים מפלצת אחרת מהתור
                 val balloonAlive = list.any { it.isAlive && it.id >= ID_BASE && foeOfRow(it) == Foe.Balloon } ||
                     out.any { it.isAlive && foeById[it.id] == Foe.Balloon }
-                val pick = if (balloonAlive) queue.indexOfFirst { it != Foe.Balloon } else 0
+                // מפלצת הבלונים לעולם לא מציצה מאחורי עצם או מחלון: היא תמיד מרחפת בחוץ
+                val hiding = e.kind == EnemyKind.Peek || e.kind == EnemyKind.Window
+                val pick = if (balloonAlive || hiding) queue.indexOfFirst { it != Foe.Balloon } else 0
                 val foe = if (pick >= 0 && pick < queue.size) queue.removeAt(pick) else null
                 if (foe == null) continue // המנוע יצר יותר מהנדרש (או רק בלונים בתור והאחת עוד חיה): מוותרים
                 if (foe == Foe.Dragon) {
@@ -675,8 +677,8 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         const val BOSS_APPROACH_SECONDS = 6f
 
         /** בוס שנכנס מפורטל: עומד קרוב וגדול */
-        const val PORTAL_BOSS_Y = 0.64f
-        const val PORTAL_BOSS_RADIUS = 0.18f
+        const val PORTAL_BOSS_Y = 0.56f
+        const val PORTAL_BOSS_RADIUS = 0.17f
 
         /** כמה הבוס זז לצדדים (ביחידות רוחב מסך) */
         const val PORTAL_BOSS_SWAY = 0.13f
