@@ -68,7 +68,8 @@ object SceneTint {
         }
         r /= n; gg /= n; b /= n
         val m = maxOf(r, gg, b, 0.001f)
-        val k = 0.3f
+        // גוון עדין: בעולמות צבעוניים (מתחת למים, לבה) גוון חזק החשיך וצבע את המפלצות
+        val k = 0.15f
         return Color(1f + (r / m - 1f) * k, 1f + (gg / m - 1f) * k, 1f + (b / m - 1f) * k, 1f)
     }
 }

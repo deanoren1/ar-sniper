@@ -344,6 +344,7 @@ fun GameScreen(
         val ms = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { MonsterSprites.load(context, style.worldKey) }.getOrNull() }
         fire.kindOverride = { id -> ms?.forEnemy(id)?.shotKind }
         director.groundOnly = { id -> ms?.forEnemy(id)?.groundOnly == true }
+        director.missingRows = { row -> ms?.missingRows?.contains(row) == true }
         fire.muzzleOf = muzzle@{ id, i ->
             val m = ms?.forEnemy(id)?.muzzles ?: return@muzzle null
             if (m.isEmpty()) return@muzzle null

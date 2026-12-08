@@ -152,7 +152,9 @@ class WalkSet(
 class MonsterSprites private constructor(
     /** לכל סוג התנהגות (id % 5 = שורת Foe) מאגר של מראות אפשריים */
     private val pools: List<List<MonsterSheet>>,
-    private val boss: MonsterSheet? = null
+    private val boss: MonsterSheet? = null,
+    /** שורות שהעולם לא סיפק להן מפלצת (מולאו מהקלאסי) */
+    val missingRows: Set<Int> = emptySet()
 ) {
 
     init {
@@ -326,12 +328,13 @@ class MonsterSprites private constructor(
                     }
                 }
             }
+            val missing = (0 until 5).filter { pools[it].isEmpty() }.toSet()
             if (pools.any { it.isEmpty() }) {
                 val classic = loadUncached(context, null)
                 if (classic != null) for (row in 0 until 5) if (pools[row].isEmpty()) pools[row].addAll(classic.pools[row])
             }
             if (pools.any { it.isEmpty() }) return null
-            return MonsterSprites(pools, loadBoss(context, arena) ?: loadBoss(context))
+            return MonsterSprites(pools, loadBoss(context, arena) ?: loadBoss(context), missing)
         }
 
         private const val RIG_COLUMNS = 6

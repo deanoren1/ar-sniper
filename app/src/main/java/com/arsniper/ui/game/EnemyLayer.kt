@@ -417,7 +417,17 @@ private fun bossFrame(base: BossAnim, enemy: Enemy, anim: Float, hurt: Float): M
         a = land
     }
     if (AttackPose.bossStunned) return a.hit[3]
-    if (hurt > 0.5f) return a.hit[2]
+    if (hurt > 0.5f) {
+        // בוס פורטל: פריים פגיעה לפי האזור שנפגע (ראש, חזה, יד שמאל, יד ימין)
+        if (BossEntrance.portal && a.hit.size >= 4) {
+            val age = (System.nanoTime() - AttackPose.bossReactAt) / 1e9f
+            val i = if (age < 0.4f) when (AttackPose.bossReactZone) {
+                "head" -> 0; "chest" -> 1; "handL" -> 2; "handR" -> 3; else -> 1
+            } else 1
+            return a.hit[i]
+        }
+        return a.hit[2]
+    }
     val progress = AttackPose.progress[enemy.id]
     if (progress != null) return a.prep[(progress * 4f).toInt().coerceIn(0, 3)]
     val since = AttackPose.bossSinceFire
@@ -610,7 +620,8 @@ private fun DrawScope.drawMonster(
         )
     }
 
-    val gray = (0.3f + 0.7f * shade).coerceIn(0.4f, 1f)
+    // המפלצות יצאו כהות מדי: רצפת בהירות גבוהה יותר
+    val gray = (0.45f + 0.55f * shade).coerceIn(0.62f, 1f)
     val raging = enemy.id == ArenaDirector.BOSS_ID && AttackPose.bossEnraged && !dead
     // בוס פורטל: נפגע המון (ירי מהיר), אז הבהוב קצר וחלש בלבן ולא כתם אדום על כל הגוף
     val portalBoss = enemy.id == ArenaDirector.BOSS_ID && BossEntrance.portal

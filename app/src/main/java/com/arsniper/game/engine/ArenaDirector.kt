@@ -216,6 +216,9 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     // בוס שנכנס מפורטל: בלי מגן (היה לא ברור איפה פוגעים). במקום זה יש לו יותר חיים ונקודות תורפה בולטות
     val bossShielded: Boolean get() = (isBossWave && bossAlive && minionsAlive > 0 && !shieldBroken && !BossEntrance.portal) || bossArmored
 
+    /** סוגים (שורות) שאין להם מפלצת בעולם הזה (הגיליון היה נופל לקלאסי) */
+    var missingRows: ((Int) -> Boolean)? = null
+
     /** מפלצת שעולה מהקרקע (לפי הציור) ולכן לא מוצבת להציץ מאחורי עצם או מחלון */
     var groundOnly: ((Int) -> Boolean)? = null
 
@@ -599,8 +602,12 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                 // מפלצת הבלונים לעולם לא מציצה מאחורי עצם או מחלון: היא תמיד מרחפת בחוץ
                 val hiding = e.kind == EnemyKind.Peek || e.kind == EnemyKind.Window
                 val pick = if (balloonAlive || hiding) queue.indexOfFirst { it != Foe.Balloon } else 0
-                val foe = if (pick >= 0 && pick < queue.size) queue.removeAt(pick) else null
-                if (foe == null) continue // המנוע יצר יותר מהנדרש (או רק בלונים בתור והאחת עוד חיה): מוותרים
+                val queued = if (pick >= 0 && pick < queue.size) queue.removeAt(pick) else null
+                if (queued == null) continue
+                // לעולם אין מפלצת משלו לסוג הזה (למשל אין מפלצת בלונים מתחת למים): מחליפים בסוג שיש לו, ולא מפלצת קלאסית
+                val foe = if (queued != Foe.Dragon && missingRows?.invoke(queued.row) == true)
+                    Foe.values().firstOrNull { it != Foe.Dragon && it != Foe.Balloon && missingRows?.invoke(it.row) != true } ?: queued
+                else queued // המנוע יצר יותר מהנדרש (או רק בלונים בתור והאחת עוד חיה): מוותרים
                 if (foe == Foe.Dragon) {
                     // הבוס: גדול, עומד במרכז, מספר קבוע (BOSS_ID) כדי שיצויר מהגיליון שלו
                     foeById[BOSS_ID] = foe
@@ -684,7 +691,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         const val PORTAL_BOSS_RADIUS = 0.17f
 
         /** כמה הבוס זז לצדדים (ביחידות רוחב מסך) */
-        const val PORTAL_BOSS_SWAY = 0.13f
+        const val PORTAL_BOSS_SWAY = 0f
 
         /** בוס הפורטל: יותר חיים (אין לו מגן, ויש לו נקודות תורפה של נזק כפול ומשולש) */
         const val PORTAL_BOSS_HP_SCALE = 2.6f
