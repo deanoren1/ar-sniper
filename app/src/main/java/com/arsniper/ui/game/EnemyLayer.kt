@@ -205,8 +205,10 @@ fun EnemyLayer(
             val drawCenter = Offset(center.x + shakePx, center.y - liftPx)
 
             // התאמה לתאורה בתמונה: באזור כהה האויב כהה יותר, באזור בהיר בהיר יותר
+            // לפי בהירות הסצנה כולה: רצפה כהה (שוקולד בעולם הממתקים, לבה) היא צבע של חומר ולא תאורה,
+            // ולכן לא מחשיכה את המפלצת שעומדת עליה. רק עולם חשוך באמת מחשיך מעט
             val shade = if (scene != null) {
-                (0.55f + 0.6f * (SceneTint.lumaAt(scene, enemy.position.x, enemy.position.y) ?: scene.lumaAt(enemy.position.x, enemy.position.y))).coerceIn(0.55f, 1.1f)
+                (0.55f + 0.6f * (SceneTint.globalLuma ?: scene.lumaAt(enemy.position.x, enemy.position.y))).coerceIn(0.55f, 1.1f)
             } else {
                 1f
             }
@@ -655,7 +657,7 @@ private fun DrawScope.drawMonster(
     }
 
     // המפלצות יצאו כהות מדי: רצפת בהירות גבוהה יותר
-    val gray = (0.45f + 0.55f * shade).coerceIn(0.62f, 1f)
+    val gray = (0.55f + 0.5f * shade).coerceIn(0.85f, 1f)
     val raging = enemy.id == ArenaDirector.BOSS_ID && AttackPose.bossEnraged && !dead
     // בוס פורטל: נפגע המון (ירי מהיר), אז הבהוב קצר וחלש בלבן ולא כתם אדום על כל הגוף
     val portalBoss = enemy.id == ArenaDirector.BOSS_ID && BossEntrance.portal

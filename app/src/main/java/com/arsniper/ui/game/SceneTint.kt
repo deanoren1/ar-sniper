@@ -14,9 +14,14 @@ object SceneTint {
 
     @Volatile private var grid: IntArray? = null
 
+    /** בהירות ממוצעת של כל הרקע המוצג (0..1), או null. התאורה של הסצנה כולה, לא צבע החומר שליד המפלצת */
+    @Volatile var globalLuma: Float? = null
+        private set
+
     fun set(source: Bitmap?) {
         if (source == null) {
             grid = null
+            globalLuma = null
             return
         }
         try {
@@ -25,6 +30,9 @@ object SceneTint {
             val px = IntArray(GW * GH)
             small.getPixels(px, 0, GW, 0, 0, GW, GH)
             grid = px
+            var sum = 0f
+            for (p in px) sum += (0.299f * ((p shr 16) and 0xFF) + 0.587f * ((p shr 8) and 0xFF) + 0.114f * (p and 0xFF)) / 255f
+            globalLuma = sum / px.size
         } catch (_: Throwable) {
             grid = null
         }
@@ -69,7 +77,7 @@ object SceneTint {
         r /= n; gg /= n; b /= n
         val m = maxOf(r, gg, b, 0.001f)
         // גוון עדין: בעולמות צבעוניים (מתחת למים, לבה) גוון חזק החשיך וצבע את המפלצות
-        val k = 0.15f
+        val k = 0.08f
         return Color(1f + (r / m - 1f) * k, 1f + (gg / m - 1f) * k, 1f + (b / m - 1f) * k, 1f)
     }
 }

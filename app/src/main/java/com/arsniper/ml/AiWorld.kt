@@ -185,7 +185,10 @@ object AiWorld {
             val cw = Math.round(wide.height * aspect).coerceIn(1, wide.width)
             val center = Bitmap.createBitmap(wide, (wide.width - cw) / 2, 0, cw, wide.height)
             try {
-                wideFile(context, photoKey, serverStyle).outputStream().use { wide.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                // המודל לא תמיד ממלא את הצדדים: אם נשאר צד אפור, לא שומרים את הגרסה הרחבה (מציגים את המרכז, בלי פס אפור)
+                if (!grayEdge(wide, (wide.width - cw) / 2f / wide.width)) {
+                    wideFile(context, photoKey, serverStyle).outputStream().use { wide.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                }
                 worldFile(context, photoKey, serverStyle).outputStream().use { center.compress(Bitmap.CompressFormat.JPEG, 92, it) }
             } catch (_: Exception) {
             }
@@ -214,7 +217,41 @@ object AiWorld {
         BitmapFactory.decodeFile(f.absolutePath, bounds)
         var sample = 1
         while (bounds.outWidth / sample > 3200) sample *= 2
-        return BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
+        val bm = BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        // גרסה רחבה ישנה שנשאר בה צד אפור: נמחקת, ומוצג המרכז
+        if (grayEdge(bm, 0.03f)) {
+            f.delete()
+            return null
+        }
+        return bm
+    }
+
+    /**
+     * האם באחד הצדדים (רוחב pad מהקצה) נשאר אפור אחיד (128,128,128) שהמודל לא מילא.
+     * בודק רצועה צרה בקצה: רוב הפיקסלים אפורים, בלי צבע ובלי פרטים.
+     */
+    fun grayEdge(bm: Bitmap, pad: Float): Boolean {
+        val strip = (bm.width * pad * 0.6f).toInt().coerceAtLeast(2)
+        fun side(x0: Int): Boolean {
+            var gray = 0
+            var n = 0
+            var y = bm.height / 10
+            while (y < bm.height * 9 / 10) {
+                var x = x0
+                while (x < x0 + strip) {
+                    val p = bm.getPixel(x.coerceIn(0, bm.width - 1), y)
+                    val r = (p shr 16) and 0xFF
+                    val g = (p shr 8) and 0xFF
+                    val b = p and 0xFF
+                    if (kotlin.math.abs(r - 128) < 14 && kotlin.math.abs(g - 128) < 14 && kotlin.math.abs(b - 128) < 14) gray++
+                    n++
+                    x += 3
+                }
+                y += 6
+            }
+            return n > 0 && gray > n * 0.6f
+        }
+        return side(0) || side(bm.width - strip)
     }
 
     /** seedream, ואם נכשל muse. null בכישלון (lastError ו-statusFile מעודכנים) */
