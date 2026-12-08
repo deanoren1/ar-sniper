@@ -1880,7 +1880,7 @@ fun GameScreen(
                     } else if (orbImpact > 0f) {
                         // פגיעת כדור אנרגיה: העולם מטשטש לרגע ומתחדד בחזרה (הממשק נשאר חד כדי שאפשר להמשיך לשחק).
                         // ב-Android 12 ומעלה בלבד; בישנים יותר אין טשטוש
-                        val blur = OrbFx.blur(OrbFx.IMPACT_SECONDS - orbImpact) * 16f * density
+                        val blur = OrbFx.blur(OrbFx.IMPACT_SECONDS - orbImpact) * 6f * density
                         if (blur > 0.5f) renderEffect = androidx.compose.ui.graphics.BlurEffect(blur, blur, androidx.compose.ui.graphics.TileMode.Clamp)
                     }
                 }

@@ -26,7 +26,7 @@ object OrbFx {
     const val IMPACT_FRAMES = 3
 
     /** כמה זמן נמשך אפקט הפגיעה במסך */
-    const val IMPACT_SECONDS = 0.8f
+    const val IMPACT_SECONDS = 0.55f
 
     /** כמה זמן נמשך הפיצוץ הקטן */
     const val HIT_SECONDS = 0.55f
@@ -52,7 +52,7 @@ object OrbFx {
     }
 
     /** כמה הטשטוש חזק (0..1) בזמן age: נכנס מהר, מחזיק, ומתחדד בחזרה */
-    fun blur(age: Float): Float = ramp(age, 0f, 0.12f) * (1f - ramp(age, 0.40f, IMPACT_SECONDS))
+    fun blur(age: Float): Float = ramp(age, 0f, 0.08f) * (1f - ramp(age, 0.2f, IMPACT_SECONDS))
 
     /** עלייה ליניארית מ-0 ל-1 בין from ל-to */
     private fun ramp(t: Float, from: Float, to: Float) = ((t - from) / (to - from)).coerceIn(0f, 1f)
@@ -87,9 +87,10 @@ fun OrbImpactOverlay(age: Float, modifier: Modifier = Modifier) {
     if (age < 0f || age >= OrbFx.IMPACT_SECONDS) return
     fun ramp(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
     val alphas = floatArrayOf(
-        0.8f * ramp(age, 0f, 0.03f) * (1f - ramp(age, 0.12f, 0.26f)),
-        0.65f * ramp(age, 0.10f, 0.18f) * (1f - ramp(age, 0.32f, 0.5f)),
-        0.55f * ramp(age, 0.28f, 0.38f) * (1f - ramp(age, 0.5f, OrbFx.IMPACT_SECONDS))
+        // פגיעה בשחקן: הבזק קצר וחלש יותר, כדי שלא יכסה את כל המסך (היה כמעט שנייה של מסך סגול מטושטש)
+        0.5f * ramp(age, 0f, 0.03f) * (1f - ramp(age, 0.08f, 0.18f)),
+        0.38f * ramp(age, 0.07f, 0.12f) * (1f - ramp(age, 0.2f, 0.34f)),
+        0.28f * ramp(age, 0.18f, 0.25f) * (1f - ramp(age, 0.34f, OrbFx.IMPACT_SECONDS))
     )
     Canvas(modifier = modifier.fillMaxSize()) {
         if (image != null) {
