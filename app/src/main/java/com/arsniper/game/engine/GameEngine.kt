@@ -40,6 +40,25 @@ class GameEngine(
     private var scene: SceneContext? = null
 
     /** מחליף רק את הסצנה (מחבואים חדשים) באמצע משחק, בלי לאפס כיול, קרקע ודמויות */
+    /**
+     * כמה רצפה יש לרוחב בגובה הרגליים של הבוס (feetY): מחזיר [min,max] של x סביב האמצע שבו יש רצפה,
+     * כדי שהבוס יצעד רק על הרצפה שבתמונה. בלי ניתוח: טווח קטן באמצע.
+     */
+    fun floorSpan(feetY: Float): Pair<Float, Float> {
+        val ctx = scene ?: return 0.38f to 0.62f
+        val ys = floatArrayOf(feetY - 0.04f, feetY, feetY + 0.03f).map { it.coerceIn(0.05f, 0.97f) }
+        fun floorAt(x: Float) = ys.any { ctx.isWalkable(x, it) }
+        var lo = 0.5f
+        var gap = 0
+        var x = 0.5f
+        while (x > 0.05f) { x -= 0.01f; if (floorAt(x)) { lo = x; gap = 0 } else if (++gap > 4) break }
+        var hi = 0.5f
+        gap = 0
+        x = 0.5f
+        while (x < 0.95f) { x += 0.01f; if (floorAt(x)) { hi = x; gap = 0 } else if (++gap > 4) break }
+        return lo to hi
+    }
+
     fun swapScene(scene: SceneContext?) {
         this.scene = scene
     }

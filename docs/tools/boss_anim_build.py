@@ -1,4 +1,4 @@
-"""Builds boss_anim_<world>.webp (6x5 cells: idle 6, prepare 5, fire 2, hit 4, death 6) from the ChatGPT
+"""Builds boss_anim_<world>.webp (6x5 cells: idle 6, prepare 5, fire 2, hit 4, death 6; 6x6 with a walk row) from the ChatGPT
 boss sheets in docs/sprites_src/chatgpt/bosses/<boss>/<boss>_{idle,prepare,attack1,attack2,hit,death}.webp
 (3x2 frames each on a flat key colour). Cells are 480x480 (sharper than the old 400x300 sheets).
 usage: boss_anim_build.py <boss> <world> [green|blue]
@@ -27,8 +27,11 @@ def cells(k):
 idle, prep, a1, a2, hit, death = [cells(k) for k in ['idle', 'prepare', 'attack1', 'attack2', 'hit', 'death']]
 # prepare: skip the 2nd (near-idle) frame; fire: the release frames of attack2; hit: the 4 reactions
 rows = [idle, [prep[i] for i in (0, 2, 3, 4, 5)], [a2[3], a2[4]], [hit[i] for i in (1, 2, 3, 4)], death]
+# optional 6th row: walk cycle to the right (6 frames), from <boss>_walk.webp. Feet kept on one ground line.
+if os.path.exists(D + 'walk.webp'):
+    rows.append(cells('walk'))
 C = 480
-sheet = Image.new('RGBA', (C * 6, C * 5), (0, 0, 0, 0))
+sheet = Image.new('RGBA', (C * 6, C * len(rows)), (0, 0, 0, 0))
 for r, row in enumerate(rows):
     for c, cell in enumerate(row):
         sheet.paste(cell.resize((C, C), Image.LANCZOS), (c * C, r * C))

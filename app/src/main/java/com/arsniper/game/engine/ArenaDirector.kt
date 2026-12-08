@@ -222,6 +222,16 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     /** מפלצת שעולה מהקרקע (לפי הציור) ולכן לא מוצבת להציץ מאחורי עצם או מחלון */
     var groundOnly: ((Int) -> Boolean)? = null
 
+    /** לבוס יש ציורי הליכה (אחרת הוא עומד במקום: הזזה בלי צעדים נראית כמו תמונה שמחליקה) */
+    var bossCanWalk: (() -> Boolean)? = null
+
+    /** הבוס עסוק (מתכונן לירות, יורה או נפגע עכשיו): עוצר במקום */
+    var bossBusy: (() -> Boolean)? = null
+    private var bossX = 0.5f
+    private var bossTarget = 0.5f
+    private var bossPause = 2f
+    private var bossSpan: Pair<Float, Float>? = null
+
     /** כמה התקפות הבוס כבר שיגר (מתעדכן מ-EnemyFire) */
     var bossAttacks: Int = 0
 
@@ -298,6 +308,10 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         shieldBroken = false
         bossDying = false
         bossAge = 0f
+        bossX = 0.5f
+        bossTarget = 0.5f
+        bossPause = 2f
+        bossSpan = null
         BossEntrance.reset()
         phase = ArenaPhase.Intro
         phaseTimer = if (isBossWave) BOSS_INTRO_SECONDS else INTRO_SECONDS
@@ -413,7 +427,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     private var bossAge = 0f
 
     /** הבוס מופיע קטן ורחוק, צועד לכיוון השחקן וגדל עד לגודל הסופי */
-    private fun approachBoss(dt: Float, list: List<Enemy>): List<Enemy> {
+    private fun approachBoss(dt: Float, list: List<Enemy>, engine: GameEngine? = null): List<Enemy> {
         if (list.none { it.id == BOSS_ID && it.isAlive }) return list
         bossAge += dt
         if (BossEntrance.portal) {
@@ -421,12 +435,9 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
             BossEntrance.age = bossAge
             // קרוב לשחקן: הרגליים כמעט בתחתית המסך, הראש ברבע העליון
             // אחרי הפריצה הבוס זז לאט מצד לצד (לא עומד קפוא), כך שצריך לעקוב אחריו
-            val sway = if (bossAge > BossEntrance.BURST) {
-                val t = bossAge - BossEntrance.BURST
-                val ramp = (t / 1.5f).coerceIn(0f, 1f)
-                PORTAL_BOSS_SWAY * ramp * kotlin.math.sin(t * 0.55f)
-            } else 0f
-            val end = Vec2(0.5f + sway, PORTAL_BOSS_Y)
+            // אחרי היציאה מהפורטל: צועד על הרצפה בין נקודות, עוצר, יורה וממשיך (רק אם יש לו ציורי הליכה)
+            if (bossAge > BossEntrance.CLOSE && bossCanWalk?.invoke() == true) walkBoss(dt, engine)
+            val end = Vec2(bossX, PORTAL_BOSS_Y)
             return list.map {
                 if (it.id == BOSS_ID && it.isAlive) it.copy(position = end, radius = PORTAL_BOSS_RADIUS, hidePos = end, peekPos = end) else it
             }
@@ -440,9 +451,43 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         }
     }
 
+    /** צעד אחד של הבוס: הולך לנקודה על הרצפה, עוצר לזמן קצר, ובוחר נקודה חדשה. עוצר כשהוא עסוק */
+    private fun walkBoss(dt: Float, engine: GameEngine?) {
+        val span = bossSpan ?: run {
+            val feet = PORTAL_BOSS_Y + PORTAL_BOSS_RADIUS
+            val (lo, hi) = engine?.floorSpan(feet) ?: (0.38f to 0.62f)
+            // הבוס רחב: נשאר בתוך הרצפה, ולא יותר מ-0.22 מהאמצע (כך שתמיד רואים אותו כולו)
+            val margin = 0.1f
+            val min = (lo + margin).coerceIn(0.28f, 0.5f)
+            val max = (hi - margin).coerceIn(0.5f, 0.72f)
+            (min to max).also { bossSpan = it }
+        }
+        if (bossBusy?.invoke() == true) {
+            bossTarget = bossX
+            bossPause = max(bossPause, 0.6f)
+            return
+        }
+        val d = bossTarget - bossX
+        if (kotlin.math.abs(d) < 0.004f) {
+            bossPause -= dt
+            if (bossPause <= 0f && span.second - span.first > 0.06f) {
+                var target = bossX
+                for (i in 0 until 6) {
+                    target = span.first + kotlin.random.Random.nextFloat() * (span.second - span.first)
+                    if (kotlin.math.abs(target - bossX) > 0.08f) break
+                }
+                bossTarget = target
+                bossPause = 1.2f + kotlin.random.Random.nextFloat() * 1.6f
+            }
+            return
+        }
+        val step = BOSS_WALK_SPEED * dt
+        bossX += if (kotlin.math.abs(d) <= step) d else kotlin.math.sign(d) * step
+    }
+
     fun step(dt: Float, enemiesIn: List<Enemy>, engine: GameEngine, aspect: Float): List<Enemy> {
         if (phase == ArenaPhase.Won || phase == ArenaPhase.Lost) return enemiesIn
-        val enemies = approachBoss(dt, enemiesIn)
+        val enemies = approachBoss(dt, enemiesIn, engine)
         invulnerableLeft = max(0f, invulnerableLeft - dt)
 
         when (phase) {
@@ -692,6 +737,9 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
 
         /** כמה הבוס זז לצדדים (ביחידות רוחב מסך) */
         const val PORTAL_BOSS_SWAY = 0f
+
+        /** מהירות הצעידה של בוס הפורטל (חלק מרוחב המסך בשנייה): צעדים כבדים ואיטיים */
+        const val BOSS_WALK_SPEED = 0.055f
 
         /** בוס הפורטל: יותר חיים (אין לו מגן, ויש לו נקודות תורפה של נזק כפול ומשולש) */
         const val PORTAL_BOSS_HP_SCALE = 2.6f

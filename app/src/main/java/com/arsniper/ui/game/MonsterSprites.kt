@@ -76,7 +76,9 @@ class BossAnim(
     val death: List<MonsterSprite>,
     /** הדרקון אחרי הנחיתה (השלב הכועס): אותן אנימציות על הקרקע, ואנימציית הנחיתה עצמה. null בבוסים אחרים */
     val land: BossAnim? = null,
-    val landing: List<MonsterSprite> = emptyList()
+    val landing: List<MonsterSprite> = emptyList(),
+    /** הליכה לימין: 6 פריימים (שורה שישית בגיליון, אם יש). ריק = הבוס לא הולך */
+    val walk: List<MonsterSprite> = emptyList()
 )
 
 /** כל הפריימים של מפלצת אחת */
@@ -857,11 +859,13 @@ class MonsterSprites private constructor(
             val bitmap = BitmapFactory.decodeResource(context.resources, id, options) ?: return null
             bitmap.density = Bitmap.DENSITY_NONE
             if (bitmap.width < BOSS_COLUMNS) return null
+            // גיליון עם שורת הליכה הוא ריבועי (6x6 תאים), בלי: 6x5
+            val rows = if (bitmap.height >= bitmap.width) BOSS_ROWS + 1 else BOSS_ROWS
 
             fun line(row: Int, count: Int): List<MonsterSprite> {
                 val frames = ArrayList<MonsterSprite>()
                 for (column in 0 until count) {
-                    val src = cut(bitmap, row, column, BOSS_ROWS, BOSS_COLUMNS) ?: continue
+                    val src = cut(bitmap, row, column, rows, BOSS_COLUMNS) ?: continue
                     src.density = Bitmap.DENSITY_NONE
                     frames.add(MonsterSprite(src.asImageBitmap(), src.width, src.height, 0))
                 }
@@ -873,6 +877,7 @@ class MonsterSprites private constructor(
             val fire = line(2, 2)
             val hit = line(3, 4)
             val death = line(4, 6)
+            val walk = if (rows > BOSS_ROWS) line(5, 6).takeIf { it.size == 6 } ?: emptyList() else emptyList()
             if (idle.size < 6 || prep.size < 5 || fire.size < 2 || hit.size < 4 || death.size < 6) return null
             return MonsterSheet(
                 idle = idle[3],
@@ -881,7 +886,7 @@ class MonsterSprites private constructor(
                 hit = hit[1],
                 // הקולוסוס של הג'ונגל (נכנס מפורטל) ענק: חצי מגובה המסך
                 sizeScale = if (variant == "jungle") JUNGLE_BOSS_SCALE else 1.0f,
-                bossAnim = BossAnim(idle, prep, fire, hit, death)
+                bossAnim = BossAnim(idle, prep, fire, hit, death, walk = walk)
             )
         }
 

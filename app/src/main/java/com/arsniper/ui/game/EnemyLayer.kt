@@ -405,7 +405,37 @@ private fun monsterBox(sheet: MonsterSheet, center: Offset, r: Float): MonsterBo
  * הפריים של הבוס לפי מה שהוא עושה: מסוחרר (כוכבים), מתכווץ מפגיעה, מתכונן (הפה נפתח ונדלק לפי התקדמות ההכנה),
  * יורה (פה פתוח ואז התאוששות), או עומד (כנפיים ונשימה בלולאה הלוך-חזור).
  */
+/** מעקב אחרי תנועת הבוס על המסך: הליכה (וכיוון) לפי שינוי המיקום, כך שזה עובד גם אצל אורח ב-co-op */
+object BossWalk {
+    private var lastX = Float.NaN
+    private var lastT = 0L
+    private var vx = 0f
+    /** כמה מחזורי צעדים עברו (לפי המרחק שהלך) */
+    var phase = 0f
+    val walking get() = abs(vx) > 0.012f
+    val left get() = vx < 0f
+
+    fun track(x: Float) {
+        val now = System.nanoTime()
+        val dt = (now - lastT) / 1e9f
+        if (lastX.isNaN() || dt > 0.5f) {
+            lastX = x; lastT = now; vx = 0f
+            return
+        }
+        if (dt < 0.008f) return
+        val dx = x - lastX
+        vx = vx * 0.6f + (dx / dt) * 0.4f
+        phase += abs(dx) / STRIDE
+        lastX = x
+        lastT = now
+    }
+
+    /** מרחק (חלק מרוחב המסך) של מחזור צעדים שלם (6 פריימים) */
+    private const val STRIDE = 0.07f
+}
+
 private fun bossFrame(base: BossAnim, enemy: Enemy, anim: Float, hurt: Float): MonsterSprite {
+    if (BossEntrance.portal) BossWalk.track(enemy.position.x)
     // הדרקון בשלב הכועס: נוחת (אנימציית נחיתה), ואחר כך אותן תנוחות מהגיליון של הקרקע
     var a = base
     val land = base.land
@@ -434,6 +464,10 @@ private fun bossFrame(base: BossAnim, enemy: Enemy, anim: Float, hurt: Float): M
     if (since < 0.18f) return a.fire[0]
     if (since < 0.38f) return a.fire[1]
     if (since < 0.6f) return a.prep[4]
+    // צועד על הרצפה: פריימי ההליכה לפי המרחק שעבר (כך הרגליים לא "מחליקות")
+    if (a.walk.size == 6 && BossWalk.walking) {
+        return a.walk[((BossWalk.phase * 6f).toInt() % 6 + 6) % 6]
+    }
     // הלוך-חזור על פריימי העמידה: 0,1,2,3,4,5,4,3,2,1
     val n = a.idle.size
     val step = (anim * (if (AttackPose.bossEnraged) 10f else 6f)).toInt()
@@ -650,7 +684,10 @@ private fun DrawScope.drawMonster(
     val padPx = sprite.pad * k * sy
     val left = cx - width / 2f + shakeX + reactDx
     val top = feetY + padPx - height - hop + reactDy
-    val flip = sheet.bossAnim == null && (walking || dead) && enemy.direction < 0f && (dead || abs(enemy.dirY) <= 0.5f)
+    val flip = if (sheet.bossAnim != null) {
+        // ציור ההליכה של הבוס פונה ימינה: הולך שמאלה = מראה
+        !dead && sheet.bossAnim.walk.isNotEmpty() && sprite in sheet.bossAnim.walk && BossWalk.left
+    } else (walking || dead) && enemy.direction < 0f && (dead || abs(enemy.dirY) <= 0.5f)
 
     // מפלצת בלונים שנפגעה למוות: הבלונים התפוצצו, אז מציירים רק את הגוף (בלי החלק העליון עם הבלונים)
     // (רק לציור הישן בלי rig: לגיליונות rig יש פריימי מוות משלהם, כולל פיצוץ הבלונים)
