@@ -109,7 +109,13 @@ object WeakZones {
         "underwater" to brute(0.32f, 0.55f, 0.85f, 0.68f),
         "space" to brute(0.22f, 0.5f, 0.82f, 0.58f),
         "volcano" to brute(0.3f, 0.55f, 0.82f, 0.65f),
-        "cloud" to brute(0.28f, 0.55f, 0.85f, 0.55f)
+        "cloud" to brute(0.28f, 0.55f, 0.85f, 0.55f),
+        "classic" to brute(0.28f, 0.5f, 0.78f, 0.72f),
+        "candy" to brute(0.22f, 0.6f, 0.85f, 0.6f),
+        "desert" to brute(0.28f, 0.65f, 0.82f, 0.55f),
+        "haunted" to brute(0.2f, 0.45f, 0.82f, 0.62f),
+        "crystal" to brute(0.2f, 0.45f, 0.85f, 0.6f),
+        "pirate" to brute(0.3f, 0.6f, 0.85f, 0.6f)
     )
     private val BRUTE = brute(0.3f, 0.6f, 0.78f, 0.72f)
 
