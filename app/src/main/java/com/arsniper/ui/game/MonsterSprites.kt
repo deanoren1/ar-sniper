@@ -104,7 +104,9 @@ class MonsterSheet(
     /** קצה הנשק בציור (שבר מרוחב/גובה התא, בפריים הירי מול המצלמה). כמה קנים = הכדורים מתחלפים ביניהם */
     val muzzles: List<androidx.compose.ui.geometry.Offset> = emptyList(),
     /** סוג ירייה שמתאים לציור, כשהוא שונה מהסוג של השורה בעולם */
-    val shotKind: com.arsniper.game.engine.ShotKind? = null
+    val shotKind: com.arsniper.game.engine.ShotKind? = null,
+    /** יוצאת מהקרקע (אורבים, שלוליות): לא מציצה מאחורי עצמים ולא מחלונות, אחרת היא נראית מרחפת */
+    val groundOnly: Boolean = false
 )
 
 /** פריימים של מפלצת rig2, לפי הזווית: front = אל המצלמה, side = מהצד (פונה ימינה) */
@@ -379,6 +381,12 @@ class MonsterSprites private constructor(
             "rig2_military_2_0" to listOf(androidx.compose.ui.geometry.Offset(0.5f, 0.8f))
         )
 
+        /** אורבים שעולים מהקרקע */
+        private val GROUND_ONLY = setOf(
+            "rig2_market_2_0", "rig2_forest_2_1", "rig2_cloud_2_0", "rig2_crystal_2_0", "rig2_pirate_2_0",
+            "rig2_underwater_2_1", "rig2_space_2_0", "rig2_candy_2_0", "rig2_desert_2_0", "rig2_haunted_2_0", "rig2_volcano_2_0"
+        )
+
         /** המסוק יורה צרור מתת-המקלע; החייל הקיפוד (בלי רובה) יורה קוצים */
         private val SHOT_KINDS = mapOf(
             "rig2f_military_1_1" to com.arsniper.game.engine.ShotKind.Burst,
@@ -567,6 +575,7 @@ class MonsterSprites private constructor(
                 flies = flies,
                 muzzles = MUZZLES[context.resources.getResourceEntryName(id)] ?: emptyList(),
                 shotKind = SHOT_KINDS[context.resources.getResourceEntryName(id)],
+                groundOnly = context.resources.getResourceEntryName(id) in GROUND_ONLY,
                 rig = RigAnim(
                     idleFront = views[0],
                     idleSide = views[2],

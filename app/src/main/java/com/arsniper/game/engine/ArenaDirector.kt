@@ -216,6 +216,9 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     // בוס שנכנס מפורטל: בלי מגן (היה לא ברור איפה פוגעים). במקום זה יש לו יותר חיים ונקודות תורפה בולטות
     val bossShielded: Boolean get() = (isBossWave && bossAlive && minionsAlive > 0 && !shieldBroken && !BossEntrance.portal) || bossArmored
 
+    /** מפלצת שעולה מהקרקע (לפי הציור) ולכן לא מוצבת להציץ מאחורי עצם או מחלון */
+    var groundOnly: ((Int) -> Boolean)? = null
+
     /** כמה התקפות הבוס כבר שיגר (מתעדכן מ-EnemyFire) */
     var bossAttacks: Int = 0
 
@@ -619,7 +622,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                 nextSeq++
                 if (e.kind == EnemyKind.Peek || e.kind == EnemyKind.Window) {
                     var tries = 0
-                    while (tries < 8 && Hover.isFlyer(e.copy(id = id))) {
+                    while (tries < 8 && (Hover.isFlyer(e.copy(id = id)) || groundOnly?.invoke(id) == true)) {
                         id = ID_BASE + nextSeq * 5 + foe.row
                         nextSeq++
                         tries++
