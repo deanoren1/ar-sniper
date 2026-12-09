@@ -108,6 +108,16 @@ class ShotSprites private constructor(
          * arena: קליעים בעיצוב של העולם (shot_<סוג>_<ארנה>_big/_small), למשל קוקוס בג'ונגל ופגז בבסיס הצבאי.
          * סוג בלי ציור של העולם נשאר עם הציור הרגיל.
          */
+        /** לכל סוג קליע: אילו ציורים של אותו עולם מתאימים במקומו, לפי הסדר */
+        private val SUBSTITUTES = mapOf(
+            "fire" to listOf("orb", "spike", "rock", "bomb", "gas"),
+            "bomb" to listOf("rock", "orb", "gas", "spike"),
+            "rock" to listOf("spike", "bomb", "orb"),
+            "orb" to listOf("spike", "gas", "rock", "bomb"),
+            "gas" to listOf("orb", "bomb", "spike"),
+            "spike" to listOf("rock", "orb", "bomb")
+        )
+
         fun load(context: Context, alt: Boolean, arena: String? = null): ShotSprites {
             val variant = if (alt) "b" else "a"
             val map = HashMap<ShotKind, ShotPair>()
@@ -127,6 +137,17 @@ class ShotSprites private constructor(
                 val flight = if (alt || (name != "orb" && name != "rock" && name != "bomb" && name != "fire")) null else decode(context, if (name == "bomb") "shot_balloon_flight" else "shot_${name}_flight")?.let { FlightSprite(it, 6, 100f, 115f, 162f) }
                 val grow = if (name != "gas" && name != "spike") null else decode(context, "shot_${name}_grow")?.let { FlightSprite(it, 6, 128f, 128f, 150f) }
                 if (small != null || big != null) map[kind] = ShotPair(small ?: big, big ?: small, side, flight, grow)
+            }
+            // עולם שיש לו ציורי קליעים משלו: סוג שחסר לו מקבל ציור קרוב מאותו עולם, ולא את הציור הכללי
+            // (בלון אדום בחלל, כדור לבה בממתקים). ההתנהגות של הסוג נשארת, רק הציור מתחלף
+            if (arena != null && map.values.any { it.world }) {
+                val names = NAMES.toMap()
+                val byName = map.entries.filter { it.value.world }.associate { names[it.key] to it.value }
+                for ((kind, name) in NAMES) {
+                    if (map[kind]?.world == true) continue
+                    val sub = SUBSTITUTES[name]?.firstNotNullOfOrNull { byName[it] } ?: continue
+                    map[kind] = sub
+                }
             }
             fun seq(prefix: String, n: Int) = (0 until n).mapNotNull { decode(context, "${prefix}_$it") }
             val rocketIndex = when (arena) {
