@@ -213,6 +213,8 @@ fun GameScreen(
     var themedFresh by remember { mutableStateOf(false) }
     // עולם AI מורחב לרוחב המסך (לתצוגה בלבד; הניתוח והמחבואים לפי המרכז)
     var themedWide by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    /** עולם ה-AI הרחב מוצג וממלא את המסך: הארנה (מפלצות, בוס, פורטל) משתמשת בכל הרוחב ולא רק בתמונה הצרה */
+    var wideArena by remember { mutableStateOf(false) }
     // העולם נוצר עכשיו (השחקן כבר חיכה): ההפיכה מתחילה מיד, בלי ההמתנה של המטמון
     var justCreatedWorld by remember { mutableStateOf(false) }
     // מסך יצירת עולם AI (המשחק מושהה עד שהעולם מוכן, או עד ש"PLAY NOW")
@@ -535,11 +537,11 @@ fun GameScreen(
         analysis = analysis,
         // 360: ההרחבות בקצוות הן רק המשך ציור. מפלצות ומחבואים נשארים באמצע (המעגל האמיתי)
         spots = if (wraps) SceneSession.spots.filter { (it.minX + it.maxX) / 2f in (ext + 0.01f)..(1f - ext - 0.01f) } else SceneSession.spots,
-        mapper = WorldMapper(analysis.width.toFloat() / analysis.height, aspect),
+        mapper = WorldMapper(analysis.width.toFloat() / analysis.height, aspect, extended = wideArena),
         luma = SceneSession.luma,
         // בתמונה צרה מהמסך: הולכים רק על התמונה עצמה, לא על הצדדים המטושטשים
-        walkMinX = if (wraps) ext + 0.02f else maxOf(0.04f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect).photoLeft + 0.02f),
-        walkMaxX = if (wraps) 1f - ext - 0.02f else minOf(0.96f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect).photoRight - 0.02f)
+        walkMinX = if (wraps) ext + 0.02f else maxOf(0.04f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect, wideArena).photoLeft + 0.02f),
+        walkMaxX = if (wraps) 1f - ext - 0.02f else minOf(0.96f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect, wideArena).photoRight - 0.02f)
     )
 
     // מוסיף מחבואי צמחים מתמונת העולם (ג'ונגל), ומעדכן את המשחק בלי להפסיק אותו
@@ -572,6 +574,22 @@ fun GameScreen(
             scene = updated
             engine.swapScene(updated)
         }
+    }
+
+    // תמונה צרה מהמסך (אורכית) שה-AI הרחיב לכל הרוחב: אחרי שהעולם נחשף, כל המסך הופך לארנה.
+    // בלי זה המפלצות נחתכו בקצות התמונה המקורית באמצע המסך, הפורטל נקטע והבוס הוגבל לרצועה הצרה
+    LaunchedEffect(themedWide, scene != null) {
+        val w = themedWide ?: return@LaunchedEffect
+        val analysis = SceneSession.analysis ?: return@LaunchedEffect
+        if (scene == null || wideArena || wraps) return@LaunchedEffect
+        val photoAspect = analysis.width.toFloat() / analysis.height
+        val wideAspect = w.width.toFloat() / w.height
+        if (photoAspect >= aspect - 0.05f || wideAspect < aspect - 0.05f) return@LaunchedEffect
+        if (themedFresh && !justCreatedWorld) kotlinx.coroutines.delay(WORLD_REVEAL_DELAY_MS + 1200L)
+        wideArena = true
+        val updated = buildSceneContext(analysis)
+        scene = updated
+        engine.swapScene(updated)
     }
 
     // אחרי שגודל המסך ידוע: בונים את הסצנה (מחבואים לפי ניתוח התמונה) ויוצרים אויבים

@@ -13,15 +13,20 @@ class WorldMapper(
     /** רוחב/גובה של התמונה */
     val photoAspect: Float,
     /** רוחב/גובה של המסך */
-    val screenAspect: Float
+    val screenAspect: Float,
+    /**
+     * עולם AI רחב ממלא את כל המסך (למשל תמונה אורכית שה-AI הרחיב לצדדים): כל רוחב המסך הוא ארנה.
+     * מחוץ לתמונה המקורית הרצפה נמשכת מהעמודה שבקצה התמונה (ה-AI ממשיך את אותה רצפה)
+     */
+    val extended: Boolean = false
 ) {
     // גודל התמונה כפי שהיא מוצגת, ביחידות של גובה המסך
     private val displayedWidth = photoAspect
     private val displayedHeight = 1f
 
     /** קצוות התמונה בעולם (0..1): בתמונה צרה מהמסך, מחוץ להם רואים רק את הרקע המטושטש */
-    val photoLeft: Float get() = max(0f, worldX(0f))
-    val photoRight: Float get() = kotlin.math.min(1f, worldX(1f))
+    val photoLeft: Float get() = if (extended) 0f else max(0f, worldX(0f))
+    val photoRight: Float get() = if (extended) 1f else kotlin.math.min(1f, worldX(1f))
 
     fun worldX(photoX: Float): Float =
         (photoX * displayedWidth + (screenAspect - displayedWidth) / 2f) / screenAspect
