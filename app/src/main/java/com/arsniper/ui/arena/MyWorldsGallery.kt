@@ -67,6 +67,9 @@ private const val PANEL_W = 506f
 /** שם קצר בשורה, כדי שהמספר ייכנס (Frozen Tundra → Frozen) */
 private fun shortTitle(s: ArenaStyle) = when (s) {
     ArenaStyle.Tundra -> "Frozen"
+    ArenaStyle.Military -> "Military"
+    ArenaStyle.Ruins -> "Ruins"
+    ArenaStyle.Forest -> "Forest"
     else -> niceTitle(s.title)
 }
 
@@ -163,13 +166,14 @@ internal fun MyWorldsGallery(
                 Image(painterResource(R.drawable.wm_gal_panel), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(52f, 112f, PANEL_W, PANEL_W * 628f / 430f))
                 // הרשימה מוגדלת עד קרוב לתחתית המסך (אותן 5 שורות, גדולות יותר)
                 val k = PANEL_W / 414f
-                val rowYs = listOf(100f, 180f, 258f, 336f, 414f)
+                // החיצים קטנים (ציורים נפרדים, הפאנל בלי חיצים ובלי שורות אפויות), השורות גבוהות ורחבות יותר
+                val rowYs = listOf(74f, 168f, 262f, 356f, 450f)
                 for (i in 0 until 5) {
                     val c = categories.getOrNull(listTop + i)
-                    val x = 52f + 33f * k
+                    val x = 52f + 24f * k
                     val y = 112f + rowYs[i] * k
-                    val w = 308f * k
-                    val h = 76f * k
+                    val w = 330f * k
+                    val h = 86f * k
                     if (c == null) continue
                     val selected = c == filter
                     PressImage(if (selected) R.drawable.wm_gal_row_on else R.drawable.wm_gal_row, Modifier.at(x, y, w, h)) { filter = c; page = 0 }
@@ -179,15 +183,18 @@ internal fun MyWorldsGallery(
                         is ArenaStyle -> worldIcon(c) to "${shortTitle(c)} (${all.count { it.style == c }})"
                         else -> null to ""
                     }
-                    if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 20f, y + 9f, h - 18f, h - 18f))
+                    // הסמל בתוך הכפתור (לא חורג מהקצה המעוגל)
+                    if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + h * 0.26f, y + h * 0.17f, h * 0.66f, h * 0.66f))
                     OutlinedText(
-                        label, fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 6f,
-                        modifier = Modifier.at(x + h + 10f, y, w - h - 22f, h).wrapContentSize(Alignment.Center)
+                        label, fontSize = (unit.value * 36f).sp, color = Color.White, outlineWidth = 6f,
+                        modifier = Modifier.at(x + h * 0.98f, y, w - h * 0.98f - 18f, h).wrapContentSize(Alignment.Center)
                     )
                 }
                 // חיצים של הרשימה
-                HotArea(Modifier.at(52f + 135f * k, 112f + 15f * k, 143f * k, 67f * k)) { if (listTop > 0) listTop-- }
-                HotArea(Modifier.at(52f + 135f * k, 112f + 505f * k, 143f * k, 67f * k)) { if (listTop + 5 < categories.size) listTop++ }
+                val arrowS = 50f
+                val arrowX = 52f + 190f * k - arrowS / 2f
+                PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 14f * k, arrowS, arrowS).graphicsLayer { rotationZ = 90f; alpha = if (listTop > 0) 1f else 0.4f }) { if (listTop > 0) listTop-- }
+                PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 548f * k, arrowS, arrowS).graphicsLayer { rotationZ = -90f; alpha = if (listTop + 5 < categories.size) 1f else 0.4f }) { if (listTop + 5 < categories.size) listTop++ }
 
                 // 4 עולמות בעמוד
                 // הכרטיסים גדולים ככל האפשר: כל הרוחב שמימין לרשימה (החיצים עברו לשורת הנקודות למטה)
@@ -211,6 +218,15 @@ internal fun MyWorldsGallery(
                     Box(Modifier.at(x + 40f * s, y + 38f * s, 893f * s, 300f * s).clip(RoundedCornerShape(unit * 22f)).background(Color(0xFF1A0B36))
                         .clickable { if (w.style == ArenaStyle.Classic) onPlayPhoto(w.world) else onPlay(w) }) {
                         if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        // צילום פנורמה: סימון 180° / 360° בפינה
+                        val pano = remember(w.world.path) { runCatching { PhotoLibrary.panoLabel(w.world) }.getOrNull() }
+                        if (pano != null) {
+                            OutlinedText(
+                                (if (pano.all { it.isDigit() }) "$pano°" else pano), fontSize = (unit.value * 26f).sp, color = Color.White, outline = null,
+                                modifier = Modifier.align(Alignment.TopStart).padding(unit * 10f)
+                                    .background(Color(0xCC6A1FD0), RoundedCornerShape(50)).padding(horizontal = unit * 14f, vertical = unit * 2f)
+                            )
+                        }
                         val tag = when (shareState(w)) {
                             ShareState.Shared -> "SHARED"
                             ShareState.Community -> "COMMUNITY"
