@@ -19,7 +19,7 @@ object Occlusion {
     private const val HEIGHT_RADII = 2.5f
 
     /** כמה (ביחידות גובה מסך) תחתית העצם צריכה להיות מתחת לרגליים כדי שייחשב קרוב יותר */
-    private const val MARGIN = 0.01f
+    private const val MARGIN = 0.03f
 
     /** נקודות דגימה לרוחב הדמות (כחלק מחצי הרוחב) */
     private val SAMPLES = floatArrayOf(-0.6f, -0.3f, 0f, 0.3f, 0.6f)

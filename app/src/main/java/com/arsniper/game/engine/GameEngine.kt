@@ -68,10 +68,15 @@ class GameEngine(
         var y = 0.68f
         while (y <= 0.88f) {
             val ok = floatArrayOf(0.44f, 0.5f, 0.56f).count { x -> ctx.isWalkable(x, y) && ctx.isWalkable(x, y + 0.03f) } >= 2
-            if (ok) return (y + 0.03f).coerceIn(0.71f, 0.9f)
+            // לא על קצה הרצפה הרחוק: הבוס גדול וקרוב, ולכן הרגליים עמוק בתוך הרצפה (אחרת נראה מרחף)
+            if (ok) {
+                var feet = maxOf(y + 0.08f, 0.77f)
+                while (feet > y + 0.03f && !ctx.isWalkable(0.5f, feet)) feet -= 0.01f
+                return feet.coerceIn(0.74f, 0.88f)
+            }
             y += 0.01f
         }
-        return 0.73f
+        return 0.77f
     }
 
     fun swapScene(scene: SceneContext?) {

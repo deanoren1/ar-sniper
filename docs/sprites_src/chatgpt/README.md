@@ -17,7 +17,7 @@
 | ruins | relic_balloon, urn_creeper, vine_creeper, cursed_idol, rune_spirit, relic_crawler |
 | space | astro_octopus, planet_balloon, crater_lurker, satellite_mimic, crystal_creep, mech_alien_brute, ray_gunner, ufo_eye |
 | bazaar | spice_octopus, lantern_balloon, carpet_mimic, pot_lurker, stall_bandit, merchant_giant, dart_thrower, magic_carpet_imp |
-| candy | gummy_octopus, gumball_balloon, cupcake_lurker, candy_box_mimic, licorice_creeper, jawbreaker_brute, sprinkle_gunner, cotton_candy_imp (כולם על ירוק) |
+| candy | gumball_gobbler (במקום gummy_octopus), gumball_balloon, cupcake_lurker, candy_box_mimic, taffy_crawler (במקום licorice_creeper), jawbreaker_brute, sprinkle_gunner, cotton_candy_imp (כולם על ירוק) |
 | desert | sand_octopus, sunstone_balloon, dune_lurker, pharaoh_chest_mimic, cactus_creep (כחול), sandstone_golem_brute, mirage_slinger, dust_devil_imp (השאר על ירוק) |
 | haunted | phantom_octopus, ghost_lantern_balloon, grave_lurker (כחול), coffin_mimic, shadow_creep, stitched_brute (כחול), hex_slinger (כחול), wisp_wraith |
 | volcano | magma_octopus, ember_balloon, lava_lurker, rock_mimic, ash_wraith, obsidian_brute, flame_slinger, cinder_wing (כולם על ירוק) |
