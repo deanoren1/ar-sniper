@@ -351,8 +351,7 @@ fun GameScreen(
         director.bossCanWalk = { ms?.forEnemy(ArenaDirector.BOSS_ID)?.bossAnim?.walk?.isNotEmpty() == true }
         director.bossBusy = {
             AttackPose.progress.containsKey(ArenaDirector.BOSS_ID) || AttackPose.bossStunned ||
-                fire.secondsSinceLaunch(ArenaDirector.BOSS_ID) < 1.1f ||
-                (System.nanoTime() - AttackPose.bossReactAt) / 1e9f < 0.6f
+                fire.secondsSinceLaunch(ArenaDirector.BOSS_ID) < 1.1f
         }
         fire.muzzleOf = muzzle@{ id, i ->
             val m = ms?.forEnemy(id)?.muzzles ?: return@muzzle null

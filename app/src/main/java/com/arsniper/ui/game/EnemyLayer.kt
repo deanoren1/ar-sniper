@@ -407,6 +407,20 @@ private fun monsterBox(sheet: MonsterSheet, center: Offset, r: Float): MonsterBo
  * הפריים של הבוס לפי מה שהוא עושה: מסוחרר (כוכבים), מתכווץ מפגיעה, מתכונן (הפה נפתח ונדלק לפי התקדמות ההכנה),
  * יורה (פה פתוח ואז התאוששות), או עומד (כנפיים ונשימה בלולאה הלוך-חזור).
  */
+/** תגובות הפגיעה של הבוס: כל תגובה 0.3 שניות, והבאה רק אחרי שנייה */
+object BossHitGate {
+    private var lastSeen = 0L
+    private var start = 0L
+    fun showing(): Boolean {
+        val at = AttackPose.bossReactAt
+        if (at != lastSeen) {
+            lastSeen = at
+            if (at - start > 1_000_000_000L) start = at
+        }
+        return (System.nanoTime() - start) < 300_000_000L
+    }
+}
+
 /** מעקב אחרי תנועת הבוס על המסך: הליכה (וכיוון) לפי שינוי המיקום, כך שזה עובד גם אצל אורח ב-co-op */
 object BossWalk {
     private var lastX = Float.NaN
@@ -449,7 +463,10 @@ private fun bossFrame(base: BossAnim, enemy: Enemy, anim: Float, hurt: Float): M
         a = land
     }
     if (AttackPose.bossStunned) return a.hit[3]
-    if (hurt > 0.5f) {
+    // בוס פורטל: תגובת פגיעה קצרה ולא יותר מפעם בשנייה. בירי רצוף הוא היה תקוע כל הזמן בתנוחת פגיעה ולא זז
+    if (BossEntrance.portal && hurt > 0.5f && !BossHitGate.showing()) {
+        // ממשיך במה שעשה (הליכה, הכנה, עמידה); הפגיעה מורגשת בהבזק ובאפקטים
+    } else if (hurt > 0.5f) {
         // בוס פורטל: פריים פגיעה לפי האזור שנפגע (ראש, חזה, יד שמאל, יד ימין)
         if (BossEntrance.portal && a.hit.size >= 4) {
             val age = (System.nanoTime() - AttackPose.bossReactAt) / 1e9f

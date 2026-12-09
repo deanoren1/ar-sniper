@@ -184,8 +184,34 @@ private fun DrawScope.drawPortalVideo(box: MonsterBox, age: Float, art: BossPort
     val top = c.y - 208f * k
     d.setBounds(left.toInt(), top.toInt(), (left + 360f * k).toInt(), (top + 432f * k).toInt())
     d.alpha = (255 * close.coerceIn(0f, 1f)).toInt()
+    // צבע הפורטל לפי העולם (הסרטון סגול-כחול): בעולם הממתקים ורוד
+    d.colorFilter = portalTint(BossEntrance.world)
     drawContext.canvas.nativeCanvas.let { d.draw(it) }
     return true
+}
+
+/** סיבוב גוון לסרטון הפורטל לפי העולם (מעלות), null = הצבעים המקוריים */
+private val PORTAL_HUE = mapOf("candy" to 48f)
+private val portalFilters = HashMap<String, android.graphics.ColorFilter?>()
+
+private fun portalTint(world: String?): android.graphics.ColorFilter? {
+    val w = world ?: return null
+    return portalFilters.getOrPut(w) {
+        val deg = PORTAL_HUE[w] ?: return@getOrPut null
+        val m = android.graphics.ColorMatrix()
+        // סיבוב גוון סביב ציר האפור (שומר על הבהירות)
+        val a = Math.toRadians(deg.toDouble())
+        val c = kotlin.math.cos(a).toFloat()
+        val s = kotlin.math.sin(a).toFloat()
+        val lr = 0.213f; val lg = 0.715f; val lb = 0.072f
+        m.set(floatArrayOf(
+            lr + c * (1 - lr) + s * (-lr), lg + c * (-lg) + s * (-lg), lb + c * (-lb) + s * (1 - lb), 0f, 0f,
+            lr + c * (-lr) + s * 0.143f, lg + c * (1 - lg) + s * 0.140f, lb + c * (-lb) + s * (-0.283f), 0f, 0f,
+            lr + c * (-lr) + s * (-(1 - lr)), lg + c * (-lg) + s * lg, lb + c * (1 - lb) + s * lb, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f
+        ))
+        android.graphics.ColorMatrixColorFilter(m)
+    }
 }
 
 internal fun DrawScope.drawBossPortalBack(box: MonsterBox, age: Float, anim: Float, art: BossPortalArt?) {
