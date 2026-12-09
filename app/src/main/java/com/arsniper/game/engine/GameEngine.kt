@@ -59,6 +59,21 @@ class GameEngine(
         return lo to hi
     }
 
+    /**
+     * גובה הרגליים של בוס הפורטל: השורה הראשונה (מלמעלה, בין 0.68 ל-0.88) שבה יש רצפה באמצע המסך,
+     * קצת פנימה לתוך הרצפה. בלי ניתוח: 0.73 (המיקום הקבוע הקודם)
+     */
+    fun floorFeetY(): Float {
+        val ctx = scene ?: return 0.73f
+        var y = 0.68f
+        while (y <= 0.88f) {
+            val ok = floatArrayOf(0.44f, 0.5f, 0.56f).count { x -> ctx.isWalkable(x, y) && ctx.isWalkable(x, y + 0.03f) } >= 2
+            if (ok) return (y + 0.03f).coerceIn(0.71f, 0.9f)
+            y += 0.01f
+        }
+        return 0.73f
+    }
+
     fun swapScene(scene: SceneContext?) {
         this.scene = scene
     }

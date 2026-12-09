@@ -191,7 +191,12 @@ private fun DrawScope.drawPortalVideo(box: MonsterBox, age: Float, art: BossPort
 }
 
 /** סיבוב גוון לסרטון הפורטל לפי העולם (מעלות), null = הצבעים המקוריים */
-private val PORTAL_HUE = mapOf("candy" to 48f)
+private val PORTAL_HUE = mapOf(
+    // הסרטון סגול (~270°): מסובבים לצבע של העולם. סגול נשאר בעולמות שהוא מתאים להם (קלאסי, חלל, סייבר, רדוף, קריסטל)
+    "candy" to 48f, "desert" to 115f, "ruins" to 120f, "market" to 105f, "volcano" to 100f, "industrial" to 130f,
+    "jungle" to -150f, "forest" to -150f, "military" to 170f, "tundra" to -55f, "cloud" to -55f,
+    "underwater" to -80f, "pirate" to -80f
+)
 private val portalFilters = HashMap<String, android.graphics.ColorFilter?>()
 
 private fun portalTint(world: String?): android.graphics.ColorFilter? {

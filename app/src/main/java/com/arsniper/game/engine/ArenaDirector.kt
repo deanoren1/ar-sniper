@@ -231,6 +231,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     private var bossTarget = 0.5f
     private var bossPause = 2f
     private var bossSpan: Pair<Float, Float>? = null
+    private var bossFeet: Float? = null
 
     /** כמה התקפות הבוס כבר שיגר (מתעדכן מ-EnemyFire) */
     var bossAttacks: Int = 0
@@ -312,6 +313,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         bossTarget = 0.5f
         bossPause = 2f
         bossSpan = null
+        bossFeet = null
         BossEntrance.reset()
         phase = ArenaPhase.Intro
         phaseTimer = if (isBossWave) BOSS_INTRO_SECONDS else INTRO_SECONDS
@@ -436,8 +438,10 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
             // קרוב לשחקן: הרגליים כמעט בתחתית המסך, הראש ברבע העליון
             // אחרי הפריצה הבוס זז לאט מצד לצד (לא עומד קפוא), כך שצריך לעקוב אחריו
             // אחרי היציאה מהפורטל: צועד על הרצפה בין נקודות, עוצר, יורה וממשיך (רק אם יש לו ציורי הליכה)
+            // הרגליים על הרצפה שבתמונה (נמדד פעם אחת לכל בוס): בלי זה, ברצפה נמוכה הוא נראה מרחף
+            val feet = bossFeet ?: (engine?.floorFeetY() ?: (PORTAL_BOSS_Y + PORTAL_BOSS_RADIUS)).also { bossFeet = it }
             if (bossAge > BossEntrance.CLOSE && bossCanWalk?.invoke() == true) walkBoss(dt, engine)
-            val end = Vec2(bossX, PORTAL_BOSS_Y)
+            val end = Vec2(bossX, feet - PORTAL_BOSS_RADIUS)
             return list.map {
                 if (it.id == BOSS_ID && it.isAlive) it.copy(position = end, radius = PORTAL_BOSS_RADIUS, hidePos = end, peekPos = end) else it
             }
@@ -454,7 +458,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     /** צעד אחד של הבוס: הולך לנקודה על הרצפה, עוצר לזמן קצר, ובוחר נקודה חדשה. עוצר כשהוא עסוק */
     private fun walkBoss(dt: Float, engine: GameEngine?) {
         val span = bossSpan ?: run {
-            val feet = PORTAL_BOSS_Y + PORTAL_BOSS_RADIUS
+            val feet = bossFeet ?: (PORTAL_BOSS_Y + PORTAL_BOSS_RADIUS)
             val (lo, hi) = engine?.floorSpan(feet) ?: (0.38f to 0.62f)
             // הבוס רחב: נשאר בתוך הרצפה, ולא יותר מ-0.22 מהאמצע (כך שתמיד רואים אותו כולו)
             val margin = 0.1f
