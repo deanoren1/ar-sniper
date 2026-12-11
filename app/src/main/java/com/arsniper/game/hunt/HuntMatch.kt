@@ -111,6 +111,22 @@ object HuntRules {
     }
 }
 
+/**
+ * The big crystal in the middle of the arena (VS MONSTERS): it spins above the floor circle, takes many hits,
+ * and whoever lands the last hit scores it. A few seconds after it breaks a new one appears.
+ * The host decides the hits; the guest gets its state in the monsters snapshot.
+ */
+object CoreRules {
+    const val HITS = 12
+    const val POINTS = 15
+    const val RESPAWN_SECONDS = 8f
+    const val FIRST_AT = 2f
+    const val X = 0.5f
+    const val Y = 0.36f
+    /** hit radius, in screen heights */
+    const val RADIUS = 0.085f
+}
+
 /** מצב הקרב אצל שחקן אחד. "me" = השחקן במכשיר הזה, "op" = היריב */
 class HuntState(val seed: Long, val iAmHost: Boolean) {
     val crystals = HuntRules.schedule(seed)
@@ -223,6 +239,32 @@ class HuntState(val seed: Long, val iAmHost: Boolean) {
 
     /** a monster was knocked out by the team */
     fun monsterDown() { myScore += HuntRules.DEFEAT_POINTS }
+
+    // ---- the big crystal (VS MONSTERS)
+    var coreHp = CoreRules.HITS
+    /** the big crystal is up from this time (it appears at the start and comes back after it breaks) */
+    var coreBackAt = CoreRules.FIRST_AT
+    var coreBrokenAt = -10f
+    fun coreAlive(t: Float) = t >= coreBackAt
+
+    fun coreAt(t: Float, x: Float, y: Float, aspect: Float): Boolean {
+        if (!coreAlive(t)) return false
+        val dx = (x - CoreRules.X) * aspect
+        val dy = y - CoreRules.Y
+        return dx * dx + dy * dy < CoreRules.RADIUS * CoreRules.RADIUS
+    }
+
+    /** host: one hit on the big crystal. true if it broke; the side that broke it scores */
+    fun hitCore(t: Float, byTeam: Boolean): Boolean {
+        if (!coreAlive(t)) return false
+        coreHp -= 1
+        if (coreHp > 0) return false
+        coreHp = CoreRules.HITS
+        coreBrokenAt = t
+        coreBackAt = t + CoreRules.RESPAWN_SECONDS
+        if (byTeam) myScore += CoreRules.POINTS else opScore += CoreRules.POINTS
+        return true
+    }
 
     /** אחרי זמן ההמתנה: חוזרים עם חיים מלאים */
     fun tick(t: Float) {

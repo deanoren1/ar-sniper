@@ -39,7 +39,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
@@ -56,6 +58,7 @@ import com.arsniper.coop.CoopStatus
 import com.arsniper.coop.HuntSync
 import com.arsniper.data.PlayerProfile
 import com.arsniper.game.hunt.BotAct
+import com.arsniper.game.hunt.CoreRules
 import com.arsniper.game.hunt.BotBrain
 import com.arsniper.game.hunt.BotEvent
 import com.arsniper.game.hunt.BotRules
@@ -163,6 +166,8 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
     val bursts = remember { ArrayList<Burst>() }
     val popups = remember { ArrayList<Popup>() }
     var hurtAt by remember { mutableFloatStateOf(-10f) }
+    /** last time the big crystal took a hit (white flash) */
+    var coreHitAt by remember { mutableFloatStateOf(-10f) }
     // VS MONSTERS
     var botsMode by remember { mutableStateOf(false) }
     var solo by remember { mutableStateOf(false) }
@@ -237,7 +242,17 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                         op.fired(t)
                         if (m.opAlive(t)) shots.add(Shot(op.x, op.muzzleY(), t))
                     }
-                    is HuntSync.Msg.Bots -> brain?.let { b -> applySnapshot(b, msg.v, t); m.myScore = msg.team; m.opScore = msg.monsters }
+                    is HuntSync.Msg.Bots -> brain?.let { b ->
+                        applySnapshot(b, msg.v, t)
+                        m.myScore = msg.team; m.opScore = msg.monsters
+                        if (msg.coreBack > m.coreBackAt + 0.05f && msg.coreBack > t) m.coreBrokenAt = t // it just broke
+                        if (msg.coreHp < m.coreHp) coreHitAt = t
+                        m.coreHp = msg.coreHp; m.coreBackAt = msg.coreBack
+                    }
+                    is HuntSync.Msg.CoreHit -> if (m.iAmHost && botsMode) {
+                        coreHitAt = t
+                        if (m.hitCore(t, byTeam = true)) popups.add(Popup("+${CoreRules.POINTS}", CoreRules.X, CoreRules.Y, t, Color(0xFF8AD8FF)))
+                    }
                     is HuntSync.Msg.BotShot -> brain?.bots?.getOrNull(msg.bot)?.let { bot ->
                         if (msg.target == 1) {
                             botShots.add(BotShotFx(bot.muzzleX(), bot.muzzleY(t), t, bot.id))
@@ -291,8 +306,8 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     val targets = ArrayList<Int>()
                     if (m.myAlive(t)) { aims.add(aimX to aimY); targets.add(0) }
                     if (!solo && m.partnerAlive(t)) { partnerAim?.let { aims.add(it) }; targets.add(1) }
-                    for (e in br.update(t, dt, aims, targets, m.visibleCrystals(t), aspect)) {
-                        val bot = br.bots[when (e) { is BotEvent.Shot -> e.bot; is BotEvent.Grab -> e.bot }]
+                    for (e in br.update(t, dt, aims, targets, m.visibleCrystals(t), aspect, m.coreAlive(t))) {
+                        val bot = br.bots[when (e) { is BotEvent.Shot -> e.bot; is BotEvent.Grab -> e.bot; is BotEvent.CoreShot -> e.bot }]
                         when (e) {
                             is BotEvent.Shot -> if (e.target == 0) {
                                 botShots.add(BotShotFx(bot.muzzleX(), bot.muzzleY(t), t, bot.id))
@@ -303,6 +318,10 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                             } else {
                                 if (e.hit) m.hitPartner(t, BotRules.SHOT_DAMAGE)
                                 HuntSync.botShot(e.bot, 1, e.hit)
+                            }
+                            is BotEvent.CoreShot -> {
+                                coreHitAt = t
+                                if (m.hitCore(t, byTeam = false)) popups.add(Popup("+${CoreRules.POINTS}", CoreRules.X, CoreRules.Y, t, Color(0xFFFF7A6A)))
                             }
                             is BotEvent.Grab -> {
                                 val c = m.crystals.getOrNull(e.crystal)
@@ -316,7 +335,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     }
                     if (!solo && t - lastSnap > 0.1f) {
                         lastSnap = t
-                        HuntSync.bots(snapshot(br, t), m.myScore, m.opScore)
+                        HuntSync.bots(snapshot(br, t), m.myScore, m.opScore, m.coreHp, m.coreBackAt)
                     }
                 } else {
                     for (b in br.bots) b.update(t, dt)
@@ -334,7 +353,8 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     nextShot = t + 0.25f
                     if (!solo) HuntSync.fire(aimX, aimY)
                     val c = m.crystalAt(t, aimX, aimY, aspect)
-                    val hitBot = if (c == null) brain?.botAt(aimX, aimY, aspect, t) else null
+                    val onCore = c == null && botsMode && m.coreAt(t, aimX, aimY, aspect)
+                    val hitBot = if (c == null && !onCore) brain?.botAt(aimX, aimY, aspect, t) else null
                     if (c != null) {
                         if (m.hitCrystal(c)) {
                             if (m.iAmHost) {
@@ -346,6 +366,13 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                             } else {
                                 HuntSync.claim(c.id)
                             }
+                        }
+                    } else if (onCore) {
+                        coreHitAt = t
+                        if (m.iAmHost) {
+                            if (m.hitCore(t, byTeam = true)) popups.add(Popup("+${CoreRules.POINTS}", CoreRules.X, CoreRules.Y, t, Color(0xFFFFE066)))
+                        } else {
+                            HuntSync.coreHit()
                         }
                     } else if (hitBot != null) {
                         if (m.iAmHost) {
@@ -375,7 +402,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     m.myScore < m.opScore -> "DEFEAT"
                     else -> "DRAW"
                 }
-                if (!solo) HuntSync.bots(brain?.let { snapshot(it, t) } ?: FloatArray(0), m.myScore, m.opScore)
+                if (!solo) HuntSync.bots(brain?.let { snapshot(it, t) } ?: FloatArray(0), m.myScore, m.opScore, m.coreHp, m.coreBackAt)
                 reward = when (result) {
                     "VICTORY!" -> HuntRules.WIN_COINS
                     "DEFEAT" -> HuntRules.LOSE_COINS
@@ -415,7 +442,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     val use3d = br != null && bots3d.ok
                     if (use3d && br != null) {
                         val poses = br.bots.map {
-                            HuntBots3D.Pose(it.id, it.sheet, it.x, it.feetY, it.height, it.lift(t), it.act, it.age(t), it.facingLeft)
+                            HuntBots3D.Pose(it.id, it.sheet, it.x, it.feetY, it.height, it.lift(t), it.act, it.age(t), it.facingLeft, it.aimX)
                         }
                         SideEffect { bots3d.poses = poses }
                     }
@@ -432,7 +459,9 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     if (use3d) HuntBots3DLayer(bots3d, Modifier.fillMaxSize())
                     Canvas(Modifier.fillMaxSize()) {
                         if (use3d && br != null) for (b in br.bots) drawBotBar(b, t)
+                        if (br != null) drawCore(art, m, t, coreHitAt)
                         for (c in m.visibleCrystals(t)) drawCrystal(art, c, t)
+                        if (br != null) for (b in br.bots) drawBotBeam(b, t)
                         for (b in bursts) drawBurst(art, b, t)
                         for (s in shots) drawShot(art, s, t, blueIsOp)
                         for (s in botShots) drawShot(art, Shot(s.fromX, s.fromY, s.born), t, blueIsOp = s.bot == 0)
@@ -775,7 +804,7 @@ private fun HuntLobby(
                     GameButton("TEAM ROOM (2)", onClick = onTeam, style = GameButtonStyle.Danger, height = 50.dp, fontSize = 19.sp, modifier = Modifier.width(240.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                OutlinedText("Shoot crystals: blue +1 · purple +2 · orange +5 · rainbow +10. Hit your rival's monster: KO +3.", fontSize = 13.sp, color = Color(0xFFD8E0F8), outline = null, textAlign = TextAlign.Center)
+                OutlinedText("Shoot crystals: blue +1 · purple +2 · orange +5 · rainbow +10 · big crystal +15. Hit your rival's monster: KO +3.", fontSize = 13.sp, color = Color(0xFFD8E0F8), outline = null, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(14.dp))
                 GameButton("BACK", onClick = onBack, style = GameButtonStyle.Secondary, height = 44.dp, fontSize = 16.sp, modifier = Modifier.width(160.dp))
             }
@@ -788,29 +817,96 @@ private class BotShotFx(val fromX: Float, val fromY: Float, val born: Float, val
 
 /** host -> guest: per monster x, act, age of the act, alive, facing left, hp */
 private fun snapshot(br: BotBrain, t: Float): FloatArray {
-    val v = FloatArray(br.bots.size * 6)
+    val v = FloatArray(br.bots.size * SNAP)
     for ((i, b) in br.bots.withIndex()) {
-        v[i * 6] = b.x
-        v[i * 6 + 1] = b.act.ordinal.toFloat()
-        v[i * 6 + 2] = b.age(t)
-        v[i * 6 + 3] = if (b.alive(t)) 1f else 0f
-        v[i * 6 + 4] = if (b.facingLeft) 1f else 0f
-        v[i * 6 + 5] = b.hp.toFloat()
+        val o = i * SNAP
+        v[o] = b.x
+        v[o + 1] = b.act.ordinal.toFloat()
+        v[o + 2] = b.age(t)
+        v[o + 3] = if (b.alive(t)) 1f else 0f
+        v[o + 4] = if (b.facingLeft) 1f else 0f
+        v[o + 5] = b.hp.toFloat()
+        v[o + 6] = b.aimX
+        v[o + 7] = b.aimY
     }
     return v
 }
 
 private fun applySnapshot(br: BotBrain, v: FloatArray, t: Float) {
     for ((i, b) in br.bots.withIndex()) {
-        if (v.size < i * 6 + 6) return
-        b.x = v[i * 6]
+        val o = i * SNAP
+        if (v.size < o + SNAP) return
+        b.x = v[o]
         b.targetX = b.x
-        val act = BotAct.values().getOrElse(v[i * 6 + 1].toInt()) { BotAct.Idle }
-        if (act != b.act || act == BotAct.Fire || act == BotAct.Jump) { b.act = act; b.actAt = t - v[i * 6 + 2] }
-        b.respawnAt = if (v[i * 6 + 3] > 0.5f) -1f else t + 1f
-        b.facingLeft = v[i * 6 + 4] > 0.5f
-        b.hp = v[i * 6 + 5].toInt()
+        val act = BotAct.values().getOrElse(v[o + 1].toInt()) { BotAct.Idle }
+        if (act != b.act || act == BotAct.Fire || act == BotAct.Jump) { b.act = act; b.actAt = t - v[o + 2] }
+        b.respawnAt = if (v[o + 3] > 0.5f) -1f else t + 1f
+        b.facingLeft = v[o + 4] > 0.5f
+        b.hp = v[o + 5].toInt()
+        b.aimX = v[o + 6]
+        b.aimY = v[o + 7]
     }
+}
+
+/** values per monster in the snapshot */
+private const val SNAP = 8
+
+/** the big crystal: the rainbow crystal's spin frames, large, over the floor circle, with a ring of hits left */
+private fun DrawScope.drawCore(art: HuntArt, m: HuntState, t: Float, hitAt: Float) {
+    val cx = CoreRules.X * size.width
+    val h = size.height * 0.27f
+    if (!m.coreAlive(t)) {
+        // broke: a big burst, then a faint glow where the next one will come
+        val k = (t - m.coreBrokenAt) / 0.7f
+        val cy = CoreRules.Y * size.height
+        val img = art.burst[CrystalKind.Rainbow]
+        if (k in 0f..1f) {
+            if (img != null) drawStrip(img, BURST_FRAMES, (k * BURST_FRAMES).toInt(), cx, cy, h * 1.6f)
+            else drawCircle(Color(0xFFFF6AD5).copy(alpha = 1f - k), h * (0.3f + 0.5f * k), Offset(cx, cy))
+        }
+        val soon = 1f - ((m.coreBackAt - t) / 2f).coerceIn(0f, 1f)
+        if (soon > 0f) drawCircle(Color(0xFFB45CFF).copy(alpha = 0.25f * soon), h * 0.35f * soon, Offset(cx, cy))
+        return
+    }
+    val age = t - m.coreBackAt
+    val cy = (CoreRules.Y + 0.012f * sin(t * 1.7f)) * size.height
+    val pulse = 0.85f + 0.15f * sin(t * 3.1f)
+    drawCircle(
+        Brush.radialGradient(listOf(Color(0x88C070FF), Color(0x33FF6AD5), Color.Transparent), center = Offset(cx, cy), radius = h * 0.75f * pulse),
+        h * 0.75f * pulse, Offset(cx, cy)
+    )
+    val spawn = art.spawn[CrystalKind.Rainbow]
+    val float = art.float[CrystalKind.Rainbow]
+    if (age < 0.8f && spawn != null) {
+        drawStrip(spawn, SPAWN_FRAMES, (age / 0.8f * 8f).toInt().coerceAtMost(7), cx, cy, h)
+    } else if (float != null) {
+        drawStrip(float, FLOAT_FRAMES, ((age * 7f).toInt()) % FLOAT_FRAMES, cx, cy, h)
+    } else {
+        drawCircle(Color(0xFFFF6AD5), h * 0.3f, Offset(cx, cy))
+    }
+    val hk = t - hitAt
+    if (hk in 0f..0.12f) drawCircle(Color.White.copy(alpha = 0.45f * (1f - hk / 0.12f)), h * 0.32f, Offset(cx, cy))
+    // hits left
+    val r = h * 0.46f
+    drawArc(Color(0x66000000), 0f, 360f, false, Offset(cx - r, cy - r), Size(r * 2f, r * 2f), style = Stroke(width = h * 0.035f))
+    drawArc(
+        Color(0xFFFFE066), -90f, 360f * m.coreHp / CoreRules.HITS.toFloat(), false,
+        Offset(cx - r, cy - r), Size(r * 2f, r * 2f), style = Stroke(width = h * 0.035f, cap = StrokeCap.Round)
+    )
+}
+
+/** a monster shooting its crystal: a short laser from its gun to the crystal */
+private fun DrawScope.drawBotBeam(b: Bot, t: Float) {
+    if (b.act != BotAct.Fire || b.aimX < 0f) return
+    val k = b.age(t) / 0.16f
+    if (k !in 0f..1f) return
+    val from = Offset(b.muzzleX() * size.width, b.muzzleY(t) * size.height)
+    val to = Offset(b.aimX * size.width, b.aimY * size.height)
+    val col = if (b.id == 0) Color(0xFF7FE0FF) else Color(0xFFFF8A3A)
+    val a = 1f - k
+    drawLine(col.copy(alpha = 0.35f * a), from, to, strokeWidth = size.height * 0.018f, cap = StrokeCap.Round)
+    drawLine(Color.White.copy(alpha = 0.9f * a), from, to, strokeWidth = size.height * 0.005f, cap = StrokeCap.Round)
+    drawCircle(col.copy(alpha = 0.6f * a), size.height * 0.02f, to)
 }
 
 /** one monster: its sheet row by what it does, standing on its floor line, with a small health bar */

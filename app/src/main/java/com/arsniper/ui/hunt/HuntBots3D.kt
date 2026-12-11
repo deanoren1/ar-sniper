@@ -46,7 +46,9 @@ class HuntBots3D(private val context: Context) {
     /** what a bot is doing this frame (copied from Bot, so the renderer never touches game state) */
     class Pose(
         val id: Int, val sheet: String, val x: Float, val feetY: Float, val height: Float, val lift: Float,
-        val act: BotAct, val age: Float, val facingLeft: Boolean
+        val act: BotAct, val age: Float, val facingLeft: Boolean,
+        /** where it aims on screen (a crystal), -1 = at the player */
+        val aimX: Float = -1f
     )
 
     @Volatile var poses: List<Pose> = emptyList()
@@ -295,6 +297,8 @@ class HuntBots3D(private val context: Context) {
         val wz = p.feetY * 2f // lower on screen = nearer, so the front bot covers the back one
         var target = (p.x - 0.5f) * -28f
         if (p.act == BotAct.Walk) target += if (p.facingLeft) -18f else 18f
+        // turned toward the crystal it is shooting, like a player on the other team
+        if (p.aimX >= 0f) target = ((p.aimX - p.x) * aspect.toFloat() * 85f).coerceIn(-72f, 72f)
         if (p.act == BotAct.Dead) target = 0f
         m.yaw += (target - m.yaw) * (dt * 7f).coerceAtMost(1f)
         val mat = FloatArray(16)
