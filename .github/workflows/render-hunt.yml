@@ -1,0 +1,60 @@
+name: Render hunt opponents
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/blender/hunt_rig.py"
+      - "docs/blender/make_hunt_sheet.py"
+      - ".github/workflows/render-hunt.yml"
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "1 = only a few frames"
+        default: "0"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        pair: ["titan,frostbite", "behemoth,inferno"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.2.3
+      - name: Install Blender
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          wget -q -O blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          tar -xf blender.tar.xz -C ~/blender --strip-components=1
+      - name: System libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libsm6 libxfixes3 libgl1 libegl1
+      - name: Render
+        run: |
+          set -o pipefail
+          mkdir -p out
+          ~/blender/blender -b -noaudio --python-exit-code 1 -P docs/blender/hunt_rig.py -- out "${{ matrix.pair }}" 320 20 "${{ inputs.preview || '0' }}" 2>&1 | tee out/render.log | grep -v "^Fra:" | tail -80
+      - name: Assemble sheet
+        run: |
+          pip install --quiet pillow
+          python docs/blender/make_hunt_sheet.py out
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hunt-${{ strategy.job-index }}
+          path: |
+            out/*.png
+            out/render.log
+            out/frames/*.png
