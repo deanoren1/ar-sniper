@@ -144,6 +144,30 @@ for i, n in enumerate(names):
         ok = np.ones(len(V), bool)
     D[~ok, i] = 1e3
 W = 1.0 / np.maximum(D, 0.01) ** 4
+# a vertex may blend only inside its own limb (arm with chest, leg with hips): a hand hanging next to the thigh
+# must never follow the leg, or the mesh stretches into long poles when the arm moves
+chain = {}
+for n in names:
+    if n.endswith("_R") or n.endswith("_L"):
+        side = n[-1]
+        chain[n] = ("arm" if n.startswith(("upper", "fore", "hand")) else "leg") + side
+    else:
+        chain[n] = "body"
+allowed = {
+    "armR": {"armR", "body"}, "armL": {"armL", "body"}, "legR": {"legR", "body"}, "legL": {"legL", "body"},
+    "body": {"body", "armR", "armL", "legR", "legL"},
+}
+near = np.argmax(W, axis=1)
+for ci, cname in enumerate(sorted(set(chain.values()))):
+    rows = np.array([chain[names[i]] for i in near]) == cname
+    if not rows.any():
+        continue
+    for i, n in enumerate(names):
+        if chain[n] not in allowed[cname]:
+            W[rows, i] = 0.0
+        # body vertices blend with a limb only at its root (shoulder / hip), never with hands or shins
+        if cname == "body" and n.startswith(("fore", "hand", "shin")):
+            W[rows, i] = 0.0
 top = np.argsort(-W, axis=1)[:, :2]
 groups = {n: body.vertex_groups.new(name=n) for n in names}
 for vi in range(len(V)):
@@ -226,27 +250,33 @@ scene.view_settings.view_transform = "Standard"
 # ------------------------------------------------------------------ poses (rotations in each bone's own axes: X = pitch forward/back)
 P = rig.pose.bones
 for pb in P:
-    pb.rotation_mode = "XYZ"
+    pb.rotation_mode = "QUATERNION"
 
 
 def reset():
     for pb in P:
-        pb.rotation_euler = (0, 0, 0)
+        pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
     rig.location = (0, 0, 0)
     rig.rotation_euler = (0, 0, 0)
 
 
 def r(name, x=0.0, y=0.0, zr=0.0):
-    P[name].rotation_euler = (math.radians(x), math.radians(y), math.radians(zr))
+    """rotate a bone about the WORLD axes (degrees): x = pitch forward(-)/back(+), y = roll sideways, z = turn.
+    The rotation is converted into the bone's own rest frame, so it does not depend on how the bone points."""
+    from mathutils import Euler
+    rest = P[name].bone.matrix_local.to_3x3()
+    rw = Euler((math.radians(x), math.radians(y), math.radians(zr)), "XYZ").to_matrix()
+    P[name].rotation_quaternion = (rest.inverted() @ rw @ rest).to_quaternion()
 
 
 def aim_gun(amount=1.0, recoil=0.0):
-    """right arm forward, gun at the camera; left hand supports it"""
-    r("upper_R", -70 * amount + recoil * 12, 0, -8 * amount)
-    r("fore_R", -18 * amount - recoil * 10)
-    r("upper_L", -55 * amount, 0, 22 * amount)
-    r("fore_L", -40 * amount)
+    """hip-fire: upper arm a little forward, forearm up, so the gun (barrel down at rest) points at the camera.
+    Small arm angles keep the mesh from stretching. The left arm only comes slightly forward."""
+    r("upper_R", -(32 * amount) + recoil * 6)
+    r("fore_R", -(58 * amount) + recoil * 8)
+    r("upper_L", -14 * amount)
+    r("fore_L", -30 * amount)
 
 
 def pose(row, i):
