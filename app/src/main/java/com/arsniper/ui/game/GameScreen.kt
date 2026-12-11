@@ -395,6 +395,8 @@ fun GameScreen(
     var enemies by remember { mutableStateOf(emptyList<Enemy>()) }
     var scene by remember { mutableStateOf<SceneContext?>(null) }
     var score by remember { mutableStateOf(0) }
+    // מטבעות של הריצה לפי Economy V1 (הריגות, גלים, בונוסים), נפרד מהניקוד
+    var runCoins by remember { mutableStateOf(0) }
     var hitCount by remember { mutableStateOf(0) }
     var showHit by remember { mutableStateOf(false) }
     // יהלומים שנאספו בריצה הזאת (לתצוגה בסוף)
@@ -481,9 +483,33 @@ fun GameScreen(
         showToast(label)
     }
 
-    // מעביר את הניקוד שנצבר (מטבעות) לפרופיל השמור. בטוח לקריאה חוזרת: מעביר רק את ההפרש
+    // מטבעות לפי הכלכלה (HARD +50%, EASY פחות)
+    fun gainCoins(n: Int) {
+        if (n > 0) runCoins += (n * difficulty.rewardScale).roundToInt()
+    }
+
+    // הריגות: כל מפלצת שמתה (בכל דרך) מתגמלת פעם אחת לפי הסוג שלה, ולפעמים גם יהלום
+    val seenAlive = remember { HashSet<Int>() }
+    val rewarded = remember { HashSet<Int>() }
+    androidx.compose.runtime.SideEffect {
+        for (e in enemies) {
+            if (e.isAlive) {
+                seenAlive.add(e.id)
+            } else if (e.id in seenAlive && rewarded.add(e.id)) {
+                val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, e.maxHp)
+                gainCoins(r.coins)
+                if (r.gemChance > 0f && kotlin.random.Random.nextFloat() < r.gemChance) {
+                    PlayerProfile.addDiamonds(1)
+                    diamondsGained += 1
+                    showToast("+1 DIAMOND")
+                }
+            }
+        }
+    }
+
+    // מעביר את המטבעות שנצברו לפרופיל השמור. בטוח לקריאה חוזרת: מעביר רק את ההפרש
     fun bankRun() {
-        val total = score / COINS_DIVISOR
+        val total = runCoins
         val delta = total - sfxMemo.banked
         if (delta > 0) {
             PlayerProfile.addCoins(delta)
@@ -951,22 +977,30 @@ fun GameScreen(
                                 }
                                 ArenaPhase.Clear -> {
                                     soundPlayer.play(Sfx.WaveClear)
-                                    if (!sfxMemo.damagedThisWave) gainDiamonds(1, "NO DAMAGE  +1 DIAMOND")
+                                    gainCoins(com.arsniper.game.progress.Economy.WAVE_CLEAR_COINS)
+                                    if (sfxMemo.damagedThisWave) sfxMemo.damagedRun = true
                                 }
                                 ArenaPhase.Won -> {
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Win)
-                                    val bonus = PlayerProfile.claimWinGems(style, director.isBossWave, director.stars == 3)
-                                    gainDiamonds(bonus, "VICTORY  +$bonus DIAMONDS")
+                                    // השלמת עולם בפעם הראשונה: 100 מטבעות ויהלום אחד (פעם אחת לכל עולם); בלי לאבד חיים: +50
+                                    if (PlayerProfile.claimWinGems(style, director.isBossWave, false) > 0) {
+                                        gainCoins(com.arsniper.game.progress.Economy.WORLD_FIRST_COINS)
+                                        gainDiamonds(com.arsniper.game.progress.Economy.WORLD_FIRST_DIAMONDS, "WORLD CLEARED  +1 DIAMOND")
+                                    }
+                                    if (!sfxMemo.damagedRun && !sfxMemo.damagedThisWave) {
+                                        gainCoins(com.arsniper.game.progress.Economy.NO_DAMAGE_COINS)
+                                        showToast("NO DAMAGE  +${com.arsniper.game.progress.Economy.NO_DAMAGE_COINS}")
+                                    }
                                     PlayerProfile.recordStars(style, director.stars)
-                                    PlayerProfile.recordRun(true, director.waveIndex + 1, score / COINS_DIVISOR)
+                                    PlayerProfile.recordRun(true, director.waveIndex + 1, runCoins)
                                     bankRun()
                                     photoBonusOnEnd()
                                 }
                                 ArenaPhase.Lost -> {
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Lose)
-                                    PlayerProfile.recordRun(false, director.waveIndex + 1, score / COINS_DIVISOR)
+                                    PlayerProfile.recordRun(false, director.waveIndex + 1, runCoins)
                                     bankRun()
                                     photoBonusOnEnd()
                                 }
@@ -1032,6 +1066,7 @@ fun GameScreen(
                             if (snap.score < score) {
                                 bankRun()
                                 sfxMemo.banked = 0
+                                runCoins = 0
                             }
                             score = snap.score
                             // המד והפרסים הם של המארח; מעדכנים רק כשהגיעה תמונת מצב חדשה
@@ -1129,6 +1164,8 @@ fun GameScreen(
                                     slimeSplats = emptyList()
                                     diamondsGained = 0
                                     sfxMemo.banked = 0
+                                    runCoins = 0
+                                    sfxMemo.damagedRun = false
                                     sfxMemo.guestHearts = ArenaDirector.MAX_HEARTS
                                     combo.reset()
                                     weapon.reset()
@@ -1775,6 +1812,8 @@ fun GameScreen(
         scoreBy[0] = 0
         scoreBy[1] = 0
         sfxMemo.banked = 0
+        runCoins = 0
+        sfxMemo.damagedRun = false
         diamondsGained = 0
         flash = 0f
         orbImpact = 0f
@@ -2073,7 +2112,7 @@ fun GameScreen(
         val tundraHud = TUNDRA_HUD_FRAME && style == ArenaStyle.Tundra && themed != null
         if (tundraHud) {
             TundraHudFrame(
-                currency = { CurrencyBar(coins = score / COINS_DIVISOR, diamonds = PlayerProfile.diamonds, scale = HUD_SCALE) },
+                currency = { CurrencyBar(coins = runCoins, diamonds = PlayerProfile.diamonds, scale = HUD_SCALE) },
                 hearts = { HeartsRow(hearts = director.hearts, max = ArenaDirector.MAX_HEARTS, scale = HUD_SCALE) },
                 zoom = {
                     ZoomControls(
@@ -2103,7 +2142,7 @@ fun GameScreen(
                 }
             )
         } else CurrencyBar(
-            coins = score / COINS_DIVISOR,
+            coins = runCoins,
             diamonds = PlayerProfile.diamonds,
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -2382,7 +2421,7 @@ fun GameScreen(
             EndOverlay(
                 won = director.phase == ArenaPhase.Won,
                 stars = director.stars,
-                score = score / COINS_DIVISOR,
+                score = runCoins,
                 wave = director.waveIndex + 1,
                 diamondsGained = diamondsGained,
                 totalCoins = PlayerProfile.coins,
@@ -2392,7 +2431,7 @@ fun GameScreen(
                 onRetry = { if (isGuest) CoopSync.sendCommand("retry") else retry() },
                 onMenu = { onExit() },
                 onNext = onNextArena,
-                bonusText = listOfNotNull(coopLine?.let { "$it   TEAM ${score / COINS_DIVISOR}" }, photoBonus)
+                bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus)
                     .joinToString("\n").ifEmpty { null },
                 difficultyTitle = difficulty.title
             )
@@ -2401,8 +2440,11 @@ fun GameScreen(
 }
 /** מה כבר ננגן ממנו צליל: כמה קליעים יצאו, ובאיזה שלב היה הארנה בפריים הקודם */
 private class SfxMemo {
-    /** כמה מהניקוד כבר נכנס למטבעות השמורים */
+    /** כמה מהמטבעות כבר נכנסו לפרופיל */
     var banked: Int = 0
+
+    /** נפגע באחד הגלים הקודמים (לבונוס "בלי לאבד חיים") */
+    var damagedRun: Boolean = false
 
     /** האם נפגעתי בגל הנוכחי (לבונוס "גל בלי נזק") */
     var damagedThisWave: Boolean = false
