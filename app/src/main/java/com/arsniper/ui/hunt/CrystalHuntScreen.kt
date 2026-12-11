@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -139,6 +140,9 @@ private class Popup(val text: String, val x: Float, val y: Float, val born: Floa
 fun CrystalHuntScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val art = remember { HuntArt(context) }
+    // Dean's opponents in real-time 3D (falls back to the sprite sheets if Filament can't start)
+    val bots3d = remember { HuntBots3D(context).also { it.init() } }
+    DisposableEffect(Unit) { onDispose { bots3d.destroy() } }
     var phase by remember { mutableStateOf(HuntPhase.Lobby) }
     var joinCode by remember { mutableStateOf("") }
     val server = remember { CoopClient.savedServer(context) }
@@ -406,15 +410,28 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                 if (m != null) {
                     val t = (System.nanoTime() - startNanos) / 1e9f - HuntRules.COUNTDOWN_SECONDS
                     frame.hashCode()
+                    val blueIsOp = !m.iAmHost
+                    val br = brain
+                    val use3d = br != null && bots3d.ok
+                    if (use3d && br != null) {
+                        val poses = br.bots.map {
+                            HuntBots3D.Pose(it.id, it.sheet, it.x, it.feetY, it.height, it.lift(t), it.act, it.age(t), it.facingLeft)
+                        }
+                        SideEffect { bots3d.poses = poses }
+                    }
                     Canvas(Modifier.fillMaxSize()) {
                         drawArena(art)
-                        val blueIsOp = !m.iAmHost
-                        val br = brain
                         if (br != null) {
-                            for (b in br.bots.sortedBy { it.feetY }) drawBot(art, b, t)
+                            for (b in br.bots.sortedBy { it.feetY }) {
+                                if (use3d) drawBotShadow(b, t) else drawBot(art, b, t)
+                            }
                         } else {
                             drawOpponent(art, op, m.opAlive(t), t, if (blueIsOp) art.blueMonster else art.redMonster)
                         }
+                    }
+                    if (use3d) HuntBots3DLayer(bots3d, Modifier.fillMaxSize())
+                    Canvas(Modifier.fillMaxSize()) {
+                        if (use3d && br != null) for (b in br.bots) drawBotBar(b, t)
                         for (c in m.visibleCrystals(t)) drawCrystal(art, c, t)
                         for (b in bursts) drawBurst(art, b, t)
                         for (s in shots) drawShot(art, s, t, blueIsOp)
@@ -804,9 +821,7 @@ private fun DrawScope.drawBot(art: HuntArt, b: Bot, t: Float) {
     val h = b.height * size.height
     val cx = b.x * size.width
     val dead = !b.alive(t) || b.act == BotAct.Dead
-    // shadow stays on the floor, smaller while in the air
-    val sh = 1f - (b.lift(t) / 0.13f) * 0.4f
-    drawOval(Color.Black.copy(alpha = 0.32f * sh), Offset(cx - h * 0.3f * sh, feet - h * 0.04f), Size(h * 0.6f * sh, h * 0.08f))
+    drawBotShadow(b, t)
     if (sprite == null) {
         drawCircle(if (b.id == 0) Color(0xFF6FD0FF) else Color(0xFFFF6A3A), h * 0.3f, Offset(cx, feet - lift - h * 0.5f))
         return
@@ -832,10 +847,28 @@ private fun DrawScope.drawBot(art: HuntArt, b: Bot, t: Float) {
             alpha = if (dead) (1f - ((t - b.actAt) - 0.9f).coerceIn(0f, 1f)) else 1f
         )
     }
-    if (!dead) {
-        val bw = h * 0.5f
-        val by = feet - lift - h * 1.05f
-        drawRect(Color(0xAA000000), Offset(cx - bw / 2f, by), Size(bw, h * 0.035f))
-        drawRect(if (b.id == 0) Color(0xFF6FD0FF) else Color(0xFFFF7A3A), Offset(cx - bw / 2f, by), Size(bw * b.hp / BotRules.HP.toFloat(), h * 0.035f))
-    }
+    drawBotBar(b, t)
+}
+
+/** the bot's shadow on its floor line, smaller while it is in the air */
+private fun DrawScope.drawBotShadow(b: Bot, t: Float) {
+    if (b.act == BotAct.Dead && b.age(t) > 2.4f) return
+    val feet = b.feetY * size.height
+    val h = b.height * size.height
+    val cx = b.x * size.width
+    val sh = 1f - (b.lift(t) / 0.13f) * 0.4f
+    drawOval(Color.Black.copy(alpha = 0.32f * sh), Offset(cx - h * 0.3f * sh, feet - h * 0.04f), Size(h * 0.6f * sh, h * 0.08f))
+}
+
+/** small health bar over the bot's head */
+private fun DrawScope.drawBotBar(b: Bot, t: Float) {
+    if (!b.alive(t) || b.act == BotAct.Dead) return
+    val feet = b.feetY * size.height
+    val h = b.height * size.height
+    val cx = b.x * size.width
+    val lift = b.lift(t) * size.height
+    val bw = h * 0.5f
+    val by = feet - lift - h * 1.05f
+    drawRect(Color(0xAA000000), Offset(cx - bw / 2f, by), Size(bw, h * 0.035f))
+    drawRect(if (b.id == 0) Color(0xFF6FD0FF) else Color(0xFFFF7A3A), Offset(cx - bw / 2f, by), Size(bw * b.hp / BotRules.HP.toFloat(), h * 0.035f))
 }
