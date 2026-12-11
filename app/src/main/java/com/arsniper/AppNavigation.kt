@@ -293,7 +293,10 @@ fun AppNavigation() {
             onCrystalHunt = { screen = Screen.CrystalHunt }
         )
         Screen.CrystalHunt -> com.arsniper.ui.hunt.CrystalHuntScreen(onBack = { screen = Screen.Multiplayer })
-        Screen.Armory -> ShopScreen(onBack = { screen = if (fromMain == "armory") Screen.Start else Screen.Shop })
+        Screen.Armory -> com.arsniper.ui.shop.ArmoryScreen(
+            onBack = { screen = if (fromMain == "armory") Screen.Start else Screen.Shop },
+            onGetCurrency = { shopTab = 0; fromMain = ""; screen = Screen.Shop }
+        )
         Screen.Settings -> SettingsScreen(onBack = { screen = Screen.Start }, onArtLab = { screen = Screen.ArtLab }, onScanLab = { screen = Screen.ScanLab }, onSceneDebug = { screen = Screen.SceneDebug }, onCoop = { coopFromMulti = false; screen = Screen.Coop })
         Screen.ScanLab -> ScanLabScreen(onBack = { screen = Screen.Settings })
         Screen.ArtLab -> ArtLabScreen(onBack = { screen = Screen.Settings }, onUsePhoto = { screen = Screen.Review })
