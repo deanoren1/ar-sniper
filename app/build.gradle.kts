@@ -95,7 +95,7 @@ dependencies {
     // בוס הקרח: ניגון סרטוני הבוס (עמידה, הכנה, מתקפות, פגיעות, מוות)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     // Crystal Hunt: Dean's opponents in real-time 3D (glTF models rigged and animated in Blender)
-    val filamentVersion = "1.81.2"
+    val filamentVersion = "1.56.0" // newer releases need compileSdk 37 (AGP upgrade)
     implementation("com.google.android.filament:filament-android:$filamentVersion")
     implementation("com.google.android.filament:gltfio-android:$filamentVersion")
 }
