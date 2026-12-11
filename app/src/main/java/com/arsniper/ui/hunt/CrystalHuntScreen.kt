@@ -77,7 +77,7 @@ import kotlin.math.sin
 private enum class HuntPhase { Lobby, Waiting, Battle, Result }
 
 /** ציורים של הקרב. נטען לפי שם, כדי שקוד יעבוד גם לפני שכל הציורים בפנים (ואז מצויר משהו פשוט) */
-private class HuntArt(context: Context) {
+private class HuntArt(private val context: Context) {
     private fun load(name: String): ImageBitmap? {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
         if (id == 0) return null

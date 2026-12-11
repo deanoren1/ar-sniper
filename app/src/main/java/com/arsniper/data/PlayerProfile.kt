@@ -291,15 +291,86 @@ object PlayerProfile {
         return true
     }
 
-    /** המאפיינים של הנשק הנבחר, כולל השדרוגים */
+    /** המאפיינים של הנשק הנבחר, כולל השדרוגים. נשק מה-ARMORY: הבסיס שלו כפול המכפילים והרמה שלו */
     fun equippedStats(): WeaponStats {
         val id = equipped
-        return Catalog.stats(
+        val base = Catalog.stats(
             Catalog.spec(id),
             levelOf(id, UpgradeKind.Damage),
             levelOf(id, UpgradeKind.Magazine),
             levelOf(id, UpgradeKind.Reload)
         )
+        val item = com.arsniper.game.progress.Armory.item(armoryWeapon) ?: return base
+        if (item.base != id) return base
+        val lvl = armoryLevel(item.id)
+        val A = com.arsniper.game.progress.Armory
+        return WeaponStats(
+            damage = base.damage * item.damage * A.levelDamage(lvl),
+            magazine = Math.round(base.magazine * item.magazine * A.levelMagazine(lvl)).coerceAtLeast(1),
+            reloadSeconds = base.reloadSeconds * item.reload * A.levelReload(lvl),
+            autoRate = base.autoRate,
+            pellets = base.pellets
+        )
+    }
+
+    // ---- ARMORY: 18 נשקים, סקינים ויכולות ----
+
+    fun ownsItem(id: String): Boolean {
+        revision.hashCode()
+        val item = com.arsniper.game.progress.Armory.item(id) ?: return false
+        return (item.coins == 0 && item.diamonds == 0) || getInt("arm_own_$id") == 1
+    }
+
+    fun armoryLevel(id: String): Int = getInt("arm_lvl_$id", 1).also { revision.hashCode() }
+
+    /** הנשק מה-ARMORY שנבחר (ברירת מחדל: הכתום החינמי) */
+    val armoryWeapon: String get() = (prefs?.getString("arm_weapon", "assault_rifle") ?: "assault_rifle").also { revision.hashCode() }
+    val armorySkin: String get() = (prefs?.getString("arm_skin", "") ?: "").also { revision.hashCode() }
+    val armoryAbility: String get() = (prefs?.getString("arm_ability", "") ?: "").also { revision.hashCode() }
+
+    /** קנייה: מטבעות לנשקים ויכולות, יהלומים לסקינים. מחזיר true אם הצליח (ואז גם נבחר) */
+    fun buyItem(id: String): Boolean {
+        val item = com.arsniper.game.progress.Armory.item(id) ?: return false
+        if (ownsItem(id)) return false
+        if (item.diamonds > 0) {
+            if (!spendDiamonds(item.diamonds)) return false
+        } else {
+            if (coins < item.coins) return false
+            putInt("coins", coins - item.coins)
+        }
+        putInt("arm_own_$id", 1)
+        equipItem(id)
+        return true
+    }
+
+    fun equipItem(id: String) {
+        val item = com.arsniper.game.progress.Armory.item(id) ?: return
+        if (!ownsItem(id)) return
+        val e = prefs?.edit() ?: return
+        when (item.tab) {
+            com.arsniper.game.progress.ArmoryTab.Skins -> e.putString("arm_skin", id)
+            com.arsniper.game.progress.ArmoryTab.Abilities -> e.putString("arm_ability", id)
+            else -> {
+                e.putString("arm_weapon", id)
+                // הנשק במשחק עצמו: הבסיס שלו (עד שיהיו הנשקים התלת-ממדיים)
+                e.putString("equipped", item.base.name)
+                e.putInt("own_${item.base.name}", 1)
+            }
+        }
+        e.apply()
+        revision++
+    }
+
+    /** שדרוג נשק או יכולת לרמה הבאה (עד 5). מחזיר true אם הצליח */
+    fun upgradeItem(id: String): Boolean {
+        if (!ownsItem(id)) return false
+        val lvl = armoryLevel(id)
+        if (lvl >= com.arsniper.game.progress.Armory.MAX_LEVEL) return false
+        val cost = com.arsniper.game.progress.Armory.upgradeCost(lvl)
+        if (coins < cost) return false
+        putInt("coins", coins - cost)
+        putInt("arm_lvl_$id", lvl + 1)
+        return true
     }
 
     /** הכוכבים הטובים ביותר שהושגו בארנה (0..3) */
