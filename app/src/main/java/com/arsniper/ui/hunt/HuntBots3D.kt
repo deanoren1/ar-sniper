@@ -34,7 +34,7 @@ import java.nio.ByteOrder
 
 /**
  * Crystal Hunt opponents as real-time 3D (Filament + glTF) instead of sprite sheets.
- * The models are Dean's Meshy characters, rigged and animated in Blender (assets/hunt3d/*.glb,
+ * The models are Dean's Meshy characters, rigged and animated in Blender (assets/hunt3d: titan.glb, behemoth.glb,
  * made by snapboo_rig_crystal_hunt.py): idle, run, strafe_L/R, jump, dodge_L/R, fire, hit, death.
  *
  * Bots still live in screen space 0..1 (HuntBots.kt); this class only draws them. An orthographic
