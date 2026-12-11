@@ -438,8 +438,9 @@ private fun DrawScope.drawCrystal(art: HuntArt, c: Crystal, t: Float) {
     val fade = ((c.at + c.lifetime - t) / 0.8f).coerceIn(0f, 1f)
     val spawn = art.spawn[c.kind]
     val float = art.float[c.kind]
-    if (age < 0.8f && spawn != null) {
-        drawStrip(spawn, SPAWN_FRAMES, (age / 0.8f * SPAWN_FRAMES).toInt(), cx, cy, h * 1.2f, fade)
+    if (age < 0.6f && spawn != null) {
+        // רק 8 פריימי ההופעה (טבעת, קרן, הקריסטל מופיע); אחריהם ישר הריחוף
+        drawStrip(spawn, SPAWN_FRAMES, (age / 0.6f * 8f).toInt().coerceAtMost(7), cx, cy, h, fade)
     } else if (float != null) {
         drawStrip(float, FLOAT_FRAMES, ((age * 10f).toInt()) % FLOAT_FRAMES, cx, cy, h, fade)
     } else {
