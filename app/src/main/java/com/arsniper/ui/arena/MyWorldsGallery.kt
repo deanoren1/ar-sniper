@@ -3,6 +3,7 @@ package com.arsniper.ui.arena
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -191,6 +192,30 @@ internal fun MyWorldsGallery(
                     )
                 }
                 // חיצים של הרשימה
+                // פס הגלילה: הסמן זז לפי המקום ברשימה, ואפשר לגרור אותו או ללחוץ על הפס
+                run {
+                    val n = categories.size
+                    val trackTop = 108f
+                    val trackLen = 402f
+                    val thumbLen = if (n <= 5) trackLen else maxOf(80f, trackLen * 5f / n)
+                    val frac = if (n <= 5) 0f else listTop.toFloat() / (n - 5)
+                    val thumbTop = trackTop + (trackLen - thumbLen) * frac
+                    Image(
+                        painterResource(R.drawable.wm_gal_thumb), null, contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.at(52f + 352f * k, 112f + thumbTop * k, 44f * k, thumbLen * k)
+                    )
+                    val trackPx = with(density) { (unit * trackLen * k).toPx() }
+                    fun jump(y: Float) {
+                        if (n <= 5) return
+                        val t = ((y / trackPx) * trackLen - thumbLen / 2f) / (trackLen - thumbLen)
+                        listTop = Math.round(t.coerceIn(0f, 1f) * (n - 5))
+                    }
+                    Box(
+                        Modifier.at(52f + 340f * k, 112f + trackTop * k, 68f * k, trackLen * k)
+                            .pointerInput(n) { detectTapGestures { jump(it.y) } }
+                            .pointerInput(n) { detectDragGestures(onDragStart = { jump(it.y) }) { change, _ -> change.consume(); jump(change.position.y) } }
+                    )
+                }
                 val arrowS = 50f
                 val arrowX = 52f + 190f * k - arrowS / 2f
                 PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 14f * k, arrowS, arrowS).graphicsLayer { rotationZ = 90f; alpha = if (listTop > 0) 1f else 0.4f }) { if (listTop > 0) listTop-- }
