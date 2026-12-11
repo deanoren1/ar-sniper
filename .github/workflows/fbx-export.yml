@@ -1,0 +1,47 @@
+name: GLB to FBX (Mixamo)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docs/blender/glb_to_fbx.py"
+      - ".github/workflows/fbx-export.yml"
+
+jobs:
+  fbx:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.2.3
+      - name: Install Blender
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          wget -q -O blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          tar -xf blender.tar.xz -C ~/blender --strip-components=1
+      - name: System libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libsm6 libxfixes3 libgl1 libegl1
+      - name: Convert
+        run: |
+          mkdir -p /tmp/pub
+          for n in titan behemoth; do ~/blender/blender -b -noaudio --python-exit-code 1 -P docs/blender/glb_to_fbx.py -- docs/blender/models/hunt/$n.glb /tmp/pub/$n.fbx | tail -3; done
+          ls -la /tmp/pub
+      - name: Publish
+        run: |
+          cd /tmp/pub
+          git init -q -b mixamo-fbx
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add .
+          git commit -q -m "FBX for Mixamo"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" mixamo-fbx
