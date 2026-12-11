@@ -23,7 +23,7 @@ import com.arsniper.ui.menu.ScanLabScreen
 import com.arsniper.ui.menu.SettingsScreen
 import com.arsniper.ui.menu.StatsScreen
 
-enum class Screen { Start, ChooseGame, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop }
+enum class Screen { Start, ChooseGame, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt }
 
 @Composable
 fun AppNavigation() {
@@ -105,6 +105,7 @@ fun AppNavigation() {
             Screen.Arena -> if (mapFromStart) (if (chosenMode == "journey") Screen.ChooseGame else Screen.Start) else Screen.Play
             Screen.Coop -> if (coopFromMulti) Screen.Multiplayer else Screen.Settings
             Screen.Multiplayer -> if (fromMain == "multi") Screen.Start else Screen.Arena
+            Screen.CrystalHunt -> Screen.Multiplayer
             Screen.Armory -> if (fromMain == "armory") Screen.Start else Screen.Shop
             Screen.Shop -> if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start
             else -> Screen.Start
@@ -288,8 +289,10 @@ fun AppNavigation() {
         )
         Screen.Multiplayer -> com.arsniper.ui.menu.MultiplayerScreen(
             onBack = { screen = if (fromMain == "multi") Screen.Start else Screen.Arena },
-            onCoop = { coopFromMulti = true; screen = Screen.Coop }
+            onCoop = { coopFromMulti = true; screen = Screen.Coop },
+            onCrystalHunt = { screen = Screen.CrystalHunt }
         )
+        Screen.CrystalHunt -> com.arsniper.ui.hunt.CrystalHuntScreen(onBack = { screen = Screen.Multiplayer })
         Screen.Armory -> ShopScreen(onBack = { screen = if (fromMain == "armory") Screen.Start else Screen.Shop })
         Screen.Settings -> SettingsScreen(onBack = { screen = Screen.Start }, onArtLab = { screen = Screen.ArtLab }, onScanLab = { screen = Screen.ScanLab }, onSceneDebug = { screen = Screen.SceneDebug }, onCoop = { coopFromMulti = false; screen = Screen.Coop })
         Screen.ScanLab -> ScanLabScreen(onBack = { screen = Screen.Settings })

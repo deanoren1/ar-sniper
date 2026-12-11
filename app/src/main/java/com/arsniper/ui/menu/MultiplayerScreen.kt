@@ -40,7 +40,7 @@ import com.arsniper.ui.theme.ResponsiveBox
  * עיצוב בלבד: אין כאן מולטיפלייר חדש.
  */
 @Composable
-fun MultiplayerScreen(onBack: () -> Unit, onCoop: () -> Unit, modifier: Modifier = Modifier) {
+fun MultiplayerScreen(onBack: () -> Unit, onCoop: () -> Unit, onCrystalHunt: () -> Unit = {}, modifier: Modifier = Modifier) {
     var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(message) {
         if (message != null) { kotlinx.coroutines.delay(2000); message = null }
@@ -56,7 +56,7 @@ fun MultiplayerScreen(onBack: () -> Unit, onCoop: () -> Unit, modifier: Modifier
             Spacer(Modifier.height(ui.dp(10f)))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
                 ModeTile("TEAM DEATHMATCH", "2v2", Color(0xFF2A6CFF), Modifier.weight(1f)) { message = "2v2 modes are coming soon" }
-                ModeTile("CRYSTAL HUNT", "2v2", Color(0xFF8E4DFF), Modifier.weight(1f)) { message = "2v2 modes are coming soon" }
+                ModeTile("CRYSTAL HUNT", "1v1", Color(0xFF8E4DFF), Modifier.weight(1f), ready = true, onClick = onCrystalHunt)
                 ModeTile("BOSS RACE", "2v2", Color(0xFFFF6A2B), Modifier.weight(1f)) { message = "2v2 modes are coming soon" }
                 ModeTile("CAPTURE THE FLAG", "2v2", Color(0xFF2FCB5B), Modifier.weight(1f)) { message = "2v2 modes are coming soon" }
             }
@@ -79,7 +79,7 @@ fun MultiplayerScreen(onBack: () -> Unit, onCoop: () -> Unit, modifier: Modifier
 }
 
 @Composable
-private fun ModeTile(title: String, tag: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
+private fun ModeTile(title: String, tag: String, color: Color, modifier: Modifier, ready: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -89,10 +89,11 @@ private fun ModeTile(title: String, tag: String, color: Color, modifier: Modifie
             .border(2.5.dp, color.copy(alpha = 0.5f), shape)
             .clickable(onClick = onClick).padding(8.dp)
     ) {
-        OutlinedText(tag, fontSize = 22.sp, color = Color.White.copy(alpha = 0.7f), outline = null)
-        OutlinedText(title, fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f), outline = null, textAlign = TextAlign.Center)
+        val a = if (ready) 1f else 0.7f
+        OutlinedText(tag, fontSize = 22.sp, color = Color.White.copy(alpha = a), outline = null)
+        OutlinedText(title, fontSize = 14.sp, color = Color.White.copy(alpha = a), outline = null, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        OutlinedText("SOON", fontSize = 11.sp, color = GameColors.Yellow, outline = null)
+        OutlinedText(if (ready) "PLAY" else "SOON", fontSize = 11.sp, color = if (ready) GameColors.Green else GameColors.Yellow, outline = null)
     }
 }
 
