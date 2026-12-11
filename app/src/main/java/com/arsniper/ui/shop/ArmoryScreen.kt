@@ -354,6 +354,9 @@ private fun DetailPanel(item: ArmoryItem, unit: Dp, modifier: Modifier, onMessag
                 !equipped -> PanelButton("EQUIP", GameButtonStyle.Secondary, unit, Modifier.weight(1f)) {
                     PlayerProfile.equipItem(item.id); onMessage("${item.title} equipped")
                 }
+                item.tab == ArmoryTab.Skins -> PanelButton("REMOVE SKIN", GameButtonStyle.Secondary, unit, Modifier.weight(1f)) {
+                    PlayerProfile.unequipSkin(); onMessage("Original look restored")
+                }
                 else -> PanelButton("✓ EQUIPPED", GameButtonStyle.Secondary, unit, Modifier.weight(1f), enabled = false) {}
             }
             if (canLevel && level < Armory.MAX_LEVEL) {

@@ -152,7 +152,9 @@ private fun decode(context: android.content.Context, id: Int): ImageBitmap? {
 @Composable
 fun rememberWeaponArt(weapon: WeaponId): WeaponArt? {
     val context = LocalContext.current
-    return remember(weapon) {
+    // סקין מהחנות (ARMORY): לרובה הראשי יש ספרייטים צבועים מחדש לכל סקין
+    val skin = com.arsniper.data.PlayerProfile.armorySkin
+    return remember(weapon, skin) {
         when (weapon) {
             WeaponId.Plasma -> {
                 val flash = decode(context, R.drawable.weapon_flash)
@@ -160,7 +162,7 @@ fun rememberWeaponArt(weapon: WeaponId): WeaponArt? {
                 val hasMatrix = try { context.assets.list(WeaponMatrixArt.DIR)?.isNotEmpty() == true } catch (e: Exception) { false }
                 val sheet = if (hasMatrix) null else decode(context, R.drawable.weapon_angles)
                 if (flash != null && hasMatrix) {
-                    WeaponMatrixArt(context, flash)
+                    WeaponMatrixArt(context, flash, WeaponMatrixArt.skinDir(context, skin) ?: WeaponMatrixArt.DIR)
                 } else if (sheet != null && flash != null) {
                     val angles = WeaponArt.Angles(sheet, flash, MK1_MUZZLE_X, MK1_MUZZLE_Y, MK1_DIR, MK1_ORIGIN_X, MK1_ORIGIN_Y, 17, 8)
                     if (android.os.Build.VERSION.SDK_INT >= 21) WeaponArt.Model3D(flash, angles) else angles

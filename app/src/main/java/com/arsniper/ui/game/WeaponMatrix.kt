@@ -22,7 +22,7 @@ import java.util.concurrent.Executors
  * עמודה 0 = yaw ‎-50 (הרובה מכוון ימינה), עמודה 20 = yaw ‎+50 (שמאלה). שורה 0 = הכי למטה, שורה 8 = הכי למעלה.
  * התמונות נטענות מ-assets לפי דרישה (ברקע) ונשמרות במטמון קטן, כי 189 תמונות לא נכנסות לזיכרון יחד.
  */
-class WeaponMatrixArt(context: Context, val flash: ImageBitmap) : WeaponArt() {
+class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir: String = DIR) : WeaponArt() {
     private val assets = context.applicationContext.assets
     private val cache = LruCache<Int, ImageBitmap>(CACHE_SIZE)
     private val pending = HashSet<Int>()
@@ -47,7 +47,7 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap) : WeaponArt() {
     private fun cellName(col: Int, row: Int) = "c" + col.toString().padStart(2, '0') + "_r" + row + ".webp"
 
     private fun decode(name: String): ImageBitmap? = try {
-        assets.open("$DIR/$name").use { stream ->
+        assets.open("$dir/$name").use { stream ->
             val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
             BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
         }
@@ -79,6 +79,13 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap) : WeaponArt() {
 
     companion object {
         const val DIR = "weapon_v10"
+
+        /** תיקיית הסקין של הרובה הראשי (weapon_v10_gold וכו'), או null אם לסקין אין ספרייטים */
+        fun skinDir(context: Context, skinId: String): String? {
+            if (skinId.isEmpty()) return null
+            val d = DIR + "_" + skinId.removePrefix("skin_")
+            return try { if (context.assets.list(d)?.isNotEmpty() == true) d else null } catch (e: Exception) { null }
+        }
         const val COLS = 21
         const val ROWS = 9
         const val CENTER_COL = 10

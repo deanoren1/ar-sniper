@@ -361,6 +361,12 @@ object PlayerProfile {
         revision++
     }
 
+    /** הסרת הסקין: הרובה חוזר למראה המקורי */
+    fun unequipSkin() {
+        prefs?.edit()?.remove("arm_skin")?.apply()
+        revision++
+    }
+
     /** שדרוג נשק או יכולת לרמה הבאה (עד 5). מחזיר true אם הצליח */
     fun upgradeItem(id: String): Boolean {
         if (!ownsItem(id)) return false

@@ -192,8 +192,41 @@ class HuntState(val seed: Long, val iAmHost: Boolean) {
         return false
     }
 
+    // ---- VS MONSTERS: "my" side is the team of players, "op" is the monsters
+    /** the second player of the team (only tracked by the host) */
+    var partnerHp = HuntRules.MAX_HP
+    var partnerRespawnAt = -1f
+    fun partnerAlive(t: Float) = partnerRespawnAt < 0f || t >= partnerRespawnAt
+
+    /** a monster hit the guest (host side). true if knocked out */
+    fun hitPartner(t: Float, damage: Int): Boolean {
+        if (!partnerAlive(t)) return false
+        if (partnerRespawnAt >= 0f) { partnerRespawnAt = -1f; partnerHp = HuntRules.MAX_HP }
+        partnerHp -= damage
+        if (partnerHp <= 0) {
+            partnerHp = 0
+            partnerRespawnAt = t + HuntRules.RESPAWN_SECONDS
+            opScore += HuntRules.DEFEAT_POINTS
+            return true
+        }
+        return false
+    }
+
+    /** a crystal taken by the guest counts for the team */
+    fun takeForTeam(id: Int): Boolean {
+        if (id in taken) return false
+        val c = crystals.getOrNull(id) ?: return false
+        taken[id] = true
+        myScore += c.kind.points
+        return true
+    }
+
+    /** a monster was knocked out by the team */
+    fun monsterDown() { myScore += HuntRules.DEFEAT_POINTS }
+
     /** אחרי זמן ההמתנה: חוזרים עם חיים מלאים */
     fun tick(t: Float) {
+        if (partnerRespawnAt >= 0f && t >= partnerRespawnAt) { partnerRespawnAt = -1f; partnerHp = HuntRules.MAX_HP }
         if (myRespawnAt >= 0f && t >= myRespawnAt) { myRespawnAt = -1f; myHp = HuntRules.MAX_HP }
         if (opRespawnAt >= 0f && t >= opRespawnAt) { opRespawnAt = -1f; opHp = HuntRules.MAX_HP }
     }

@@ -170,6 +170,8 @@ G = verts(gun)
 rear = G[G[:, 1] > 0.05 * length]
 grip = Vector((0.0, float(np.median(rear[:, 1])) if len(rear) else 0.1, float(G[:, 2].min()) + 0.06 * H))
 gun.data.transform(Matrix.Translation(-grip))
+# along the hanging arm (barrel down): when the arm is raised forward to aim, the barrel points at the camera
+gun.data.transform(Matrix.Rotation(math.radians(90), 4, "X"))
 hand = rig.pose.bones["hand_R"]
 gun.parent = rig
 gun.parent_type = "BONE"
@@ -183,7 +185,7 @@ cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
 scene.collection.objects.link(cam)
 scene.camera = cam
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = H * 1.55
+cam.data.ortho_scale = H * 1.28
 yaw = math.radians(-22)
 dist = 8.0
 cam.location = (dist * math.sin(yaw), -dist * math.cos(yaw), H * 0.62)
@@ -204,12 +206,12 @@ def light(name, kind, energy, loc, color=(1, 1, 1), size=2.0):
 
 
 light("Sun", "SUN", 2.4, (2, -4, 8), (1.0, 0.95, 0.88))
-light("Key", "AREA", 260, (-3, -5, 5), (1.0, 0.97, 0.92), 3)
+light("Key", "AREA", 330, (-3, -5, 5), (1.0, 0.97, 0.92), 3)
 light("Fill", "AREA", 120, (4.5, -5, 2), (0.75, 0.82, 1.0), 5)
 light("Rim", "AREA", 420, (0, 5, 4.5), (0.7, 0.85, 1.0) if CHAR == "titan" else (1.0, 0.55, 0.3), 4)
 scene.world = bpy.data.worlds.new("W")
 scene.world.use_nodes = True
-scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.85
 scene.render.engine = "CYCLES"
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
@@ -263,7 +265,7 @@ def pose(row, i):
         r("thigh_L", -28 * math.sin(w))
         r("shin_L", max(0, 40 * math.sin(w + 1.2)))
         r("hips", 0, 0, 6 * math.sin(w))
-        rig.location = (0, 0, 0.03 * abs(math.sin(w)))
+        P["hips"].location = (0, 0, 0.02 * abs(math.sin(w)))
     elif row == 2:  # jump: crouch, launch, top, land
         aim_gun(0.5)
         hgt = [0.0, 0.0, 0.25, 0.42, 0.25, 0.0][i]
@@ -273,12 +275,12 @@ def pose(row, i):
         r("shin_R", 75 * crouch + 25 * (hgt > 0))
         r("shin_L", 75 * crouch + 35 * (hgt > 0))
         r("chest", 12 * crouch)
-        rig.location = (0, 0, hgt * H - 0.12 * crouch * H * 0.5)
+        rig.location = (0, 0, -0.07 * H * crouch)
     elif row == 3:  # dodge: quick side lean and hop to his left
         aim_gun(0.4)
         k2 = math.sin(math.pi * k)
         rig.rotation_euler = (0, math.radians(-16 * k2), 0)
-        rig.location = (0.35 * k2, 0, 0.08 * k2)
+        rig.location = (0, 0, 0)
         r("thigh_R", -20 * k2, 0, -18 * k2)
         r("thigh_L", -10 * k2, 0, 10 * k2)
         r("shin_R", 30 * k2)
