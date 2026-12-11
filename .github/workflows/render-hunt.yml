@@ -49,12 +49,18 @@ jobs:
         run: |
           pip install --quiet pillow
           python docs/blender/make_hunt_sheet.py out
-      - name: Upload
+      - name: Publish renders to a branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: hunt-${{ strategy.job-index }}
-          path: |
-            out/*.png
-            out/render.log
-            out/frames/*.png
+        run: |
+          name=$(echo "${{ matrix.pair }}" | cut -d, -f1)
+          mkdir -p /tmp/pub
+          cp out/*.png /tmp/pub/ || true
+          tail -c 30000 out/render.log > /tmp/pub/render_tail.log || true
+          grep -E "char |hand_x|Error|Traceback" out/render.log > /tmp/pub/notes.log || true
+          cd /tmp/pub
+          git init -q -b "renders-hunt-$name"
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add .
+          git commit -q -m "Hunt renders from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "renders-hunt-$name"
