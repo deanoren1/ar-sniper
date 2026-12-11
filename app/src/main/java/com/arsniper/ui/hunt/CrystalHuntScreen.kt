@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -70,8 +71,15 @@ import com.arsniper.game.hunt.HuntState
 import com.arsniper.game.model.Vec2
 import com.arsniper.ui.components.GameButton
 import com.arsniper.ui.components.OutlinedText
+import com.arsniper.audio.SoundPlayer
+import com.arsniper.game.engine.ShotResult
+import com.arsniper.game.engine.Weapon
+import com.arsniper.ui.game.AmmoBar
+import com.arsniper.ui.game.CrosshairOverlay
 import com.arsniper.ui.game.FireButton
 import com.arsniper.ui.game.Joystick
+import com.arsniper.ui.game.WeaponLayer
+import com.arsniper.ui.game.rememberWeaponArt
 import com.arsniper.ui.theme.GameButtonStyle
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.abs
@@ -161,6 +169,15 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
     var aimY by remember { mutableFloatStateOf(0.5f) }
     var stick by remember { mutableStateOf(Vec2.ZERO) }
     var firing by remember { mutableStateOf(false) }
+    // the same gun as the main game: the equipped weapon, its magazine and reload, its first-person art and sound
+    val equippedId = remember { PlayerProfile.equipped }
+    val stats = remember { PlayerProfile.equippedStats() }
+    val weapon = remember { Weapon(stats.magazine, stats.reloadSeconds) }
+    val weaponArt = rememberWeaponArt(equippedId)
+    val soundPlayer = remember { SoundPlayer(context) }
+    var tracerTarget by remember { mutableStateOf<Offset?>(null) }
+    /** a press fires one shot right away (like the main game); holding keeps firing only with an automatic weapon */
+    var firePressed by remember { mutableStateOf(false) }
     val op = remember { OpponentView() }
     val shots = remember { ArrayList<Shot>() }
     val bursts = remember { ArrayList<Burst>() }
@@ -193,6 +210,8 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
         startNanos = System.nanoTime()
         shots.clear(); bursts.clear(); popups.clear()
         aimX = 0.5f; aimY = 0.5f
+        weapon.reset()
+        tracerTarget = null
         op.reset()
         phase = HuntPhase.Battle
     }
@@ -223,7 +242,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
         if (phase != HuntPhase.Battle) return@LaunchedEffect
         var lastNanos = System.nanoTime()
         var lastAimSent = 0f
-        var nextShot = 0f
+        var autoTimer = 0f
         var lastSnap = 0f
         val aspect = 2340f / 1080f
         while (phase == HuntPhase.Battle) {
@@ -348,9 +367,17 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                 aimY = (aimY + stick.y * dt * 0.9f).coerceIn(0.08f, 0.92f)
                 if (t - lastAimSent > 0.066f) { HuntSync.aim(aimX, aimY); lastAimSent = t }
 
-                // ירי: 4 יריות בשנייה כל עוד מחזיקים, רק כשאני חי
-                if (firing && t >= nextShot && m.myAlive(t)) {
-                    nextShot = t + 0.25f
+                // ירי כמו במשחק: לחיצה = ירייה, החזקה = ירי רצוף רק בנשק אוטומטי; מחסנית וטעינה
+                weapon.update(dt)
+                var wantShot = false
+                if (firePressed) { firePressed = false; autoTimer = 0f; wantShot = true }
+                else if (firing && stats.autoRate > 0f) {
+                    autoTimer += dt
+                    if (autoTimer >= 1f / stats.autoRate) { autoTimer -= 1f / stats.autoRate; wantShot = true }
+                }
+                if (wantShot && m.myAlive(t) && weapon.tryFire() == ShotResult.Fired) {
+                    soundPlayer.playShot(equippedId)
+                    tracerTarget = Offset(aimX, aimY)
                     if (!solo) HuntSync.fire(aimX, aimY)
                     val c = m.crystalAt(t, aimX, aimY, aspect)
                     val onCore = c == null && botsMode && m.coreAt(t, aimX, aimY, aspect)
@@ -465,7 +492,6 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                         for (b in bursts) drawBurst(art, b, t)
                         for (s in shots) drawShot(art, s, t, blueIsOp)
                         for (s in botShots) drawShot(art, Shot(s.fromX, s.fromY, s.born), t, blueIsOp = s.bot == 0)
-                        drawCrosshair(art, aimX, aimY)
                         for (p in popups) {
                             // הטקסט מצויר ב-Compose למטה; כאן רק הילה קטנה
                             val k = (t - p.born)
@@ -477,10 +503,32 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xAAFF2020)), center = center, radius = size.maxDimension * 0.6f), alpha = 1f - hk / 0.35f)
                         }
                     }
+                    CrosshairOverlay(position = Offset(aimX, aimY))
+                    // the first-person gun at the bottom, turning toward the crosshair; see-through when it covers the aim or a monster
+                    if (weaponArt != null) {
+                        val covers = weaponCovers(aimX, aimY, br, t)
+                        val weaponAlpha by androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (covers) 0.3f else 1f,
+                            animationSpec = androidx.compose.animation.core.tween(180),
+                            label = "huntWeaponAlpha"
+                        )
+                        Box(Modifier.fillMaxSize().graphicsLayer { alpha = weaponAlpha }) {
+                            WeaponLayer(art = weaponArt, weapon = weapon, nowNanos = System.nanoTime(), tracerTarget = tracerTarget, aimX = aimX, aimY = aimY)
+                        }
+                    }
                     HuntHud(m, t, popups, botsMode)
                     if (t >= 0f && t < HuntRules.MATCH_SECONDS) {
-                        Joystick(onMove = { stick = it }, modifier = Modifier.align(Alignment.BottomStart).padding(start = 28.dp, bottom = 22.dp), baseSize = 140.dp)
-                        FireButton(onPress = { firing = true }, onRelease = { firing = false }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 22.dp))
+                        Joystick(onMove = { stick = it }, modifier = Modifier.align(Alignment.BottomStart).padding(start = 74.dp, bottom = 32.dp))
+                        AmmoBar(
+                            ammo = weapon.ammo, magSize = weapon.magSize, reloading = weapon.reloading,
+                            onReload = { weapon.reload() },
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 34.dp)
+                        )
+                        FireButton(
+                            onPress = { firing = true; firePressed = true },
+                            onRelease = { firing = false },
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 64.dp, bottom = 32.dp)
+                        )
                     }
                     if (!m.myAlive(t)) {
                         OutlinedText(
@@ -685,16 +733,26 @@ private fun DrawScope.drawOpponent(art: HuntArt, op: OpponentView, alive: Boolea
     }
 }
 
-private fun DrawScope.drawCrosshair(art: HuntArt, x: Float, y: Float) {
-    val cx = x * size.width
-    val cy = y * size.height
-    val s = size.height * 0.13f
-    val img = art.crosshair
-    if (img != null) {
-        drawImage(img, dstOffset = IntOffset((cx - s / 2f).toInt(), (cy - s / 2f).toInt()), dstSize = IntSize(s.toInt(), s.toInt()))
-    } else {
-        drawCircle(Color.Red, s * 0.4f, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(4f))
+/** is the gun (from the bottom center toward the crosshair) over the crosshair or a monster? then it goes see-through */
+private fun weaponCovers(aimX: Float, aimY: Float, br: BotBrain?, t: Float): Boolean {
+    val va = 2340f / 1080f
+    val bx = 0.5f * va
+    val by = 1.02f
+    var dx = aimX * va - bx
+    var dy = aimY - by
+    val len = kotlin.math.sqrt(dx * dx + dy * dy).coerceAtLeast(1e-3f)
+    dx /= len; dy /= len
+    val ex = dx * 0.42f
+    val ey = dy * 0.42f
+    fun near(px: Float, py: Float): Boolean {
+        val x = px * va
+        val k = (((x - bx) * ex + (py - by) * ey) / (ex * ex + ey * ey)).coerceIn(0f, 1f)
+        val cx = bx + ex * k
+        val cy = by + ey * k
+        return (x - cx) * (x - cx) + (py - cy) * (py - cy) < 0.09f * 0.09f
     }
+    if (near(aimX, aimY)) return true
+    return br?.bots?.any { b -> b.alive(t) && (near(b.x, b.feetY - b.height * 0.5f) || near(b.x, b.feetY - b.height * 0.9f)) } == true
 }
 
 @Composable
