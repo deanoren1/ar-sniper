@@ -28,8 +28,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.sp
 import com.arsniper.R
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.TextUnit
+import com.arsniper.ui.components.GameIcon
+import com.arsniper.ui.components.GameIconButton
 import com.arsniper.ui.components.OutlinedText
 import kotlin.math.roundToInt
 
@@ -75,7 +84,7 @@ fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, mod
             icon(Modifier.size(unit * 58f))
             Spacer(Modifier.width(unit * 8f))
             OutlinedText(
-                String.format(java.util.Locale.US, "%,d", value), fontSize = (unit.value * 34f).sp,
+                String.format(java.util.Locale.US, "%,d", value), fontSize = (unit * 34f).tsp(),
                 modifier = Modifier.weight(1f)
             )
             Image(
@@ -86,18 +95,6 @@ fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, mod
             )
         }
     }
-}
-
-/** the three pills: coins, diamonds, AI credits (positions from the designs, in design units) */
-@Composable
-fun TopCurrencies(
-    coins: Int, diamonds: Int, ai: Int, unit: Dp, at: (Float, Float, Float, Float) -> Modifier,
-    x: FloatArray, y: Float, w: FloatArray, h: Float,
-    onCoins: (() -> Unit)?, onDiamonds: (() -> Unit)?, onAi: (() -> Unit)?
-) {
-    CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, unit, at(x[0], y, w[0], h), onCoins)
-    CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, unit, at(x[1], y, w[1], h), onDiamonds)
-    CurrencyPill({ AiChip(unit, it) }, ai, unit, at(x[2], y, w[2], h), onAi)
 }
 
 /** the cyan "AI" chip icon of the AI credits */
@@ -121,7 +118,7 @@ fun AiChip(unit: Dp, modifier: Modifier) {
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.width * 0.07f)
             )
         }
-        OutlinedText("AI", fontSize = (unit.value * 20f).sp, color = Color(0xFF2FE6FF))
+        OutlinedText("AI", fontSize = (unit * 20f).tsp(), color = Color(0xFF2FE6FF))
     }
 }
 
@@ -141,9 +138,9 @@ fun GreenActionButton(
             .then(if (enabled) Modifier.clickable(MutableInteractionSource(), null, onClick = onClick) else Modifier)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(horizontal = unit * 14f)) {
-            if (arrow) OutlinedText("⬆", fontSize = (unit.value * 44f).sp, color = Color(0xFFFFC21E), modifier = Modifier.padding(end = unit * 8f))
+            if (arrow) OutlinedText("⬆", fontSize = (unit * 44f).tsp(), color = Color(0xFFFFC21E), modifier = Modifier.padding(end = unit * 8f))
             Box(Modifier.weight(1f), contentAlignment = if (price != null) Alignment.CenterStart else Alignment.Center) {
-                OutlinedText(text, fontSize = (unit.value * 40f).sp)
+                OutlinedText(text, fontSize = (unit * 40f).tsp())
             }
             if (price != null) {
                 Row(
@@ -154,37 +151,138 @@ fun GreenActionButton(
                 ) {
                     Image(painterResource(priceIcon), null, modifier = Modifier.size(unit * 40f))
                     Spacer(Modifier.width(unit * 6f))
-                    OutlinedText(price, fontSize = (unit.value * 32f).sp)
+                    OutlinedText(price, fontSize = (unit * 32f).tsp())
                 }
             }
         }
     }
 }
 
-/**
- * Responsive layout of the shop screens for any landscape phone (16:9 … 21:9, tablets down to 16:10).
- * The designs are 1672x941 (16:9). Height decides the scale (so text and buttons keep their size on every phone);
- * the extra width of wider screens ([extra], in design units) goes to the middle panels and the gaps between cards,
- * and narrower screens take it from there too, instead of shrinking everything or adding side margins.
- * Only below 16:10 does the whole design scale down by width (and centre vertically).
- */
-class ShopLayout(val unit: Dp, val offX: Dp, val offY: Dp, val extra: Float)
+/** text size from a Dp, ignoring the phone's font-scale setting (a scaled-up font would overflow the fixed art) */
+@Composable
+fun Dp.tsp(): TextUnit = with(LocalDensity.current) { this@tsp.toSp() }
 
-const val SHOP_DW = 1672f
-const val SHOP_DH = 941f
-/** how much narrower than 16:9 the layout may get by squeezing its middle (16:10 ≈ -167) */
-private const val SHOP_MIN_EXTRA = -200f
-
-fun shopLayout(maxW: Dp, maxH: Dp): ShopLayout {
-    val unit = minOf(maxH / SHOP_DH, maxW / (SHOP_DW + SHOP_MIN_EXTRA))
-    val extra = maxW / unit - SHOP_DW
-    val offY = (maxH - unit * SHOP_DH) / 2f
-    return ShopLayout(unit, androidx.compose.ui.unit.Dp(0f), offY, extra)
+/** the largest font (up to [max]) at which [text] fits on one line in [width]; heavy cartoon font ≈ 0.56 em per char */
+@Composable
+fun fitFont(text: String, max: Dp, width: Dp, em: Float = 0.56f): TextUnit {
+    val byWidth = width / (em * text.length.coerceAtLeast(1))
+    return minOf(max, byWidth).tsp()
 }
 
-/** card width that grows a little on wide screens (gaps take the rest) and shrinks to fit on narrow ones */
-fun cardWidth(base: Float, room: Float, gap: Float, extra: Float, max: Float): Float {
-    val grown = (base + extra * 0.15f).coerceAtMost(max)
-    val fit = (room - 2f * gap) / 3f
-    return minOf(grown, fit)
+/*
+ * ───────────── Responsive layout system shared by SHOP and ARMORY ─────────────
+ * Nothing is placed at fixed screen coordinates. Every screen is split by percentages of the real usable area
+ * (inside the camera cutout / rounded corners), and every card and panel computes its own local unit from the size
+ * it actually received, so its art, text and buttons scale with the container instead of with the screen:
+ *
+ *   header      11% of the height: back, logo, title, currencies (identical on both screens)
+ *   body        the rest, split in columns by weight (Armory 16.5 / 51.5 / 30.5, Shop 19 / 78) with equal gutters
+ *   cards       sized from their grid area (3 columns x 2 rows, equal gaps), aspect ratio kept within a range
+ *
+ * The reference screenshots are 1672x941; "design units" below mean pixels of those references.
+ */
+class ShopMetrics(
+    /** usable width and height */
+    val w: Dp, val h: Dp,
+    /** one design unit of the 1672x941 references at this screen size (for strokes and the header) */
+    val u: Dp,
+    /** header height (11% of the height) */
+    val headerH: Dp,
+    /** the one spacing step: outer margins and the gutters between columns */
+    val gutter: Dp,
+    /** half step: gaps between sidebar buttons */
+    val small: Dp
+)
+
+fun shopMetrics(w: Dp, h: Dp): ShopMetrics {
+    // the height decides on every phone from 16:10 to 21:9; only squarer screens are limited by the width
+    val u = minOf(h / 941f, w / 1505f)
+    val gutter = maxOf(w * 0.0095f, u * 12f)
+    return ShopMetrics(w, h, u, h * 0.11f, gutter, gutter * 0.6f)
+}
+
+/** cells of a cols x rows grid that fills [aw] x [ah] with equal horizontal and vertical [gap]s;
+ *  the card aspect (width / height) stays within [minAspect]..[maxAspect], and the grid is centred in what is left */
+class GridCells(val cw: Dp, val ch: Dp, val gap: Dp, val x0: Dp, val y0: Dp) {
+    fun x(col: Int): Dp = x0 + (cw + gap) * col
+    fun y(row: Int): Dp = y0 + (ch + gap) * row
+}
+
+fun gridCells(aw: Dp, ah: Dp, cols: Int, rows: Int, gap: Dp, minAspect: Float, maxAspect: Float): GridCells {
+    var cw = (aw - gap * (cols - 1)) / cols
+    var ch = (ah - gap * (rows - 1)) / rows
+    val a = cw / ch
+    if (a > maxAspect) cw = ch * maxAspect else if (a < minAspect) ch = cw / minAspect
+    val x0 = (aw - cw * cols - gap * (cols - 1)) / 2f
+    val y0 = (ah - ch * rows - gap * (rows - 1)) / 2f
+    return GridCells(cw, ch, gap, x0, y0)
+}
+
+/**
+ * The top bar of SHOP and ARMORY: back, logo, the screen's title, the three currencies.
+ * Back, logo and currencies sit at exactly the same place and size on both screens.
+ */
+@Composable
+fun ShopHeader(
+    m: ShopMetrics, onBack: () -> Unit, coins: Int, diamonds: Int, ai: Int,
+    onCoins: (() -> Unit)?, onDiamonds: (() -> Unit)?, onAi: (() -> Unit)?,
+    titleAlignment: Alignment = Alignment.Center,
+    title: @Composable (titleH: Dp) -> Unit
+) {
+    val hh = m.headerH
+    // the bar's own unit: 104 design units tall, but never so big that its row is wider than the screen
+    val fixedW = 104f + 240f + 232f + 214f + 196f + 3f * 14f + 2f * 22f // back, logo, pills, gaps (design units)
+    val bu = minOf(hh / 104f, (m.w - m.gutter * 2f) / (fixedW + 300f)) // keep ≥300 units for the title
+    val pillH = bu * 66f
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().height(hh).padding(horizontal = m.gutter)
+    ) {
+        GameIconButton(GameIcon.Back, onClick = onBack, size = bu * 64f)
+        Spacer(Modifier.width(bu * 22f))
+        Image(painterResource(R.drawable.cg_logo), null, contentScale = ContentScale.Fit, modifier = Modifier.size(bu * 240f, bu * 84f))
+        Spacer(Modifier.width(bu * 22f))
+        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = titleAlignment) { title(hh) }
+        Spacer(Modifier.width(bu * 14f))
+        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pillH / 66f, Modifier.size(bu * 232f, pillH), onCoins)
+        Spacer(Modifier.width(bu * 14f))
+        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pillH / 66f, Modifier.size(bu * 214f, pillH), onDiamonds)
+        Spacer(Modifier.width(bu * 14f))
+        CurrencyPill({ AiChip(pillH / 66f, it) }, ai, pillH / 66f, Modifier.size(bu * 196f, pillH), onAi)
+    }
+}
+
+/** one button of the left sidebar: its on/off art, and what it does */
+class SideTab(@DrawableRes val on: Int, @DrawableRes val off: Int, val selected: Boolean, val onClick: () -> Unit)
+
+/**
+ * The left sidebar of SHOP and ARMORY: the buttons fill the column's width (keeping their art's aspect),
+ * with equal gaps, and the mascot takes whatever height is left at the bottom.
+ * @param aspect width / height of the buttons' art
+ * @param offWidth how wide an unselected button is, relative to a selected one (the selected one has an arrow)
+ */
+@Composable
+fun ShopSidebar(m: ShopMetrics, tabs: List<SideTab>, aspect: Float, offWidth: Float, modifier: Modifier) {
+    BoxWithConstraints(modifier) {
+        // buttons as wide as the column, but all of them together never more than 66% of its height
+        val tabH = minOf(maxWidth / aspect, (maxHeight * 0.66f - m.small * (tabs.size - 1)) / tabs.size)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(m.small)) {
+            for (t in tabs) {
+                Box(
+                    Modifier.fillMaxWidth().height(tabH).clickable(MutableInteractionSource(), null, onClick = t.onClick),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Image(
+                        painterResource(if (t.selected) t.on else t.off), null, contentScale = ContentScale.Fit,
+                        alignment = Alignment.CenterStart,
+                        modifier = Modifier.fillMaxHeight().fillMaxWidth(if (t.selected) 1f else offWidth)
+                    )
+                }
+            }
+            Image(
+                painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                modifier = Modifier.fillMaxWidth().weight(1f)
+            )
+        }
+    }
 }

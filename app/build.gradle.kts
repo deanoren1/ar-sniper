@@ -54,6 +54,14 @@ android {
         compose = true
     }
 
+    // UI screenshots of the shop screens at many phone sizes (Robolectric, .github/workflows/ui-shots.yml); not part of the APK
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { it.systemProperty("robolectric.graphicsMode", "NATIVE") }
+        }
+    }
+
     androidResources {
         noCompress += "tflite"
     }
@@ -98,4 +106,13 @@ dependencies {
     val filamentVersion = "1.56.0" // newer releases need compileSdk 37 (AGP upgrade)
     implementation("com.google.android.filament:filament-android:$filamentVersion")
     implementation("com.google.android.filament:gltfio-android:$filamentVersion")
+
+    // screenshot tests only (never in the APK unless -PuiShots, which only ui-shots.yml passes)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.39.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.39.0")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    if (project.hasProperty("uiShots")) debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
