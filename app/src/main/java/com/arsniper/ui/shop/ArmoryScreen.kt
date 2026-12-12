@@ -8,6 +8,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,12 +70,14 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
     val items = Armory.tab(tab)
     val selected = items.firstOrNull { it.id == selectedId } ?: items.first()
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF120A2E))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.arm_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        val unit: Dp = minOf(maxWidth / DW, maxHeight / DH)
-        val offX = (maxWidth - unit * DW) / 2f
-        val offY = (maxHeight - unit * DH) / 2f
-        fun Modifier.at(x: Float, y: Float, w: Float, h: Float) = this.offset(offX + unit * x, offY + unit * y).size(unit * w, unit * h)
+        // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+        val lay = shopLayout(maxWidth, maxHeight)
+        val unit: Dp = lay.unit
+        val E = lay.extra // design units of width beyond (or short of) 16:9
+        fun Modifier.at(x: Float, y: Float, w: Float, h: Float) = this.offset(lay.offX + unit * x, lay.offY + unit * y).size(unit * w, unit * h)
         val at: (Float, Float, Float, Float) -> Modifier = { x, y, w, h -> Modifier.at(x, y, w, h) }
 
         // שורה עליונה (מידות מההדמיה 1672x941): חזרה, לוגו, כותרת ARMORY, שלושת המטבעות
@@ -91,7 +96,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
         }
         TopCurrencies(
             PlayerProfile.coins, PlayerProfile.diamonds, PlayerProfile.aiTickets, unit, at,
-            x = floatArrayOf(985f, 1232f, 1462f), y = 14f, w = floatArrayOf(232f, 214f, 190f), h = 64f,
+            x = floatArrayOf(985f + E, 1232f + E, 1462f + E), y = 14f, w = floatArrayOf(232f, 214f, 190f), h = 64f,
             onCoins = onGetCurrency, onDiamonds = onGetCurrency, onAi = onGetCurrency
         )
 
@@ -108,7 +113,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
             val (a, b) = tabArt.getValue(t)
             Image(
                 painterResource(if (on) a else b), null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
-                modifier = Modifier.at(16f, 128f + i * 98f, if (on) 272f else 242f, 88f)
+                modifier = Modifier.at(16f, 128f + i * 98f, if (on) 264f else 242f, 88f)
                     .clickable(MutableInteractionSource(), null) {
                         tab = t
                         val list = Armory.tab(t)
@@ -132,7 +137,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.at(290f, 110f, 822f, 86f)
+            modifier = Modifier.at(290f, 110f, 822f + E, 86f)
                 .background(Brush.verticalGradient(listOf(Color(0xFF2A1660), Color(0xFF140A36))), RoundedCornerShape(unit * 43f))
                 .border(unit * 3f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFC06BFF), Color(0xFF7A4DFF))), RoundedCornerShape(unit * 43f))
                 .padding(horizontal = unit * 16f)
@@ -149,21 +154,25 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     ArmoryTab.Skins -> "Customize your weapons with unique looks!"
                     ArmoryTab.Abilities -> "Powers you trigger in battle."
                 },
-                fontSize = (unit.value * 30f).sp
+                fontSize = (unit.value * 30f * ((822f + E) / 822f).coerceIn(0.72f, 1f)).sp
             )
         }
 
         // לוח הכרטיסים (מסגרת עדינה מאחור) ו-6 הכרטיסים
-        GlowFrame(Modifier.at(268f, 204f, 864f, 650f), corner = unit * 60f, alpha = 0.55f)
+        GlowFrame(Modifier.at(268f, 204f, 864f + E, 650f), corner = unit * 60f, alpha = 0.55f)
+        // cards spread over the middle: a little wider on wide screens (gaps take the rest), narrower to fit narrow ones
+        val room = 833f + E
+        val tw = cardWidth(270f, room, 15f, E, 330f)
+        val gap = (room - 3f * tw) / 2f
         items.forEachIndexed { i, item ->
             val c = i % 3
             val r = i / 3
-            ItemTile(item, item.id == selected.id, unit, Modifier.at(282f + c * 285f, 225f + r * 310f, 270f, 288f)) { selectedId = item.id }
+            ItemTile(item, item.id == selected.id, unit, tw, Modifier.at(282f + c * (tw + gap), 225f + r * 310f, tw, 288f)) { selectedId = item.id }
         }
 
         // פאנל הפרטים בתוך המסגרת של דין
-        GlowFrame(Modifier.at(1132f, 105f, 520f, 782f), corner = unit * 70f)
-        DetailPanel(selected, unit, Modifier.at(1132f, 105f, 520f, 782f), onMessage = { message = it }, onGetCurrency = onGetCurrency)
+        GlowFrame(Modifier.at(1132f + E, 105f, 520f, 782f), corner = unit * 70f)
+        DetailPanel(selected, unit, Modifier.at(1132f + E, 105f, 520f, 782f), onMessage = { message = it }, onGetCurrency = onGetCurrency)
 
         message?.let {
             OutlinedText(
@@ -171,6 +180,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)
                     .background(Color(0xE6081028), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp)
             )
+        }
         }
     }
 }
@@ -222,7 +232,8 @@ private fun equippedId(tab: ArmoryTab) = when (tab) {
 }
 
 @Composable
-private fun ItemTile(item: ArmoryItem, selected: Boolean, unit: Dp, modifier: Modifier, onClick: () -> Unit) {
+private fun ItemTile(item: ArmoryItem, selected: Boolean, unit: Dp, w: Float, modifier: Modifier, onClick: () -> Unit) {
+    val k = (w / 270f).coerceAtMost(1f) // narrow cards: smaller art and name
     val owned = PlayerProfile.ownsItem(item.id)
     val equipped = owned && equippedId(item.tab) == item.id
     val shape = RoundedCornerShape(unit * 34f)
@@ -235,13 +246,13 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, unit: Dp, modifier: Mo
         }
         Image(
             painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 28f).size(unit * 236f, unit * 164f)
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 28f).size(unit * w * 0.87f, unit * 164f * k.coerceAtLeast(0.85f))
         )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = unit * 14f)
         ) {
-            OutlinedText(item.title, fontSize = (unit.value * 34f).sp, textAlign = TextAlign.Center)
+            OutlinedText(item.title, fontSize = (unit.value * 34f * k.coerceAtLeast(0.78f)).sp, textAlign = TextAlign.Center)
             if (owned) {
                 if (item.tab == ArmoryTab.Skins) {
                     OutlinedText(item.rarity.title, fontSize = (unit.value * 24f).sp, color = rarityColor(item.rarity))

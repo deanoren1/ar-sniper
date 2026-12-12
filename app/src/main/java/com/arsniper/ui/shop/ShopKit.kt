@@ -160,3 +160,31 @@ fun GreenActionButton(
         }
     }
 }
+
+/**
+ * Responsive layout of the shop screens for any landscape phone (16:9 … 21:9, tablets down to 16:10).
+ * The designs are 1672x941 (16:9). Height decides the scale (so text and buttons keep their size on every phone);
+ * the extra width of wider screens ([extra], in design units) goes to the middle panels and the gaps between cards,
+ * and narrower screens take it from there too, instead of shrinking everything or adding side margins.
+ * Only below 16:10 does the whole design scale down by width (and centre vertically).
+ */
+class ShopLayout(val unit: Dp, val offX: Dp, val offY: Dp, val extra: Float)
+
+const val SHOP_DW = 1672f
+const val SHOP_DH = 941f
+/** how much narrower than 16:9 the layout may get by squeezing its middle (16:10 ≈ -167) */
+private const val SHOP_MIN_EXTRA = -200f
+
+fun shopLayout(maxW: Dp, maxH: Dp): ShopLayout {
+    val unit = minOf(maxH / SHOP_DH, maxW / (SHOP_DW + SHOP_MIN_EXTRA))
+    val extra = maxW / unit - SHOP_DW
+    val offY = (maxH - unit * SHOP_DH) / 2f
+    return ShopLayout(unit, 0f * unit, offY, extra)
+}
+
+/** card width that grows a little on wide screens (gaps take the rest) and shrinks to fit on narrow ones */
+fun cardWidth(base: Float, room: Float, gap: Float, extra: Float, max: Float): Float {
+    val grown = (base + extra * 0.15f).coerceAtMost(max)
+    val fit = (room - 2f * gap) / 3f
+    return minOf(grown, fit)
+}
