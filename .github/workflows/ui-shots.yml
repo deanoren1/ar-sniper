@@ -8,6 +8,8 @@ on:
       - 'app/src/main/java/com/arsniper/ui/shop/**'
       - 'app/src/test/**'
       - '.github/workflows/ui-shots.yml'
+      - 'app/build.gradle.kts'
+      - 'app/src/main/java/com/arsniper/ui/components/**'
 
 permissions:
   contents: write
