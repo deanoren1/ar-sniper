@@ -28,12 +28,14 @@ jobs:
         run: |
           mkdir -p app/src/main/res/font
           curl -fsSL --retry 3 -o app/src/main/res/font/oxanium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/oxanium/Oxanium%5Bwght%5D.ttf"
-      - name: Pre-fetch Robolectric Android jar (SDK 34)
+      - name: Pre-fetch Robolectric Android jars (SDK 34 + 35)
         run: |
           mkdir -p "$HOME/robo"
-          V=14-robolectric-10818077-i7
-          curl -fsSL --retry 5 --retry-delay 5 -o "$HOME/robo/android-all-instrumented-$V.jar" \
-            "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          # 34 = the tests' sdk, 35 = the app's targetSdk (Robolectric loads both)
+          for V in 14-robolectric-10818077-i7 15-robolectric-12650502-i7; do
+            curl -fsSL --retry 5 --retry-delay 5 -o "$HOME/robo/android-all-instrumented-$V.jar" \
+              "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          done
           ls -l "$HOME/robo"
       - name: Render
         shell: bash
