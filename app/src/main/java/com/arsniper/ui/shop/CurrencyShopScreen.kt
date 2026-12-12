@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsniper.R
 import com.arsniper.data.PlayerProfile
-import com.arsniper.ui.components.CurrencyBar
 import com.arsniper.ui.components.GameIcon
 import com.arsniper.ui.components.GameIconButton
 import com.arsniper.ui.components.OutlinedText
@@ -95,7 +94,7 @@ private const val DW = 1672f
 private const val DH = 941f
 
 /**
- * החנות (מטבעות, יהלומים, קרדיטים של AI וחבילות) לפי ההדמיה הסופית.
+ * החנות (מטבעות, יהלומים, קרדיטים של AI וחבילות) לפי ההדמיה הסופית של דין (1672x941): כל המיקומים והמרווחים נמדדו ממנה.
  * אין עדיין חיבור לתשלום: לחיצה על מחיר מודיעה שהרכישות ייפתחו כשהמשחק יעלה ל-Google Play.
  */
 @Composable
@@ -103,6 +102,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
     var tab by remember { mutableStateOf(initialTab.coerceIn(0, 3)) }
     var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(message) { if (message != null) { kotlinx.coroutines.delay(2200); message = null } }
+    PlayerProfile.revision.hashCode()
 
     BoxWithConstraints(modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.shop_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -110,37 +110,45 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
         val offX = (maxWidth - unit * DW) / 2f
         val offY = (maxHeight - unit * DH) / 2f
         fun Modifier.at(x: Float, y: Float, w: Float, h: Float) = this.offset(offX + unit * x, offY + unit * y).size(unit * w, unit * h)
+        val at: (Float, Float, Float, Float) -> Modifier = { x, y, w, h -> Modifier.at(x, y, w, h) }
 
-        GameIconButton(GameIcon.Back, onClick = onBack, modifier = Modifier.at(22f, 14f, 96f, 70f), size = unit * 70f)
-        Image(painterResource(R.drawable.shop_hdr), null, contentScale = ContentScale.Fit, modifier = Modifier.at(470f, 2f, 420f, 100f))
-        CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, modifier = Modifier.offset(offX + unit * 1080f, offY + unit * 18f))
+        // שורה עליונה: חזרה, לוגו, כותרת, שלושת המטבעות
+        GameIconButton(GameIcon.Back, onClick = onBack, modifier = Modifier.at(28f, 18f, 104f, 66f), size = unit * 66f)
+        Image(painterResource(R.drawable.cg_logo), null, contentScale = ContentScale.Fit, modifier = Modifier.at(150f, 8f, 240f, 82f))
+        Image(painterResource(R.drawable.shop_hdr), null, contentScale = ContentScale.Fit, modifier = Modifier.at(480f, 3f, 428f, 97f))
+        TopCurrencies(
+            PlayerProfile.coins, PlayerProfile.diamonds, PlayerProfile.aiTickets, unit, at,
+            x = floatArrayOf(962f, 1216f, 1450f), y = 16f, w = floatArrayOf(236f, 216f, 205f), h = 66f,
+            onCoins = { tab = 0 }, onDiamonds = { tab = 1 }, onAi = { tab = 2 }
+        )
 
-        // לשוניות
+        // לשוניות: SHOP (חנות הנשקים) ואז ארבע הקטגוריות
+        Image(
+            painterResource(R.drawable.shop_tab_shop_off), null, contentScale = ContentScale.Fit,
+            modifier = Modifier.at(18f, 126f, 296f, 84f).clickable(MutableInteractionSource(), null, onClick = onArmory)
+        )
         val tabs = listOf(
             R.drawable.shop_tab_coins_on to R.drawable.shop_tab_coins_off,
             R.drawable.shop_tab_diamonds_on to R.drawable.shop_tab_diamonds_off,
             R.drawable.shop_tab_ai_on to R.drawable.shop_tab_ai_off,
             R.drawable.shop_tab_bundles_on to R.drawable.shop_tab_bundles_off
         )
+        val tabY = floatArrayOf(218f, 316f, 409f, 504f)
         tabs.forEachIndexed { i, (on, off) ->
             val sel = i == tab
             Image(
                 painterResource(if (sel) on else off), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.at(14f, 120f + i * 96f, if (sel) 312f else 286f, 88f)
+                alignment = Alignment.CenterStart,
+                modifier = Modifier.at(18f, tabY[i], if (sel) 312f else 296f, 86f)
                     .clickable(MutableInteractionSource(), null) { tab = i }
             )
         }
-        // מעבר לחנות הנשקים
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.at(24f, 508f, 270f, 70f)
-                .background(Brush.verticalGradient(listOf(Color(0xFFFF9A3C), Color(0xFFD9561A))), RoundedCornerShape(unit * 35f))
-                .border(unit * 3f, Color(0xFFFFD08A), RoundedCornerShape(unit * 35f))
-                .clickable(MutableInteractionSource(), null, onClick = onArmory)
-        ) { OutlinedText("ARMORY  ›", fontSize = (unit.value * 32f).sp) }
-        Image(painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit, modifier = Modifier.at(0f, 610f, 300f, 325f))
+        Image(painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit, modifier = Modifier.at(5f, 585f, 290f, 340f))
 
-        // כותרת הקטגוריה
+        // הפאנל הגדול (המסגרת של דין)
+        GlowFrame(Modifier.at(335f, 105f, 1160f, 800f), corner = unit * 92f)
+
+        // כותרת הקטגוריה: זוהר, אייקון, שם, תת-כותרת, ערמות משני הצדדים
         val (headTitle, headSub, headArt) = when (tab) {
             0 -> Triple("COINS", "Upgrade weapons, abilities and more!", R.drawable.shop_coin2)
             1 -> Triple("DIAMONDS", "Get premium items, skins and more!", R.drawable.shop_dia6)
@@ -148,27 +156,38 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
             else -> Triple("BUNDLES", "Best value packs with coins, diamonds, AI credits and more!", R.drawable.shop_bun1)
         }
         Box(
-            Modifier.at(340f, 112f, 1150f, 150f)
-                .background(Brush.verticalGradient(listOf(Color(0xFF3C1C86), Color(0xFF1A0C48))), RoundedCornerShape(unit * 40f))
-                .border(unit * 4f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFD06BFF), Color(0xFF7A4DFF))), RoundedCornerShape(unit * 40f))
+            Modifier.at(560f, 112f, 710f, 160f).background(
+                Brush.radialGradient(listOf(Color(0x99B05CFF), Color(0x33B05CFF), Color.Transparent))
+            )
+        )
+        Image(painterResource(headArt), null, contentScale = ContentScale.Fit, modifier = Modifier.at(388f, 160f, 260f, 108f))
+        Image(painterResource(headArt), null, contentScale = ContentScale.Fit, modifier = Modifier.at(1208f, 160f, 228f, 108f))
+        val headIcon = when (tab) { 0 -> R.drawable.ui_icon_coin; 1 -> R.drawable.ui_icon_gem; 2 -> R.drawable.shop_ai1; else -> R.drawable.shop_bun1 }
+        Row(
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.at(560f, 118f, 710f, 96f)
         ) {
-            Image(painterResource(headArt), null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.CenterStart).padding(start = unit * 40f).size(unit * 200f, unit * 120f))
-            Image(painterResource(headArt), null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.CenterEnd).padding(end = unit * 40f).size(unit * 200f, unit * 120f))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.Center)) {
-                OutlinedText(headTitle, fontSize = (unit.value * 66f).sp, color = Color(0xFFFFD34A))
-                OutlinedText(headSub, fontSize = (unit.value * 24f).sp, textAlign = TextAlign.Center)
-            }
+            Image(painterResource(headIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(unit * 96f))
+            Spacer(Modifier.width(unit * 14f))
+            OutlinedText(headTitle, fontSize = (unit.value * 84f).sp, color = Color(0xFFFFD34A))
+        }
+        Box(Modifier.at(560f, 210f, 710f, 44f), contentAlignment = Alignment.Center) {
+            OutlinedText(headSub, fontSize = (unit.value * 31f).sp, textAlign = TextAlign.Center)
         }
 
+        // 6 כרטיסים: 3 עמודות, שורה עליונה נמוכה יותר כמו בהדמיה
+        val colX = floatArrayOf(366f, 735f, 1104f)
+        val rowY = floatArrayOf(280f, 558f)
+        val rowH = floatArrayOf(268f, 316f)
         val list = when (tab) { 0 -> COINS; 1 -> DIAMONDS; 2 -> AI; else -> BUNDLES }
         list.forEachIndexed { i, p ->
             val c = i % 3
             val r = i / 3
             // בשורה השנייה של החבילות (2 פריטים) ממרכזים
-            val shift = if (tab == 3 && r == 1) 185f else 0f
-            val m = Modifier.at(350f + shift + c * 375f, 280f + r * 300f, 360f, 286f)
-            if (tab == 3) BundleTile(p, unit, m) { message = "Purchases open when SnapBoo launches on Google Play" }
-            else PackTile(p, unit, m) { message = "Purchases open when SnapBoo launches on Google Play" }
+            val shift = if (tab == 3 && r == 1) 184f else 0f
+            val m = Modifier.at(colX[c] + shift, rowY[r], 352f, rowH[r])
+            val buy = { message = "Purchases open when SnapBoo launches on Google Play" }
+            if (tab == 3) BundleTile(p, unit, rowH[r], m, buy) else PackTile(p, unit, rowH[r], m, buy)
         }
 
         message?.let {
@@ -182,29 +201,33 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
 }
 
 @Composable
-private fun PackTile(p: Pack, unit: Dp, modifier: Modifier, onClick: () -> Unit) {
+private fun PackTile(p: Pack, unit: Dp, h: Float, modifier: Modifier, onClick: () -> Unit) {
     Box(modifier.clickable(MutableInteractionSource(), null, onClick = onClick)) {
         Image(painterResource(R.drawable.shop_tile), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-        OutlinedText(p.amount, fontSize = (unit.value * 44f).sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 14f))
+        OutlinedText(p.amount, fontSize = (unit.value * 50f).sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 12f))
+        // the art fills the space between the amount and the price
         Image(
             painterResource(p.art), null, contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.Center).padding(top = unit * 4f).size(unit * 240f, unit * 130f)
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 66f).size(unit * 270f, unit * (h - 150f))
         )
         PriceButton(p.price, unit, Modifier.align(Alignment.BottomCenter).padding(bottom = unit * 18f))
         p.badge?.let {
-            Image(painterResource(it), null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopEnd).offset(unit * 16f, unit * 56f).size(unit * 160f, unit * 66f))
+            Image(
+                painterResource(it), null, contentScale = ContentScale.Fit,
+                modifier = Modifier.align(Alignment.TopEnd).offset(unit * 22f, unit * 50f).size(unit * 168f, unit * 74f)
+            )
         }
     }
 }
 
 @Composable
-private fun BundleTile(p: Pack, unit: Dp, modifier: Modifier, onClick: () -> Unit) {
+private fun BundleTile(p: Pack, unit: Dp, h: Float, modifier: Modifier, onClick: () -> Unit) {
     Box(modifier.clickable(MutableInteractionSource(), null, onClick = onClick)) {
         Image(painterResource(R.drawable.shop_tile), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-        OutlinedText(p.title ?: "", fontSize = (unit.value * 32f).sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 14f))
+        OutlinedText(p.title ?: "", fontSize = (unit.value * 36f).sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = unit * 14f))
         Column(
             verticalArrangement = Arrangement.spacedBy(unit * 2f),
-            modifier = Modifier.align(Alignment.CenterStart).padding(start = unit * 26f, top = unit * 6f)
+            modifier = Modifier.align(Alignment.TopStart).padding(start = unit * 26f, top = unit * 66f)
         ) {
             for ((icon, text) in p.contents) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -216,11 +239,11 @@ private fun BundleTile(p: Pack, unit: Dp, modifier: Modifier, onClick: () -> Uni
         }
         Image(
             painterResource(p.art), null, contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = unit * 18f).size(unit * 140f, unit * 130f)
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = unit * 16f, top = unit * 62f).size(unit * 140f, unit * (h - 150f))
         )
         PriceButton(p.price, unit, Modifier.align(Alignment.BottomCenter).padding(bottom = unit * 18f))
         p.badge?.let {
-            Image(painterResource(it), null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopEnd).offset(unit * 16f, unit * -18f).size(unit * 150f, unit * 60f))
+            Image(painterResource(it), null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopEnd).offset(unit * 22f, unit * -20f).size(unit * 160f, unit * 70f))
         }
     }
 }
@@ -230,8 +253,8 @@ private fun PriceButton(price: String, unit: Dp, modifier: Modifier) {
     val shape = RoundedCornerShape(unit * 30f)
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.size(unit * 270f, unit * 62f)
-            .background(Brush.verticalGradient(listOf(Color(0xFF7BF24A), Color(0xFF1E9E2E))), shape)
+        modifier = modifier.size(unit * 266f, unit * 60f)
+            .background(Brush.verticalGradient(listOf(Color(0xFF8BF552), Color(0xFF1E9E2E))), shape)
             .border(unit * 3f, Color(0xFF0C5A16), shape)
-    ) { OutlinedText(price, fontSize = (unit.value * 36f).sp) }
+    ) { OutlinedText(price, fontSize = (unit.value * 40f).sp) }
 }
