@@ -65,6 +65,8 @@ android {
                     it.systemProperty("robolectric.offline", "true")
                     it.systemProperty("robolectric.dependency.dir", dir)
                 }
+                // without the Roborazzi gradle plugin, captureRoboImage writes nothing unless record mode is on
+                if (project.hasProperty("uiShots")) it.systemProperty("roborazzi.test.record", "true")
             }
         }
     }
