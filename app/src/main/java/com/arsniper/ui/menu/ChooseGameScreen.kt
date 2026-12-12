@@ -90,7 +90,7 @@ fun ChooseGameScreen(
         val safeL = insets.calculateLeftPadding(dir)
         val safeR = insets.calculateRightPadding(dir)
         // אותה יחידה כמו במסך הראשי (קנבס 2560x1180), כדי שהמונים ו-+ יהיו באותו גודל בדיוק
-        val unit = maxOf(w, h * (2560f / 1180f)) / 2560f
+        val unit = h / 1180f // height sets the size of the counters and buttons on every phone
         val margin = maxOf(unit * 28f, 10.dp)
 
         // לוגו משמאל לכותרת, באמצע בין כפתור החזרה למונים (המונים מימין, לכן הקבוצה מוזזת מעט שמאלה).

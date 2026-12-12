@@ -124,7 +124,10 @@ internal fun MyWorldsGallery(
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2A)).clickable(enabled = false) {}) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val unit: Dp = minOf(maxWidth / 1895f, maxHeight / 875f)
+            // height sets the scale (down to a 1300-wide design on very narrow screens); the width the screen has
+            // beyond or short of the design's 1895 goes to the world cards, so nothing letterboxes
+            val unit: Dp = minOf(maxWidth / 1300f, maxHeight / 875f)
+            val vw = maxWidth / unit
             // החלקה: על הרשימה משמאל למעלה/למטה גוללת את הקטגוריות, בשאר המסך ימינה/שמאלה מדפדפת.
             // גרירה לא נחשבת ללחיצה על עולם
             val density = androidx.compose.ui.platform.LocalDensity.current
@@ -132,7 +135,7 @@ internal fun MyWorldsGallery(
             val rowStep = with(density) { (unit * 94f).toPx() }
             val panelRight = with(density) { (unit * 562f).toPx() }
             Box(
-                Modifier.size(unit * 1895f, unit * 875f).pointerInput(pages, categories.size) {
+                Modifier.size(unit * vw, unit * 875f).pointerInput(pages, categories.size) {
                     var dx = 0f
                     var dy = 0f
                     var onList = false
@@ -223,16 +226,17 @@ internal fun MyWorldsGallery(
 
                 // 4 עולמות בעמוד
                 // הכרטיסים גדולים ככל האפשר: כל הרוחב שמימין לרשימה (החיצים עברו לשורת הנקודות למטה)
-                val cardW = 650f
+                // cards fill the width right of the list (up to the design size), the grid centred in what is left
+                val cardW = minOf(650f, (vw - 572f - 30f - 12f) / 2f)
                 val cardH = cardW * 530f / 972f
-                val gx = 572f
-                val gy = 108f
+                val gx = 572f + ((vw - 572f - 30f) - (2f * cardW + 12f)) / 2f
+                val gy = 108f + maxOf(0f, (757f - (2f * cardH + 10f + 70f)) / 2f)
                 val slots = listOf(gx to gy, gx + cardW + 12f to gy, gx to gy + cardH + 10f, gx + cardW + 12f to gy + cardH + 10f)
                 if (shown.isEmpty()) {
                     OutlinedText(
                         if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet. Create your first world!",
                         fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 8f, textAlign = TextAlign.Center,
-                        modifier = Modifier.at(562f, 300f, 1190f, 200f).wrapContentSize(Alignment.Center)
+                        modifier = Modifier.at(562f, 300f, vw - 562f - 40f, 200f).wrapContentSize(Alignment.Center)
                     )
                 }
                 for ((i, slot) in slots.withIndex()) {

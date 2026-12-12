@@ -249,8 +249,9 @@ fun ArenaModeScreen(
                     Image(
                         androidx.compose.ui.res.painterResource(titleRes), style.title, contentScale = ContentScale.Fit,
                         // כותרת גדולה, בשורה של המטבעות (לתמונות הכותרת יש שוליים שקופים)
-                        modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(0.42f)
-                            .graphicsLayer { scaleX = 1.55f; scaleY = 1.55f }
+                        // on narrower phones the title gets less room, so it never runs into the counters
+                        modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(if (w / h < 2f) 0.36f else 0.42f)
+                            .graphicsLayer { val s = if (w / h < 2f) 1.3f else 1.55f; scaleX = s; scaleY = s }
                     )
                 } else {
                     OutlinedText(style.title, fontSize = 22.sp, color = Color.White, outlineWidth = 10f, modifier = Modifier.align(Alignment.Center))

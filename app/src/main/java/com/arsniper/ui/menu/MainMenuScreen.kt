@@ -103,9 +103,12 @@ fun MainMenuScreen(
         val coverW = maxOf(maxWidth, maxHeight * (CANVAS_W / CANVAS_H))
         val stageW = coverW
         val stageH = stageW * (CANVAS_H / CANVAS_W)
-        val unit = stageW / CANVAS_W
         val stageLeft = (maxWidth - stageW) / 2
         val stageTop = (maxHeight - stageH) / 2
+        // the buttons follow the real screen, not the cropped artwork: height sets their size (so they never get cut
+        // off or blown up on very wide or narrow phones), and they stay centred on the screen
+        val unit = maxHeight / CANVAS_H
+        val uiLeft = maxWidth / 2 - unit * (CANVAS_W / 2)
 
         Image(
             painter = painterResource(R.drawable.title_art),
@@ -142,8 +145,8 @@ fun MainMenuScreen(
             width = playW,
             height = playH,
             modifier = Modifier.offset(
-                x = stageLeft + unit * PLAY_CENTER_X - maxOf(playW, 48.dp) / 2,
-                y = stageTop + unit * PLAY_CENTER_Y - maxOf(playH, 48.dp) / 2
+                x = uiLeft + unit * PLAY_CENTER_X - maxOf(playW, 48.dp) / 2,
+                y = unit * PLAY_CENTER_Y - maxOf(playH, 48.dp) / 2
             )
         )
 
@@ -165,8 +168,8 @@ fun MainMenuScreen(
                 width = iconW,
                 height = iconH,
                 modifier = Modifier.offset(
-                    x = stageLeft + unit * PLAY_CENTER_X - rowW / 2 + (iconW + unit * ICON_GAP) * i - (maxOf(iconW, 48.dp) - iconW) / 2,
-                    y = stageTop + unit * ROW_CENTER_Y - maxOf(iconH, 48.dp) / 2
+                    x = uiLeft + unit * PLAY_CENTER_X - rowW / 2 + (iconW + unit * ICON_GAP) * i - (maxOf(iconW, 48.dp) - iconW) / 2,
+                    y = unit * ROW_CENTER_Y - maxOf(iconH, 48.dp) / 2
                 )
             )
         }

@@ -224,7 +224,7 @@ fun ArenaSelectScreen(
         val safeL = insets.calculateLeftPadding(dir)
         val safeR = insets.calculateRightPadding(dir)
         // אותה יחידה כמו במסך הראשי ובמסך CHOOSE YOUR GAME (קנבס 2560x1180)
-        val unit = maxOf(screenW, mapH * (2560f / 1180f)) / 2560f
+        val unit = mapH / 1180f // height sets the size of the buttons and counters on every phone
         val margin = maxOf(unit * 28f, 10.dp)
 
         Row(

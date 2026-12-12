@@ -237,6 +237,9 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
         }
     }
 
+    // the real screen shape of this phone (hit tests in screen fractions need it), not one device's
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    val screenAspect = conf.screenWidthDp.toFloat() / conf.screenHeightDp.coerceAtLeast(1)
     // לולאת הקרב
     LaunchedEffect(phase) {
         if (phase != HuntPhase.Battle) return@LaunchedEffect
@@ -244,7 +247,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
         var lastAimSent = 0f
         var autoTimer = 0f
         var lastSnap = 0f
-        val aspect = 2340f / 1080f
+        val aspect = screenAspect
         while (phase == HuntPhase.Battle) {
             val now = withFrameNanos { it }
             val dt = ((now - lastNanos) / 1e9f).coerceIn(0f, 0.05f)
@@ -506,7 +509,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     CrosshairOverlay(position = Offset(aimX, aimY))
                     // the first-person gun at the bottom, turning toward the crosshair; see-through when it covers the aim or a monster
                     if (weaponArt != null) {
-                        val covers = weaponCovers(aimX, aimY, br, t)
+                        val covers = weaponCovers(aimX, aimY, br, t, screenAspect)
                         val weaponAlpha by androidx.compose.animation.core.animateFloatAsState(
                             targetValue = if (covers) 0.3f else 1f,
                             animationSpec = androidx.compose.animation.core.tween(180),
@@ -734,8 +737,7 @@ private fun DrawScope.drawOpponent(art: HuntArt, op: OpponentView, alive: Boolea
 }
 
 /** is the gun (from the bottom center toward the crosshair) over the crosshair or a monster? then it goes see-through */
-private fun weaponCovers(aimX: Float, aimY: Float, br: BotBrain?, t: Float): Boolean {
-    val va = 2340f / 1080f
+private fun weaponCovers(aimX: Float, aimY: Float, br: BotBrain?, t: Float, va: Float): Boolean {
     val bx = 0.5f * va
     val by = 1.02f
     var dx = aimX * va - bx
