@@ -179,7 +179,7 @@ fun shopLayout(maxW: Dp, maxH: Dp): ShopLayout {
     val unit = minOf(maxH / SHOP_DH, maxW / (SHOP_DW + SHOP_MIN_EXTRA))
     val extra = maxW / unit - SHOP_DW
     val offY = (maxH - unit * SHOP_DH) / 2f
-    return ShopLayout(unit, 0f * unit, offY, extra)
+    return ShopLayout(unit, androidx.compose.ui.unit.Dp(0f), offY, extra)
 }
 
 /** card width that grows a little on wide screens (gaps take the rest) and shrinks to fit on narrow ones */
