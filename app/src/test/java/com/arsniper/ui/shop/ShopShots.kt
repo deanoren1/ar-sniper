@@ -93,4 +93,11 @@ class ShopShots {
 
     @Test @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun shop_bundles_tablet() = shot("shop_bundles_tablet") { CurrencyShopScreen(onBack = {}, onArmory = {}, initialTab = 3) }
+
+    /** Galaxy A54 exactly: 2340 x 1080 px (780 x 360 dp at xxhdpi; the layout is proportional, so the dpi does not change it) */
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun armory_a54() = shot("armory_a54") { ArmoryScreen(onBack = {}) }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun shop_coins_a54() = shot("shop_coins_a54") { CurrencyShopScreen(onBack = {}, onArmory = {}, initialTab = 0) }
 }

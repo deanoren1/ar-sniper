@@ -3,14 +3,14 @@ name: UI shots (shop screens on many phone sizes)
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, 'ui/**' ]
     paths:
       - 'app/src/main/java/com/arsniper/ui/shop/**'
       - 'app/src/test/**'
       - '.github/workflows/ui-shots.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -40,8 +40,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ui-shots
+          name: "$B"
           path: |
             app/build/shots
             app/build/reports/tests
           retention-days: 3
+      - name: Publish shots to the ui-shots-<branch> branch (viewable without downloading the artifact)
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p app/build/shots
+          cp shots.log app/build/shots/shots.log 2>/dev/null || echo "no log" > app/build/shots/shots.log
+          [ -d app/build/test-results ] && cp -r app/build/test-results app/build/shots/test-results || true
+          cd app/build/shots
+          git init -q && B="ui-shots-${GITHUB_REF_NAME//\//-}"; git checkout -q -b "$B"
+          git config user.name "ui-shots-bot" && git config user.email "ui-shots@users.noreply.github.com"
+          git add -A && git commit -qm "UI shots for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
