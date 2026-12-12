@@ -181,10 +181,11 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
             .border(u * 3f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFC06BFF), Color(0xFF7A4DFF))), RoundedCornerShape(u * 43f))
             .padding(horizontal = u * 18f)
     ) {
+        val barW = maxWidth // read here: the bar's scope is not reachable implicitly inside the Row
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
             Image(painterResource(tabIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * 92f, u * 68f))
             Spacer(Modifier.width(u * 14f))
-            OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, maxWidth * 0.34f), maxLines = 1, tight = true)
+            OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 26f))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 OutlinedText(tagline, fontSize = fitFont(tagline, u * 30f, maxWidth), maxLines = 1, tight = true)

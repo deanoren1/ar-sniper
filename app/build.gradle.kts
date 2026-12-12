@@ -58,7 +58,14 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            all { it.systemProperty("robolectric.graphicsMode", "NATIVE") }
+            all {
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                // ui-shots.yml pre-downloads Robolectric's Android jar (its own in-test download failed on the runner)
+                (project.findProperty("roboDeps") as String?)?.let { dir ->
+                    it.systemProperty("robolectric.offline", "true")
+                    it.systemProperty("robolectric.dependency.dir", dir)
+                }
+            }
         }
     }
 

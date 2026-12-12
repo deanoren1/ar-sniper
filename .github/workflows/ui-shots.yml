@@ -28,11 +28,18 @@ jobs:
         run: |
           mkdir -p app/src/main/res/font
           curl -fsSL --retry 3 -o app/src/main/res/font/oxanium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/oxanium/Oxanium%5Bwght%5D.ttf"
+      - name: Pre-fetch Robolectric Android jar (SDK 34)
+        run: |
+          mkdir -p "$HOME/robo"
+          V=14-robolectric-10818077-i7
+          curl -fsSL --retry 5 --retry-delay 5 -o "$HOME/robo/android-all-instrumented-$V.jar" \
+            "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          ls -l "$HOME/robo"
       - name: Render
         shell: bash
         run: |
           set +e
-          gradle :app:testDebugUnitTest --tests "com.arsniper.ui.shop.ShopShots" -PuiShots --stacktrace 2>&1 | tee shots.log
+          gradle :app:testDebugUnitTest --tests "com.arsniper.ui.shop.ShopShots" -PuiShots -ProboDeps="$HOME/robo" --stacktrace 2>&1 | tee shots.log
           code=${PIPESTATUS[0]}
           grep -E "^e: |FAILED|Exception" shots.log | head -30 | while read -r l; do echo "::error::${l}"; done
           ls -l app/build/shots || true
