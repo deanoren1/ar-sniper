@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -70,8 +67,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.arm_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
-            val m = shopMetrics(maxWidth, maxHeight)
+        ShopSafeArea { m ->
             Column(Modifier.fillMaxSize()) {
                 ShopHeader(
                     m, onBack, PlayerProfile.coins, PlayerProfile.diamonds, PlayerProfile.aiTickets,
@@ -185,15 +181,14 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
             .border(u * 3f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFC06BFF), Color(0xFF7A4DFF))), RoundedCornerShape(u * 43f))
             .padding(horizontal = u * 18f)
     ) {
-        val titleSize = u * 56f
-        val titleW = titleSize * 0.62f * tab.title.length
-        val left = maxWidth - u * (92f + 14f + 26f) - titleW
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
             Image(painterResource(tabIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * 92f, u * 68f))
             Spacer(Modifier.width(u * 14f))
-            OutlinedText(tab.title, fontSize = titleSize.tsp())
+            OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, maxWidth * 0.34f), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 26f))
-            OutlinedText(tagline, fontSize = fitFont(tagline, u * 30f, left))
+            BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                OutlinedText(tagline, fontSize = fitFont(tagline, u * 30f, maxWidth), maxLines = 1, tight = true)
+            }
         }
     }
 }
@@ -268,10 +263,13 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
                 modifier = Modifier.fillMaxWidth(0.94f).weight(1f)
             )
             Spacer(Modifier.height(cu * 4f))
-            OutlinedText(item.title, fontSize = fitFont(item.title, cu * 34f, cw - cu * 34f), textAlign = TextAlign.Center)
+            OutlinedText(
+                item.title, fontSize = fitFont(item.title, cu * 34f, cw - cu * 40f), textAlign = TextAlign.Center,
+                maxLines = 1, tight = true
+            )
             if (owned) {
                 if (item.tab == ArmoryTab.Skins) {
-                    OutlinedText(item.rarity.title, fontSize = (cu * 24f).tsp(), color = rarityColor(item.rarity))
+                    OutlinedText(item.rarity.title, fontSize = (cu * 24f).tsp(), color = rarityColor(item.rarity), maxLines = 1, tight = true)
                 } else {
                     Stars(PlayerProfile.armoryLevel(item.id), cu)
                 }
@@ -302,7 +300,7 @@ private fun PriceTag(item: ArmoryItem, unit: Dp) {
         Spacer(Modifier.width(unit * 6f))
         OutlinedText(
             if (item.diamonds > 0) "${item.diamonds}" else if (item.coins == 0) "FREE" else "%,d".format(item.coins),
-            fontSize = (unit * 26f).tsp(), color = Color(0xFFFFE066)
+            fontSize = (unit * 26f).tsp(), color = Color(0xFFFFE066), maxLines = 1, tight = true
         )
     }
 }
@@ -332,21 +330,22 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
         val equipped = owned && equippedId(item.tab) == item.id
         val level = PlayerProfile.armoryLevel(item.id)
         Column(Modifier.fillMaxSize().padding(start = pu * 36f, end = pu * 30f, top = pu * 22f, bottom = pu * 30f)) {
-            // name, description and rarity badge
-            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
-                val badgeW = pu * (44f + 20f * item.rarity.title.length)
-                Column(Modifier.weight(1f)) {
-                    OutlinedText(item.title, fontSize = fitFont(item.title, pu * 52f, innerW - badgeW - pu * 10f))
-                    OutlinedText(item.tagline, fontSize = fitFont(item.tagline, pu * 28f, innerW - badgeW * 0.3f))
+            // name and rarity badge on one row (the name gets exactly the width the badge leaves, measured),
+            // then the tagline on its own full-width line: nothing wraps, so the art keeps its height
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    OutlinedText(item.title, fontSize = fitFont(item.title, pu * 52f, maxWidth - pu * 10f), maxLines = 1, tight = true)
                 }
                 OutlinedText(
-                    item.rarity.title.uppercase(), fontSize = (pu * 30f).tsp(),
-                    modifier = Modifier.padding(top = pu * 6f)
+                    item.rarity.title.uppercase(), fontSize = (pu * 30f).tsp(), maxLines = 1, tight = true,
+                    modifier = Modifier
                         .background(Brush.verticalGradient(listOf(rarityColor(item.rarity).copy(alpha = 0.95f), rarityColor(item.rarity).copy(alpha = 0.7f))), RoundedCornerShape(pu * 24f))
                         .border(pu * 3f, Color(0xFFF0D8FF), RoundedCornerShape(pu * 24f))
-                        .padding(horizontal = pu * 20f, vertical = pu * 2f)
+                        .padding(horizontal = pu * 20f, vertical = pu * 6f)
                 )
             }
+            Spacer(Modifier.height(pu * 4f))
+            OutlinedText(item.tagline, fontSize = fitFont(item.tagline, pu * 28f, innerW), maxLines = 1, tight = true)
             // the item on its pedestal: takes the height that is left
             Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = pu * 6f), contentAlignment = Alignment.Center) {
                 Image(
@@ -360,7 +359,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
             }
             // stats, grouped in one box
             Column(
-                verticalArrangement = Arrangement.spacedBy(pu * 6f),
+                verticalArrangement = Arrangement.spacedBy(pu * 4f),
                 modifier = Modifier.fillMaxWidth()
                     .background(Color(0x99060420), RoundedCornerShape(pu * 22f))
                     .border(pu * 2f, Color(0x553A2CA0), RoundedCornerShape(pu * 22f))
@@ -373,11 +372,14 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     StatRow(R.drawable.arm_ic_range, "Range", item.stats[2], pu)
                     StatRow(R.drawable.arm_ic_mag, "Magazine", (item.stats[3] * Armory.levelMagazine(level)).toInt().coerceAtMost(100), pu)
                 } else if (item.tab == ArmoryTab.Abilities) {
-                    OutlinedText(item.tagline, fontSize = fitFont(item.tagline, pu * 30f, innerW - pu * 28f))
-                    OutlinedText("Stronger, faster cooldown every level.", fontSize = (pu * 24f).tsp(), color = Color(0xFFC8B8F0))
+                    OutlinedText(item.tagline, fontSize = fitFont(item.tagline, pu * 30f, innerW - pu * 28f), maxLines = 1, tight = true)
+                    val l2 = "Stronger, faster cooldown every level."
+                    OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, innerW - pu * 28f), color = Color(0xFFC8B8F0), maxLines = 1, tight = true)
                 } else {
-                    OutlinedText("Cosmetic only: no battle advantage.", fontSize = (pu * 28f).tsp())
-                    OutlinedText("Custom look for your weapon.", fontSize = (pu * 24f).tsp(), color = Color(0xFFC8B8F0))
+                    val l1 = "Cosmetic only: no battle advantage."
+                    val l2 = "Custom look for your weapon."
+                    OutlinedText(l1, fontSize = fitFont(l1, pu * 28f, innerW - pu * 28f), maxLines = 1, tight = true)
+                    OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, innerW - pu * 28f), color = Color(0xFFC8B8F0), maxLines = 1, tight = true)
                 }
             }
             Spacer(Modifier.height(pu * 14f))
@@ -388,11 +390,11 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     OutlinedText(
                         if (level >= Armory.MAX_LEVEL) "Level MAX" else "Level $level / ${Armory.MAX_LEVEL}",
-                        fontSize = (pu * 32f).tsp(),
+                        fontSize = (pu * 32f).tsp(), maxLines = 1, tight = true,
                         modifier = Modifier
                             .background(Color(0xFF120A38), RoundedCornerShape(pu * 24f))
                             .border(pu * 3f, Color(0xFF8A6CFF), RoundedCornerShape(pu * 24f))
-                            .padding(horizontal = pu * 24f, vertical = pu * 2f)
+                            .padding(horizontal = pu * 24f, vertical = pu * 4f)
                     )
                 }
                 Spacer(Modifier.height(pu * 6f))
@@ -410,7 +412,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     )
                     OutlinedText(
                         if (cost > 0) "%,d / %,d".format(minOf(have, cost), cost) else "MAX",
-                        fontSize = (pu * 26f).tsp(), modifier = Modifier.align(Alignment.Center)
+                        fontSize = (pu * 26f).tsp(), maxLines = 1, tight = true, modifier = Modifier.align(Alignment.Center)
                     )
                 }
                 Spacer(Modifier.height(pu * 16f))
@@ -448,10 +450,10 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
 
 @Composable
 private fun StatRow(icon: Int, label: String, value: Int, unit: Dp) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 38f)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 40f)) {
         Image(painterResource(icon), null, modifier = Modifier.size(unit * 38f))
         Spacer(Modifier.width(unit * 12f))
-        OutlinedText(label, fontSize = (unit * 28f).tsp(), modifier = Modifier.width(unit * 150f))
+        OutlinedText(label, fontSize = fitFont(label, unit * 28f, unit * 146f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 150f))
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(unit * 3f)) {
             val segs = 8
             val on = Math.round(value / 100f * segs)
@@ -466,7 +468,7 @@ private fun StatRow(icon: Int, label: String, value: Int, unit: Dp) {
                 )
             }
         }
-        OutlinedText("$value", fontSize = (unit * 30f).tsp(), textAlign = TextAlign.End, modifier = Modifier.width(unit * 64f))
+        OutlinedText("$value", fontSize = (unit * 30f).tsp(), textAlign = TextAlign.End, maxLines = 1, tight = true, modifier = Modifier.width(unit * 64f))
     }
 }
 

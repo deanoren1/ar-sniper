@@ -10,7 +10,11 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -30,8 +34,20 @@ fun OutlinedText(
     outline: Color? = GameColors.Outline,
     outlineWidth: Float = 6f,
     letterSpacing: TextUnit = 0.sp,
-    textAlign: TextAlign? = null
+    textAlign: TextAlign? = null,
+    /** 1 = always one line, never wraps (text that must fit a measured width) */
+    maxLines: Int = Int.MAX_VALUE,
+    /** tight line box (no font padding, 1.15em line): for text inside fixed-height rows, so descenders are not clipped */
+    tight: Boolean = false
 ) {
+    val base = if (tight) LocalTextStyle.current.merge(TextStyle(
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeight = 1.15.em,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )) else LocalTextStyle.current
+    val wrap = maxLines != 1
+    // only the opt-in modes draw past their box; every other caller keeps the default clipping
+    val ovf = if (tight || maxLines == 1) TextOverflow.Visible else TextOverflow.Clip
     Box(modifier = modifier) {
         if (outline != null) {
             Text(
@@ -41,7 +57,8 @@ fun OutlinedText(
                 fontWeight = GameType.Heavy,
                 letterSpacing = letterSpacing,
                 textAlign = textAlign,
-                style = LocalTextStyle.current.merge(TextStyle(
+                maxLines = maxLines, softWrap = wrap, overflow = ovf,
+                style = base.merge(TextStyle(
                     color = outline,
                     drawStyle = Stroke(width = outlineWidth, join = StrokeJoin.Round),
                     shadow = Shadow(Color.Black.copy(alpha = 0.5f), Offset(0f, 4f), 4f)
@@ -55,6 +72,8 @@ fun OutlinedText(
             fontWeight = GameType.Heavy,
             letterSpacing = letterSpacing,
             textAlign = textAlign,
+            maxLines = maxLines, softWrap = wrap, overflow = ovf,
+            style = base,
             color = color
         )
     }

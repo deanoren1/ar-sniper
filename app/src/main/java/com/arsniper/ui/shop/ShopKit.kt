@@ -41,6 +41,16 @@ import com.arsniper.ui.components.GameIcon
 import com.arsniper.ui.components.GameIconButton
 import com.arsniper.ui.components.OutlinedText
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.arsniper.ui.theme.GameType
 
 /**
  * Dean's glowing panel frame (shop_frame) stretched to any size without stretching its corners:
@@ -162,11 +172,57 @@ fun GreenActionButton(
 @Composable
 fun Dp.tsp(): TextUnit = with(LocalDensity.current) { this@tsp.toSp() }
 
-/** the largest font (up to [max]) at which [text] fits on one line in [width]; heavy cartoon font ≈ 0.56 em per char */
+/**
+ * The largest font (up to [max]) at which [text] fits on ONE line in [width].
+ * Measured with the real game font (Oxanium Heavy) and the outline stroke, not estimated:
+ * the old 0.56 em/char guess was too small for Oxanium capitals, so "ASSAULT RIFLE" / "FROST CANNON" wrapped.
+ * [em] is kept only so older call sites compile; it is ignored.
+ */
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun fitFont(text: String, max: Dp, width: Dp, em: Float = 0.56f): TextUnit {
-    val byWidth = width / (em * text.length.coerceAtLeast(1))
-    return minOf(max, byWidth).tsp()
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val maxSp = max.tsp()
+    val textW = remember(text, maxSp, density) {
+        measurer.measure(
+            text,
+            TextStyle(fontFamily = GameType.Family, fontWeight = GameType.Heavy, fontSize = maxSp),
+            maxLines = 1, softWrap = false
+        ).size.width
+    }
+    val avail = with(density) { width.toPx() } - 8f // outline stroke on both ends
+    if (textW <= 0 || avail <= 0f) return maxSp
+    return if (textW <= avail) maxSp else (maxSp.value * (avail / textW) * 0.97f).sp
+}
+
+/**
+ * The safe content area of SHOP / ARMORY. The background is drawn full-bleed by the caller; this keeps the content
+ * out of the camera hole without ADDING the gutter on top of it (the screens pad m.gutter themselves): each side gets
+ * max(cutout, gutter). Before, the hole side got cutout + gutter (≈100 px on the A54) against ≈25 px on the other side.
+ * System bars are hidden (immersive, MainActivity), so they take nothing from the content.
+ */
+@Composable
+fun ShopSafeArea(content: @Composable BoxScope.(ShopMetrics) -> Unit) {
+    val d = LocalDensity.current
+    val ld = LocalLayoutDirection.current
+    val cut = WindowInsets.displayCutout
+    val l = with(d) { cut.getLeft(d, ld).toDp() }
+    val r = with(d) { cut.getRight(d, ld).toDp() }
+    val t = with(d) { cut.getTop(d).toDp() }
+    val b = with(d) { cut.getBottom(d).toDp() }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val g = shopMetrics(maxWidth - l - r, maxHeight - t - b).gutter
+        val zero = 0.dp
+        BoxWithConstraints(
+            Modifier.fillMaxSize().padding(
+                start = maxOf(l - g, zero), end = maxOf(r - g, zero),
+                top = t, bottom = maxOf(b - g, zero)
+            )
+        ) {
+            content(shopMetrics(maxWidth, maxHeight))
+        }
+    }
 }
 
 /*
