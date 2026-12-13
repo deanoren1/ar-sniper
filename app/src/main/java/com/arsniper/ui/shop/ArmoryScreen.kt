@@ -215,10 +215,7 @@ private fun ArmorySidebar(current: ArmoryTab, m: ShopMetrics, modifier: Modifier
                     }
                 }
             }
-            Image(
-                painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                modifier = Modifier.fillMaxWidth().weight(1f)
-            )
+            ShopMascot(m, Modifier.fillMaxWidth().weight(1f))
         }
     }
 }

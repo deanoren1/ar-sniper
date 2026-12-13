@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -352,6 +353,21 @@ class SideTab(@DrawableRes val on: Int, @DrawableRes val off: Int, val selected:
  * @param aspect width / height of the buttons' art
  * @param offWidth how wide an unselected button is, relative to a selected one (the selected one has an arrow)
  */
+/**
+ * The mascot in the bottom-left corner of SHOP and ARMORY: one size on both screens (28% of the usable height,
+ * the art's own proportions), anchored to the bottom-left of the sidebar column; it never shrinks with the column.
+ */
+@Composable
+fun ShopMascot(m: ShopMetrics, modifier: Modifier) {
+    Box(modifier, contentAlignment = Alignment.BottomStart) {
+        val h = m.h * 0.28f
+        Image(
+            painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
+            modifier = Modifier.wrapContentSize(Alignment.BottomStart, unbounded = true).size(h * (291f / 311f), h)
+        )
+    }
+}
+
 @Composable
 fun ShopSidebar(m: ShopMetrics, tabs: List<SideTab>, aspect: Float, offWidth: Float, modifier: Modifier) {
     BoxWithConstraints(modifier) {
@@ -370,10 +386,7 @@ fun ShopSidebar(m: ShopMetrics, tabs: List<SideTab>, aspect: Float, offWidth: Fl
                     )
                 }
             }
-            Image(
-                painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                modifier = Modifier.fillMaxWidth().weight(1f)
-            )
+            ShopMascot(m, Modifier.fillMaxWidth().weight(1f))
         }
     }
 }
