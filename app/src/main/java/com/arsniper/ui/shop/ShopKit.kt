@@ -345,6 +345,21 @@ fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
 }
 
 /** one button of the left sidebar: its on/off art, and what it does */
+/**
+ * The mascot in the bottom-left corner of SHOP and ARMORY: one size on both screens (28% of the usable height,
+ * the art's own proportions), anchored to the bottom-left of the sidebar column; it never shrinks with the column.
+ */
+@Composable
+fun ShopMascot(m: ShopMetrics, modifier: Modifier) {
+    Box(modifier, contentAlignment = Alignment.BottomStart) {
+        val h = m.h * 0.28f
+        Image(
+            painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
+            modifier = Modifier.wrapContentSize(Alignment.BottomStart, unbounded = true).size(h * (291f / 311f), h)
+        )
+    }
+}
+
 /** one entry of the left menu of SHOP / ARMORY */
 class MenuTab(val label: String, val icon: @Composable (Modifier) -> Unit, val selected: Boolean, val onClick: () -> Unit)
 
