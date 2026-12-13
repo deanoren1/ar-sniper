@@ -100,7 +100,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                                 }
                             }
                         },
-                        Modifier.weight(17.5f).fillMaxHeight().padding(bottom = m.gutter)
+                        Modifier.width(m.menuW).fillMaxHeight().padding(bottom = m.gutter)
                     )
 
                     // middle: category bar and the 3x2 cards

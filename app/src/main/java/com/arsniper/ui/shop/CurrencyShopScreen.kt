@@ -132,7 +132,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                         m,
                         listOf(MenuTab("SHOP", icon(R.drawable.shopi_shop), false, onArmory)) +
                             cats.mapIndexed { i, (label, res) -> MenuTab(label, icon(res), i == tab) { tab = i } },
-                        Modifier.weight(17.5f).fillMaxHeight()
+                        Modifier.width(m.menuW).fillMaxHeight()
                     )
                     Box(Modifier.weight(79.5f).fillMaxHeight()) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 92f)

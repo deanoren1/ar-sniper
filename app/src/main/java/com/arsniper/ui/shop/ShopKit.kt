@@ -250,7 +250,10 @@ class ShopMetrics(
     val gutter: Dp,
     /** half step: gaps between sidebar buttons */
     val small: Dp
-)
+) {
+    /** width of the left menu: one fixed share of the screen on SHOP and ARMORY, so its buttons are identical on both */
+    val menuW: Dp get() = w * 0.165f
+}
 
 fun shopMetrics(w: Dp, h: Dp): ShopMetrics {
     // the height decides on every phone from 16:10 to 21:9; only squarer screens are limited by the width
