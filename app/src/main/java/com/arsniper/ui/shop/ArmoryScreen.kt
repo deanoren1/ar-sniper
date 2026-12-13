@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -101,7 +102,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
-                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 0.96f)
+                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 1.1f)
                                 items.take(6).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
@@ -201,10 +202,7 @@ private fun ArmorySidebar(current: ArmoryTab, m: ShopMetrics, modifier: Modifier
                         .clickable(MutableInteractionSource(), null) { onSelect(t) }
                         .padding(start = tabH * 0.16f, end = tabH * 0.12f + (if (on) tip else 0.dp))
                 ) {
-                    Image(
-                        painterResource(tabIconOf(t)), null, contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(tabH * 0.66f)
-                    )
+                    TabIcon(t, Modifier.size(tabH * 0.66f))
                     Spacer(Modifier.width(tabH * 0.14f))
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         val label = t.title
@@ -300,7 +298,6 @@ private fun titleCase(t: String): String = t.split(' ').joinToString(" ") { w ->
 /** category bar above the cards: the tab's icon, name and tagline (the tagline shrinks to fit the bar) */
 @Composable
 private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
-    val tabIcon = tabIconOf(tab)
     val tagline = when (tab) {
         ArmoryTab.Guns -> "Versatile primary weapons for any battle."
         ArmoryTab.Heavy -> "High-damage weapons with explosive power!"
@@ -316,7 +313,7 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
     ) {
         val barW = maxWidth // read here: the bar's scope is not reachable implicitly inside the Row
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
-            Image(painterResource(tabIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * 76f, u * 68f))
+            TabIcon(tab, Modifier.size(u * 76f, u * 68f))
             Spacer(Modifier.width(u * 14f))
             OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 26f))
@@ -485,7 +482,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
         Column(Modifier.fillMaxSize().padding(start = pu * 30f, end = pu * 30f, top = pu * 20f, bottom = pu * 26f)) {
             // header: category icon, name, rarity badge under the name
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
-                Image(painterResource(tabIconOf(item.tab)), null, contentScale = ContentScale.Fit, modifier = Modifier.size(pu * 86f, pu * 70f))
+                TabIcon(item.tab, Modifier.size(pu * 86f, pu * 70f))
                 Spacer(Modifier.width(pu * 16f))
                 BoxWithConstraints(Modifier.weight(1f)) {
                     val name = titleCase(item.title)
@@ -623,12 +620,43 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
     }
 }
 
-private fun tabIconOf(tab: ArmoryTab) = when (tab) {
-    ArmoryTab.Guns -> R.drawable.armi_guns
-    ArmoryTab.Heavy -> R.drawable.armi_heavy
-    ArmoryTab.Special -> R.drawable.armi_special
-    ArmoryTab.Skins -> R.drawable.armi_skins
-    ArmoryTab.Abilities -> R.drawable.armi_abilities
+/** the one icon of each tab (sidebar, category bar, details panel); the atom is drawn, the others are cut from the tab art */
+@Composable
+private fun TabIcon(tab: ArmoryTab, modifier: Modifier) {
+    val res = when (tab) {
+        ArmoryTab.Guns -> R.drawable.armi_guns
+        ArmoryTab.Heavy -> R.drawable.armi_heavy
+        ArmoryTab.Skins -> R.drawable.armi_skins
+        ArmoryTab.Abilities -> R.drawable.armi_abilities
+        ArmoryTab.Special -> 0
+    }
+    if (res != 0) Image(painterResource(res), null, contentScale = ContentScale.Fit, modifier = modifier)
+    else AtomIcon(modifier)
+}
+
+/** SPECIAL: three white orbits with a dark outline around a cyan nucleus */
+@Composable
+private fun AtomIcon(modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val d = size.minDimension
+        val c = center
+        val rx = d * 0.46f
+        val ry = d * 0.17f
+        for ((col, w) in listOf(Color(0xFF1A1446) to d * 0.12f, Color.White to d * 0.06f)) {
+            for (angle in listOf(0f, 60f, 120f)) {
+                rotate(angle, c) {
+                    drawOval(
+                        col, topLeft = androidx.compose.ui.geometry.Offset(c.x - rx, c.y - ry),
+                        size = androidx.compose.ui.geometry.Size(rx * 2f, ry * 2f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
+                    )
+                }
+            }
+        }
+        drawCircle(Color(0xFF1A1446), d * 0.13f, c)
+        drawCircle(Color(0xFF3FF0FF), d * 0.095f, c)
+        drawCircle(Color(0xCCFFFFFF), d * 0.035f, androidx.compose.ui.geometry.Offset(c.x - d * 0.03f, c.y - d * 0.03f))
+    }
 }
 
 /** "Upgrade Cost" / "Price" box: small label over a coin and the amount */
