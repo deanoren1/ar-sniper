@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -111,7 +111,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
-                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.82f, maxAspect = 1.0f)
+                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.68f, maxAspect = 1.0f)
                                 items.take(6).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
@@ -313,7 +313,7 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
     val equipped = owned && equippedId(item.tab) == item.id
     val shape = RoundedCornerShape(cu * 34f)
     Box(modifier.clickable(MutableInteractionSource(), null, onClick = onClick)) {
-        Image(painterResource(R.drawable.arm_tile), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+        GlowFrame(Modifier.fillMaxSize(), corner = cu * 52f, res = R.drawable.arm_tile, srcFrac = 0.22f)
         // selected: thick glowing yellow-orange border, as in the design
         if (selected) {
             Box(Modifier.fillMaxSize().border(cu * 14f, Color(0x55FFB020), shape))
@@ -427,8 +427,8 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 )
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).align(Alignment.TopCenter)
-                        .graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }
+                    // as big as the box allows, but never taller than in the reference (tall panels on squarer screens)
+                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).heightIn(max = pu * 250f).align(Alignment.TopCenter)
                 )
             }
             Spacer(Modifier.height(pu * 8f))

@@ -58,10 +58,10 @@ import com.arsniper.ui.theme.GameType
  * @param corner how big a corner is drawn on screen
  */
 @Composable
-fun GlowFrame(modifier: Modifier, corner: Dp, @DrawableRes res: Int = R.drawable.shop_frame, alpha: Float = 1f) {
+fun GlowFrame(modifier: Modifier, corner: Dp, @DrawableRes res: Int = R.drawable.shop_frame, alpha: Float = 1f, srcFrac: Float = 0.12f) {
     val bmp: ImageBitmap = ImageBitmap.imageResource(res)
     Canvas(modifier) {
-        val s = (minOf(bmp.width, bmp.height) * 0.12f).toInt() // source corner (frame rounding + border)
+        val s = (minOf(bmp.width, bmp.height) * srcFrac).toInt() // source corner (frame rounding + border)
         val c = corner.toPx().coerceAtMost(minOf(size.width, size.height) / 2f)
         val xs = intArrayOf(0, s, bmp.width - s, bmp.width)
         val ys = intArrayOf(0, s, bmp.height - s, bmp.height)
