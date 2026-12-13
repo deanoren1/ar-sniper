@@ -86,7 +86,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter)
                 ) {
-                    ArmorySidebar(tab, m, Modifier.weight(17f).fillMaxHeight()) { t ->
+                    ArmorySidebar(tab, m, Modifier.weight(17f).fillMaxHeight().padding(bottom = m.gutter)) // same bottom margin as SHOP { t ->
                         tab = t
                         val list = Armory.tab(t)
                         selectedId = when (t) {
