@@ -49,7 +49,7 @@ private fun HeaderRays(modifier: Modifier) {
         val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.55f)
         // the glow and the rays fade out before the area's edges, so no straight edge shows
         val rad = minOf(size.width * 0.5f, size.height * 0.62f)
-        drawRect(Brush.radialGradient(listOf(Color(0xDDB050FF), Color(0x777A2BE0), Color(0x00401890)), center = c, radius = rad))
+        drawRect(Brush.radialGradient(listOf(Color(0xFFC468FF), Color(0xB08A3AF0), Color(0x00401890)), center = c, radius = rad))
         val r = rad
         val n = 28
         for (i in 0 until n step 2) {
@@ -61,7 +61,7 @@ private fun HeaderRays(modifier: Modifier) {
                 lineTo(c.x + r * kotlin.math.cos(a1), c.y + r * kotlin.math.sin(a1))
                 close()
             }
-            drawPath(p, Brush.radialGradient(listOf(Color(0x66F4DCFF), Color(0x00F0D0FF)), center = c, radius = rad))
+            drawPath(p, Brush.radialGradient(listOf(Color(0xA0F8E4FF), Color(0x00F0D0FF)), center = c, radius = rad))
         }
     }
 }
