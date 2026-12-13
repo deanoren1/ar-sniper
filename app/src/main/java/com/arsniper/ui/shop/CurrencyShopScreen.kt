@@ -47,9 +47,10 @@ import com.arsniper.ui.components.OutlinedText
 private fun HeaderRays(modifier: Modifier) {
     androidx.compose.foundation.Canvas(modifier.clipToBounds()) {
         val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.55f)
-        val rad = maxOf(size.width, size.height) * 0.6f
+        // the glow and the rays fade out before the area's edges, so no straight edge shows
+        val rad = minOf(size.width * 0.5f, size.height * 0.62f)
         drawRect(Brush.radialGradient(listOf(Color(0xDDB050FF), Color(0x777A2BE0), Color(0x00401890)), center = c, radius = rad))
-        val r = rad * 1.4f
+        val r = rad
         val n = 28
         for (i in 0 until n step 2) {
             val a0 = (i.toFloat() / n) * 2f * Math.PI.toFloat()
