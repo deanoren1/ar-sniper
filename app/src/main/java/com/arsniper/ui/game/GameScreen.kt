@@ -913,6 +913,8 @@ fun GameScreen(
                                 val hitKind = out.hitKinds.getOrNull(i)
                                 val spikeHit = hitKind == com.arsniper.game.engine.ShotKind.Spike
                                 val boomHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb || hitKind == com.arsniper.game.engine.ShotKind.Rocket
+                                // עולם הקרח: פצצת הבלון היא כדור שלג, אז על המסך מתפוצץ כדור שלג (לא בלון אדום)
+                                val snowHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb && style.worldKey == "tundra"
                                 val fireHit = hitKind == com.arsniper.game.engine.ShotKind.Fire
                                 if (hitKind == com.arsniper.game.engine.ShotKind.Gas || spikeHit || boomHit || fireHit) {
                                     flash = FLASH_START * 0.5f
@@ -932,6 +934,7 @@ fun GameScreen(
                                     val fresh = ArrayList<SlimeSplat>()
                                     fresh.add(
                                         if (fireHit) SlimeFx.newFireSplat(rnd, spotScreen.x, spotScreen.y, big = true)
+                                        else if (snowHit) SlimeFx.newSnowSplat(rnd, spotScreen.x, spotScreen.y, big = true)
                                         else if (boomHit) SlimeFx.newBoomSplat(rnd, spotScreen.x, spotScreen.y, big = true)
                                         else if (spikeHit) SlimeFx.newSpikeSplat(rnd, spotScreen.x, spotScreen.y, big = true)
                                         else SlimeFx.newSplat(rnd, spotScreen.x, spotScreen.y, lineDeg, big = true)
@@ -941,6 +944,7 @@ fun GameScreen(
                                         val sy = spotScreen.y + (rnd.nextFloat() - 0.5f) * 0.3f
                                         fresh.add(
                                             if (fireHit) SlimeFx.newFireSplat(rnd, sx, sy, big = false)
+                                            else if (snowHit) SlimeFx.newSnowSplat(rnd, sx, sy, big = false)
                                             else if (boomHit) SlimeFx.newBoomSplat(rnd, sx, sy, big = false)
                                             else if (spikeHit) SlimeFx.newSpikeSplat(rnd, sx, sy, big = false)
                                             else SlimeFx.newSplat(rnd, sx, sy, lineDeg, big = false)
@@ -2054,7 +2058,7 @@ fun GameScreen(
         )
 
         // מריחות הסליים של החילזון: מעל העולם ומתחת לכוונת
-        SlimeSplatOverlay(splats = slimeSplats, crosshairX = crosshairOnScreen.x, crosshairY = crosshairOnScreen.y)
+        SlimeSplatOverlay(splats = slimeSplats, crosshairX = crosshairOnScreen.x, crosshairY = crosshairOnScreen.y, world = style.worldKey)
         LensImpactOverlay(impacts = lensImpacts, nowNanos = frameNanos)
 
         // הכוונת מצוירת במיקום המסך שלה

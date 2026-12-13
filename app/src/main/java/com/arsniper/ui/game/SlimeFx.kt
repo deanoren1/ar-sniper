@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 
 /** מריחה אחת של סליים על המסך. x, y = מרכז כחלק מהמסך, size = קוטר כחלק מגובה המסך, age = שניות מאז הפגיעה */
-data class SlimeSplat(val variant: Int, val x: Float, val y: Float, val size: Float, val rotation: Float, val age: Float = 0f, val spikes: Boolean = false, val boom: Boolean = false, val fire: Boolean = false)
+data class SlimeSplat(val variant: Int, val x: Float, val y: Float, val size: Float, val rotation: Float, val age: Float = 0f, val spikes: Boolean = false, val boom: Boolean = false, val fire: Boolean = false, val snow: Boolean = false)
 
 /**
  * ירייה של החילזון שפגעה בשחקן: מריחה חצי שקופה על המסך שמטפטפת למטה ונעלמת.
@@ -49,17 +49,21 @@ object SlimeFx {
         return bitmap.asImageBitmap()
     }
 
+    /** גיליון לעולם מסוים (למשל shot_gas_splats_tundra), ואם אין: הגיליון הרגיל */
+    private fun decodeFor(context: Context, name: String, world: String?): ImageBitmap? =
+        (if (world != null) decode(context, "${name}_$world") else null) ?: decode(context, name)
+
     @Composable
-    fun art(): ImageBitmap? {
+    fun art(world: String? = null): ImageBitmap? {
         val context = LocalContext.current
-        return remember { decode(context, "shot_gas_splats") }
+        return remember(world) { decodeFor(context, "shot_gas_splats", world) }
     }
 
     /** קוצי הקיפוד תקועים במסך: shot_spike_splats, 6 צבירים (3 קוצים בשלושה הראשונים, 5 בשאר) */
     @Composable
-    fun spikeArt(): ImageBitmap? {
+    fun spikeArt(world: String? = null): ImageBitmap? {
         val context = LocalContext.current
-        return remember { decode(context, "shot_spike_splats") }
+        return remember(world) { decodeFor(context, "shot_spike_splats", world) }
     }
 
     /** פיצוץ בלון על המסך: shot_boom_splats, 6 פיצוצים (0-2 קטנים, 3-5 גדולים) */
@@ -91,6 +95,18 @@ object SlimeFx {
         size = if (big) 1.2f + random.nextFloat() * 0.2f else 0.8f + random.nextFloat() * 0.15f,
         rotation = random.nextFloat() * 360f,
         fire = true
+    )
+
+    /** כדור שלג שמתפוצץ (פצצת הבלון בעולם הקרח): מצויר בקוד, נשאר קצת יותר מפיצוץ רגיל */
+    fun snowAlphaAt(age: Float): Float = 0.95f * ramp(age, 0f, 0.03f) * (1f - ramp(age, 0.35f, 1.1f))
+
+    fun newSnowSplat(random: kotlin.random.Random, x: Float, y: Float, big: Boolean): SlimeSplat = SlimeSplat(
+        variant = random.nextInt(1000),
+        x = x.coerceIn(0.14f, 0.86f),
+        y = y.coerceIn(0.28f, 0.7f),
+        size = if (big) 1.1f + random.nextFloat() * 0.2f else 0.75f + random.nextFloat() * 0.15f,
+        rotation = random.nextFloat() * 360f,
+        snow = true
     )
 
     private const val SPIKE_ALPHA = 0.9f
@@ -135,15 +151,20 @@ object SlimeFx {
  * crosshair = מיקום הכוונת במסך, כחלק מהמסך.
  */
 @Composable
-fun SlimeSplatOverlay(splats: List<SlimeSplat>, crosshairX: Float, crosshairY: Float, modifier: Modifier = Modifier) {
-    val slimeImage = SlimeFx.art()
-    val spikeImage = SlimeFx.spikeArt()
+fun SlimeSplatOverlay(splats: List<SlimeSplat>, crosshairX: Float, crosshairY: Float, modifier: Modifier = Modifier, world: String? = null) {
+    // בעולמות עם גיליון משלהם (עולם הקרח: קוצי קרח כחולים, רסס כפור במקום סליים ירוק) המריחה בצבע של הקליע
+    val slimeImage = SlimeFx.art(world)
+    val spikeImage = SlimeFx.spikeArt(world)
     val boomImage = SlimeFx.boomArt()
     if (splats.isEmpty()) return
     Canvas(modifier = modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         for (sp in splats) {
             if (sp.fire) {
                 drawFireBurst(sp)
+                continue
+            }
+            if (sp.snow) {
+                drawSnowBurst(sp)
                 continue
             }
             val image = (if (sp.boom) boomImage else if (sp.spikes) spikeImage else slimeImage) ?: continue
@@ -262,6 +283,101 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFireBurst(sp: S
             Color(0xFFFFD54F).copy(alpha = a * (1f - spread * 0.6f)),
             r,
             Offset(c.x + kotlin.math.cos(ang).toFloat() * dist, c.y + kotlin.math.sin(ang).toFloat() * dist)
+        )
+    }
+}
+
+
+/**
+ * כדור שלג שמתפוצץ על המסך: הבזק כפור, ענן שלג לבן שמתנפח, גושי שלג שעפים החוצה ונופלים מעט,
+ * פתיתים קטנים וטבעת כפור שמתרחבת ודועכת
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSnowBurst(sp: SlimeSplat) {
+    val age = sp.age
+    val a = SlimeFx.snowAlphaAt(age)
+    if (a <= 0.01f) return
+    val t = (age / 0.14f).coerceIn(0f, 1f)
+    val pop = 0.5f + 0.5f * (1f - (1f - t) * (1f - t)) + 0.15f * (age / 1.1f).coerceIn(0f, 1f)
+    val dia = sp.size * size.height * pop
+    val c = Offset(sp.x * size.width, sp.y * size.height)
+    val seed = sp.variant
+    val ice = Color(0xFF9BD8FF)
+    val shade = Color(0xFFB9D7EE)
+    // הבזק כפור כחלחל
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFFE6F7FF).copy(alpha = 0.7f * a), ice.copy(alpha = 0.3f * a), Color.Transparent),
+            center = c, radius = dia * 0.85f
+        ),
+        radius = dia * 0.85f, center = c
+    )
+    // טבעת כפור שמתרחבת
+    val ring = (age / 0.5f).coerceIn(0f, 1f)
+    if (ring < 1f) {
+        drawCircle(
+            color = Color.White.copy(alpha = 0.8f * a * (1f - ring)),
+            radius = dia * (0.3f + 0.55f * ring),
+            center = c,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = dia * 0.035f * (1f - ring) + 1f)
+        )
+    }
+    // ענן השלג: עיגול במרכז ועוד עיגולים סביבו. קודם כל הצללים הכחלחלים ואז כל הלבנים, כך שזה ענן אחד ולא קשקשים
+    val puffs = 8
+    val centers = ArrayList<Offset>()
+    val radii = ArrayList<Float>()
+    centers.add(c)
+    radii.add(dia * 0.22f)
+    for (i in 0 until puffs) {
+        val jitter = (((i * 41 + seed * 13) % 7) / 6f)
+        val ang = Math.toRadians(sp.rotation + 360.0 * i / puffs + jitter * 18.0)
+        val dist = dia * (0.17f + 0.07f * jitter)
+        centers.add(Offset(c.x + kotlin.math.cos(ang).toFloat() * dist, c.y + kotlin.math.sin(ang).toFloat() * dist))
+        radii.add(dia * (0.13f + 0.06f * (1f - jitter)))
+    }
+    for (k in centers.indices) drawCircle(shade.copy(alpha = 0.95f * a), radii[k], Offset(centers[k].x, centers[k].y + radii[k] * 0.14f))
+    for (k in centers.indices) {
+        val pc = centers[k]
+        val r = radii[k]
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White.copy(alpha = a), Color(0xFFF4FAFF).copy(alpha = a), Color(0xFFDCEBF7).copy(alpha = a)),
+                center = Offset(pc.x - r * 0.25f, pc.y - r * 0.3f), radius = r * 1.2f
+            ),
+            radius = r * 0.94f, center = pc
+        )
+    }
+    // ליבה בוהקת
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color.White.copy(alpha = a), Color.White.copy(alpha = 0.6f * a), Color.Transparent),
+            center = c, radius = dia * 0.26f
+        ),
+        radius = dia * 0.26f, center = c
+    )
+    // גושי שלג שעפים החוצה, נופלים מעט ומתכווצים
+    val spread = (age / 0.8f).coerceIn(0f, 1f)
+    val ease = 1f - (1f - spread) * (1f - spread)
+    for (i in 0 until 10) {
+        val jitter = (((i * 53 + seed * 7) % 9) / 8f)
+        val ang = Math.toRadians(sp.rotation * 0.6 + 360.0 * i / 10 + jitter * 22.0)
+        val dist = dia * (0.3f + 0.22f * jitter + 0.45f * ease)
+        val r = dia * (0.035f + 0.04f * jitter) * (1f - 0.4f * spread)
+        val pc = Offset(
+            c.x + kotlin.math.cos(ang).toFloat() * dist,
+            c.y + kotlin.math.sin(ang).toFloat() * dist + dia * 0.25f * spread * spread
+        )
+        drawCircle(shade.copy(alpha = a), r, Offset(pc.x, pc.y + r * 0.18f))
+        drawCircle(Color.White.copy(alpha = a), r * 0.88f, Offset(pc.x - r * 0.06f, pc.y - r * 0.06f))
+    }
+    // פתיתים קטנים
+    for (i in 0 until 16) {
+        val jitter = (((i * 29 + seed * 17) % 11) / 10f)
+        val ang = Math.toRadians(360.0 * i / 16 + seed % 360 + jitter * 15.0)
+        val dist = dia * (0.4f + 0.5f * jitter) * (0.5f + 0.7f * ease)
+        drawCircle(
+            Color.White.copy(alpha = 0.9f * a * (1f - spread * 0.5f)),
+            dia * (0.008f + 0.01f * jitter),
+            Offset(c.x + kotlin.math.cos(ang).toFloat() * dist, c.y + kotlin.math.sin(ang).toFloat() * dist + dia * 0.15f * spread)
         )
     }
 }
