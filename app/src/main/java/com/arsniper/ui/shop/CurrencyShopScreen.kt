@@ -28,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -40,6 +42,28 @@ import com.arsniper.R
 import com.arsniper.data.PlayerProfile
 import com.arsniper.ui.components.OutlinedText
 
+/** purple glow with soft light rays from the middle of the title band (reference) */
+@Composable
+private fun HeaderRays(modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier.clipToBounds()) {
+        val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.42f)
+        drawRect(Brush.radialGradient(listOf(Color(0xCC9B3DFF), Color(0x666A2BD8), Color(0x00401890)), center = c, radius = size.width * 0.5f))
+        val r = size.width
+        val n = 28
+        for (i in 0 until n step 2) {
+            val a0 = (i.toFloat() / n) * 2f * Math.PI.toFloat()
+            val a1 = ((i + 1).toFloat() / n) * 2f * Math.PI.toFloat()
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(c.x, c.y)
+                lineTo(c.x + r * kotlin.math.cos(a0), c.y + r * kotlin.math.sin(a0))
+                lineTo(c.x + r * kotlin.math.cos(a1), c.y + r * kotlin.math.sin(a1))
+                close()
+            }
+            drawPath(p, Brush.radialGradient(listOf(Color(0x40F0D0FF), Color(0x00F0D0FF)), center = c, radius = size.width * 0.45f))
+        }
+    }
+}
+
 /** מוצר בחנות: כמות, מחיר בדולרים, תמונה ותג אופציונלי */
 private class Pack(
     val amount: String,
@@ -47,7 +71,9 @@ private class Pack(
     val art: Int,
     val badge: Int? = null,
     val title: String? = null,
-    val contents: List<Pair<Int, String>> = emptyList()
+    val contents: List<Pair<Int, String>> = emptyList(),
+    /** the art drawn mirrored: the two new top tiers reuse the art of tier 6 until their own art arrives */
+    val mirror: Boolean = false
 )
 
 // מחירים לפי מדיניות הכלכלה (Economy V1)
@@ -57,7 +83,10 @@ private val COINS = listOf(
     Pack("12,000", "$4.99", R.drawable.shop_coin3),
     Pack("28,000", "$9.99", R.drawable.shop_coin4, R.drawable.shop_badge_popular),
     Pack("65,000", "$19.99", R.drawable.shop_coin5),
-    Pack("150,000", "$39.99", R.drawable.shop_coin6, R.drawable.shop_badge_best)
+    Pack("150,000", "$39.99", R.drawable.shop_coin6, R.drawable.shop_badge_best),
+    // two more tiers (Dean: fill the row with 8 options); amounts and prices are a proposal awaiting his approval
+    Pack("320,000", "$59.99", R.drawable.shop_coin5, mirror = true),
+    Pack("600,000", "$99.99", R.drawable.shop_coin6, mirror = true)
 )
 private val DIAMONDS = listOf(
     Pack("80", "$0.99", R.drawable.shop_dia1),
@@ -65,7 +94,9 @@ private val DIAMONDS = listOf(
     Pack("550", "$4.99", R.drawable.shop_dia3),
     Pack("1,200", "$9.99", R.drawable.shop_dia4, R.drawable.shop_badge_popular),
     Pack("2,800", "$19.99", R.drawable.shop_dia5),
-    Pack("6,500", "$39.99", R.drawable.shop_dia6, R.drawable.shop_badge_best)
+    Pack("6,500", "$39.99", R.drawable.shop_dia6, R.drawable.shop_badge_best),
+    Pack("11,000", "$59.99", R.drawable.shop_dia5, mirror = true),
+    Pack("20,000", "$99.99", R.drawable.shop_dia6, mirror = true)
 )
 private val AI = listOf(
     Pack("5", "$0.99", R.drawable.shop_ai1),
@@ -73,7 +104,9 @@ private val AI = listOf(
     Pack("35", "$4.99", R.drawable.shop_ai3),
     Pack("80", "$9.99", R.drawable.shop_ai4, R.drawable.shop_badge_popular),
     Pack("200", "$19.99", R.drawable.shop_ai5),
-    Pack("500", "$39.99", R.drawable.shop_ai6, R.drawable.shop_badge_best)
+    Pack("500", "$39.99", R.drawable.shop_ai6, R.drawable.shop_badge_best),
+    Pack("800", "$59.99", R.drawable.shop_ai5, mirror = true),
+    Pack("1,500", "$99.99", R.drawable.shop_ai6, mirror = true)
 )
 // הכמויות בחבילות עוד לא נקבעו במדיניות: הצעה ראשונה, שווי גבוה מהחבילות הבודדות
 private val BUNDLES = listOf(
@@ -86,7 +119,11 @@ private val BUNDLES = listOf(
     Pack("", "$19.99", R.drawable.shop_dia5, title = "MEGA PACK",
         contents = listOf(R.drawable.ui_icon_coin to "65,000", R.drawable.ui_icon_gem to "1,200", R.drawable.shop_ai1 to "80 AI", R.drawable.arm_star to "Volcano Skin")),
     Pack("", "$39.99", R.drawable.shop_coin6, R.drawable.shop_badge_best, title = "ULTIMATE PACK",
-        contents = listOf(R.drawable.ui_icon_coin to "150,000", R.drawable.ui_icon_gem to "2,800", R.drawable.shop_ai1 to "200 AI", R.drawable.arm_star to "Gold Skin"))
+        contents = listOf(R.drawable.ui_icon_coin to "150,000", R.drawable.ui_icon_gem to "2,800", R.drawable.shop_ai1 to "200 AI", R.drawable.arm_star to "Gold Skin")),
+    Pack("", "$2.99", R.drawable.shop_bun2, title = "WEEKEND PACK", mirror = true,
+        contents = listOf(R.drawable.ui_icon_coin to "8,000", R.drawable.ui_icon_gem to "150", R.drawable.shop_ai1 to "10 AI")),
+    Pack("", "$59.99", R.drawable.shop_coin6, title = "LEGEND PACK", mirror = true,
+        contents = listOf(R.drawable.ui_icon_coin to "260,000", R.drawable.ui_icon_gem to "5,000", R.drawable.shop_ai1 to "400 AI", R.drawable.arm_star to "Galaxy Skin"))
 )
 
 /**
@@ -119,12 +156,8 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                     )
                 }
 
-                // menu at the same place and width as ARMORY; the main panel narrower (62% of the width) so the room
-                // stays visible on the right, as in the approved reference
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(m.sideGap),
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.sideGap, bottom = m.h * 0.038f)
-                ) {
+                // menu at the same place and width as ARMORY; the main panel to almost the right edge, 4 x 2 products
+                Row(Modifier.fillMaxWidth().weight(1f).padding(start = m.menuX, end = m.menuX, bottom = m.h * 0.038f)) {
                     // SHOP (goes to the Armory), then the four categories: the same menu component as ARMORY
                     val icon = { res: Int -> @Composable { mod: Modifier -> Image(painterResource(res), null, contentScale = ContentScale.Fit, modifier = mod) } }
                     val cats = listOf(
@@ -137,7 +170,8 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                             cats.mapIndexed { i, (label, res) -> MenuTab(label, icon(res), i == tab) { tab = i } },
                         Modifier.width(m.menuW).fillMaxHeight()
                     )
-                    Box(Modifier.width(m.w * 0.62f).fillMaxHeight()) {
+                    Spacer(Modifier.width(m.colGap))
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 92f)
                         ShopPanel(tab) { message = "Purchases open when SnapBoo launches on Google Play" }
                     }
@@ -170,35 +204,37 @@ private fun ShopPanel(tab: Int, onBuy: () -> Unit) {
         val headIcon = when (tab) { 0 -> R.drawable.ui_icon_coin; 1 -> R.drawable.ui_icon_gem; 2 -> R.drawable.shop_ai1; else -> R.drawable.shop_bun1 }
         Column(Modifier.fillMaxSize().padding(start = pnu * 32f, end = pnu * 32f, top = pnu * 10f, bottom = pnu * 30f)) {
             // title block: glow, piles at both sides, icon + name, subtitle
-            BoxWithConstraints(Modifier.fillMaxWidth().height(pnu * 164f)) {
-                val pileW = maxWidth * 0.2f
-                Box(
-                    Modifier.align(Alignment.Center).fillMaxWidth(0.62f).fillMaxHeight().background(
-                        Brush.radialGradient(listOf(Color(0x99B05CFF), Color(0x33B05CFF), Color.Transparent))
-                    )
-                )
-                Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = pnu * 10f).size(pileW, pnu * 108f))
-                Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = pnu * 10f).size(pileW, pnu * 108f))
+            BoxWithConstraints(Modifier.fillMaxWidth().height(pnu * 176f)) {
+                val pileW = maxWidth * 0.18f
+                // the reference's purple glow with light rays behind the whole title band
+                HeaderRays(Modifier.matchParentSize())
+                Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = pnu * 10f, bottom = pnu * 4f).size(pileW, pnu * 150f))
+                Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomEnd,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = pnu * 10f, bottom = pnu * 4f).size(pileW, pnu * 150f))
                 val midW = maxWidth - pileW * 2f
                 Column(Modifier.align(Alignment.Center).width(midW), horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(painterResource(headIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(pnu * 92f))
                         Spacer(Modifier.width(pnu * 14f))
-                        OutlinedText(headTitle, fontSize = fitFont(headTitle, pnu * 84f, midW - pnu * 110f, em = 0.66f), color = Color(0xFFFFD34A))
+                        OutlinedText(
+                            headTitle, fontSize = fitFont(headTitle, pnu * 88f, midW - pnu * 110f), maxLines = 1, tight = true,
+                            outlineWidth = 9f,
+                            brush = Brush.verticalGradient(listOf(Color(0xFFFFF27A), Color(0xFFFFC21E), Color(0xFFFF8A0A)))
+                        )
                     }
                     OutlinedText(headSub, fontSize = fitFont(headSub, pnu * 31f, midW), textAlign = TextAlign.Center)
                 }
             }
-            // six equal cards in a 3x2 grid with equal gaps (bundles: 3 + 2 centred)
+            // eight equal cards in a 4x2 grid with equal gaps (bundles, 7: 4 + 3 centred)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = pnu * 18f, minAspect = 1.05f, maxAspect = 1.7f)
+                val g = gridCells(maxWidth, maxHeight, 4, 2, gap = pnu * 18f, minAspect = 0.8f, maxAspect = 1.5f)
                 val list = when (tab) { 0 -> COINS; 1 -> DIAMONDS; 2 -> AI; else -> BUNDLES }
                 list.forEachIndexed { i, p ->
-                    val c = i % 3
-                    val r = i / 3
-                    val shift = if (tab == 3 && r == 1) (g.cw + g.gap) / 2f else 0.dp
+                    val c = i % 4
+                    val r = i / 4
+                    val inRow = minOf(4, list.size - r * 4)
+                    val shift = (g.cw + g.gap) * ((4 - inRow) / 2f)
                     val mod = Modifier.offset(g.x(c) + shift, g.y(r)).size(g.cw, g.ch)
                     if (tab == 3) BundleTile(p, g.cw, g.ch, mod, onBuy) else PackTile(p, g.cw, g.ch, mod, onBuy)
                 }
@@ -219,7 +255,8 @@ private fun PackTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () ->
         ) {
             OutlinedText(p.amount, fontSize = (cu * 50f).tsp())
             // the art fills the space between the amount and the price
-            Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.77f).weight(1f).padding(vertical = cu * 4f))
+            Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.77f).weight(1f).padding(vertical = cu * 4f)
+                .graphicsLayer { if (p.mirror) scaleX = -1f })
             PriceButton(p.price, cu, Modifier.size(cw * 0.71f, cu * 60f))
         }
         p.badge?.let {
@@ -252,7 +289,8 @@ private fun BundleTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () 
                         }
                     }
                 }
-                Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.weight(0.7f).fillMaxHeight())
+                Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.weight(0.7f).fillMaxHeight()
+                    .graphicsLayer { if (p.mirror) scaleX = -1f })
             }
             PriceButton(p.price, cu, Modifier.size(cw * 0.71f, cu * 60f))
         }

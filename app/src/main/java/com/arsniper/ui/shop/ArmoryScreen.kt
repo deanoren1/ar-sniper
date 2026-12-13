@@ -81,16 +81,11 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     titleAlignment = Alignment.CenterStart, showAi = false
                 ) { hh -> ArmoryTitle(hh) }
 
-                // the reference leaves the floor of the background open under the panels: details panel down to 92.5% of the
-                // height, cards panel down to 77.5% (the mascot is on the background layer, ScreenMascot)
+                // Dean's composition: menu against the left edge; the cards area and the details panel fill the rest. The
+                // big frame around the cards starts under the GUNS bar and runs on under the details panel (the panel
+                // covers it), and the cards reach almost the panel's height; the panel ends almost at the right edge.
                 val panelH = m.h * 0.925f - m.headerH
-                val cardsH = m.h * 0.775f - m.headerH
-                // Dean's plan: menu 12.5%, cards 42%, details 25.5% of the width, equal 5% gaps and margins
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(m.sideGap),
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.sideGap, end = m.sideGap)
-                ) {
-                    // the left menu: the same component, size and place as in SHOP
+                Row(Modifier.fillMaxWidth().weight(1f).padding(start = m.menuX)) {
                     ShopSideMenu(
                         m,
                         ArmoryTab.values().map { t ->
@@ -106,28 +101,37 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                         },
                         Modifier.width(m.menuW).fillMaxHeight().padding(bottom = m.gutter)
                     )
-
-                    // middle: category bar and the 3x2 cards
-                    Column(Modifier.width(m.w * 0.42f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
-                        CategoryBar(tab, m.u, Modifier.fillMaxWidth().height(m.u * 96f))
-                        Box(Modifier.fillMaxWidth().weight(1f)) {
-                            GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
-                            BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
-                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 1.1f)
-                                items.take(6).forEachIndexed { i, item ->
-                                    ItemTile(
-                                        item, item.id == selected.id, g.cw, g.ch,
-                                        Modifier.offset(g.x(i % 3), g.y(i / 3)).size(g.cw, g.ch)
-                                    ) { selectedId = item.id }
-                                }
+                    Spacer(Modifier.width(m.colGap))
+                    BoxWithConstraints(Modifier.weight(1f).height(panelH).padding(end = m.menuX)) {
+                        val rightW = m.w * 0.33f
+                        val centerW = maxWidth - rightW - m.colGap
+                        val barH = m.u * 96f
+                        val frameTop = barH + m.small
+                        val frameH = maxHeight - frameTop
+                        // the GUNS bar, as wide as the cards area
+                        CategoryBar(tab, m.u, Modifier.width(centerW).height(barH))
+                        // the big frame: under the bar, running on under the details panel
+                        GlowFrame(
+                            Modifier.offset(y = frameTop).width(centerW + m.colGap + rightW * 0.15f).height(frameH),
+                            corner = m.u * 60f, alpha = 0.55f
+                        )
+                        // the cards, inside the visible part of the frame
+                        val pad = m.u * 18f
+                        BoxWithConstraints(Modifier.offset(x = pad, y = frameTop + pad).size(centerW - pad * 2f, frameH - pad * 2f)) {
+                            val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 18f, minAspect = 0.8f, maxAspect = 1.1f)
+                            items.take(6).forEachIndexed { i, item ->
+                                ItemTile(
+                                    item, item.id == selected.id, g.cw, g.ch,
+                                    Modifier.offset(g.x(i % 3), g.y(i / 3)).size(g.cw, g.ch)
+                                ) { selectedId = item.id }
                             }
                         }
-                    }
-
-                    // right: details of the selected item inside Dean's frame
-                    Box(Modifier.width(m.w * 0.255f).height(panelH)) {
-                        GlowFrame(Modifier.fillMaxSize(), corner = m.u * 70f)
-                        DetailPanel(selected, Modifier.fillMaxSize(), onMessage = { message = it }, onGetCurrency = onGetCurrency)
+                        // the details panel on top, opaque so the frame under it is hidden
+                        Box(Modifier.align(Alignment.TopEnd).width(rightW).fillMaxHeight()) {
+                            Box(Modifier.fillMaxSize().padding(m.u * 6f).background(Color(0xFF150C3C), RoundedCornerShape(m.u * 64f)))
+                            GlowFrame(Modifier.fillMaxSize(), corner = m.u * 70f)
+                            DetailPanel(selected, Modifier.fillMaxSize(), onMessage = { message = it }, onGetCurrency = onGetCurrency)
+                        }
                     }
                 }
             }
@@ -221,10 +225,14 @@ private fun UpArrow(modifier: Modifier) {
             lineTo(w * 0.02f, h * 0.5f)
             close()
         }
-        drawPath(path, Color(0xFF5A3000), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.12f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-        drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFA514))))
+        drawPath(path, Color(0xFF4A2600), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.13f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFF27A), Color(0xFFFFC21E), Color(0xFFFF8A0A))))
     }
 }
+
+/** the guns point up toward the top-right corner, as in the reference (same angle in the cards and the details panel) */
+private const val GUN_TILT = -16f
+private fun tilted(item: ArmoryItem) = Armory.isWeapon(item)
 
 /** ASSAULT RIFLE -> Assault Rifle; short all-caps words stay (SMG, AR, AI) */
 private fun titleCase(t: String): String = t.split(' ').joinToString(" ") { w ->
@@ -243,8 +251,9 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
     }
     BoxWithConstraints(
         modifier
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A1660), Color(0xFF140A36))), RoundedCornerShape(u * 43f))
-            .border(u * 3f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFC06BFF), Color(0xFF7A4DFF))), RoundedCornerShape(u * 43f))
+            .neonGlow(RoundedCornerShape(u * 30f), Color(0xFF9A6BFF), u * 3f)
+            .background(Brush.verticalGradient(listOf(Color(0xFF1E1756), Color(0xFF120C3A))), RoundedCornerShape(u * 30f))
+            .border(u * 3f, Brush.verticalGradient(listOf(Color(0xFFD2C4FF), Color(0xFF8E74FF))), RoundedCornerShape(u * 30f))
             .padding(horizontal = u * 18f)
     ) {
         val barW = maxWidth // read here: the bar's scope is not reachable implicitly inside the Row
@@ -343,7 +352,7 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
             // the art takes all the height the name and stars leave, keeping its proportions, nearly the full width
             Image(
                 painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxWidth().weight(1f).graphicsLayer { if (tilted(item)) { rotationZ = GUN_TILT; scaleX = 0.92f; scaleY = 0.92f } }
             )
             Spacer(Modifier.height(cu * 4f))
             val name = titleCase(item.title)
@@ -370,7 +379,7 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
 private fun Stars(level: Int, unit: Dp) {
     Row {
         for (i in 1..Armory.MAX_LEVEL) {
-            Image(painterResource(if (i <= level) R.drawable.arm_star else R.drawable.arm_star_off), null, modifier = Modifier.size(unit * 34f))
+            Image(painterResource(if (i <= level) R.drawable.arm_star else R.drawable.arm_star_off), null, modifier = Modifier.size(unit * 46f))
         }
     }
 }
@@ -408,8 +417,8 @@ private fun CheckBadge(unit: Dp, modifier: Modifier) {
 @Composable
 private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String) -> Unit, onGetCurrency: () -> Unit) {
     BoxWithConstraints(modifier) {
-        // designed on a 480 x 760 panel (Dean's 25.5% width); everything scales from the space the panel really gets
-        val pu = minOf(maxWidth / 480f, maxHeight / 760f)
+        // designed on the reference's 625 x 760 panel; everything scales from the space the panel really gets
+        val pu = minOf(maxWidth / 625f, maxHeight / 760f)
         val owned = PlayerProfile.ownsItem(item.id)
         val equipped = owned && equippedId(item.tab) == item.id
         val level = PlayerProfile.armoryLevel(item.id)
@@ -469,6 +478,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
                     // as big as the box allows, but never taller than in the reference (tall panels on squarer screens)
                     modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).heightIn(max = pu * 330f).align(Alignment.TopCenter)
+                        .graphicsLayer { if (tilted(item)) { rotationZ = GUN_TILT; scaleX = 0.92f; scaleY = 0.92f } }
                 )
             }
             Spacer(Modifier.height(pu * 8f))
@@ -641,15 +651,21 @@ private fun BigActionButton(text: String, pu: Dp, modifier: Modifier, arrow: Boo
     val shape = RoundedCornerShape(pu * 26f)
     BoxWithConstraints(
         modifier
-            .background(Brush.verticalGradient(listOf(Color(0xFF8BF552), Color(0xFF1E9E2E))), shape)
-            .border(pu * 4f, Color(0xFF0B5A18), shape)
+            .neonGlow(shape, Color(0xFF6CFF3A), pu * 4f)
+            .background(Brush.verticalGradient(listOf(Color(0xFFB4FF6E), Color(0xFF6BEB22), Color(0xFF3CC40E), Color(0xFF2BA406))), shape)
+            .border(pu * 4f, Brush.verticalGradient(listOf(Color(0xFFE2FFB8), Color(0xFF1C7A08))), shape)
             .clickable(MutableInteractionSource(), null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         val w = maxWidth
+        // glossy highlight on the upper half
+        Box(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth(0.94f).fillMaxHeight(0.46f).padding(top = pu * 5f)
+                .background(Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x00FFFFFF))), RoundedCornerShape(pu * 20f))
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (arrow) {
-                UpArrow(Modifier.size(pu * 52f, pu * 60f))
+                UpArrow(Modifier.size(pu * 60f, pu * 70f))
                 Spacer(Modifier.width(pu * 14f))
             }
             OutlinedText(text, fontSize = fitFont(text, pu * 48f, w - pu * (if (arrow) 90f else 30f)), maxLines = 1, tight = true)

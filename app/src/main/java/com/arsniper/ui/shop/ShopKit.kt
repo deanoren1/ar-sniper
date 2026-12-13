@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -253,11 +255,11 @@ class ShopMetrics(
     /** half step: gaps between sidebar buttons */
     val small: Dp
 ) {
-    /** Dean's horizontal plan (shares of the usable width): left menu 13% on both screens (12.5% left its labels
-     *  too small to read); ARMORY cards 42% and details 25.5%; what is left is split into four equal gaps and margins,
-     *  so the menu starts at the same x on both screens */
-    val menuW: Dp get() = w * 0.13f
-    val sideGap: Dp get() = w * ((1f - 0.13f - 0.42f - 0.255f) / 4f)
+    /** the left menu sits almost against the left edge (Dean), 15% wide, the same on SHOP and ARMORY */
+    val menuX: Dp get() = w * 0.009f
+    val menuW: Dp get() = w * 0.15f
+    /** the gap between the menu and the main area */
+    val colGap: Dp get() = w * 0.012f
 }
 
 fun shopMetrics(w: Dp, h: Dp): ShopMetrics {
@@ -384,6 +386,15 @@ fun BoxScope.ScreenMascot(armory: Boolean) {
     }
 }
 
+/** a soft neon glow just outside a shape's rim (stacked translucent strokes; works on every Android version) */
+fun Modifier.neonGlow(shape: androidx.compose.ui.graphics.Shape, color: Color, width: Dp): Modifier = this.drawBehind {
+    val o = shape.createOutline(size, layoutDirection, this)
+    val w = width.toPx()
+    for (i in 1..5) {
+        drawOutline(o, color.copy(alpha = 0.18f * (6 - i) / 5f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * i * 1.7f))
+    }
+}
+
 /** every label of the SHOP and ARMORY menus: the menu text size is fitted to all of them, so it is one size on both */
 private val MenuLabels = listOf("GUNS", "HEAVY", "SPECIAL", "SKINS", "ABILITIES", "SHOP", "COINS", "DIAMONDS", "AI CREDITS", "BUNDLES")
 
@@ -400,13 +411,14 @@ class MenuTab(val label: String, val icon: @Composable (Modifier) -> Unit, val s
 fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val gap = m.small
-        val tabH = minOf(maxWidth / 2.9f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
+        // the reference's tab is about 3.4 times as wide as it is tall; the menu never reaches the mascot below it
+        val tabH = minOf(maxWidth / 3.4f, (maxHeight * 0.55f - gap * (tabs.size - 1)) / tabs.size)
         val tip = tabH * 0.24f
         val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
         // one label size for every menu button of BOTH screens: the longest label of either screen decides
-        val labelW = colW - tip - tabH * 1.02f
-        var labelSize = tabH.value * 0.4f
-        for (l in MenuLabels) labelSize = minOf(labelSize, fitFont(l, tabH * 0.4f, labelW).value)
+        val labelW = colW - tip - tabH * 0.98f
+        var labelSize = tabH.value * 0.42f
+        for (l in MenuLabels) labelSize = minOf(labelSize, fitFont(l, tabH * 0.42f, labelW).value)
         val labelSp = labelSize.sp
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
             for (t in tabs) {
@@ -415,21 +427,28 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.width(if (on) colW else colW - tip).height(tabH)
+                        // neon glow around the rim, as in the reference (orange on the selected tab, blue on the others)
+                        .neonGlow(shape, if (on) Color(0xFFFFA21A) else Color(0xFF6E7BFF), tabH * 0.05f)
                         .background(
                             if (on) Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFB31A), Color(0xFFF59300)))
-                            else Brush.verticalGradient(listOf(Color(0xFF2B2F95), Color(0xFF1A1B66), Color(0xFF12124A))),
+                            else Brush.verticalGradient(listOf(Color(0xFF2E2F9A), Color(0xFF1C1A6C), Color(0xFF15124E))),
                             shape
                         )
-                        .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF5468FF), shape)
+                        .border(
+                            tabH * 0.045f,
+                            if (on) Brush.verticalGradient(listOf(Color(0xFFFFF8C8), Color(0xFFFFC23A)))
+                            else Brush.verticalGradient(listOf(Color(0xFFC2CBFF), Color(0xFF6A7BFF))),
+                            shape
+                        )
                         .clickable(MutableInteractionSource(), null, onClick = t.onClick)
-                        .padding(start = tabH * 0.10f, end = tabH * 0.08f + (if (on) tip else 0.dp))
+                        .padding(start = tabH * 0.08f, end = tabH * 0.06f + (if (on) tip else 0.dp))
                 ) {
-                    Box(Modifier.size(tabH * 0.52f), contentAlignment = Alignment.Center) { t.icon(Modifier.fillMaxSize()) }
-                    Spacer(Modifier.width(tabH * 0.08f))
+                    Box(Modifier.size(tabH * 0.78f), contentAlignment = Alignment.Center) { t.icon(Modifier.fillMaxSize()) }
+                    Spacer(Modifier.width(tabH * 0.06f))
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         OutlinedText(
                             t.label, fontSize = labelSp,
-                            color = if (on) Color(0xFF1C1446) else Color.White,
+                            color = if (on) Color(0xFF2A1A06) else Color.White,
                             outline = if (on) null else Color(0xFF0A0A2A),
                             maxLines = 1, tight = true
                         )
