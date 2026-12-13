@@ -480,7 +480,8 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
                     // as big as the box allows, but never taller than in the reference (tall panels on squarer screens)
                     // about twice the earlier size (Dean): the whole window, and a little past it once tilted
-                    modifier = Modifier.fillMaxWidth().fillMaxHeight().align(Alignment.Center)
+                    // 86% of the width before the 1.16 enlargement: it never passes the panel's edges on tall panels
+                    modifier = Modifier.fillMaxWidth(0.86f).fillMaxHeight().align(Alignment.Center)
                         .graphicsLayer { scaleX = 1.16f; scaleY = 1.16f; if (tilted(item)) rotationZ = GUN_TILT }
                 )
             }
