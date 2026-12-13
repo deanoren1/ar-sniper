@@ -10,6 +10,7 @@ import com.arsniper.game.spots.SpotKind
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -478,9 +479,34 @@ class GameEngine(
      */
     var windowSniper: Boolean = false
 
+    /**
+     * בגלים רגילים: איזה חלק מהמפלצות מציץ מחלונות (גם בקומות גבוהות, קטנות ורחוקות, צריך זום).
+     * רק אם יש בתמונה חלונות מתאימים; אחרת הן פשוט מופיעות כרגיל
+     */
+    var windowShare: Float = 0.25f
+
+    /** כמה חלונות בתמונה מתאימים לצליפה (מפלצת נכנסת בהם, לא מוסתרים בממשק): לפחות 2 = אפשר גל חלונות */
+    fun usableWindowCount(): Int {
+        val ctx = scene ?: return 0
+        var count = 0
+        for (spot in ctx.spots) {
+            if (spot.kind != SpotKind.WINDOW) continue
+            // המיקום בתוך החלון אקראי: כמה ניסיונות לכל חלון
+            if ((0 until 4).any { spawnAtSpot(spot, sniper = true) != null }) count++
+        }
+        return count
+    }
+
     private fun spawnOne(existing: List<Enemy>, targetCount: Int): Enemy? {
         val ctx = scene ?: return spawnStatic(existing)
-        if (windowSniper) return spawnCover(existing, windowsOnly = true)
+        if (windowSniper) return spawnCover(existing, windowsOnly = true, sniper = true)
+        // חלק מהמפלצות מציצות מחלונות (אם יש בתמונה): בעיקר חלונות גבוהים ורחוקים, שצריך זום כדי לפגוע בהם
+        if (windowShare > 0f && ctx.spots.any { it.kind == SpotKind.WINDOW }) {
+            val inWindows = existing.count { it.isAlive && it.kind == EnemyKind.Window }
+            if (inWindows < max(1, (targetCount * windowShare).roundToInt()) && random.nextFloat() < 0.6f) {
+                spawnCover(existing, windowsOnly = true, sniper = true)?.let { return it }
+            }
+        }
         val coverCount = existing.count { it.kind == EnemyKind.Peek || it.kind == EnemyKind.Window }
         // פחות מציצים ויותר דמויות שהולכות ומתקרבות (היו כמעט רק מציצים ומעופפים)
         val coverWanted = ceil(targetCount * 0.4f).toInt()
@@ -491,7 +517,7 @@ class GameEngine(
         return spawnEntrant(existing) ?: spawnCover(existing)
     }
 
-    private fun spawnCover(existing: List<Enemy>, windowsOnly: Boolean = false): Enemy? {
+    private fun spawnCover(existing: List<Enemy>, windowsOnly: Boolean = false, sniper: Boolean = false): Enemy? {
         val ctx = scene ?: return null
         val usedIds = existing.mapNotNull { it.spot?.id }.toSet()
         val candidates = ctx.spots
@@ -504,7 +530,7 @@ class GameEngine(
             .sortedByDescending { it.second }
             .map { it.first }
         for (spot in candidates.take(12)) {
-            val enemy = spawnAtSpot(spot) ?: continue
+            val enemy = spawnAtSpot(spot, sniper) ?: continue
             // מחבואים יכולים להיות קרובים זה לזה (שני משטחים זה ליד זה), לכן מרווח קטן יותר
             if (!tooClose(enemy.peekPos, enemy.radius, existing, ctx.mapper.screenAspect, 0.12f, 0.8f)) {
                 return enemy.copy(timer = randomBetween(0.3f, 2.5f))
@@ -646,7 +672,7 @@ class GameEngine(
     }
 
     /** יוצר אויב שמציץ מהצד של עצם, או יוצא מחלון. null אם המקום לא מתאים. */
-    private fun spawnAtSpot(spot: HidingSpot): Enemy? {
+    private fun spawnAtSpot(spot: HidingSpot, sniper: Boolean = windowSniper): Enemy? {
         val ctx = scene ?: return null
         val mapper = ctx.mapper
         val aspect = mapper.screenAspect
@@ -669,10 +695,10 @@ class GameEngine(
             val sill = mapper.worldY(rect.maxY)
             // אדם עומד מאחורי חלון רק אם אדן החלון בגובה סביר (לא חלון גבוה ליד התקרה).
             // בצליפה בחלונות: גם חלונות בקומות גבוהות (המפלצת בחדר שמאחורי החלון)
-            if (sill < (if (windowSniper) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
+            if (sill < (if (sniper) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
 
             var r = radiusForDepth(spot.depth)
-            if (windowSniper) {
+            if (sniper) {
                 // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
                 r = min(r, min((wRight - wLeft) * aspect / (2.3f * FIGURE_HALF_WIDTH), (sill - wTop) / 1.35f))
                 val h = r * FIGURE_HEIGHT_RADII
@@ -688,7 +714,7 @@ class GameEngine(
             val centerX = wLeft + halfW + (wRight - wLeft - 2f * halfW) * random.nextFloat()
             if (centerX < 0.05f || centerX > 0.95f) return null
             // צליפה בחלונות: לא בחלון שמוסתר מאחורי הממשק (לבבות, מטבעות, זום למעלה; ג'ויסטיק וכפתור ירי למטה)
-            if (windowSniper && underHud(centerX, sill - 1.2f * r, sill)) return null
+            if (sniper && underHud(centerX, sill - 1.2f * r, sill)) return null
             // "חלון" שהתחתית שלו קרובה לרצפה הוא בעצם דלת (דלת זכוכית/סורג): מפלצת שנחתכת שם נראית חתוכה באוויר.
             // אדן של חלון אמיתי גבוה מהרצפה (כמעט חצי גובה אדם). בודקים אם יש רצפה עד DOOR_SILL_RADII רדיוסים
             // מתחת לתחתית, בשלוש נקודות לרוחב (עציצים מול הדלת לא מסתירים את הרצפה בכל הרוחב)

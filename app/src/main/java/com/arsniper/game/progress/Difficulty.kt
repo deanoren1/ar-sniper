@@ -31,7 +31,8 @@ enum class Difficulty(
                 maxAttacks = w.maxAttacks,
                 cooldownMin = w.cooldownMin * cooldownScale,
                 cooldownMax = w.cooldownMax * cooldownScale,
-                flightScale = w.flightScale * flightScale
+                flightScale = w.flightScale * flightScale,
+                windows = w.windows
             )
         }
     }

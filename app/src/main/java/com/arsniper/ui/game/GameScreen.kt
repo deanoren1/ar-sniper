@@ -262,8 +262,9 @@ fun GameScreen(
     val director = remember {
         ArenaDirector(difficulty.apply(if (style.windowSniper) ArenaDirector.SNIPER_WAVES else ArenaDirector.DEFAULT_WAVES))
     }
-    // עולם העננים (ניסוי): מפלצות רק בחלונות
-    remember(style) { engine.windowSniper = style.windowSniper; 0 }
+    // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
+    director.windowsAvailable = { engine.usableWindowCount() >= 2 }
+    LaunchedEffect(style, director.waveIndex) { engine.windowSniper = style.windowSniper || director.isWindowWave }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
     // שיידר שאיבת הארנה לפני הבוס (Android 13+; בישנים רק שכבת האנרגיה)
@@ -2351,8 +2352,8 @@ fun GameScreen(
         val bannerAge = (frameNanos - bannerStart) / 1e9f
         if (director.phase == ArenaPhase.Intro) {
             ArenaBanner(
-                title = if (director.isBossWave) "BOSS!" else "WAVE ${director.waveIndex + 1}",
-                subtitle = null,
+                title = if (director.isBossWave) "BOSS!" else if (director.isWindowWave && !style.windowSniper) "WINDOW SNIPERS!" else "WAVE ${director.waveIndex + 1}",
+                subtitle = if (director.isWindowWave && !style.windowSniper) "Zoom in on the windows" else null,
                 age = bannerAge,
                 modifier = Modifier.align(Alignment.Center)
             )

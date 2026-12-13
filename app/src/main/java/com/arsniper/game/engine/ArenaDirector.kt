@@ -129,7 +129,9 @@ class WaveSpec(
     val maxAttacks: Int,
     val cooldownMin: Float,
     val cooldownMax: Float,
-    val flightScale: Float
+    val flightScale: Float,
+    /** גל צליפה בחלונות: כל המפלצות מציצות מחלונות. מדלגים עליו אם אין בתמונה מספיק חלונות */
+    val windows: Boolean = false
 )
 
 /** מפלצת שנעלמה ממקום אחד (תקועה, או יצאה מהמסך) והופיעה במקום אחר: להצגת אפקט בשני המקומות */
@@ -252,6 +254,19 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         private set
     private var winTimer = 0f
 
+    /** האם יש בתמונה מספיק חלונות לגל צליפה (אחרת מדלגים על גל החלונות) */
+    var windowsAvailable: (() -> Boolean)? = null
+
+    /** האם הגל הנוכחי הוא גל צליפה בחלונות */
+    val isWindowWave: Boolean get() = currentWave.windows
+
+    /** גל החלונות בלי חלונות בתמונה: עוברים לגל שאחריו */
+    private fun playable(index: Int): Int {
+        var i = index
+        while (i < waves.size - 1 && waves[i].windows && windowsAvailable?.invoke() != true) i++
+        return i
+    }
+
     /** האם הגל הנוכחי הוא גל הבוס */
     val isBossWave: Boolean get() = currentWave.foes.contains(Foe.Dragon)
 
@@ -290,7 +305,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     fun resumeAt(wave: Int, heartsLeft: Int) {
         restart()
         hearts = heartsLeft.coerceIn(1, MAX_HEARTS)
-        loadWave(wave.coerceIn(0, waves.size - 1))
+        loadWave(playable(wave.coerceIn(0, waves.size - 1)))
     }
 
     private fun loadWave(index: Int) {
@@ -506,7 +521,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
 
             ArenaPhase.Clear -> {
                 phaseTimer -= dt
-                if (phaseTimer <= 0f) loadWave(waveIndex + 1)
+                if (phaseTimer <= 0f) loadWave(playable(waveIndex + 1))
                 return enemies
             }
 
@@ -809,7 +824,13 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                 ),
                 maxThreat = 7, maxAttacks = 3, cooldownMin = 1.98f, cooldownMax = 3.74f, flightScale = 1.0f
             ),
-            // גל 6: הבוס, הדרקון
+            // גל 6: צליפה בחלונות, רק אם יש בתמונה חלונות (אחרת מדלגים). בלי בלון, כי הוא לא מציץ מחלון
+            WaveSpec(
+                foes = listOf(Foe.Octopus, Foe.Alien, Foe.Octopus, Foe.Hedgehog, Foe.Alien, Foe.Octopus, Foe.Giant),
+                maxThreat = 6, maxAttacks = 2, cooldownMin = 2.6f, cooldownMax = 4.4f, flightScale = 1.05f,
+                windows = true
+            ),
+            // גל 7: הבוס, הדרקון
             WaveSpec(
                 foes = listOf(Foe.Dragon, Foe.Balloon, Foe.Octopus),
                 maxThreat = 9, maxAttacks = 3, cooldownMin = 2.4f, cooldownMax = 3.6f, flightScale = 1.0f
