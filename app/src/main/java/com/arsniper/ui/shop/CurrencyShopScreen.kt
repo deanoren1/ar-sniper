@@ -278,7 +278,11 @@ private fun BundleTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () 
             modifier = Modifier.fillMaxSize().padding(top = cu * 12f, bottom = cu * 18f, start = cu * 24f, end = cu * 16f)
         ) {
             val title = p.title ?: ""
-            OutlinedText(title, fontSize = fitFont(title, cu * 36f, cw - cu * 60f))
+            // with a badge in the top-right corner the name keeps clear of it (it used to run under POPULAR / BEST VALUE)
+            val titleW = if (p.badge != null) cw - cu * 60f - cu * 150f else cw - cu * 60f
+            Box(Modifier.fillMaxWidth(), contentAlignment = if (p.badge != null) Alignment.CenterStart else Alignment.Center) {
+                OutlinedText(title, fontSize = fitFont(title, cu * 36f, titleW), maxLines = 1, tight = true)
+            }
             Row(Modifier.fillMaxWidth().weight(1f).padding(vertical = cu * 4f), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cu * 2f)) {
                     for ((icon, text) in p.contents) {

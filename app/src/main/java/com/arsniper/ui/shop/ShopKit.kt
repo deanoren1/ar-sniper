@@ -372,11 +372,13 @@ fun BoxScope.ScreenMascot(armory: Boolean) {
             val w = h * 0.19f
             Image(
                 painterResource(R.drawable.shop_mascot), null, contentScale = ContentScale.FillWidth,
-                modifier = Modifier.offset(x = h * 0.004f, y = h * 0.62f).width(w)
+                modifier = Modifier.offset(x = h * 0.004f, y = h * 0.60f).width(w)
                     .wrapContentHeight(Alignment.Top, unbounded = true).height(w * (523f / 218f))
             )
         } else {
-            val mh = h * 0.345f
+            // never under the shop panel: on squarer screens the panel starts earlier, so the mascot may be smaller there
+            val roomW = maxWidth * (0.009f + 0.15f + 0.012f) - h * 0.009f - h * 0.012f
+            val mh = minOf(h * 0.345f, roomW / (291f / 311f))
             Image(
                 painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = h * 0.009f, bottom = h * 0.028f)
@@ -391,7 +393,7 @@ fun Modifier.neonGlow(shape: androidx.compose.ui.graphics.Shape, color: Color, w
     val o = shape.createOutline(size, layoutDirection, this)
     val w = width.toPx()
     for (i in 1..5) {
-        drawOutline(o, color.copy(alpha = 0.18f * (6 - i) / 5f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * i * 1.7f))
+        drawOutline(o, color.copy(alpha = 0.30f * (6 - i) / 5f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * i * 1.7f))
     }
 }
 
