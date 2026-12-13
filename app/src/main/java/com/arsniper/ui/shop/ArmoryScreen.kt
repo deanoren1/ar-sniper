@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -152,13 +153,52 @@ private fun ArmoryTitle(hh: Dp) {
             .border(k * 4f, Brush.horizontalGradient(listOf(Color(0xFF8A4DFF), Color(0xFFE07BFF), Color(0xFF8A4DFF))), shape)
             .padding(start = k * 22f, end = k * 34f)
     ) {
-        Image(
-            painterResource(R.drawable.arm_ic_range), null,
-            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFFFC21E)),
-            modifier = Modifier.size(k * 62f)
-        )
+        Crosshair(Modifier.size(k * 62f))
         Spacer(Modifier.width(k * 16f))
         OutlinedText("ARMORY", fontSize = (k * 52f).tsp(), maxLines = 1, tight = true)
+    }
+}
+
+/** the reference's yellow crosshair: ring, four ticks, centre dot, with a dark outline */
+@Composable
+private fun Crosshair(modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * 0.34f
+        val yellow = Color(0xFFFFC21E)
+        val dark = Color(0xFF3A1E00)
+        for ((col, extra) in listOf(dark to size.minDimension * 0.05f, yellow to 0f)) {
+            val sw = size.minDimension * 0.10f + extra
+            drawCircle(col, r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = sw))
+            val a = size.minDimension * 0.5f - extra / 2f
+            val b = r * 0.45f
+            drawLine(col, androidx.compose.ui.geometry.Offset(c.x - a, c.y), androidx.compose.ui.geometry.Offset(c.x - b, c.y), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(col, androidx.compose.ui.geometry.Offset(c.x + a, c.y), androidx.compose.ui.geometry.Offset(c.x + b, c.y), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(col, androidx.compose.ui.geometry.Offset(c.x, c.y - a), androidx.compose.ui.geometry.Offset(c.x, c.y - b), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(col, androidx.compose.ui.geometry.Offset(c.x, c.y + a), androidx.compose.ui.geometry.Offset(c.x, c.y + b), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawCircle(col, size.minDimension * 0.07f + extra / 2f, c)
+        }
+    }
+}
+
+/** the reference's big yellow up-arrow on the UPGRADE button */
+@Composable
+private fun UpArrow(modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.5f, h * 0.02f)
+            lineTo(w * 0.98f, h * 0.5f)
+            lineTo(w * 0.7f, h * 0.5f)
+            lineTo(w * 0.7f, h * 0.98f)
+            lineTo(w * 0.3f, h * 0.98f)
+            lineTo(w * 0.3f, h * 0.5f)
+            lineTo(w * 0.02f, h * 0.5f)
+            close()
+        }
+        drawPath(path, Color(0xFF5A3000), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.12f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFA514))))
     }
 }
 
@@ -380,22 +420,24 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 }
             }
             // the item on its pedestal: no video (Dean's choice), so the weapon gets the whole width
-            Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = pu * 4f), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Image(
                     painterResource(R.drawable.arm_pedestal), null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.32f).align(Alignment.BottomCenter)
+                    modifier = Modifier.fillMaxWidth(0.85f).fillMaxHeight(0.3f).align(Alignment.BottomCenter)
                 )
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(0.86f).fillMaxHeight(0.9f).align(Alignment.TopCenter)
+                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).align(Alignment.TopCenter)
+                        .graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }
                 )
             }
+            Spacer(Modifier.height(pu * 8f))
             // Lv.3 >> Lv.4
             if (levels) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.height(pu * 62f)
+                        modifier = Modifier.height(pu * 58f)
                             .background(Color(0xFF120A38), RoundedCornerShape(pu * 22f))
                             .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
                             .padding(horizontal = pu * 34f)
@@ -536,8 +578,8 @@ private fun BigActionButton(text: String, pu: Dp, modifier: Modifier, arrow: Boo
         val w = maxWidth
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (arrow) {
-                OutlinedText("⬆", fontSize = (pu * 52f).tsp(), color = Color(0xFFFFC21E), maxLines = 1, tight = true)
-                Spacer(Modifier.width(pu * 10f))
+                UpArrow(Modifier.size(pu * 52f, pu * 60f))
+                Spacer(Modifier.width(pu * 14f))
             }
             OutlinedText(text, fontSize = fitFont(text, pu * 48f, w - pu * (if (arrow) 90f else 30f)), maxLines = 1, tight = true)
         }
@@ -546,8 +588,8 @@ private fun BigActionButton(text: String, pu: Dp, modifier: Modifier, arrow: Boo
 
 @Composable
 private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: String?, unit: Dp) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 40f)) {
-        Image(painterResource(icon), null, modifier = Modifier.size(unit * 36f))
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 37f)) {
+        Image(painterResource(icon), null, modifier = Modifier.size(unit * 34f))
         Spacer(Modifier.width(unit * 14f))
         OutlinedText(label, fontSize = fitFont(label, unit * 26f, unit * 136f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 140f))
         Box(
