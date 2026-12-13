@@ -379,6 +379,11 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
         val tabH = minOf(maxWidth / 3.2f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
         val tip = tabH * 0.32f
         val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
+        // one label size for the whole menu (the longest label decides), on both screens
+        val labelW = colW - tip - tabH * 1.12f
+        var labelSize = tabH.value * 0.4f
+        for (t in tabs) labelSize = minOf(labelSize, fitFont(t.label, tabH * 0.4f, labelW).value)
+        val labelSp = labelSize.sp
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
             for (t in tabs) {
                 val on = t.selected
@@ -399,7 +404,7 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                     Spacer(Modifier.width(tabH * 0.14f))
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         OutlinedText(
-                            t.label, fontSize = fitFont(t.label, tabH * 0.4f, maxWidth),
+                            t.label, fontSize = labelSp,
                             color = if (on) Color(0xFF1C1446) else Color.White,
                             outline = if (on) null else Color(0xFF0A0A2A),
                             maxLines = 1, tight = true
