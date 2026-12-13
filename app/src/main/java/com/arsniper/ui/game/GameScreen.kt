@@ -263,7 +263,7 @@ fun GameScreen(
         ArenaDirector(difficulty.apply(if (style.windowSniper) ArenaDirector.SNIPER_WAVES else ArenaDirector.DEFAULT_WAVES))
     }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
-    director.windowsAvailable = { engine.usableWindowCount() >= 2 }
+    director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
     LaunchedEffect(style, director.waveIndex) { engine.windowSniper = style.windowSniper || director.isWindowWave }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
@@ -2234,8 +2234,8 @@ fun GameScreen(
         )
 
         if (!bossView && !bossFight) WaveStatus(
-            wave = director.waveIndex + 1,
-            waves = director.waveCount,
+            wave = director.shownWave,
+            waves = director.shownCount,
             left = director.leftInWave,
             modifier = Modifier
                 .align(Alignment.TopCenter)

@@ -486,8 +486,11 @@ class GameEngine(
     var windowShare: Float = 0.25f
 
     /** כמה חלונות בתמונה מתאימים לצליפה (מפלצת נכנסת בהם, לא מוסתרים בממשק): לפחות 2 = אפשר גל חלונות */
-    fun usableWindowCount(): Int {
-        val ctx = scene ?: return 0
+    fun usableWindowCount(): Int = usableWindowCountOrNull() ?: 0
+
+    /** כמו usableWindowCount, אבל null כל עוד אין סצנה (עוד לא אפשר לדעת) */
+    fun usableWindowCountOrNull(): Int? {
+        val ctx = scene ?: return null
         var count = 0
         for (spot in ctx.spots) {
             if (spot.kind != SpotKind.WINDOW) continue

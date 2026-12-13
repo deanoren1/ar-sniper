@@ -32,7 +32,8 @@ enum class Difficulty(
                 cooldownMin = w.cooldownMin * cooldownScale,
                 cooldownMax = w.cooldownMax * cooldownScale,
                 flightScale = w.flightScale * flightScale,
-                windows = w.windows
+                windows = w.windows,
+                tier = w.tier
             )
         }
     }

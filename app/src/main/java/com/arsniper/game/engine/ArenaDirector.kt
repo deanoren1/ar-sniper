@@ -131,7 +131,9 @@ class WaveSpec(
     val cooldownMax: Float,
     val flightScale: Float,
     /** גל צליפה בחלונות: כל המפלצות מציצות מחלונות. מדלגים עליו אם אין בתמונה מספיק חלונות */
-    val windows: Boolean = false
+    val windows: Boolean = false,
+    /** רמת דפוסי הירי (ShotStyle.patternOf). -1 = לפי מספר הגל (0, 1, ומגל 3 ואילך 2) */
+    val tier: Int = -1
 )
 
 /** מפלצת שנעלמה ממקום אחד (תקועה, או יצאה מהמסך) והופיעה במקום אחר: להצגת אפקט בשני המקומות */
@@ -170,7 +172,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         private set
 
     /** רמת דפוסי הירי של הגל (ShotStyle.patternOf): גל 1 = 0, גל 2 = 1, מגל 3 ובגל הבוס = 2 */
-    val shotTier: Int get() = if (isBossWave) 2 else waveIndex.coerceAtMost(2)
+    val shotTier: Int get() = if (isBossWave) 2 else if (currentWave.tier >= 0) currentWave.tier else waveIndex.coerceAtMost(2)
 
     var hearts: Int = MAX_HEARTS
         private set
@@ -190,6 +192,11 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         private set
 
     val waveCount: Int get() = waves.size
+
+    /** מספר הגל להצגה (גל חלונות שדילגו עליו לא נספר), ומספר הגלים להצגה */
+    val shownWave: Int get() = (0..waveIndex.coerceIn(0, waves.size - 1)).count { counts(it) }
+    val shownCount: Int get() = waves.indices.count { counts(it) }
+    private fun counts(i: Int): Boolean = !waves[i].windows || windowsOk() != false
     val currentWave: WaveSpec get() = waves[waveIndex.coerceIn(0, waves.size - 1)]
     /** בגל הבוס: כמה "נשאר" להצגה: הבוס עצמו (המפלצות הרגילות ממשיכות להגיע עד שהוא נופל) */
     val leftInWave: Int get() = if (isBossWave) (if (bossAlive) 1 else 0) else totalInWave - killedInWave
@@ -254,8 +261,12 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         private set
     private var winTimer = 0f
 
-    /** האם יש בתמונה מספיק חלונות לגל צליפה (אחרת מדלגים על גל החלונות) */
-    var windowsAvailable: (() -> Boolean)? = null
+    /** האם יש בתמונה מספיק חלונות לגל צליפה (אחרת מדלגים על גל החלונות). null = עוד אין תמונה */
+    var windowsAvailable: (() -> Boolean?)? = null
+    private var windowsCached: Boolean? = null
+
+    /** התשובה נשמרת אחרי הפעם הראשונה (התמונה לא משתנה באמצע ריצה) */
+    private fun windowsOk(): Boolean? = windowsCached ?: windowsAvailable?.invoke()?.also { windowsCached = it }
 
     /** האם הגל הנוכחי הוא גל צליפה בחלונות */
     val isWindowWave: Boolean get() = currentWave.windows
@@ -263,7 +274,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     /** גל החלונות בלי חלונות בתמונה: עוברים לגל שאחריו */
     private fun playable(index: Int): Int {
         var i = index
-        while (i < waves.size - 1 && waves[i].windows && windowsAvailable?.invoke() != true) i++
+        while (i < waves.size - 1 && waves[i].windows && windowsOk() != true) i++
         return i
     }
 
@@ -792,6 +803,45 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                     Foe.Hedgehog, Foe.Alien, Foe.Octopus, Foe.Giant, Foe.Hedgehog
                 ),
                 maxThreat = 8, maxAttacks = 3, cooldownMin = 2.0f, cooldownMax = 3.6f, flightScale = 1.0f
+            )
+        )
+
+        private fun w(vararg foes: Foe, threat: Int, attacks: Int, cd: Float, flight: Float, tier: Int, windows: Boolean = false) =
+            WaveSpec(foes.toList(), threat, attacks, cd, cd * 1.6f, flight, windows, tier)
+
+        /**
+         * מסע העולם: 5 שלבים, כל אחד על תמונה אחרת, וכל שלב מכניס משהו חדש (הסוג החדש תמיד אחרון ברשימה).
+         * 1: תמנון ובלון (3 גלים). 2: החייזר (3). 3: הענק (4). 4: הקיפוד, וגל חלונות אם יש בתמונה (4). 5: כולם, ואז הבוס.
+         * גל של 3-5 מפלצות, שלב של 2-3 דקות
+         */
+        val STAGE_WAVES: List<List<WaveSpec>> = listOf(
+            listOf(
+                w(Foe.Octopus, Foe.Octopus, Foe.Octopus, threat = 3, attacks = 1, cd = 3.85f, flight = 1.27f, tier = 0),
+                w(Foe.Octopus, Foe.Octopus, Foe.Octopus, Foe.Balloon, threat = 3, attacks = 1, cd = 3.6f, flight = 1.24f, tier = 0),
+                w(Foe.Balloon, Foe.Octopus, Foe.Octopus, Foe.Octopus, Foe.Balloon, threat = 4, attacks = 2, cd = 3.4f, flight = 1.2f, tier = 0)
+            ),
+            listOf(
+                w(Foe.Octopus, Foe.Balloon, Foe.Alien, threat = 4, attacks = 1, cd = 3.4f, flight = 1.18f, tier = 0),
+                w(Foe.Balloon, Foe.Octopus, Foe.Octopus, Foe.Alien, threat = 4, attacks = 2, cd = 3.3f, flight = 1.16f, tier = 1),
+                w(Foe.Alien, Foe.Octopus, Foe.Balloon, Foe.Octopus, Foe.Alien, threat = 5, attacks = 2, cd = 3.1f, flight = 1.13f, tier = 1)
+            ),
+            listOf(
+                w(Foe.Octopus, Foe.Alien, Foe.Giant, threat = 5, attacks = 2, cd = 3.0f, flight = 1.12f, tier = 1),
+                w(Foe.Alien, Foe.Balloon, Foe.Octopus, Foe.Giant, threat = 5, attacks = 2, cd = 2.9f, flight = 1.1f, tier = 1),
+                w(Foe.Octopus, Foe.Alien, Foe.Balloon, Foe.Alien, Foe.Giant, threat = 5, attacks = 2, cd = 2.86f, flight = 1.1f, tier = 1),
+                w(Foe.Giant, Foe.Octopus, Foe.Alien, Foe.Balloon, Foe.Octopus, Foe.Giant, threat = 6, attacks = 2, cd = 2.7f, flight = 1.08f, tier = 1)
+            ),
+            listOf(
+                w(Foe.Alien, Foe.Octopus, Foe.Hedgehog, threat = 6, attacks = 2, cd = 2.6f, flight = 1.06f, tier = 2),
+                w(Foe.Balloon, Foe.Alien, Foe.Giant, Foe.Hedgehog, threat = 6, attacks = 2, cd = 2.5f, flight = 1.05f, tier = 2),
+                // צליפה בחלונות: רק אם יש בתמונה לפחות 2 חלונות מתאימים (אחרת מדלגים). בלי בלון, כי הוא לא מציץ מחלון
+                w(Foe.Octopus, Foe.Alien, Foe.Octopus, Foe.Hedgehog, Foe.Alien, Foe.Giant, threat = 6, attacks = 2, cd = 2.6f, flight = 1.05f, tier = 2, windows = true),
+                w(Foe.Balloon, Foe.Octopus, Foe.Alien, Foe.Giant, Foe.Alien, Foe.Hedgehog, Foe.Hedgehog, threat = 7, attacks = 3, cd = 2.3f, flight = 1.02f, tier = 2)
+            ),
+            listOf(
+                w(Foe.Balloon, Foe.Octopus, Foe.Alien, Foe.Hedgehog, Foe.Giant, Foe.Alien, threat = 7, attacks = 3, cd = 2.1f, flight = 1.0f, tier = 2),
+                w(Foe.Balloon, Foe.Octopus, Foe.Alien, Foe.Balloon, Foe.Hedgehog, Foe.Octopus, Foe.Giant, Foe.Hedgehog, threat = 7, attacks = 3, cd = 1.98f, flight = 1.0f, tier = 2),
+                WaveSpec(listOf(Foe.Dragon, Foe.Balloon, Foe.Octopus), 9, 3, 2.4f, 3.6f, 1.0f)
             )
         )
 
