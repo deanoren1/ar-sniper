@@ -74,7 +74,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                 ShopHeader(
                     m, onBack, PlayerProfile.coins, PlayerProfile.diamonds, PlayerProfile.aiTickets,
                     onCoins = onGetCurrency, onDiamonds = onGetCurrency, onAi = onGetCurrency,
-                    titleAlignment = Alignment.CenterStart
+                    titleAlignment = Alignment.CenterStart, showAi = false
                 ) { hh -> ArmoryTitle(hh) }
 
                 // the reference leaves the floor of the background open under the panels: details panel down to 92.5% of the
@@ -85,30 +85,15 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter)
                 ) {
-                    val tabArt = mapOf(
-                        ArmoryTab.Guns to (R.drawable.armt_guns_on to R.drawable.armt_guns_off),
-                        ArmoryTab.Heavy to (R.drawable.armt_heavy_on to R.drawable.armt_heavy_off),
-                        ArmoryTab.Special to (R.drawable.armt_special_on to R.drawable.armt_special_off),
-                        ArmoryTab.Skins to (R.drawable.armt_skins_on to R.drawable.armt_skins_off),
-                        ArmoryTab.Abilities to (R.drawable.armt_abilities_on to R.drawable.armt_abilities_off)
-                    )
-                    ShopSidebar(
-                        m,
-                        ArmoryTab.values().map { t ->
-                            val (on, off) = tabArt.getValue(t)
-                            SideTab(on, off, t == tab) {
-                                tab = t
-                                val list = Armory.tab(t)
-                                selectedId = when (t) {
-                                    ArmoryTab.Skins -> PlayerProfile.armorySkin.ifEmpty { list.first().id }
-                                    ArmoryTab.Abilities -> PlayerProfile.armoryAbility.ifEmpty { list.first().id }
-                                    else -> list.firstOrNull { it.id == PlayerProfile.armoryWeapon }?.id ?: list.first().id
-                                }
-                            }
-                        },
-                        aspect = 3.0f, offWidth = 0.92f,
-                        modifier = Modifier.weight(17f).fillMaxHeight()
-                    )
+                    ArmorySidebar(tab, m, Modifier.weight(17f).fillMaxHeight()) { t ->
+                        tab = t
+                        val list = Armory.tab(t)
+                        selectedId = when (t) {
+                            ArmoryTab.Skins -> PlayerProfile.armorySkin.ifEmpty { list.first().id }
+                            ArmoryTab.Abilities -> PlayerProfile.armoryAbility.ifEmpty { list.first().id }
+                            else -> list.firstOrNull { it.id == PlayerProfile.armoryWeapon }?.id ?: list.first().id
+                        }
+                    }
 
                     // middle: category bar and the 3x2 cards
                     Column(Modifier.weight(43f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
@@ -187,6 +172,84 @@ private fun Crosshair(modifier: Modifier) {
     }
 }
 
+/**
+ * The left menu, after the reference's GUNS button: every tab is the same drawn button (dark navy, blue rim, icon,
+ * white label); the selected one is the same button in yellow with an arrow tip and a dark label. One shape, one
+ * language, whichever is pressed. The mascot fills what is left below.
+ */
+@Composable
+private fun ArmorySidebar(current: ArmoryTab, m: ShopMetrics, modifier: Modifier, onSelect: (ArmoryTab) -> Unit) {
+    BoxWithConstraints(modifier) {
+        val tabs = ArmoryTab.values()
+        val gap = m.small
+        val tabH = minOf(maxWidth / 3.2f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
+        val tip = tabH * 0.32f
+        val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
+            for (t in tabs) {
+                val on = t == current
+                val shape = TabShape(if (on) tip else 0.dp, tabH * 0.24f)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.width(if (on) colW else colW - tip).height(tabH)
+                        .background(
+                            if (on) Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFB31A), Color(0xFFF59300)))
+                            else Brush.verticalGradient(listOf(Color(0xFF2B2F95), Color(0xFF1A1B66), Color(0xFF12124A))),
+                            shape
+                        )
+                        .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF5468FF), shape)
+                        .clickable(MutableInteractionSource(), null) { onSelect(t) }
+                        .padding(start = tabH * 0.16f, end = tabH * 0.12f + (if (on) tip else 0.dp))
+                ) {
+                    Image(
+                        painterResource(tabIconOf(t)), null, contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(tabH * 0.66f)
+                    )
+                    Spacer(Modifier.width(tabH * 0.14f))
+                    BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        val label = t.title
+                        OutlinedText(
+                            label, fontSize = fitFont(label, tabH * 0.4f, maxWidth),
+                            color = if (on) Color(0xFF1C1446) else Color.White,
+                            outline = if (on) null else Color(0xFF0A0A2A),
+                            maxLines = 1, tight = true
+                        )
+                    }
+                }
+            }
+            Image(
+                painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                modifier = Modifier.fillMaxWidth().weight(1f)
+            )
+        }
+    }
+}
+
+/** rounded button; with [tip] > 0 its right end is an arrow point (the selected tab) */
+private class TabShape(private val tip: Dp, private val corner: Dp) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density
+    ): androidx.compose.ui.graphics.Outline {
+        val t = with(density) { tip.toPx() }
+        val r = with(density) { corner.toPx() }.coerceAtMost(size.height / 2f)
+        val body = androidx.compose.ui.graphics.Path().apply {
+            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width - t, size.height, r, r))
+        }
+        if (t <= 0f) return androidx.compose.ui.graphics.Outline.Generic(body)
+        val arrow = androidx.compose.ui.graphics.Path().apply {
+            moveTo(size.width - t - r, 0f)
+            lineTo(size.width - t * 0.35f, size.height * 0.36f)
+            quadraticTo(size.width, size.height * 0.5f, size.width - t * 0.35f, size.height * 0.64f)
+            lineTo(size.width - t - r, size.height)
+            close()
+        }
+        return androidx.compose.ui.graphics.Outline.Generic(
+            androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Union, body, arrow)
+        )
+    }
+}
+
 /** the reference's double blue chevron between the levels */
 @Composable
 private fun DoubleChevron(modifier: Modifier) {
@@ -237,13 +300,7 @@ private fun titleCase(t: String): String = t.split(' ').joinToString(" ") { w ->
 /** category bar above the cards: the tab's icon, name and tagline (the tagline shrinks to fit the bar) */
 @Composable
 private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
-    val tabIcon = when (tab) {
-        ArmoryTab.Guns -> R.drawable.arm_w_smg
-        ArmoryTab.Heavy -> R.drawable.arm_w_rocket_launcher
-        ArmoryTab.Special -> R.drawable.arm_w_tesla_blaster
-        ArmoryTab.Skins -> R.drawable.arm_w_skin_gold
-        ArmoryTab.Abilities -> R.drawable.arm_w_ab_shield
-    }
+    val tabIcon = tabIconOf(tab)
     val tagline = when (tab) {
         ArmoryTab.Guns -> "Versatile primary weapons for any battle."
         ArmoryTab.Heavy -> "High-damage weapons with explosive power!"
@@ -259,7 +316,7 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
     ) {
         val barW = maxWidth // read here: the bar's scope is not reachable implicitly inside the Row
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
-            Image(painterResource(tabIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * 92f, u * 68f))
+            Image(painterResource(tabIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * 76f, u * 68f))
             Spacer(Modifier.width(u * 14f))
             OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 26f))
@@ -447,10 +504,16 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 }
             }
             // the item on its pedestal: no video (Dean's choice), so the weapon gets the whole width
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Spacer(Modifier.height(pu * 10f))
+            Box(
+                Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(pu * 24f))
+                    .border(pu * 2f, Color(0x663FA2FF), RoundedCornerShape(pu * 24f)),
+                contentAlignment = Alignment.Center
+            ) {
+                // blue rays and the glowing ring under the item (Dean's design), across the whole window
                 Image(
-                    painterResource(R.drawable.arm_pedestal), null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(0.85f).fillMaxHeight(0.3f).align(Alignment.BottomCenter)
+                    painterResource(R.drawable.arm_pedestal), null, contentScale = ContentScale.FillBounds,
+                    modifier = Modifier.fillMaxSize()
                 )
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
@@ -561,11 +624,11 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
 }
 
 private fun tabIconOf(tab: ArmoryTab) = when (tab) {
-    ArmoryTab.Guns -> R.drawable.arm_w_smg
-    ArmoryTab.Heavy -> R.drawable.arm_w_rocket_launcher
-    ArmoryTab.Special -> R.drawable.arm_w_tesla_blaster
-    ArmoryTab.Skins -> R.drawable.arm_w_skin_gold
-    ArmoryTab.Abilities -> R.drawable.arm_w_ab_shield
+    ArmoryTab.Guns -> R.drawable.armi_guns
+    ArmoryTab.Heavy -> R.drawable.armi_heavy
+    ArmoryTab.Special -> R.drawable.armi_special
+    ArmoryTab.Skins -> R.drawable.armi_skins
+    ArmoryTab.Abilities -> R.drawable.armi_abilities
 }
 
 /** "Upgrade Cost" / "Price" box: small label over a coin and the amount */

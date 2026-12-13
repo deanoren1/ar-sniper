@@ -284,11 +284,13 @@ fun ShopHeader(
     m: ShopMetrics, onBack: () -> Unit, coins: Int, diamonds: Int, ai: Int,
     onCoins: (() -> Unit)?, onDiamonds: (() -> Unit)?, onAi: (() -> Unit)?,
     titleAlignment: Alignment = Alignment.Center,
+    /** the AI-credits pill: only in the money shop (Dean), not in ARMORY */
+    showAi: Boolean = true,
     title: @Composable (titleH: Dp) -> Unit
 ) {
     val hh = m.headerH
     // the bar's own unit: 104 design units tall, but never so big that its row is wider than the screen
-    val fixedW = 112f + 240f + 232f + 214f + 196f + 3f * 14f + 2f * 22f // back, logo, pills, gaps (design units)
+    val fixedW = 112f + 232f + 214f + 196f + 3f * 14f + 22f // back, pills, gaps (design units); no logo here (Dean)
     val bu = minOf(hh / 104f, (m.w - m.gutter * 2f) / (fixedW + 300f)) // keep ≥300 units for the title
     val pillH = bu * 66f
     Row(
@@ -297,15 +299,15 @@ fun ShopHeader(
     ) {
         ShopBackButton(bu, onBack)
         Spacer(Modifier.width(bu * 22f))
-        Image(painterResource(R.drawable.cg_logo), null, contentScale = ContentScale.Fit, modifier = Modifier.size(bu * 240f, bu * 84f))
-        Spacer(Modifier.width(bu * 22f))
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = titleAlignment) { title(hh) }
         Spacer(Modifier.width(bu * 14f))
         CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pillH / 66f, Modifier.size(bu * 232f, pillH), onCoins)
         Spacer(Modifier.width(bu * 14f))
         CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pillH / 66f, Modifier.size(bu * 214f, pillH), onDiamonds)
-        Spacer(Modifier.width(bu * 14f))
-        CurrencyPill({ AiChip(pillH / 66f, it) }, ai, pillH / 66f, Modifier.size(bu * 196f, pillH), onAi)
+        if (showAi) {
+            Spacer(Modifier.width(bu * 14f))
+            CurrencyPill({ AiChip(pillH / 66f, it) }, ai, pillH / 66f, Modifier.size(bu * 196f, pillH), onAi)
+        }
     }
 }
 
