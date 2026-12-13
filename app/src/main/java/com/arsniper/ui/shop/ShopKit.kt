@@ -251,7 +251,7 @@ class ShopMetrics(
     /** half step: gaps between sidebar buttons */
     val small: Dp
 ) {
-    /** width of the left menu: one fixed share of the screen on SHOP and ARMORY, so its buttons are identical on both */
+    /** width of the left menu: one fixed share of the screen (16.5%) on SHOP and ARMORY, so its buttons are identical on both */
     val menuW: Dp get() = w * 0.165f
 }
 
