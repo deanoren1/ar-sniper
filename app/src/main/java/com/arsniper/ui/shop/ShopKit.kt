@@ -253,11 +253,11 @@ class ShopMetrics(
     /** half step: gaps between sidebar buttons */
     val small: Dp
 ) {
-    /** Dean's horizontal plan (shares of the usable width): left menu 12.5% on both screens; ARMORY cards 42% and
-     *  details 25.5%; what is left is split into equal gaps and margins (5% each), so the menu starts at the same x
-     *  on both screens */
-    val menuW: Dp get() = w * 0.125f
-    val sideGap: Dp get() = w * 0.05f
+    /** Dean's horizontal plan (shares of the usable width): left menu 13% on both screens (12.5% left its labels
+     *  too small to read); ARMORY cards 42% and details 25.5%; what is left is split into four equal gaps and margins,
+     *  so the menu starts at the same x on both screens */
+    val menuW: Dp get() = w * 0.13f
+    val sideGap: Dp get() = w * ((1f - 0.13f - 0.42f - 0.255f) / 4f)
 }
 
 fun shopMetrics(w: Dp, h: Dp): ShopMetrics {
@@ -356,7 +356,7 @@ fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
 /**
  * The SnapBoo monster in the bottom-left corner. Each screen has its own art and composition, measured on its approved
  * reference (1672x941; fractions of the screen height): ARMORY = the monster in a helmet leaning over a tall crate
- * (shop_mascot), 22.9% wide, its top at 65.9%, the crate running off the bottom edge; SHOP = the monster in the chest
+ * (shop_mascot), 19% wide, helmet at 62%, arms on the crate at ~83%, the crate running off the bottom edge; SHOP = the monster in the chest
  * with the purple box and bullets (arm_mascot), 34.5% tall, 2.8% above the bottom edge. Drawn on the full-bleed
  * background layer, under the UI, so it sits in the scene like in the references.
  */
@@ -365,10 +365,12 @@ fun BoxScope.ScreenMascot(armory: Boolean) {
     BoxWithConstraints(Modifier.matchParentSize()) {
         val h = maxHeight
         if (armory) {
-            val w = h * 0.229f
+            // the art's monster is bigger for its width than in the reference, so it is placed by its arms on the crate
+            // (82% of the height in the reference) rather than by its width: helmet at 62%, crate and skull below
+            val w = h * 0.19f
             Image(
                 painterResource(R.drawable.shop_mascot), null, contentScale = ContentScale.FillWidth,
-                modifier = Modifier.offset(x = h * 0.004f, y = h * 0.659f).width(w)
+                modifier = Modifier.offset(x = h * 0.004f, y = h * 0.62f).width(w)
                     .wrapContentHeight(Alignment.Top, unbounded = true).height(w * (523f / 218f))
             )
         } else {
@@ -399,10 +401,10 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val gap = m.small
         val tabH = minOf(maxWidth / 2.9f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
-        val tip = tabH * 0.32f
+        val tip = tabH * 0.24f
         val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
         // one label size for every menu button of BOTH screens: the longest label of either screen decides
-        val labelW = colW - tip - tabH * 1.12f
+        val labelW = colW - tip - tabH * 1.02f
         var labelSize = tabH.value * 0.4f
         for (l in MenuLabels) labelSize = minOf(labelSize, fitFont(l, tabH * 0.4f, labelW).value)
         val labelSp = labelSize.sp
@@ -420,10 +422,10 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                         )
                         .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF5468FF), shape)
                         .clickable(MutableInteractionSource(), null, onClick = t.onClick)
-                        .padding(start = tabH * 0.16f, end = tabH * 0.12f + (if (on) tip else 0.dp))
+                        .padding(start = tabH * 0.10f, end = tabH * 0.08f + (if (on) tip else 0.dp))
                 ) {
-                    Box(Modifier.size(tabH * 0.66f), contentAlignment = Alignment.Center) { t.icon(Modifier.fillMaxSize()) }
-                    Spacer(Modifier.width(tabH * 0.14f))
+                    Box(Modifier.size(tabH * 0.52f), contentAlignment = Alignment.Center) { t.icon(Modifier.fillMaxSize()) }
+                    Spacer(Modifier.width(tabH * 0.08f))
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         OutlinedText(
                             t.label, fontSize = labelSp,
