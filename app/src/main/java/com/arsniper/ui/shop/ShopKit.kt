@@ -363,6 +363,9 @@ fun ShopMascot(m: ShopMetrics, modifier: Modifier) {
     }
 }
 
+/** every label of the SHOP and ARMORY menus: the menu text size is fitted to all of them, so it is one size on both */
+private val MenuLabels = listOf("GUNS", "HEAVY", "SPECIAL", "SKINS", "ABILITIES", "SHOP", "COINS", "DIAMONDS", "AI CREDITS", "BUNDLES")
+
 /** one entry of the left menu of SHOP / ARMORY */
 class MenuTab(val label: String, val icon: @Composable (Modifier) -> Unit, val selected: Boolean, val onClick: () -> Unit)
 
@@ -379,10 +382,10 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
         val tabH = minOf(maxWidth / 3.2f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
         val tip = tabH * 0.32f
         val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
-        // one label size for the whole menu (the longest label decides), on both screens
+        // one label size for every menu button of BOTH screens: the longest label of either screen decides
         val labelW = colW - tip - tabH * 1.12f
         var labelSize = tabH.value * 0.4f
-        for (t in tabs) labelSize = minOf(labelSize, fitFont(t.label, tabH * 0.4f, labelW).value)
+        for (l in MenuLabels) labelSize = minOf(labelSize, fitFont(l, tabH * 0.4f, labelW).value)
         val labelSp = labelSize.sp
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
             for (t in tabs) {
