@@ -31,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -434,15 +436,31 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
             }
             // the item on its pedestal: no video (Dean's choice), so the weapon gets the whole width
             Spacer(Modifier.height(pu * 10f))
-            Box(
-                Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(pu * 24f))
-                    .border(pu * 2f, Color(0x663FA2FF), RoundedCornerShape(pu * 24f)),
-                contentAlignment = Alignment.Center
-            ) {
-                // blue rays and the glowing ring under the item (Dean's design), across the whole window
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                // blue rays and the glowing ring behind the item (Dean's design): the art keeps its own proportions
+                // (stretched to the panel's width the ring went flat) and its edges fade into the panel, no frame
                 Image(
-                    painterResource(R.drawable.arm_pedestal), null, contentScale = ContentScale.FillBounds,
+                    painterResource(R.drawable.arm_pedestal), null, contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
+                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            val clear = Color.Transparent
+                            // the art is centred by Fit: fade its left and right quarters and its top quarter
+                            val artW = minOf(size.width, size.height * (463f / 218f))
+                            val x0 = (size.width - artW) / 2f
+                            drawRect(
+                                Brush.horizontalGradient(
+                                    0f to clear, 0.28f to Color.Black, 0.72f to Color.Black, 1f to clear,
+                                    startX = x0, endX = x0 + artW
+                                ),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
+                            )
+                            drawRect(
+                                Brush.verticalGradient(0f to clear, 0.25f to Color.Black, 0.9f to Color.Black, 1f to clear),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
+                            )
+                        }
                 )
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
