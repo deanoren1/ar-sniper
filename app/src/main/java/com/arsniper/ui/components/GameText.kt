@@ -40,7 +40,9 @@ fun OutlinedText(
     /** tight line box (no font padding, 1.15em line): for text inside fixed-height rows, so descenders are not clipped */
     tight: Boolean = false,
     /** a gradient fill instead of [color] (e.g. the yellow-to-orange shop titles) */
-    brush: androidx.compose.ui.graphics.Brush? = null
+    brush: androidx.compose.ui.graphics.Brush? = null,
+    /** a soft glow around the letters (e.g. the shop titles) */
+    glow: Color? = null
 ) {
     val base = if (tight) LocalTextStyle.current.merge(TextStyle(
         platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -75,7 +77,8 @@ fun OutlinedText(
             letterSpacing = letterSpacing,
             textAlign = textAlign,
             maxLines = maxLines, softWrap = wrap, overflow = ovf,
-            style = if (brush != null) base.merge(TextStyle(brush = brush)) else base,
+            style = (if (brush != null) base.merge(TextStyle(brush = brush)) else base)
+                .let { if (glow != null) it.merge(TextStyle(shadow = Shadow(glow, Offset.Zero, fontSize.value * 0.9f))) else it },
             color = if (brush != null) Color.Unspecified else color
         )
     }

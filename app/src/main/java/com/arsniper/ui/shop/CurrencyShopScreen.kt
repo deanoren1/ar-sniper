@@ -46,9 +46,10 @@ import com.arsniper.ui.components.OutlinedText
 @Composable
 private fun HeaderRays(modifier: Modifier) {
     androidx.compose.foundation.Canvas(modifier.clipToBounds()) {
-        val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.42f)
-        drawRect(Brush.radialGradient(listOf(Color(0xCC9B3DFF), Color(0x666A2BD8), Color(0x00401890)), center = c, radius = size.width * 0.5f))
-        val r = size.width
+        val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.55f)
+        val rad = maxOf(size.width, size.height) * 0.6f
+        drawRect(Brush.radialGradient(listOf(Color(0xDDB050FF), Color(0x777A2BE0), Color(0x00401890)), center = c, radius = rad))
+        val r = rad * 1.4f
         val n = 28
         for (i in 0 until n step 2) {
             val a0 = (i.toFloat() / n) * 2f * Math.PI.toFloat()
@@ -59,7 +60,7 @@ private fun HeaderRays(modifier: Modifier) {
                 lineTo(c.x + r * kotlin.math.cos(a1), c.y + r * kotlin.math.sin(a1))
                 close()
             }
-            drawPath(p, Brush.radialGradient(listOf(Color(0x40F0D0FF), Color(0x00F0D0FF)), center = c, radius = size.width * 0.45f))
+            drawPath(p, Brush.radialGradient(listOf(Color(0x66F4DCFF), Color(0x00F0D0FF)), center = c, radius = rad))
         }
     }
 }
@@ -148,16 +149,19 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
             Column(Modifier.fillMaxSize()) {
                 ShopHeader(
                     m, onBack, PlayerProfile.coins, PlayerProfile.diamonds, PlayerProfile.aiTickets,
-                    onCoins = { tab = 0 }, onDiamonds = { tab = 1 }, onAi = { tab = 2 }
+                    onCoins = { tab = 0 }, onDiamonds = { tab = 1 }, onAi = { tab = 2 },
+                    // SHOP starts where the panel below starts (Dean), on every tab
+                    titleStart = m.menuX + m.menuW + m.colGap
                 ) { hh ->
                     Image(
-                        painterResource(R.drawable.shop_hdr), null, contentScale = ContentScale.Fit,
+                        painterResource(R.drawable.shop_hdr), null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
                         modifier = Modifier.height(hh * 0.93f).fillMaxWidth()
                     )
                 }
 
                 // menu at the same place and width as ARMORY; the main panel to almost the right edge, 4 x 2 products
-                Row(Modifier.fillMaxWidth().weight(1f).padding(start = m.menuX, end = m.menuX, bottom = m.h * 0.038f)) {
+                // twice the margin on the right of the panel (Dean)
+                Row(Modifier.fillMaxWidth().weight(1f).padding(start = m.menuX, end = m.menuX * 2f, bottom = m.h * 0.038f)) {
                     // SHOP (goes to the Armory), then the four categories: the same menu component as ARMORY
                     val icon = { res: Int -> @Composable { mod: Modifier -> Image(painterResource(res), null, contentScale = ContentScale.Fit, modifier = mod) } }
                     val cats = listOf(
@@ -206,8 +210,9 @@ private fun ShopPanel(tab: Int, onBuy: () -> Unit) {
             // title block: glow, piles at both sides, icon + name, subtitle
             BoxWithConstraints(Modifier.fillMaxWidth().height(pnu * 176f)) {
                 val pileW = maxWidth * 0.18f
-                // the reference's purple glow with light rays behind the whole title band
-                HeaderRays(Modifier.matchParentSize())
+                // the purple glow with light rays behind each of the two piles (Dean), not in the middle
+                HeaderRays(Modifier.align(Alignment.CenterStart).width(pileW * 1.6f).fillMaxHeight().offset(x = -pileW * 0.2f))
+                HeaderRays(Modifier.align(Alignment.CenterEnd).width(pileW * 1.6f).fillMaxHeight().offset(x = pileW * 0.2f))
                 Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
                     modifier = Modifier.align(Alignment.BottomStart).padding(start = pnu * 10f, bottom = pnu * 4f).size(pileW, pnu * 150f))
                 Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.BottomEnd,
@@ -217,10 +222,12 @@ private fun ShopPanel(tab: Int, onBuy: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(painterResource(headIcon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(pnu * 92f))
                         Spacer(Modifier.width(pnu * 14f))
+                        // bigger and brighter, with a warm glow (Dean)
                         OutlinedText(
-                            headTitle, fontSize = fitFont(headTitle, pnu * 88f, midW - pnu * 110f), maxLines = 1, tight = true,
-                            outlineWidth = 9f,
-                            brush = Brush.verticalGradient(listOf(Color(0xFFFFF27A), Color(0xFFFFC21E), Color(0xFFFF8A0A)))
+                            headTitle, fontSize = fitFont(headTitle, pnu * 104f, midW - pnu * 120f), maxLines = 1, tight = true,
+                            outlineWidth = 10f,
+                            brush = Brush.verticalGradient(listOf(Color(0xFFFFFBB0), Color(0xFFFFE03A), Color(0xFFFFA514))),
+                            glow = Color(0xCCFFC21E)
                         )
                     }
                     OutlinedText(headSub, fontSize = fitFont(headSub, pnu * 31f, midW), textAlign = TextAlign.Center)

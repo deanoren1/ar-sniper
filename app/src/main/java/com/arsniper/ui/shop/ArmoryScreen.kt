@@ -105,19 +105,18 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     BoxWithConstraints(Modifier.weight(1f).height(panelH).padding(end = m.menuX)) {
                         val rightW = m.w * 0.33f
                         val centerW = maxWidth - rightW - m.colGap
+                        val pad = m.u * 18f
                         val barH = m.u * 96f
-                        val frameTop = barH + m.small
-                        val frameH = maxHeight - frameTop
-                        // the GUNS bar, as wide as the cards area
-                        CategoryBar(tab, m.u, Modifier.width(centerW).height(barH))
-                        // the big frame: under the bar, running on under the details panel
+                        // the big frame holds the GUNS bar and the cards, and runs on under the details panel (Dean)
                         GlowFrame(
-                            Modifier.offset(y = frameTop).width(centerW + m.colGap + rightW * 0.15f).height(frameH),
+                            Modifier.width(centerW + m.colGap + rightW * 0.15f).fillMaxHeight(),
                             corner = m.u * 60f, alpha = 0.55f
                         )
-                        // the cards, inside the visible part of the frame
-                        val pad = m.u * 18f
-                        BoxWithConstraints(Modifier.offset(x = pad, y = frameTop + pad).size(centerW - pad * 2f, frameH - pad * 2f)) {
+                        // the GUNS bar inside the frame, as wide as the cards
+                        CategoryBar(tab, m.u, Modifier.offset(x = pad, y = pad).width(centerW - pad * 2f).height(barH))
+                        val cardsTop = pad + barH + pad
+                        // the cards, below the bar, inside the visible part of the frame
+                        BoxWithConstraints(Modifier.offset(x = pad, y = cardsTop).size(centerW - pad * 2f, maxHeight - cardsTop - pad)) {
                             val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 18f, minAspect = 0.8f, maxAspect = 1.1f)
                             items.take(6).forEachIndexed { i, item ->
                                 ItemTile(
@@ -243,7 +242,7 @@ private fun titleCase(t: String): String = t.split(' ').joinToString(" ") { w ->
 @Composable
 private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
     val tagline = when (tab) {
-        ArmoryTab.Guns -> "Versatile primary weapons for any battle."
+        ArmoryTab.Guns -> "Versatile weapons with a balance of fire rate, power and control."
         ArmoryTab.Heavy -> "High-damage weapons with explosive power!"
         ArmoryTab.Special -> "Unique weapons that change the battle!"
         ArmoryTab.Skins -> "Customize your weapons with unique looks!"
@@ -251,16 +250,17 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
     }
     BoxWithConstraints(
         modifier
-            .neonGlow(RoundedCornerShape(u * 30f), Color(0xFF9A6BFF), u * 3f)
             .background(Brush.verticalGradient(listOf(Color(0xFF1E1756), Color(0xFF120C3A))), RoundedCornerShape(u * 30f))
-            .border(u * 3f, Brush.verticalGradient(listOf(Color(0xFFD2C4FF), Color(0xFF8E74FF))), RoundedCornerShape(u * 30f))
+            .purpleNeon(RoundedCornerShape(u * 30f), u)
             .padding(horizontal = u * 18f)
     ) {
         val barW = maxWidth // read here: the bar's scope is not reachable implicitly inside the Row
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
             TabIcon(tab, Modifier.size(u * 76f, u * 68f))
             Spacer(Modifier.width(u * 14f))
-            OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true)
+            // GUNS stretched up a little (Dean)
+            OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true,
+                modifier = Modifier.graphicsLayer { scaleY = 1.18f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.75f) })
             Spacer(Modifier.width(u * 26f))
             OutlinedText("/", fontSize = (u * 40f).tsp(), color = Color(0xFF6A5AB0), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 12f))
@@ -340,6 +340,8 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
     val shape = RoundedCornerShape(cu * 34f)
     Box(modifier.clickable(MutableInteractionSource(), null, onClick = onClick)) {
         GlowFrame(Modifier.fillMaxSize(), corner = cu * 52f, res = R.drawable.arm_tile, srcFrac = 0.22f)
+        // the reference's purple rim and glow around every card
+        Box(Modifier.fillMaxSize().padding(cu * 3f).purpleNeon(shape, cu))
         // selected: thick glowing yellow-orange border, as in the design
         if (selected) {
             Box(Modifier.fillMaxSize().border(cu * 14f, Color(0x55FFB020), shape))
@@ -379,7 +381,7 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
 private fun Stars(level: Int, unit: Dp) {
     Row {
         for (i in 1..Armory.MAX_LEVEL) {
-            Image(painterResource(if (i <= level) R.drawable.arm_star else R.drawable.arm_star_off), null, modifier = Modifier.size(unit * 46f))
+            Image(painterResource(if (i <= level) R.drawable.arm_star else R.drawable.arm_star_off), null, modifier = Modifier.size(unit * 40f))
         }
     }
 }
@@ -477,8 +479,9 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
                     // as big as the box allows, but never taller than in the reference (tall panels on squarer screens)
-                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).heightIn(max = pu * 330f).align(Alignment.TopCenter)
-                        .graphicsLayer { if (tilted(item)) { rotationZ = GUN_TILT; scaleX = 0.92f; scaleY = 0.92f } }
+                    // about twice the earlier size (Dean): the whole window, and a little past it once tilted
+                    modifier = Modifier.fillMaxWidth().fillMaxHeight().align(Alignment.Center)
+                        .graphicsLayer { scaleX = 1.25f; scaleY = 1.25f; if (tilted(item)) rotationZ = GUN_TILT }
                 )
             }
             Spacer(Modifier.height(pu * 8f))
@@ -487,7 +490,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.height(pu * 64f)
+                        modifier = Modifier.height(pu * 54f)
                             .background(Color(0xFF120A38), RoundedCornerShape(pu * 22f))
                             .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
                             .padding(horizontal = pu * 28f)
@@ -513,7 +516,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 modifier = Modifier.fillMaxWidth()
                     .background(Color(0x99060420), RoundedCornerShape(pu * 22f))
                     .border(pu * 2f, Color(0x553A2CA0), RoundedCornerShape(pu * 22f))
-                    .padding(horizontal = pu * 14f, vertical = pu * 10f)
+                    .padding(horizontal = pu * 14f, vertical = pu * 6f)
             ) {
                 if (Armory.isWeapon(item)) {
                     val lv = level.coerceAtLeast(1)
@@ -554,7 +557,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
             val priceIcon = if (item.diamonds > 0) R.drawable.ui_icon_gem else R.drawable.ui_icon_coin
             val priceText = if (item.diamonds > 0) "%,d".format(item.diamonds) else if (item.coins == 0) "FREE" else "%,d".format(item.coins)
             // bottom row: cost box (left) + action button (right), as in the reference
-            Row(horizontalArrangement = Arrangement.spacedBy(pu * 16f), modifier = Modifier.fillMaxWidth().height(pu * 104f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(pu * 16f), modifier = Modifier.fillMaxWidth().height(pu * 94f)) {
                 when {
                     !owned -> {
                         CostBox("Price", priceIcon, priceText, pu, Modifier.weight(0.42f).fillMaxHeight())
@@ -665,17 +668,21 @@ private fun BigActionButton(text: String, pu: Dp, modifier: Modifier, arrow: Boo
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (arrow) {
-                UpArrow(Modifier.size(pu * 60f, pu * 70f))
+                UpArrow(Modifier.size(pu * 56f, pu * 54f))
                 Spacer(Modifier.width(pu * 14f))
             }
-            OutlinedText(text, fontSize = fitFont(text, pu * 48f, w - pu * (if (arrow) 90f else 30f)), maxLines = 1, tight = true)
+            // the label stretched 30% vertically (Dean)
+            OutlinedText(
+                text, fontSize = fitFont(text, pu * 48f, w - pu * (if (arrow) 90f else 30f)), maxLines = 1, tight = true,
+                modifier = Modifier.graphicsLayer { scaleY = 1.3f }
+            )
         }
     }
 }
 
 @Composable
 private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: String?, unit: Dp) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 37f)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 31f)) {
         Image(painterResource(icon), null, modifier = Modifier.size(unit * 32f))
         Spacer(Modifier.width(unit * 10f))
         OutlinedText(label, fontSize = fitFont(label, unit * 26f, unit * 112f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 116f))
@@ -685,7 +692,8 @@ private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: 
         ) {
             Box(
                 Modifier.fillMaxWidth(fill.coerceIn(0.03f, 1f)).fillMaxHeight()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF7DF55A), Color(0xFF22B83A))), RoundedCornerShape(unit * 6f))
+                    .neonGlow(RoundedCornerShape(unit * 6f), Color(0xFF6CFF3A), unit * 2.2f)
+                    .background(Brush.verticalGradient(listOf(Color(0xFFB4FF78), Color(0xFF52E63A), Color(0xFF22B83A))), RoundedCornerShape(unit * 6f))
             )
         }
         Spacer(Modifier.width(unit * 10f))

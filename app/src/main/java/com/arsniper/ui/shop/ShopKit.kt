@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.Brush
@@ -297,6 +298,8 @@ fun ShopHeader(
     titleAlignment: Alignment = Alignment.Center,
     /** the AI-credits pill: only in the money shop (Dean), not in ARMORY */
     showAi: Boolean = true,
+    /** where the title starts, measured from the safe area's left edge (null = [titleAlignment] decides) */
+    titleStart: Dp? = null,
     title: @Composable (titleH: Dp) -> Unit
 ) {
     val hh = m.headerH
@@ -310,7 +313,12 @@ fun ShopHeader(
     ) {
         ShopBackButton(bu, onBack)
         Spacer(Modifier.width(bu * 22f))
-        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = titleAlignment) { title(hh) }
+        if (titleStart != null) {
+            val pad = maxOf(0.dp, titleStart - m.gutter - bu * (112f + 22f))
+            Box(Modifier.weight(1f).fillMaxHeight().padding(start = pad), contentAlignment = Alignment.CenterStart) { title(hh) }
+        } else {
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = titleAlignment) { title(hh) }
+        }
         Spacer(Modifier.width(bu * 14f))
         CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pillH / 66f, Modifier.size(bu * 232f, pillH), onCoins)
         Spacer(Modifier.width(bu * 14f))
@@ -357,8 +365,8 @@ fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
 /** one button of the left sidebar: its on/off art, and what it does */
 /**
  * The SnapBoo monster in the bottom-left corner. Each screen has its own art and composition, measured on its approved
- * reference (1672x941; fractions of the screen height): ARMORY = the monster in a helmet leaning over a tall crate
- * (shop_mascot), 19% wide, helmet at 62%, arms on the crate at ~83%, the crate running off the bottom edge; SHOP = the monster in the chest
+ * reference (1672x941; fractions of the screen height). ARMORY now uses the same chest art as SHOP (Dean); SHOP is 38%
+ * tall (10% over the reference); SHOP = the monster in the chest
  * with the purple box and bullets (arm_mascot), 34.5% tall, 2.8% above the bottom edge. Drawn on the full-bleed
  * background layer, under the UI, so it sits in the scene like in the references.
  */
@@ -366,19 +374,19 @@ fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
 fun BoxScope.ScreenMascot(armory: Boolean) {
     BoxWithConstraints(Modifier.matchParentSize()) {
         val h = maxHeight
+        // both screens now use the monster in the chest with the crate and the bullets (Dean: the narrow one lacked them)
+        // never under the panels: on squarer screens they start earlier, so the mascot may be smaller there
+        val roomW = maxWidth * (0.009f + 0.15f + 0.012f) - h * 0.009f - h * 0.012f
         if (armory) {
-            // the art's monster is bigger for its width than in the reference, so it is placed by its arms on the crate
-            // (82% of the height in the reference) rather than by its width: helmet at 62%, crate and skull below
-            val w = h * 0.19f
+            val mh = minOf(h * 0.345f, roomW / (291f / 311f))
             Image(
-                painterResource(R.drawable.shop_mascot), null, contentScale = ContentScale.FillWidth,
-                modifier = Modifier.offset(x = h * 0.004f, y = h * 0.60f).width(w)
-                    .wrapContentHeight(Alignment.Top, unbounded = true).height(w * (523f / 218f))
+                painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = h * 0.009f, bottom = h * 0.02f)
+                    .size(mh * (291f / 311f), mh)
             )
         } else {
-            // never under the shop panel: on squarer screens the panel starts earlier, so the mascot may be smaller there
-            val roomW = maxWidth * (0.009f + 0.15f + 0.012f) - h * 0.009f - h * 0.012f
-            val mh = minOf(h * 0.345f, roomW / (291f / 311f))
+            // 10% taller than the reference measurement (Dean)
+            val mh = minOf(h * 0.38f, roomW / (291f / 311f))
             Image(
                 painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = h * 0.009f, bottom = h * 0.028f)
@@ -396,6 +404,11 @@ fun Modifier.neonGlow(shape: androidx.compose.ui.graphics.Shape, color: Color, w
         drawOutline(o, color.copy(alpha = 0.30f * (6 - i) / 5f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * i * 1.7f))
     }
 }
+
+/** the purple neon rim of the reference (cards, the GUNS bar, the big frame): a light violet edge with a purple glow */
+fun Modifier.purpleNeon(shape: androidx.compose.ui.graphics.Shape, unit: Dp): Modifier = this
+    .neonGlow(shape, Color(0xFFB06CFF), unit * 3f)
+    .border(unit * 3.5f, Brush.verticalGradient(listOf(Color(0xFFE6C8FF), Color(0xFFA070FF), Color(0xFF7A4CFF))), shape)
 
 /** every label of the SHOP and ARMORY menus: the menu text size is fitted to all of them, so it is one size on both */
 private val MenuLabels = listOf("GUNS", "HEAVY", "SPECIAL", "SKINS", "ABILITIES", "SHOP", "COINS", "DIAMONDS", "AI CREDITS", "BUNDLES")
@@ -448,11 +461,13 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                     Box(Modifier.size(tabH * 0.78f), contentAlignment = Alignment.Center) { t.icon(Modifier.fillMaxSize()) }
                     Spacer(Modifier.width(tabH * 0.06f))
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        // taller letters (Dean): stretched 30% vertically, with a thinner outline so they stay light
                         OutlinedText(
                             t.label, fontSize = labelSp,
                             color = if (on) Color(0xFF2A1A06) else Color.White,
-                            outline = if (on) null else Color(0xFF0A0A2A),
-                            maxLines = 1, tight = true
+                            outline = if (on) null else Color(0xFF0A0A2A), outlineWidth = 4f,
+                            maxLines = 1, tight = true,
+                            modifier = Modifier.graphicsLayer { scaleY = 1.3f }
                         )
                     }
                 }
