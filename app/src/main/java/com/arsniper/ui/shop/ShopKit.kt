@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -251,8 +253,11 @@ class ShopMetrics(
     /** half step: gaps between sidebar buttons */
     val small: Dp
 ) {
-    /** width of the left menu: one fixed share of the screen (16.5%) on SHOP and ARMORY, so its buttons are identical on both */
-    val menuW: Dp get() = w * 0.165f
+    /** Dean's horizontal plan (shares of the usable width): left menu 12.5% on both screens; ARMORY cards 42% and
+     *  details 25.5%; what is left is split into equal gaps and margins (5% each), so the menu starts at the same x
+     *  on both screens */
+    val menuW: Dp get() = w * 0.125f
+    val sideGap: Dp get() = w * 0.05f
 }
 
 fun shopMetrics(w: Dp, h: Dp): ShopMetrics {
@@ -349,17 +354,31 @@ fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
 
 /** one button of the left sidebar: its on/off art, and what it does */
 /**
- * The mascot in the bottom-left corner of SHOP and ARMORY: one size on both screens (28% of the usable height,
- * the art's own proportions), anchored to the bottom-left of the sidebar column; it never shrinks with the column.
+ * The SnapBoo monster in the bottom-left corner. Each screen has its own art and composition, measured on its approved
+ * reference (1672x941; fractions of the screen height): ARMORY = the monster in a helmet leaning over a tall crate
+ * (shop_mascot), 22.9% wide, its top at 65.9%, the crate running off the bottom edge; SHOP = the monster in the chest
+ * with the purple box and bullets (arm_mascot), 34.5% tall, 2.8% above the bottom edge. Drawn on the full-bleed
+ * background layer, under the UI, so it sits in the scene like in the references.
  */
 @Composable
-fun ShopMascot(m: ShopMetrics, modifier: Modifier) {
-    Box(modifier, contentAlignment = Alignment.BottomStart) {
-        val h = m.h * 0.28f
-        Image(
-            painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
-            modifier = Modifier.wrapContentSize(Alignment.BottomStart, unbounded = true).size(h * (291f / 311f), h)
-        )
+fun BoxScope.ScreenMascot(armory: Boolean) {
+    BoxWithConstraints(Modifier.matchParentSize()) {
+        val h = maxHeight
+        if (armory) {
+            val w = h * 0.229f
+            Image(
+                painterResource(R.drawable.shop_mascot), null, contentScale = ContentScale.FillWidth,
+                modifier = Modifier.offset(x = h * 0.004f, y = h * 0.659f).width(w)
+                    .wrapContentHeight(Alignment.Top, unbounded = true).height(w * (523f / 218f))
+            )
+        } else {
+            val mh = h * 0.345f
+            Image(
+                painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = h * 0.009f, bottom = h * 0.028f)
+                    .size(mh * (291f / 311f), mh)
+            )
+        }
     }
 }
 
@@ -373,13 +392,13 @@ class MenuTab(val label: String, val icon: @Composable (Modifier) -> Unit, val s
  * The left menu of SHOP and ARMORY, one component for both (Dean: one language): every tab is the same drawn button
  * (dark navy, blue rim, icon, white label); the selected one is the same button in yellow with an arrow tip and a dark
  * label. Both screens give the menu the same column width, so the buttons are the same size and place on both.
- * The mascot (ShopMascot) fills what is left below.
+ * The mascot is not part of the menu: each screen draws its own (ScreenMascot).
  */
 @Composable
 fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val gap = m.small
-        val tabH = minOf(maxWidth / 3.2f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
+        val tabH = minOf(maxWidth / 2.9f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
         val tip = tabH * 0.32f
         val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
         // one label size for every menu button of BOTH screens: the longest label of either screen decides
@@ -415,7 +434,6 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                     }
                 }
             }
-            ShopMascot(m, Modifier.fillMaxWidth().weight(1f))
         }
     }
 }

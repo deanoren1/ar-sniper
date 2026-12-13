@@ -105,6 +105,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
     androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
     Box(modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.shop_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        ScreenMascot(armory = false)
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
         ShopSafeArea { m ->
             Column(Modifier.fillMaxSize()) {
@@ -118,9 +119,11 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                     )
                 }
 
+                // menu at the same place and width as ARMORY; the main panel narrower (62% of the width) so the room
+                // stays visible on the right, as in the approved reference
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(m.gutter),
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)
+                    horizontalArrangement = Arrangement.spacedBy(m.sideGap),
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.sideGap, bottom = m.h * 0.038f)
                 ) {
                     // SHOP (goes to the Armory), then the four categories: the same menu component as ARMORY
                     val icon = { res: Int -> @Composable { mod: Modifier -> Image(painterResource(res), null, contentScale = ContentScale.Fit, modifier = mod) } }
@@ -134,7 +137,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                             cats.mapIndexed { i, (label, res) -> MenuTab(label, icon(res), i == tab) { tab = i } },
                         Modifier.width(m.menuW).fillMaxHeight()
                     )
-                    Box(Modifier.weight(79.5f).fillMaxHeight()) {
+                    Box(Modifier.width(m.w * 0.62f).fillMaxHeight()) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 92f)
                         ShopPanel(tab) { message = "Purchases open when SnapBoo launches on Google Play" }
                     }

@@ -71,6 +71,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
     androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.arm_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        ScreenMascot(armory = true)
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
         ShopSafeArea { m ->
             Column(Modifier.fillMaxSize()) {
@@ -81,12 +82,13 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                 ) { hh -> ArmoryTitle(hh) }
 
                 // the reference leaves the floor of the background open under the panels: details panel down to 92.5% of the
-                // height, cards panel down to 77.5% (the sidebar's mascot still reaches the bottom)
+                // height, cards panel down to 77.5% (the mascot is on the background layer, ScreenMascot)
                 val panelH = m.h * 0.925f - m.headerH
                 val cardsH = m.h * 0.775f - m.headerH
+                // Dean's plan: menu 12.5%, cards 42%, details 25.5% of the width, equal 5% gaps and margins
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(m.gutter),
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter)
+                    horizontalArrangement = Arrangement.spacedBy(m.sideGap),
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.sideGap, end = m.sideGap)
                 ) {
                     // the left menu: the same component, size and place as in SHOP
                     ShopSideMenu(
@@ -106,7 +108,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     )
 
                     // middle: category bar and the 3x2 cards
-                    Column(Modifier.weight(43f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
+                    Column(Modifier.width(m.w * 0.42f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
                         CategoryBar(tab, m.u, Modifier.fillMaxWidth().height(m.u * 96f))
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
@@ -123,7 +125,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     }
 
                     // right: details of the selected item inside Dean's frame
-                    Box(Modifier.weight(38.5f).height(panelH)) {
+                    Box(Modifier.width(m.w * 0.255f).height(panelH)) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 70f)
                         DetailPanel(selected, Modifier.fillMaxSize(), onMessage = { message = it }, onGetCurrency = onGetCurrency)
                     }
@@ -336,12 +338,12 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize().padding(top = cu * 24f, bottom = cu * 16f, start = cu * 14f, end = cu * 14f)
+            modifier = Modifier.fillMaxSize().padding(top = cu * 14f, bottom = cu * 14f, start = cu * 8f, end = cu * 8f)
         ) {
-            // the art takes all the height the name and stars leave, keeping its proportions
+            // the art takes all the height the name and stars leave, keeping its proportions, nearly the full width
             Image(
                 painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth(0.94f).weight(1f)
+                modifier = Modifier.fillMaxWidth().weight(1f)
             )
             Spacer(Modifier.height(cu * 4f))
             val name = titleCase(item.title)
@@ -406,17 +408,18 @@ private fun CheckBadge(unit: Dp, modifier: Modifier) {
 @Composable
 private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String) -> Unit, onGetCurrency: () -> Unit) {
     BoxWithConstraints(modifier) {
-        val pu = minOf(maxWidth / 625f, maxHeight / 760f)
+        // designed on a 480 x 760 panel (Dean's 25.5% width); everything scales from the space the panel really gets
+        val pu = minOf(maxWidth / 480f, maxHeight / 760f)
         val owned = PlayerProfile.ownsItem(item.id)
         val equipped = owned && equippedId(item.tab) == item.id
         val level = PlayerProfile.armoryLevel(item.id)
         val levels = owned && item.tab != ArmoryTab.Skins
         val next = levels && level < Armory.MAX_LEVEL
         val cost = if (next) Armory.upgradeCost(level) else 0
-        Column(Modifier.fillMaxSize().padding(start = pu * 30f, end = pu * 30f, top = pu * 20f, bottom = pu * 26f)) {
+        Column(Modifier.fillMaxSize().padding(start = pu * 24f, end = pu * 24f, top = pu * 20f, bottom = pu * 24f)) {
             // header: category icon, name, rarity badge under the name
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
-                TabIcon(item.tab, Modifier.size(pu * 86f, pu * 70f))
+                TabIcon(item.tab, Modifier.size(pu * 70f, pu * 58f))
                 Spacer(Modifier.width(pu * 16f))
                 BoxWithConstraints(Modifier.weight(1f)) {
                     val name = titleCase(item.title)
@@ -465,7 +468,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
                     // as big as the box allows, but never taller than in the reference (tall panels on squarer screens)
-                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).heightIn(max = pu * 250f).align(Alignment.TopCenter)
+                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).heightIn(max = pu * 330f).align(Alignment.TopCenter)
                 )
             }
             Spacer(Modifier.height(pu * 8f))
@@ -477,12 +480,12 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                         modifier = Modifier.height(pu * 64f)
                             .background(Color(0xFF120A38), RoundedCornerShape(pu * 22f))
                             .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
-                            .padding(horizontal = pu * 34f)
+                            .padding(horizontal = pu * 28f)
                     ) {
                         val gold = Color(0xFFFFD34A)
                         OutlinedText("Lv. $level", fontSize = (pu * 46f).tsp(), color = gold, maxLines = 1, tight = true)
                         if (next) {
-                            Spacer(Modifier.width(pu * 26f))
+                            Spacer(Modifier.width(pu * 18f))
                             DoubleChevron(Modifier.size(pu * 58f, pu * 40f))
                             Spacer(Modifier.width(pu * 26f))
                             OutlinedText("Lv. ${level + 1}", fontSize = (pu * 46f).tsp(), color = gold, maxLines = 1, tight = true)
@@ -500,7 +503,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 modifier = Modifier.fillMaxWidth()
                     .background(Color(0x99060420), RoundedCornerShape(pu * 22f))
                     .border(pu * 2f, Color(0x553A2CA0), RoundedCornerShape(pu * 22f))
-                    .padding(horizontal = pu * 18f, vertical = pu * 10f)
+                    .padding(horizontal = pu * 14f, vertical = pu * 10f)
             ) {
                 if (Armory.isWeapon(item)) {
                     val lv = level.coerceAtLeast(1)
@@ -657,9 +660,9 @@ private fun BigActionButton(text: String, pu: Dp, modifier: Modifier, arrow: Boo
 @Composable
 private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: String?, unit: Dp) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 37f)) {
-        Image(painterResource(icon), null, modifier = Modifier.size(unit * 34f))
-        Spacer(Modifier.width(unit * 14f))
-        OutlinedText(label, fontSize = fitFont(label, unit * 26f, unit * 136f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 140f))
+        Image(painterResource(icon), null, modifier = Modifier.size(unit * 32f))
+        Spacer(Modifier.width(unit * 10f))
+        OutlinedText(label, fontSize = fitFont(label, unit * 26f, unit * 112f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 116f))
         Box(
             Modifier.weight(1f).height(unit * 22f)
                 .background(Brush.verticalGradient(listOf(Color(0xFF2E2A6A), Color(0xFF221E52))), RoundedCornerShape(unit * 6f))
@@ -669,10 +672,10 @@ private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: 
                     .background(Brush.verticalGradient(listOf(Color(0xFF7DF55A), Color(0xFF22B83A))), RoundedCornerShape(unit * 6f))
             )
         }
-        Spacer(Modifier.width(unit * 14f))
-        OutlinedText(value, fontSize = fitFont(value, unit * 28f, unit * 96f), textAlign = TextAlign.End, maxLines = 1, tight = true, modifier = Modifier.width(unit * 100f))
-        Box(Modifier.width(unit * 66f), contentAlignment = Alignment.CenterEnd) {
-            if (gain != null) OutlinedText(gain, fontSize = fitFont(gain, unit * 28f, unit * 62f), color = Color(0xFF6BF26F), maxLines = 1, tight = true)
+        Spacer(Modifier.width(unit * 10f))
+        OutlinedText(value, fontSize = fitFont(value, unit * 28f, unit * 78f), textAlign = TextAlign.End, maxLines = 1, tight = true, modifier = Modifier.width(unit * 80f))
+        Box(Modifier.width(unit * 58f), contentAlignment = Alignment.CenterEnd) {
+            if (gain != null) OutlinedText(gain, fontSize = fitFont(gain, unit * 26f, unit * 54f), color = Color(0xFF6BF26F), maxLines = 1, tight = true)
         }
     }
 }
