@@ -72,7 +72,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                 ShopHeader(
                     m, onBack, PlayerProfile.coins, PlayerProfile.diamonds, PlayerProfile.aiTickets,
                     onCoins = onGetCurrency, onDiamonds = onGetCurrency, onAi = onGetCurrency,
-                    titleAlignment = Alignment.TopStart
+                    titleAlignment = Alignment.CenterStart
                 ) { hh -> ArmoryTitle(hh) }
 
                 Row(
@@ -101,16 +101,16 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                             }
                         },
                         aspect = 3.0f, offWidth = 0.92f,
-                        modifier = Modifier.weight(16.5f).fillMaxHeight()
+                        modifier = Modifier.weight(17f).fillMaxHeight()
                     )
 
                     // middle: category bar and the 3x2 cards
-                    Column(Modifier.weight(51.5f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(m.small)) {
+                    Column(Modifier.weight(43f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(m.small)) {
                         CategoryBar(tab, m.u, Modifier.fillMaxWidth().height(m.u * 86f))
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
-                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.8f, maxAspect = 1.15f)
+                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.82f, maxAspect = 1.0f)
                                 items.take(6).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
@@ -122,7 +122,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     }
 
                     // right: details of the selected item inside Dean's frame
-                    Box(Modifier.weight(30.5f).fillMaxHeight()) {
+                    Box(Modifier.weight(38.5f).fillMaxHeight()) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 70f)
                         DetailPanel(selected, Modifier.fillMaxSize(), onMessage = { message = it }, onGetCurrency = onGetCurrency)
                     }
@@ -140,22 +140,31 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
     }
 }
 
-/** the "ARMORY" title tab hanging from the top edge, sized from the header height */
+/** the "ARMORY" title: a rounded pill with a yellow crosshair, vertically centred in the header (reference) */
 @Composable
 private fun ArmoryTitle(hh: Dp) {
     val k = hh / 104f
-    val shape = RoundedCornerShape(bottomStart = k * 40f, bottomEnd = k * 40f)
+    val shape = RoundedCornerShape(k * 40f)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.height(hh * 0.9f)
+        modifier = Modifier.height(hh * 0.78f)
             .background(Brush.verticalGradient(listOf(Color(0xFF2A1868), Color(0xFF120A38))), shape)
-            .border(k * 3f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFD06BFF))), shape)
-            .padding(start = k * 18f, end = k * 30f, top = k * 4f)
+            .border(k * 4f, Brush.horizontalGradient(listOf(Color(0xFF8A4DFF), Color(0xFFE07BFF), Color(0xFF8A4DFF))), shape)
+            .padding(start = k * 22f, end = k * 34f)
     ) {
-        Image(painterResource(R.drawable.arm_ic_range), null, modifier = Modifier.size(k * 70f))
-        Spacer(Modifier.width(k * 12f))
-        OutlinedText("ARMORY", fontSize = (k * 54f).tsp())
+        Image(
+            painterResource(R.drawable.arm_ic_range), null,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFFFC21E)),
+            modifier = Modifier.size(k * 62f)
+        )
+        Spacer(Modifier.width(k * 16f))
+        OutlinedText("ARMORY", fontSize = (k * 52f).tsp(), maxLines = 1, tight = true)
     }
+}
+
+/** ASSAULT RIFLE -> Assault Rifle; short all-caps words stay (SMG, AR, AI) */
+private fun titleCase(t: String): String = t.split(' ').joinToString(" ") { w ->
+    if (w in setOf("SMG", "AR", "AI", "UFO")) w else w.lowercase().replaceFirstChar { it.uppercase() }
 }
 
 /** category bar above the cards: the tab's icon, name and tagline (the tagline shrinks to fit the bar) */
@@ -187,8 +196,24 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
             Spacer(Modifier.width(u * 14f))
             OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 26f))
+            OutlinedText("/", fontSize = (u * 40f).tsp(), color = Color(0xFF6A5AB0), maxLines = 1, tight = true)
+            Spacer(Modifier.width(u * 12f))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                OutlinedText(tagline, fontSize = fitFont(tagline, u * 30f, maxWidth), maxLines = 1, tight = true)
+                // two balanced lines, split at the space nearest the middle, both at one size that fits
+                val words = tagline.split(' ')
+                var best = 1
+                var bestDiff = Int.MAX_VALUE
+                for (i in 1 until words.size) {
+                    val d = kotlin.math.abs(words.take(i).joinToString(" ").length - words.drop(i).joinToString(" ").length)
+                    if (d < bestDiff) { bestDiff = d; best = i }
+                }
+                val l1 = words.take(best).joinToString(" ")
+                val l2 = words.drop(best).joinToString(" ")
+                val fs = minOf(fitFont(l1, u * 28f, maxWidth).value, fitFont(l2, u * 28f, maxWidth).value).sp
+                Column {
+                    OutlinedText(l1, fontSize = fs, color = Color(0xFFE6DCFF), maxLines = 1, tight = true)
+                    OutlinedText(l2, fontSize = fs, color = Color(0xFFE6DCFF), maxLines = 1, tight = true)
+                }
             }
         }
     }
@@ -264,10 +289,12 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
                 modifier = Modifier.fillMaxWidth(0.94f).weight(1f)
             )
             Spacer(Modifier.height(cu * 4f))
+            val name = titleCase(item.title)
             OutlinedText(
-                item.title, fontSize = fitFont(item.title, cu * 34f, cw - cu * 40f), textAlign = TextAlign.Center,
+                name, fontSize = fitFont(name, cu * 36f, cw - cu * 40f), textAlign = TextAlign.Center,
                 maxLines = 1, tight = true
             )
+            Spacer(Modifier.height(cu * 4f))
             if (owned) {
                 if (item.tab == ArmoryTab.Skins) {
                     OutlinedText(item.rarity.title, fontSize = (cu * 24f).tsp(), color = rarityColor(item.rarity), maxLines = 1, tight = true)
@@ -275,7 +302,7 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
                     Stars(PlayerProfile.armoryLevel(item.id), cu)
                 }
             } else {
-                PriceTag(item, cu)
+                LockBadge(cu)
             }
         }
         if (equipped) CheckBadge(cu, Modifier.align(Alignment.TopEnd).offset(cu * 4f, cu * -10f))
@@ -291,18 +318,16 @@ private fun Stars(level: Int, unit: Dp) {
     }
 }
 
+/** an item not bought yet: a lock where the stars go (its price is in the details panel) */
 @Composable
-private fun PriceTag(item: ArmoryItem, unit: Dp) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 34f)) {
-        Image(
-            painterResource(if (item.diamonds > 0) R.drawable.ui_icon_gem else R.drawable.ui_icon_coin), null,
-            modifier = Modifier.size(unit * 30f)
-        )
-        Spacer(Modifier.width(unit * 6f))
-        OutlinedText(
-            if (item.diamonds > 0) "${item.diamonds}" else if (item.coins == 0) "FREE" else "%,d".format(item.coins),
-            fontSize = (unit * 26f).tsp(), color = Color(0xFFFFE066), maxLines = 1, tight = true
-        )
+private fun LockBadge(unit: Dp) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(unit * 40f).clip(CircleShape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF3A2C86), Color(0xFF1C1450))))
+            .border(unit * 3f, Color(0xFF8A6CFF), CircleShape)
+    ) {
+        com.arsniper.ui.components.IconGlyph(com.arsniper.ui.components.GameIcon.Lock, size = unit * 26f, tint = Color(0xFFFFD34A))
     }
 }
 
@@ -319,157 +344,226 @@ private fun CheckBadge(unit: Dp, modifier: Modifier) {
 }
 
 /**
- * Details of the selected item. Sized from the panel it gets (pu = one unit of the 520x782 reference panel);
- * the weapon art takes whatever height is left, so the stats, level, progress and button are always fully visible.
+ * Details of the selected item, laid out like the reference (pu = one unit of its 625x760 panel):
+ * category icon + name with the rarity badge under it; the item big on its pedestal (takes the height that is left);
+ * "Lv.3 >> Lv.4"; the stats with continuous bars and the next level's gain in green; cost box + action button.
  */
 @Composable
 private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String) -> Unit, onGetCurrency: () -> Unit) {
     BoxWithConstraints(modifier) {
-        val pu = minOf(maxWidth / 520f, maxHeight / 782f)
-        val innerW = maxWidth - pu * 66f
+        val pu = minOf(maxWidth / 625f, maxHeight / 760f)
         val owned = PlayerProfile.ownsItem(item.id)
         val equipped = owned && equippedId(item.tab) == item.id
         val level = PlayerProfile.armoryLevel(item.id)
-        Column(Modifier.fillMaxSize().padding(start = pu * 36f, end = pu * 30f, top = pu * 22f, bottom = pu * 30f)) {
-            // name and rarity badge on one row (the name gets exactly the width the badge leaves, measured),
-            // then the tagline on its own full-width line: nothing wraps, so the art keeps its height
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        val levels = owned && item.tab != ArmoryTab.Skins
+        val next = levels && level < Armory.MAX_LEVEL
+        val cost = if (next) Armory.upgradeCost(level) else 0
+        Column(Modifier.fillMaxSize().padding(start = pu * 30f, end = pu * 30f, top = pu * 20f, bottom = pu * 26f)) {
+            // header: category icon, name, rarity badge under the name
+            Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+                Image(painterResource(tabIconOf(item.tab)), null, contentScale = ContentScale.Fit, modifier = Modifier.size(pu * 86f, pu * 70f))
+                Spacer(Modifier.width(pu * 16f))
                 BoxWithConstraints(Modifier.weight(1f)) {
-                    OutlinedText(item.title, fontSize = fitFont(item.title, pu * 52f, maxWidth - pu * 10f), maxLines = 1, tight = true)
+                    val name = titleCase(item.title)
+                    val nameW = maxWidth
+                    Column {
+                        OutlinedText(name, fontSize = fitFont(name, pu * 50f, nameW), maxLines = 1, tight = true)
+                        Spacer(Modifier.height(pu * 4f))
+                        OutlinedText(
+                            item.rarity.title.uppercase(), fontSize = (pu * 26f).tsp(), maxLines = 1, tight = true,
+                            modifier = Modifier
+                                .background(Brush.verticalGradient(listOf(rarityColor(item.rarity), rarityColor(item.rarity).copy(alpha = 0.75f))), RoundedCornerShape(pu * 20f))
+                                .border(pu * 3f, Color(0xFFF0D8FF), RoundedCornerShape(pu * 20f))
+                                .padding(horizontal = pu * 22f, vertical = pu * 4f)
+                        )
+                    }
                 }
-                OutlinedText(
-                    item.rarity.title.uppercase(), fontSize = (pu * 30f).tsp(), maxLines = 1, tight = true,
-                    modifier = Modifier
-                        .background(Brush.verticalGradient(listOf(rarityColor(item.rarity).copy(alpha = 0.95f), rarityColor(item.rarity).copy(alpha = 0.7f))), RoundedCornerShape(pu * 24f))
-                        .border(pu * 3f, Color(0xFFF0D8FF), RoundedCornerShape(pu * 24f))
-                        .padding(horizontal = pu * 20f, vertical = pu * 6f)
-                )
             }
-            Spacer(Modifier.height(pu * 4f))
-            OutlinedText(item.tagline, fontSize = fitFont(item.tagline, pu * 28f, innerW), maxLines = 1, tight = true)
-            // the item on its pedestal: takes the height that is left
-            Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = pu * 6f), contentAlignment = Alignment.Center) {
+            // the item on its pedestal: no video (Dean's choice), so the weapon gets the whole width
+            Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = pu * 4f), contentAlignment = Alignment.Center) {
                 Image(
                     painterResource(R.drawable.arm_pedestal), null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().fillMaxHeight(0.36f).align(Alignment.BottomCenter)
+                    modifier = Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.32f).align(Alignment.BottomCenter)
                 )
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.9f).align(Alignment.TopCenter)
+                    modifier = Modifier.fillMaxWidth(0.86f).fillMaxHeight(0.9f).align(Alignment.TopCenter)
                 )
+            }
+            // Lv.3 >> Lv.4
+            if (levels) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.height(pu * 62f)
+                            .background(Color(0xFF120A38), RoundedCornerShape(pu * 22f))
+                            .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
+                            .padding(horizontal = pu * 34f)
+                    ) {
+                        val gold = Color(0xFFFFD34A)
+                        OutlinedText("Lv. $level", fontSize = (pu * 40f).tsp(), color = gold, maxLines = 1, tight = true)
+                        if (next) {
+                            Spacer(Modifier.width(pu * 26f))
+                            OutlinedText("»", fontSize = (pu * 52f).tsp(), color = Color(0xFF3FA2FF), maxLines = 1, tight = true)
+                            Spacer(Modifier.width(pu * 26f))
+                            OutlinedText("Lv. ${level + 1}", fontSize = (pu * 40f).tsp(), color = gold, maxLines = 1, tight = true)
+                        } else {
+                            Spacer(Modifier.width(pu * 20f))
+                            OutlinedText("MAX", fontSize = (pu * 40f).tsp(), color = Color(0xFF7DF55A), maxLines = 1, tight = true)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(pu * 12f))
             }
             // stats, grouped in one box
             Column(
-                verticalArrangement = Arrangement.spacedBy(pu * 4f),
+                verticalArrangement = Arrangement.spacedBy(pu * 2f),
                 modifier = Modifier.fillMaxWidth()
                     .background(Color(0x99060420), RoundedCornerShape(pu * 22f))
                     .border(pu * 2f, Color(0x553A2CA0), RoundedCornerShape(pu * 22f))
-                    .padding(horizontal = pu * 14f, vertical = pu * 12f)
+                    .padding(horizontal = pu * 18f, vertical = pu * 10f)
             ) {
                 if (Armory.isWeapon(item)) {
-                    val boost = Armory.levelDamage(level)
-                    StatRow(R.drawable.arm_ic_damage, "Damage", (item.stats[0] * boost).toInt().coerceAtMost(100), pu)
-                    StatRow(R.drawable.arm_ic_rate, "Fire Rate", item.stats[1], pu)
-                    StatRow(R.drawable.arm_ic_range, "Range", item.stats[2], pu)
-                    StatRow(R.drawable.arm_ic_mag, "Magazine", (item.stats[3] * Armory.levelMagazine(level)).toInt().coerceAtMost(100), pu)
-                } else if (item.tab == ArmoryTab.Abilities) {
-                    OutlinedText(item.tagline, fontSize = fitFont(item.tagline, pu * 30f, innerW - pu * 28f), maxLines = 1, tight = true)
-                    val l2 = "Stronger, faster cooldown every level."
-                    OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, innerW - pu * 28f), color = Color(0xFFC8B8F0), maxLines = 1, tight = true)
+                    val lv = level.coerceAtLeast(1)
+                    val nx = if (next) lv + 1 else lv
+                    val spec = com.arsniper.game.progress.Catalog.spec(item.base)
+                    val dmg = { l: Int -> Math.round(item.stats[0] * Armory.levelDamage(l)) }
+                    val mag = { l: Int -> Math.round(spec.baseMagazine * item.magazine * Armory.levelMagazine(l)).coerceAtLeast(1) }
+                    val rel = { l: Int -> spec.baseReloadSeconds * item.reload * Armory.levelReload(l) }
+                    StatRow(R.drawable.arm_ic_damage, "Damage", dmg(lv) / 100f, "${dmg(lv)}", if (next) "+${dmg(nx) - dmg(lv)}" else null, pu)
+                    StatRow(R.drawable.arm_ic_rate, "Fire Rate", item.stats[1] / 100f, "${item.stats[1]}", null, pu)
+                    StatRow(R.drawable.arm_ic_range, "Range", item.stats[2] / 100f, "${item.stats[2]}", null, pu)
+                    StatRow(
+                        R.drawable.arm_ic_range, "Reload", ((3f - rel(lv)) / 2.4f).coerceIn(0.05f, 1f), "%.1f s".format(rel(lv)),
+                        if (next) "-%.1f".format(rel(lv) - rel(nx)) else null, pu
+                    )
+                    StatRow(
+                        R.drawable.arm_ic_mag, "Magazine", (item.stats[3] * Armory.levelMagazine(lv) / 100f).coerceAtMost(1f), "${mag(lv)}",
+                        if (next) "+${mag(nx) - mag(lv)}" else null, pu
+                    )
                 } else {
-                    val l1 = "Cosmetic only: no battle advantage."
-                    val l2 = "Custom look for your weapon."
-                    OutlinedText(l1, fontSize = fitFont(l1, pu * 28f, innerW - pu * 28f), maxLines = 1, tight = true)
-                    OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, innerW - pu * 28f), color = Color(0xFFC8B8F0), maxLines = 1, tight = true)
+                    val l1 = if (item.tab == ArmoryTab.Abilities) item.tagline else "Cosmetic only: no battle advantage."
+                    val l2 = if (item.tab == ArmoryTab.Abilities) "Stronger, faster cooldown every level." else "Custom look for your weapon."
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val tw = maxWidth
+                        Column {
+                            OutlinedText(l1, fontSize = fitFont(l1, pu * 30f, tw), maxLines = 1, tight = true)
+                            OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, tw), color = Color(0xFFC8B8F0), maxLines = 1, tight = true)
+                        }
+                    }
                 }
             }
-            Spacer(Modifier.height(pu * 14f))
-            val canLevel = owned && item.tab != ArmoryTab.Skins
-            val cost = if (canLevel && level < Armory.MAX_LEVEL) Armory.upgradeCost(level) else 0
-            if (canLevel) {
-                // level label, then how many coins you have out of the next upgrade's cost
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    OutlinedText(
-                        if (level >= Armory.MAX_LEVEL) "Level MAX" else "Level $level / ${Armory.MAX_LEVEL}",
-                        fontSize = (pu * 32f).tsp(), maxLines = 1, tight = true,
-                        modifier = Modifier
-                            .background(Color(0xFF120A38), RoundedCornerShape(pu * 24f))
-                            .border(pu * 3f, Color(0xFF8A6CFF), RoundedCornerShape(pu * 24f))
-                            .padding(horizontal = pu * 24f, vertical = pu * 4f)
-                    )
-                }
-                Spacer(Modifier.height(pu * 6f))
-                val have = PlayerProfile.coins
-                val k = if (cost > 0) (have.toFloat() / cost).coerceIn(0f, 1f) else 1f
-                Box(
-                    Modifier.fillMaxWidth().height(pu * 40f)
-                        .background(Color(0xFF14103A), RoundedCornerShape(pu * 20f))
-                        .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 20f))
-                        .padding(pu * 4f)
-                ) {
-                    Box(
-                        Modifier.fillMaxWidth(k).fillMaxHeight()
-                            .background(Brush.verticalGradient(listOf(Color(0xFF8BF552), Color(0xFF22A834))), RoundedCornerShape(pu * 16f))
-                    )
-                    OutlinedText(
-                        if (cost > 0) "%,d / %,d".format(minOf(have, cost), cost) else "MAX",
-                        fontSize = (pu * 26f).tsp(), maxLines = 1, tight = true, modifier = Modifier.align(Alignment.Center)
-                    )
-                }
-                Spacer(Modifier.height(pu * 16f))
-            }
+            Spacer(Modifier.height(pu * 18f))
             val upgrade = {
-                if (PlayerProfile.upgradeItem(item.id)) onMessage("${item.title} upgraded to Lv.${level + 1}")
+                if (PlayerProfile.upgradeItem(item.id)) onMessage("${titleCase(item.title)} upgraded to Lv.${level + 1}")
                 else { onMessage("Not enough coins"); onGetCurrency() }
             }
-            val equip = { PlayerProfile.equipItem(item.id); onMessage("${item.title} equipped") }
-            Row(horizontalArrangement = Arrangement.spacedBy(pu * 12f), modifier = Modifier.fillMaxWidth().height(pu * 87f)) {
+            val equip = { PlayerProfile.equipItem(item.id); onMessage("${titleCase(item.title)} equipped") }
+            val priceIcon = if (item.diamonds > 0) R.drawable.ui_icon_gem else R.drawable.ui_icon_coin
+            val priceText = if (item.diamonds > 0) "%,d".format(item.diamonds) else if (item.coins == 0) "FREE" else "%,d".format(item.coins)
+            // bottom row: cost box (left) + action button (right), as in the reference
+            Row(horizontalArrangement = Arrangement.spacedBy(pu * 16f), modifier = Modifier.fillMaxWidth().height(pu * 104f)) {
                 when {
-                    !owned -> GreenActionButton(
-                        "BUY", pu, Modifier.weight(1f).fillMaxSize(),
-                        price = if (item.diamonds > 0) "${item.diamonds}" else if (item.coins == 0) "FREE" else "%,d".format(item.coins),
-                        priceIcon = if (item.diamonds > 0) R.drawable.ui_icon_gem else R.drawable.ui_icon_coin
-                    ) {
-                        if (PlayerProfile.buyItem(item.id)) onMessage("${item.title} unlocked!")
-                        else { onMessage(if (item.diamonds > 0) "Not enough diamonds" else "Not enough coins"); onGetCurrency() }
+                    !owned -> {
+                        CostBox("Price", priceIcon, priceText, pu, Modifier.weight(0.42f).fillMaxHeight())
+                        BigActionButton("BUY", pu, Modifier.weight(0.58f).fillMaxHeight(), arrow = false) {
+                            if (PlayerProfile.buyItem(item.id)) onMessage("${titleCase(item.title)} unlocked!")
+                            else { onMessage(if (item.diamonds > 0) "Not enough diamonds" else "Not enough coins"); onGetCurrency() }
+                        }
                     }
                     item.tab == ArmoryTab.Skins && equipped -> PanelButton("REMOVE SKIN", GameButtonStyle.Secondary, pu, Modifier.weight(1f)) {
                         PlayerProfile.unequipSkin(); onMessage("Original look restored")
                     }
+                    item.tab == ArmoryTab.Skins -> PanelButton("EQUIP", GameButtonStyle.Secondary, pu, Modifier.weight(1f), onClick = equip)
                     !equipped && cost > 0 -> {
                         PanelButton("EQUIP", GameButtonStyle.Secondary, pu, Modifier.weight(0.42f), onClick = equip)
-                        GreenActionButton("UP", pu, Modifier.weight(0.58f).fillMaxSize(), price = "%,d".format(cost), arrow = true, onClick = upgrade)
+                        GreenActionButton("UP", pu, Modifier.weight(0.58f).fillMaxHeight(), price = "%,d".format(cost), arrow = true, onClick = upgrade)
                     }
                     !equipped -> PanelButton("EQUIP", GameButtonStyle.Secondary, pu, Modifier.weight(1f), onClick = equip)
-                    cost > 0 -> GreenActionButton("UPGRADE", pu, Modifier.weight(1f).fillMaxSize(), price = "%,d".format(cost), arrow = true, onClick = upgrade)
-                    else -> GreenActionButton("✓ EQUIPPED", pu, Modifier.weight(1f).fillMaxSize(), enabled = false) {}
+                    cost > 0 -> {
+                        CostBox("Upgrade Cost", R.drawable.ui_icon_coin, "%,d".format(cost), pu, Modifier.weight(0.42f).fillMaxHeight())
+                        BigActionButton("UPGRADE", pu, Modifier.weight(0.58f).fillMaxHeight(), arrow = true, onClick = upgrade)
+                    }
+                    else -> GreenActionButton("✓ EQUIPPED", pu, Modifier.weight(1f).fillMaxHeight(), enabled = false) {}
                 }
             }
         }
     }
 }
 
+private fun tabIconOf(tab: ArmoryTab) = when (tab) {
+    ArmoryTab.Guns -> R.drawable.arm_w_smg
+    ArmoryTab.Heavy -> R.drawable.arm_w_rocket_launcher
+    ArmoryTab.Special -> R.drawable.arm_w_tesla_blaster
+    ArmoryTab.Skins -> R.drawable.arm_w_skin_gold
+    ArmoryTab.Abilities -> R.drawable.arm_w_ab_shield
+}
+
+/** "Upgrade Cost" / "Price" box: small label over a coin and the amount */
 @Composable
-private fun StatRow(icon: Int, label: String, value: Int, unit: Dp) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 40f)) {
-        Image(painterResource(icon), null, modifier = Modifier.size(unit * 38f))
-        Spacer(Modifier.width(unit * 12f))
-        OutlinedText(label, fontSize = fitFont(label, unit * 28f, unit * 146f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 150f))
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(unit * 3f)) {
-            val segs = 8
-            val on = Math.round(value / 100f * segs)
-            for (i in 0 until segs) {
-                Box(
-                    Modifier.weight(1f).height(unit * 24f)
-                        .background(
-                            if (i < on) Brush.verticalGradient(listOf(Color(0xFF7DF55A), Color(0xFF22B83A)))
-                            else Brush.verticalGradient(listOf(Color(0xFF2E2A6A), Color(0xFF221E52))),
-                            RoundedCornerShape(unit * 6f)
-                        )
-                )
+private fun CostBox(label: String, icon: Int, amount: String, pu: Dp, modifier: Modifier) {
+    BoxWithConstraints(
+        modifier
+            .background(Color(0xCC0C0830), RoundedCornerShape(pu * 22f))
+            .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
+            .padding(horizontal = pu * 12f, vertical = pu * 8f),
+        contentAlignment = Alignment.Center
+    ) {
+        val w = maxWidth
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            OutlinedText(label, fontSize = fitFont(label, pu * 26f, w), maxLines = 1, tight = true)
+            Spacer(Modifier.height(pu * 4f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(icon), null, modifier = Modifier.size(pu * 44f))
+                Spacer(Modifier.width(pu * 8f))
+                OutlinedText(amount, fontSize = fitFont(amount, pu * 40f, w - pu * 56f), maxLines = 1, tight = true)
             }
         }
-        OutlinedText("$value", fontSize = (unit * 30f).tsp(), textAlign = TextAlign.End, maxLines = 1, tight = true, modifier = Modifier.width(unit * 64f))
+    }
+}
+
+/** the big green button of the reference: yellow arrow and a large label */
+@Composable
+private fun BigActionButton(text: String, pu: Dp, modifier: Modifier, arrow: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(pu * 26f)
+    BoxWithConstraints(
+        modifier
+            .background(Brush.verticalGradient(listOf(Color(0xFF8BF552), Color(0xFF1E9E2E))), shape)
+            .border(pu * 4f, Color(0xFF0B5A18), shape)
+            .clickable(MutableInteractionSource(), null, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        val w = maxWidth
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (arrow) {
+                OutlinedText("⬆", fontSize = (pu * 52f).tsp(), color = Color(0xFFFFC21E), maxLines = 1, tight = true)
+                Spacer(Modifier.width(pu * 10f))
+            }
+            OutlinedText(text, fontSize = fitFont(text, pu * 48f, w - pu * (if (arrow) 90f else 30f)), maxLines = 1, tight = true)
+        }
+    }
+}
+
+@Composable
+private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: String?, unit: Dp) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(unit * 40f)) {
+        Image(painterResource(icon), null, modifier = Modifier.size(unit * 36f))
+        Spacer(Modifier.width(unit * 14f))
+        OutlinedText(label, fontSize = fitFont(label, unit * 26f, unit * 136f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 140f))
+        Box(
+            Modifier.weight(1f).height(unit * 22f)
+                .background(Brush.verticalGradient(listOf(Color(0xFF2E2A6A), Color(0xFF221E52))), RoundedCornerShape(unit * 6f))
+        ) {
+            Box(
+                Modifier.fillMaxWidth(fill.coerceIn(0.03f, 1f)).fillMaxHeight()
+                    .background(Brush.verticalGradient(listOf(Color(0xFF7DF55A), Color(0xFF22B83A))), RoundedCornerShape(unit * 6f))
+            )
+        }
+        Spacer(Modifier.width(unit * 14f))
+        OutlinedText(value, fontSize = fitFont(value, unit * 28f, unit * 96f), textAlign = TextAlign.End, maxLines = 1, tight = true, modifier = Modifier.width(unit * 100f))
+        Box(Modifier.width(unit * 66f), contentAlignment = Alignment.CenterEnd) {
+            if (gain != null) OutlinedText(gain, fontSize = fitFont(gain, unit * 28f, unit * 62f), color = Color(0xFF6BF26F), maxLines = 1, tight = true)
+        }
     }
 }
 

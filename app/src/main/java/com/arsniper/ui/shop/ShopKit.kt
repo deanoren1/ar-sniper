@@ -287,14 +287,14 @@ fun ShopHeader(
 ) {
     val hh = m.headerH
     // the bar's own unit: 104 design units tall, but never so big that its row is wider than the screen
-    val fixedW = 104f + 240f + 232f + 214f + 196f + 3f * 14f + 2f * 22f // back, logo, pills, gaps (design units)
+    val fixedW = 112f + 240f + 232f + 214f + 196f + 3f * 14f + 2f * 22f // back, logo, pills, gaps (design units)
     val bu = minOf(hh / 104f, (m.w - m.gutter * 2f) / (fixedW + 300f)) // keep ≥300 units for the title
     val pillH = bu * 66f
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().height(hh).padding(horizontal = m.gutter)
     ) {
-        GameIconButton(GameIcon.Back, onClick = onBack, size = bu * 64f)
+        ShopBackButton(bu, onBack)
         Spacer(Modifier.width(bu * 22f))
         Image(painterResource(R.drawable.cg_logo), null, contentScale = ContentScale.Fit, modifier = Modifier.size(bu * 240f, bu * 84f))
         Spacer(Modifier.width(bu * 22f))
@@ -305,6 +305,38 @@ fun ShopHeader(
         CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pillH / 66f, Modifier.size(bu * 214f, pillH), onDiamonds)
         Spacer(Modifier.width(bu * 14f))
         CurrencyPill({ AiChip(pillH / 66f, it) }, ai, pillH / 66f, Modifier.size(bu * 196f, pillH), onAi)
+    }
+}
+
+/** the reference's back button: a blue rounded tile with a thick white arrow (both SHOP and ARMORY) */
+@Composable
+fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(bu * 20f)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(bu * 112f, bu * 70f)
+            .background(Brush.verticalGradient(listOf(Color(0xFF5BC0FF), Color(0xFF1E6BEB), Color(0xFF1450C8))), shape)
+            .border(bu * 4f, Color(0xFF0A2A78), shape)
+            .padding(bu * 4f)
+            .border(bu * 2f, Color(0x99BFE6FF), RoundedCornerShape(bu * 16f))
+            .clickable(MutableInteractionSource(), null, onClick = onClick)
+    ) {
+        androidx.compose.foundation.Canvas(Modifier.size(bu * 64f, bu * 44f)) {
+            val w = size.width
+            val h = size.height
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.02f, h * 0.5f)
+                lineTo(w * 0.42f, h * 0.02f)
+                lineTo(w * 0.42f, h * 0.3f)
+                lineTo(w * 0.98f, h * 0.3f)
+                lineTo(w * 0.98f, h * 0.7f)
+                lineTo(w * 0.42f, h * 0.7f)
+                lineTo(w * 0.42f, h * 0.98f)
+                close()
+            }
+            drawPath(path, Color(0xFF0A2A78), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.09f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            drawPath(path, Color.White)
+        }
     }
 }
 

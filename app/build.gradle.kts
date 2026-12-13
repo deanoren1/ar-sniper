@@ -17,6 +17,15 @@ android {
         // מספר הבנייה ב-GitHub Actions (build.yml מעביר -PbuildNumber); עולה בכל בנייה, כך שהעדכון מתוך המשחק מזהה גרסה חדשה
         versionCode = (project.findProperty("buildNumber") as String?)?.toIntOrNull() ?: 1
         versionName = "1.0"
+        // -Ppreview (preview-apk.yml): a separate app "SnapBoo Preview" (com.arsniper.preview) for testing a branch on the phone
+        // next to the real game; it never replaces the real app and never takes part in the in-app update chain
+        if (project.hasProperty("preview")) {
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            manifestPlaceholders["appLabel"] = "SnapBoo Preview"
+        } else {
+            manifestPlaceholders["appLabel"] = "SnapBoo"
+        }
 
         ndk {
             abiFilters += listOf("arm64-v8a")

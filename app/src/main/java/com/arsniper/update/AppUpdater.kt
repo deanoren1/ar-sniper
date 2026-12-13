@@ -34,6 +34,8 @@ object AppUpdater {
 
     /** גרסה חדשה בשרת, או null (אין חדשה / אין רשת) */
     suspend fun check(context: Context): Info? = withContext(Dispatchers.IO) {
+        // the preview build (com.arsniper.preview) is a test copy of a branch: it must never offer the main build
+        if (context.packageName.endsWith(".preview")) return@withContext null
         try {
             val conn = URL("$BASE/latest.json?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
             conn.connectTimeout = 8000
