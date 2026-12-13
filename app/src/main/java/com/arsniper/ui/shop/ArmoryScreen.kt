@@ -65,6 +65,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
     val items = Armory.tab(tab)
     val selected = items.firstOrNull { it.id == selectedId } ?: items.first()
 
+    androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.arm_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
@@ -76,9 +77,13 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     titleAlignment = Alignment.CenterStart
                 ) { hh -> ArmoryTitle(hh) }
 
+                // the reference leaves the floor of the background open under the panels: details panel down to 92.5% of the
+                // height, cards panel down to 77.5% (the sidebar's mascot still reaches the bottom)
+                val panelH = m.h * 0.925f - m.headerH
+                val cardsH = m.h * 0.775f - m.headerH
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter)
                 ) {
                     val tabArt = mapOf(
                         ArmoryTab.Guns to (R.drawable.armt_guns_on to R.drawable.armt_guns_off),
@@ -106,12 +111,12 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     )
 
                     // middle: category bar and the 3x2 cards
-                    Column(Modifier.weight(43f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(m.small)) {
-                        CategoryBar(tab, m.u, Modifier.fillMaxWidth().height(m.u * 86f))
+                    Column(Modifier.weight(43f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
+                        CategoryBar(tab, m.u, Modifier.fillMaxWidth().height(m.u * 96f))
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
-                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.68f, maxAspect = 1.0f)
+                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 0.96f)
                                 items.take(6).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
@@ -123,7 +128,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     }
 
                     // right: details of the selected item inside Dean's frame
-                    Box(Modifier.weight(38.5f).fillMaxHeight()) {
+                    Box(Modifier.weight(38.5f).height(panelH)) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 70f)
                         DetailPanel(selected, Modifier.fillMaxSize(), onMessage = { message = it }, onGetCurrency = onGetCurrency)
                     }
@@ -138,6 +143,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                 )
             }
         }
+    }
     }
 }
 
@@ -177,6 +183,27 @@ private fun Crosshair(modifier: Modifier) {
             drawLine(col, androidx.compose.ui.geometry.Offset(c.x, c.y - a), androidx.compose.ui.geometry.Offset(c.x, c.y - b), sw, androidx.compose.ui.graphics.StrokeCap.Round)
             drawLine(col, androidx.compose.ui.geometry.Offset(c.x, c.y + a), androidx.compose.ui.geometry.Offset(c.x, c.y + b), sw, androidx.compose.ui.graphics.StrokeCap.Round)
             drawCircle(col, size.minDimension * 0.07f + extra / 2f, c)
+        }
+    }
+}
+
+/** the reference's double blue chevron between the levels */
+@Composable
+private fun DoubleChevron(modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        for (x0 in listOf(0.04f, 0.5f)) {
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * x0, h * 0.06f)
+                lineTo(w * (x0 + 0.24f), h * 0.06f)
+                lineTo(w * (x0 + 0.46f), h * 0.5f)
+                lineTo(w * (x0 + 0.24f), h * 0.94f)
+                lineTo(w * x0, h * 0.94f)
+                lineTo(w * (x0 + 0.22f), h * 0.5f)
+                close()
+            }
+            drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF8FE4FF), Color(0xFF2E7BFF))))
         }
     }
 }
@@ -437,18 +464,18 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.height(pu * 58f)
+                        modifier = Modifier.height(pu * 64f)
                             .background(Color(0xFF120A38), RoundedCornerShape(pu * 22f))
                             .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
                             .padding(horizontal = pu * 34f)
                     ) {
                         val gold = Color(0xFFFFD34A)
-                        OutlinedText("Lv. $level", fontSize = (pu * 40f).tsp(), color = gold, maxLines = 1, tight = true)
+                        OutlinedText("Lv. $level", fontSize = (pu * 46f).tsp(), color = gold, maxLines = 1, tight = true)
                         if (next) {
                             Spacer(Modifier.width(pu * 26f))
-                            OutlinedText("»", fontSize = (pu * 52f).tsp(), color = Color(0xFF3FA2FF), maxLines = 1, tight = true)
+                            DoubleChevron(Modifier.size(pu * 58f, pu * 40f))
                             Spacer(Modifier.width(pu * 26f))
-                            OutlinedText("Lv. ${level + 1}", fontSize = (pu * 40f).tsp(), color = gold, maxLines = 1, tight = true)
+                            OutlinedText("Lv. ${level + 1}", fontSize = (pu * 46f).tsp(), color = gold, maxLines = 1, tight = true)
                         } else {
                             Spacer(Modifier.width(pu * 20f))
                             OutlinedText("MAX", fontSize = (pu * 40f).tsp(), color = Color(0xFF7DF55A), maxLines = 1, tight = true)

@@ -102,6 +102,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
     LaunchedEffect(message) { if (message != null) { kotlinx.coroutines.delay(2200); message = null } }
     PlayerProfile.revision.hashCode()
 
+    androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
     Box(modifier.fillMaxSize().background(Color(0xFF120A2E))) {
         Image(painterResource(R.drawable.shop_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
@@ -150,6 +151,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                 )
             }
         }
+    }
     }
 }
 

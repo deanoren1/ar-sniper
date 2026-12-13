@@ -67,7 +67,17 @@ object GameType {
         }.toTypedArray()
     )
     val Heavy = FontWeight.Black
+
+    /** Lilita One (res/font/lilita_one.ttf, fetched at build like Oxanium): the rounded condensed font of the approved
+     *  SHOP / ARMORY references. One weight only, so it is declared as Black too: no synthetic bolding. */
+    val Display: FontFamily = FontFamily(
+        androidx.compose.ui.text.font.Font(com.arsniper.R.font.lilita_one, FontWeight.Normal),
+        androidx.compose.ui.text.font.Font(com.arsniper.R.font.lilita_one, FontWeight.Black)
+    )
 }
+
+/** the UI font of the current screen: Oxanium everywhere, Lilita One inside SHOP / ARMORY */
+val LocalGameFont = androidx.compose.runtime.staticCompositionLocalOf { GameType.Family }
 
 object GameDims {
     val CornerLarge = 18.dp

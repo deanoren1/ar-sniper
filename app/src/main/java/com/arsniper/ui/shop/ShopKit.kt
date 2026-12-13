@@ -94,7 +94,7 @@ fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, mod
             icon(Modifier.size(unit * 58f))
             Spacer(Modifier.width(unit * 8f))
             OutlinedText(
-                String.format(java.util.Locale.US, "%,d", value), fontSize = (unit * 34f).tsp(),
+                String.format(java.util.Locale.US, "%,d", value), fontSize = (unit * 40f).tsp(), maxLines = 1, tight = true,
                 modifier = Modifier.weight(1f)
             )
             Image(
@@ -174,7 +174,7 @@ fun Dp.tsp(): TextUnit = with(LocalDensity.current) { this@tsp.toSp() }
 
 /**
  * The largest font (up to [max]) at which [text] fits on ONE line in [width].
- * Measured with the real game font (Oxanium Heavy) and the outline stroke, not estimated:
+ * Measured with the screen's real font (LocalGameFont) and the outline stroke, not estimated:
  * the old 0.56 em/char guess was too small for Oxanium capitals, so "ASSAULT RIFLE" / "FROST CANNON" wrapped.
  * [em] is kept only so older call sites compile; it is ignored.
  */
@@ -184,10 +184,11 @@ fun fitFont(text: String, max: Dp, width: Dp, em: Float = 0.56f): TextUnit {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val maxSp = max.tsp()
-    val textW = remember(text, maxSp, density) {
+    val family = com.arsniper.ui.theme.LocalGameFont.current
+    val textW = remember(text, maxSp, density, family) {
         measurer.measure(
             text,
-            TextStyle(fontFamily = GameType.Family, fontWeight = GameType.Heavy, fontSize = maxSp),
+            TextStyle(fontFamily = family, fontWeight = GameType.Heavy, fontSize = maxSp),
             maxLines = 1, softWrap = false
         ).size.width
     }
