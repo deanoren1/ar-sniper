@@ -36,14 +36,21 @@ jobs:
             curl -fsSL --retry 3 -o app/src/main/res/font/lilita_one.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf"
             ls -l app/src/main/res/font
           } 2>&1 | tee -a setup.log
+      # Maven Central answers 429 when these ~350 MB are pulled on every run: keep them in the Actions cache
+      - uses: actions/cache@v4
+        with:
+          path: ~/robo
+          key: robolectric-android-all-34-10818077-35-12650502
       - name: Pre-fetch Robolectric Android jars (SDK 34 + 35)
         shell: bash
         run: |
           {
             mkdir -p "$HOME/robo"
-            # 34 = the tests' sdk, 35 = the app's targetSdk (Robolectric loads both)
+            # 34 = the tests' sdk, 35 = the app's targetSdk (Robolectric loads both); skipped when the cache has them
             for V in 14-robolectric-10818077-i7 15-robolectric-12650502-i7; do
-              curl -fsSL --retry 5 --retry-delay 5 -o "$HOME/robo/android-all-instrumented-$V.jar" \
+              F="$HOME/robo/android-all-instrumented-$V.jar"
+              [ -s "$F" ] && continue
+              curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -o "$F" \
                 "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
             done
             ls -l "$HOME/robo"
