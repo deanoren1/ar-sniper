@@ -86,16 +86,22 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter)
                 ) {
-                    // same bottom margin under the mascot as SHOP
-                    ArmorySidebar(tab, m, Modifier.weight(17f).fillMaxHeight().padding(bottom = m.gutter)) { t ->
-                        tab = t
-                        val list = Armory.tab(t)
-                        selectedId = when (t) {
-                            ArmoryTab.Skins -> PlayerProfile.armorySkin.ifEmpty { list.first().id }
-                            ArmoryTab.Abilities -> PlayerProfile.armoryAbility.ifEmpty { list.first().id }
-                            else -> list.firstOrNull { it.id == PlayerProfile.armoryWeapon }?.id ?: list.first().id
-                        }
-                    }
+                    // the left menu: the same component, size and place as in SHOP
+                    ShopSideMenu(
+                        m,
+                        ArmoryTab.values().map { t ->
+                            MenuTab(t.title, { mod -> TabIcon(t, mod) }, t == tab) {
+                                tab = t
+                                val list = Armory.tab(t)
+                                selectedId = when (t) {
+                                    ArmoryTab.Skins -> PlayerProfile.armorySkin.ifEmpty { list.first().id }
+                                    ArmoryTab.Abilities -> PlayerProfile.armoryAbility.ifEmpty { list.first().id }
+                                    else -> list.firstOrNull { it.id == PlayerProfile.armoryWeapon }?.id ?: list.first().id
+                                }
+                            }
+                        },
+                        Modifier.weight(17.5f).fillMaxHeight().padding(bottom = m.gutter)
+                    )
 
                     // middle: category bar and the 3x2 cards
                     Column(Modifier.weight(43f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
@@ -171,78 +177,6 @@ private fun Crosshair(modifier: Modifier) {
             drawLine(col, androidx.compose.ui.geometry.Offset(c.x, c.y + a), androidx.compose.ui.geometry.Offset(c.x, c.y + b), sw, androidx.compose.ui.graphics.StrokeCap.Round)
             drawCircle(col, size.minDimension * 0.07f + extra / 2f, c)
         }
-    }
-}
-
-/**
- * The left menu, after the reference's GUNS button: every tab is the same drawn button (dark navy, blue rim, icon,
- * white label); the selected one is the same button in yellow with an arrow tip and a dark label. One shape, one
- * language, whichever is pressed. The mascot fills what is left below.
- */
-@Composable
-private fun ArmorySidebar(current: ArmoryTab, m: ShopMetrics, modifier: Modifier, onSelect: (ArmoryTab) -> Unit) {
-    BoxWithConstraints(modifier) {
-        val tabs = ArmoryTab.values()
-        val gap = m.small
-        val tabH = minOf(maxWidth / 3.2f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
-        val tip = tabH * 0.32f
-        val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
-            for (t in tabs) {
-                val on = t == current
-                val shape = TabShape(if (on) tip else 0.dp, tabH * 0.24f)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.width(if (on) colW else colW - tip).height(tabH)
-                        .background(
-                            if (on) Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFB31A), Color(0xFFF59300)))
-                            else Brush.verticalGradient(listOf(Color(0xFF2B2F95), Color(0xFF1A1B66), Color(0xFF12124A))),
-                            shape
-                        )
-                        .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF5468FF), shape)
-                        .clickable(MutableInteractionSource(), null) { onSelect(t) }
-                        .padding(start = tabH * 0.16f, end = tabH * 0.12f + (if (on) tip else 0.dp))
-                ) {
-                    TabIcon(t, Modifier.size(tabH * 0.66f))
-                    Spacer(Modifier.width(tabH * 0.14f))
-                    BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        val label = t.title
-                        OutlinedText(
-                            label, fontSize = fitFont(label, tabH * 0.4f, maxWidth),
-                            color = if (on) Color(0xFF1C1446) else Color.White,
-                            outline = if (on) null else Color(0xFF0A0A2A),
-                            maxLines = 1, tight = true
-                        )
-                    }
-                }
-            }
-            ShopMascot(m, Modifier.fillMaxWidth().weight(1f))
-        }
-    }
-}
-
-/** rounded button; with [tip] > 0 its right end is an arrow point (the selected tab) */
-private class TabShape(private val tip: Dp, private val corner: Dp) : androidx.compose.ui.graphics.Shape {
-    override fun createOutline(
-        size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection,
-        density: androidx.compose.ui.unit.Density
-    ): androidx.compose.ui.graphics.Outline {
-        val t = with(density) { tip.toPx() }
-        val r = with(density) { corner.toPx() }.coerceAtMost(size.height / 2f)
-        val body = androidx.compose.ui.graphics.Path().apply {
-            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width - t, size.height, r, r))
-        }
-        if (t <= 0f) return androidx.compose.ui.graphics.Outline.Generic(body)
-        val arrow = androidx.compose.ui.graphics.Path().apply {
-            moveTo(size.width - t - r, 0f)
-            lineTo(size.width - t * 0.35f, size.height * 0.36f)
-            quadraticTo(size.width, size.height * 0.5f, size.width - t * 0.35f, size.height * 0.64f)
-            lineTo(size.width - t - r, size.height)
-            close()
-        }
-        return androidx.compose.ui.graphics.Outline.Generic(
-            androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Union, body, arrow)
-        )
     }
 }
 

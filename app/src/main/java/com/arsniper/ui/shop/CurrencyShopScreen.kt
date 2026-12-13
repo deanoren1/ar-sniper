@@ -122,21 +122,19 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)
                 ) {
-                    // SHOP (goes to the Armory), then the four categories
-                    val art = listOf(
-                        R.drawable.shop_tab_coins_on to R.drawable.shop_tab_coins_off,
-                        R.drawable.shop_tab_diamonds_on to R.drawable.shop_tab_diamonds_off,
-                        R.drawable.shop_tab_ai_on to R.drawable.shop_tab_ai_off,
-                        R.drawable.shop_tab_bundles_on to R.drawable.shop_tab_bundles_off
+                    // SHOP (goes to the Armory), then the four categories: the same menu component as ARMORY
+                    val icon = { res: Int -> @Composable { mod: Modifier -> Image(painterResource(res), null, contentScale = ContentScale.Fit, modifier = mod) } }
+                    val cats = listOf(
+                        "COINS" to R.drawable.shopi_coins, "DIAMONDS" to R.drawable.shopi_diamonds,
+                        "AI CREDITS" to R.drawable.shopi_ai, "BUNDLES" to R.drawable.shopi_bundles
                     )
-                    ShopSidebar(
+                    ShopSideMenu(
                         m,
-                        listOf(SideTab(R.drawable.shop_tab_shop_off, R.drawable.shop_tab_shop_off, false, onArmory)) +
-                            art.mapIndexed { i, (on, off) -> SideTab(on, off, i == tab) { tab = i } },
-                        aspect = 3.63f, offWidth = 0.95f,
-                        modifier = Modifier.weight(19f).fillMaxHeight()
+                        listOf(MenuTab("SHOP", icon(R.drawable.shopi_shop), false, onArmory)) +
+                            cats.mapIndexed { i, (label, res) -> MenuTab(label, icon(res), i == tab) { tab = i } },
+                        Modifier.weight(17.5f).fillMaxHeight()
                     )
-                    Box(Modifier.weight(78f).fillMaxHeight()) {
+                    Box(Modifier.weight(79.5f).fillMaxHeight()) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 92f)
                         ShopPanel(tab) { message = "Purchases open when SnapBoo launches on Google Play" }
                     }

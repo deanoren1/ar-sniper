@@ -345,48 +345,77 @@ fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
 }
 
 /** one button of the left sidebar: its on/off art, and what it does */
-class SideTab(@DrawableRes val on: Int, @DrawableRes val off: Int, val selected: Boolean, val onClick: () -> Unit)
+/** one entry of the left menu of SHOP / ARMORY */
+class MenuTab(val label: String, val icon: @Composable (Modifier) -> Unit, val selected: Boolean, val onClick: () -> Unit)
 
 /**
- * The left sidebar of SHOP and ARMORY: the buttons fill the column's width (keeping their art's aspect),
- * with equal gaps, and the mascot takes whatever height is left at the bottom.
- * @param aspect width / height of the buttons' art
- * @param offWidth how wide an unselected button is, relative to a selected one (the selected one has an arrow)
- */
-/**
- * The mascot in the bottom-left corner of SHOP and ARMORY: one size on both screens (28% of the usable height,
- * the art's own proportions), anchored to the bottom-left of the sidebar column; it never shrinks with the column.
+ * The left menu of SHOP and ARMORY, one component for both (Dean: one language): every tab is the same drawn button
+ * (dark navy, blue rim, icon, white label); the selected one is the same button in yellow with an arrow tip and a dark
+ * label. Both screens give the menu the same column width, so the buttons are the same size and place on both.
+ * The mascot (ShopMascot) fills what is left below.
  */
 @Composable
-fun ShopMascot(m: ShopMetrics, modifier: Modifier) {
-    Box(modifier, contentAlignment = Alignment.BottomStart) {
-        val h = m.h * 0.28f
-        Image(
-            painterResource(R.drawable.arm_mascot), null, contentScale = ContentScale.Fit,
-            modifier = Modifier.wrapContentSize(Alignment.BottomStart, unbounded = true).size(h * (291f / 311f), h)
-        )
-    }
-}
-
-@Composable
-fun ShopSidebar(m: ShopMetrics, tabs: List<SideTab>, aspect: Float, offWidth: Float, modifier: Modifier) {
+fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
     BoxWithConstraints(modifier) {
-        // buttons as wide as the column, but all of them together never more than 66% of its height
-        val tabH = minOf(maxWidth / aspect, (maxHeight * 0.66f - m.small * (tabs.size - 1)) / tabs.size)
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(m.small)) {
+        val gap = m.small
+        val tabH = minOf(maxWidth / 3.2f, (maxHeight * 0.62f - gap * (tabs.size - 1)) / tabs.size)
+        val tip = tabH * 0.32f
+        val colW = maxWidth // read here: the column's scope cannot reach the outer constraints implicitly
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
             for (t in tabs) {
-                Box(
-                    Modifier.fillMaxWidth().height(tabH).clickable(MutableInteractionSource(), null, onClick = t.onClick),
-                    contentAlignment = Alignment.CenterStart
+                val on = t.selected
+                val shape = TabShape(if (on) tip else 0.dp, tabH * 0.24f)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.width(if (on) colW else colW - tip).height(tabH)
+                        .background(
+                            if (on) Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFB31A), Color(0xFFF59300)))
+                            else Brush.verticalGradient(listOf(Color(0xFF2B2F95), Color(0xFF1A1B66), Color(0xFF12124A))),
+                            shape
+                        )
+                        .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF5468FF), shape)
+                        .clickable(MutableInteractionSource(), null, onClick = t.onClick)
+                        .padding(start = tabH * 0.16f, end = tabH * 0.12f + (if (on) tip else 0.dp))
                 ) {
-                    Image(
-                        painterResource(if (t.selected) t.on else t.off), null, contentScale = ContentScale.Fit,
-                        alignment = Alignment.CenterStart,
-                        modifier = Modifier.fillMaxHeight().fillMaxWidth(if (t.selected) 1f else offWidth)
-                    )
+                    Box(Modifier.size(tabH * 0.66f), contentAlignment = Alignment.Center) { t.icon(Modifier.fillMaxSize()) }
+                    Spacer(Modifier.width(tabH * 0.14f))
+                    BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        OutlinedText(
+                            t.label, fontSize = fitFont(t.label, tabH * 0.4f, maxWidth),
+                            color = if (on) Color(0xFF1C1446) else Color.White,
+                            outline = if (on) null else Color(0xFF0A0A2A),
+                            maxLines = 1, tight = true
+                        )
+                    }
                 }
             }
             ShopMascot(m, Modifier.fillMaxWidth().weight(1f))
         }
     }
 }
+
+/** rounded button; with [tip] > 0 its right end is an arrow point (the selected tab) */
+class TabShape(private val tip: Dp, private val corner: Dp) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density
+    ): androidx.compose.ui.graphics.Outline {
+        val t = with(density) { tip.toPx() }
+        val r = with(density) { corner.toPx() }.coerceAtMost(size.height / 2f)
+        val body = androidx.compose.ui.graphics.Path().apply {
+            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width - t, size.height, r, r))
+        }
+        if (t <= 0f) return androidx.compose.ui.graphics.Outline.Generic(body)
+        val arrow = androidx.compose.ui.graphics.Path().apply {
+            moveTo(size.width - t - r, 0f)
+            lineTo(size.width - t * 0.35f, size.height * 0.36f)
+            quadraticTo(size.width, size.height * 0.5f, size.width - t * 0.35f, size.height * 0.64f)
+            lineTo(size.width - t - r, size.height)
+            close()
+        }
+        return androidx.compose.ui.graphics.Outline.Generic(
+            androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Union, body, arrow)
+        )
+    }
+}
+
