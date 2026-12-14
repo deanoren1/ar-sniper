@@ -262,13 +262,13 @@ private fun PhotoButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Image(painterResource(R.drawable.jw_btn_photo), "Play on my photo", contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
         Image(painterResource(R.drawable.jw_icon_camera), null, modifier = Modifier.offset(s * 62f, s * 70f).size(s * 136f, s * 111f))
         androidx.compose.foundation.layout.Column(
-            Modifier.offset(s * 212f, 0.dp).width(s * 262f).fillMaxHeight(),
+            Modifier.offset(s * 210f, 0.dp).width(s * 280f).fillMaxHeight(),
             verticalArrangement = Arrangement.Center
         ) {
-            OutlinedText("PLAY ON", fontSize = bsp(44f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
-            OutlinedText("MY PHOTO", fontSize = bsp(58f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
+            OutlinedText("PLAY ON", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
+            OutlinedText("MY PHOTO", fontSize = bsp(45f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
         }
-        Image(painterResource(R.drawable.jw_icon_ticket), "Costs one AI ticket", modifier = Modifier.offset(s * 474f, s * 68f).size(s * 160f, s * 113f))
+        Image(painterResource(R.drawable.jw_icon_ticket), "Costs one AI ticket", modifier = Modifier.offset(s * 494f, s * 76f).size(s * 140f, s * 99f))
     }
 }
 
@@ -386,14 +386,14 @@ private fun StageNode(
             val letters = "BOSS"
             for ((k, ch) in letters.withIndex()) {
                 val t = (k - 1.5f) / 1.5f
-                val lx = 209f + t * 62f
-                val ly = 302f - (1f - t * t) * 9f
+                val lx = 209f + t * 50f
+                val ly = 304f - (1f - t * t) * 8f
                 Box(
                     Modifier.offset(unit * (lx - 30f), unit * (ly - 30f)).size(unit * 60f).graphicsLayer { rotationZ = t * 12f },
                     contentAlignment = Alignment.Center
                 ) {
                     OutlinedText(
-                        "$ch", fontSize = fsp(44f), maxLines = 1, tight = true,
+                        "$ch", fontSize = fsp(52f), maxLines = 1, tight = true,
                         color = Color(0xFFFFD84A), outline = Color(0xFF5A0A00), outlineWidth = 8f
                     )
                 }
