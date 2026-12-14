@@ -169,10 +169,6 @@ fun WorldJourneyScreen(
         val bgTop = h - bgH
         val bgPainter = painterResource(R.drawable.jw_bg_tundra)
         // מה שנשאר מעל המפה (מסך צר) או בצדדים (מסך רחב) מתמלא בהשתקפות של המפה עצמה, כך שאין תפר
-        if (bgTop > 0.dp) {
-            Image(bgPainter, null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.offset(bgLeft, bgTop - bgH).size(bgW, bgH).graphicsLayer { scaleY = -1f })
-        }
         if (bgLeft > 0.dp) {
             Image(bgPainter, null, contentScale = ContentScale.FillBounds,
                 modifier = Modifier.offset(bgLeft - bgW, bgTop).size(bgW, bgH).graphicsLayer { scaleX = -1f })
@@ -180,6 +176,11 @@ fun WorldJourneyScreen(
                 modifier = Modifier.offset(bgLeft + bgW, bgTop).size(bgW, bgH).graphicsLayer { scaleX = -1f })
         }
         Image(bgPainter, null, contentScale = ContentScale.FillBounds, modifier = Modifier.offset(bgLeft, bgTop).size(bgW, bgH))
+        if (bgTop > 0.dp) {
+            // מסך צר: מעל המפה שמיים בצבע השמיים שלה, ומעבר רך לתוכה
+            Box(Modifier.offset(bgLeft, bgTop - 1.dp).size(bgW, u * 90f)
+                .background(Brush.verticalGradient(listOf(Color(0xFF041B7E), Color(0x00041B7E)))))
+        }
 
         fun px(x: Float): Dp = bgLeft + u * x
         fun py(y: Float): Dp = bgTop + u * y

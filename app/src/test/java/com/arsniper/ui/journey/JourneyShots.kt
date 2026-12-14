@@ -25,6 +25,8 @@ class JourneyShots {
 
     private fun shot(name: String, fresh: Boolean = false) {
         val app = RuntimeEnvironment.getApplication()
+        // a new Robolectric app per test, but PlayerProfile keeps the previous test's prefs object: start clean
+        PlayerProfile::class.java.getDeclaredField("prefs").apply { isAccessible = true; set(PlayerProfile, null) }
         app.getSharedPreferences("profile", android.content.Context.MODE_PRIVATE).edit().clear().commit()
         PlayerProfile.init(app)
         if (!fresh) {
