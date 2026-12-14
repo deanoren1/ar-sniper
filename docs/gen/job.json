@@ -1,116 +1,64 @@
 {
- "t2i": [
+ "edit": [
   {
-   "name": "toxic_s2",
-   "prompt": "An old roadside gas station forecourt with concrete ground: two fuel pumps under a canopy, a small shop with a door and windows at standing height, stacked tires, oil drums, a tow truck, a dumpster, wooden pallets, a concrete barrier. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s1_A",
+   "src": "jungle_s1.jpg",
+   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "aspect": "21:9"
   },
   {
-   "name": "toxic_s3",
-   "prompt": "A scrapyard with dirt and gravel ground: piles of old cars, a rusty bus, stacked metal crates, oil drums, a small office cabin with a window, a forklift, wooden cable spools, a chain-link fence. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s1_B",
+   "src": "jungle_s1.jpg",
+   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "aspect": "21:9"
   },
   {
-   "name": "toxic_s4",
-   "prompt": "An old factory yard with cracked asphalt: a brick factory building with two rows of windows on two floors and ground-floor windows at standing height, metal tanks, pipes on supports, pallets, barrels, a small guard booth with a window, a parked van. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s2_A",
+   "src": "jungle_s2.jpg",
+   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "aspect": "21:9"
   },
   {
-   "name": "toxic_s5",
-   "prompt": "A large empty concrete plaza in front of a big old power plant building with a large gate and many windows on two floors. The center of the ground is a wide completely empty open area; objects only along the left and right sides. Side objects: concrete barriers, metal tanks, barrels, pipe supports, a parked truck. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s2_B",
+   "src": "jungle_s2.jpg",
+   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "aspect": "21:9"
   },
   {
-   "name": "jungle_s1",
-   "prompt": "A lush backyard garden with stone paving: a glass greenhouse, big potted palms, a wooden garden shed, stone planters, a garden bench, a wheelbarrow, a wooden fence, a small house wall with a door and windows at standing height. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s3_A",
+   "src": "jungle_s3.jpg",
+   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "aspect": "21:9"
   },
   {
-   "name": "jungle_s2",
-   "prompt": "A botanical garden path with stone paving: large tropical plants in big stone planters, a stone fountain, wooden benches, a small gazebo, a low stone wall, a garden cart, a tool shed. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s3_B",
+   "src": "jungle_s3.jpg",
+   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "aspect": "21:9"
   },
   {
-   "name": "jungle_s3",
-   "prompt": "A riverside picnic area with a wooden deck and grass: picnic tables, a wooden boat shed, canoes on racks, large rocks, tree trunks, a small kiosk with a window, wooden barrels. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s4_A",
+   "src": "jungle_s4.jpg",
+   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "aspect": "21:9"
   },
   {
-   "name": "jungle_s4",
-   "prompt": "An old stone villa courtyard with stone paving: a two-floor stone villa with many windows including ground-floor windows at standing height, big potted plants, stone columns, a well, benches, low stone walls, a parked old jeep. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s4_B",
+   "src": "jungle_s4.jpg",
+   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "aspect": "21:9"
   },
   {
-   "name": "jungle_s5",
-   "prompt": "A large stone plaza in front of a grand old museum with wide stone steps, columns and many tall windows. The center of the ground is a wide completely empty open area; objects only along the left and right sides. Side objects: big stone planters with palms, stone statues on pedestals, low stone walls, benches. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s5_A",
+   "src": "jungle_s5.jpg",
+   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "aspect": "21:9"
   },
   {
-   "name": "cyber_s1",
-   "prompt": "A city back street with asphalt ground: dumpsters, stacked crates, a parked delivery van, air-conditioning units, a metal staircase, a small shop door and windows at standing height, trash bins, a street lamp. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
-  },
-  {
-   "name": "cyber_s2",
-   "prompt": "Inside a multi-storey parking garage with concrete floor: parked cars, concrete pillars, a pay machine, a small booth with a window, barriers, a stairwell door, traffic cones in a row. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
-  },
-  {
-   "name": "cyber_s3",
-   "prompt": "A downtown plaza with stone paving: a newspaper kiosk, a bus shelter, large concrete planters with trees, benches, a parked scooter, an ice cream cart, a phone booth, a fountain. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
-  },
-  {
-   "name": "cyber_s4",
-   "prompt": "A modern office street with asphalt and sidewalk: an office building facade with rows of windows on several floors and ground-floor windows at standing height, parked cars, a bus stop shelter, planters, a food truck, bike racks. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
-  },
-  {
-   "name": "cyber_s5",
-   "prompt": "A large empty paved plaza in front of a tall modern glass skyscraper with a big entrance and many windows. The center of the ground is a wide completely empty open area; objects only along the left and right sides. Side objects: large concrete planters, a sculpture on a pedestal, low walls, benches, a parked car. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far. Ground clearly visible across the lower 40% of the image. Photorealistic wide smartphone photo, eye level about 1.5 m, soft even daylight, sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text, no logos.",
-   "aspect": "21:9",
-   "models": [
-    "seedream-5.0-flash"
-   ]
+   "name": "jungle_s5_B",
+   "src": "jungle_s5.jpg",
+   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "aspect": "21:9"
   }
  ]
 }
