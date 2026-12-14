@@ -90,14 +90,15 @@ private object NodeArt {
     val pill = floatArrayOf(145f, 257f, 180f, 56f)
     val icon = floatArrayOf(142.5f, 328.5f)
     // הבוס 416x532
-    const val BW = 416f; const val BH = 532f
-    val bWin = floatArrayOf(82f, 110f, 249f, 149f)
-    val bPill = floatArrayOf(207f, 347f, 178f, 40f)
-    val bIcon = floatArrayOf(209.5f, 418.5f)
+    // הבוס: תמונה שלמה (מסגרת, חצר קפואה, BOSS, כוכבים אפורים) 1035x974
+    const val BW = 1035f; const val BH = 974f
+    val bWin = floatArrayOf(70f, 215f, 900f, 650f)
+    val bPill = floatArrayOf(522f, 862f, 400f, 120f)
+    val bIcon = floatArrayOf(518f, 470f)
     const val ICON = 80f
     // מרכז המשטח העליון של הבסיס בתוך תמונת העיגול
     val base = floatArrayOf(146f, 292f)
-    val bBase = floatArrayOf(209f, 372f)
+    val bBase = floatArrayOf(518f, 930f)
 }
 
 /** הקטנה קלה מהגיליון סביב המשטח של העיגול, כדי שהעיגולים לא ייגעו בכותרת ובכפתורים */
@@ -161,7 +162,7 @@ fun WorldJourneyScreen(
             val island = ISLANDS[i]
             val boss = stage == JourneyStages.BOSS
             val base = if (boss) NodeArt.bBase else NodeArt.base
-            val scale = NODE_SCALE * (if (boss) 1.0f else 0.94f)
+            val scale = NODE_SCALE * (if (boss) 0.40f else 0.94f)
             val nw = (if (boss) NodeArt.BW else NodeArt.W) * scale
             val nh = (if (boss) NodeArt.BH else NodeArt.H) * scale
             val unlocked = JourneyStages.isUnlocked(stage, ::starsOf)
@@ -349,7 +350,9 @@ private fun StageNode(
             plain?.let {
                 Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
-            if (done && ai != null) {
+            if (unlocked && !done && ai != null) {
+                Image(ai, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else if (done && ai != null) {
                 Image(ai, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = reveal.value })
             }
             if (flash.value > 0f) {
@@ -362,43 +365,11 @@ private fun StageNode(
             }
         }
         }
-        // הבוס: המפלצת של העולם בחלון, על רקע זוהר קר (במקום הטירה)
-        if (boss) {
-            Box(
-                Modifier.offset(unit * 70f, unit * 86f).size(unit * 278f, unit * 220f)
-                    .clip(RoundedCornerShape(unit * 36f))
-                    .background(Brush.radialGradient(listOf(Color(0xFF8FE3FF), Color(0xFF3C6BE0), Color(0xFF1A1550))))
-            ) {
-                Image(
-                    painterResource(R.drawable.jw_boss_tundra), "Boss",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.align(Alignment.BottomCenter).offset(0.dp, unit * 6f).size(unit * 236f, unit * 210f)
-                )
-            }
-        }
         // המסגרת
         Image(
             painterResource(if (boss) R.drawable.jw_node_boss else if (unlocked) R.drawable.jw_node_gold else R.drawable.jw_node_silver),
             null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()
         )
-        // BOSS בצהוב, בקשת על הסרט האדום
-        if (boss) {
-            val letters = "BOSS"
-            for ((k, ch) in letters.withIndex()) {
-                val t = (k - 1.5f) / 1.5f
-                val lx = 209f + t * 50f
-                val ly = 304f - (1f - t * t) * 8f
-                Box(
-                    Modifier.offset(unit * (lx - 30f), unit * (ly - 30f)).size(unit * 60f).graphicsLayer { rotationZ = t * 12f },
-                    contentAlignment = Alignment.Center
-                ) {
-                    OutlinedText(
-                        "$ch", fontSize = fsp(52f), maxLines = 1, tight = true,
-                        color = Color(0xFFFFD84A), outline = Color(0xFF5A0A00), outlineWidth = 8f
-                    )
-                }
-            }
-        }
         // המספר (לבוס הוא כבר בתמונה)
         if (!boss) {
             Box(
@@ -412,9 +383,10 @@ private fun StageNode(
             }
         }
         // הכוכבים
-        val starSize = pill[3] * 0.86f
-        val gap = starSize * 1.08f
+        val starSize = if (boss) 118f else pill[3] * 0.86f
+        val gap = if (boss) 128f else starSize * 1.08f
         for (s in 0 until 3) {
+            if (boss && s >= stars) continue
             val cx = pill[0] + (s - 1) * gap
             Image(
                 painterResource(if (s < stars) R.drawable.wm_star_gold else R.drawable.wm_star_grey), null,
@@ -425,17 +397,16 @@ private fun StageNode(
         val iconRes = when {
             done -> R.drawable.jw_icon_check
             unlocked -> R.drawable.jw_icon_play
-            boss -> R.drawable.jw_icon_lock
             else -> null
         }
-        iconRes?.let {
+        if (!boss) iconRes?.let {
             Image(
                 painterResource(it), null,
                 modifier = Modifier.offset(unit * (icon[0] - NodeArt.ICON / 2), unit * (icon[1] - NodeArt.ICON / 2)).size(unit * NodeArt.ICON)
             )
         }
-        if (!unlocked && !boss) {
-            val lockSize = 104f
+        if (!unlocked) {
+            val lockSize = if (boss) 230f else 104f
             Image(
                 painterResource(R.drawable.jw_icon_lock), "Locked",
                 modifier = Modifier.offset(unit * (win[0] + win[2] / 2 - lockSize / 2), unit * (win[1] + win[3] * 0.48f - lockSize / 2)).size(unit * lockSize)
