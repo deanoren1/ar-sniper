@@ -1,0 +1,5 @@
+ok jungle_s1_F seedream-5.0-flash-edit 2709335
+ok jungle_s2_F seedream-5.0-flash-edit 2742491
+ok jungle_s3_F seedream-5.0-flash-edit 2723164
+ok jungle_s4_F seedream-5.0-flash-edit 2539476
+ok jungle_s5_F seedream-5.0-flash-edit 2632960
