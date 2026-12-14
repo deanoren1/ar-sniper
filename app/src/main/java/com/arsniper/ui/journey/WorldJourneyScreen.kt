@@ -225,13 +225,13 @@ fun WorldJourneyScreen(
         }
 
         // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
-        // באותו גובה כמו PLAY, צמוד לשמאל (באמצע הוא היה נוגע בשלב 3)
+        // באותו גובה כמו PLAY, קצר, צמוד משמאל ל-PLAY
         val photosH = u * 150f
-        val photosW = u * 740f
+        val photosW = u * 520f
         PhotoTicketBar(
             tickets = PlayerProfile.aiTickets,
             onClick = onMyPhotos,
-            modifier = Modifier.offset(px(20f), py(BG_H - 10f) - photosH).size(photosW, photosH)
+            modifier = Modifier.offset(px(BG_W - 14f - 402f - 14f) - photosW, py(BG_H - 10f) - photosH).size(photosW, photosH)
         )
         val playH = u * 150f
         val playW = playH * (684f / 255f)
@@ -239,7 +239,7 @@ fun WorldJourneyScreen(
         val ps by pulse.animateFloat(1f, 1.045f, infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse), label = "ps")
         Image(
             painterResource(R.drawable.jw_btn_play), "Play stage $next", contentScale = ContentScale.FillBounds,
-            modifier = Modifier.offset(px(BG_W - 30f) - playW, py(BG_H - 10f) - playH).size(playW, playH)
+            modifier = Modifier.offset(px(BG_W - 14f) - playW, py(BG_H - 10f) - playH).size(playW, playH)
                 .graphicsLayer { scaleX = ps; scaleY = ps }
                 .noRippleClick { onPlayStage(next) }
         )
@@ -256,23 +256,17 @@ fun WorldJourneyScreen(
 }
 
 /**
- * הבר הסגול: התמונה נמתחת רק בקטעים החלקים (בין המצלמה לכרטיס, ואחרי הכרטיס), כך שהמצלמה, הכרטיס והקצוות לא מתעוותים.
- * בתמונה (955x204): קצה שמאלי ומצלמה 0..215, חלק 215..430, קו וכרטיס 430..720, חלק 720..905, קצה ימני 905..955.
+ * הבר הסגול: מצלמה, PLAY ON MY PHOTO, וכרטיס AI עם מספר הכרטיסים בפינה שלו.
+ * מהתמונה (955x204) לוקחים: קצה שמאלי ומצלמה 0..200, חלק נמתח 200..430 (לטקסט), קו וכרטיס 430..705, קצה ימני 905..955.
  */
 @Composable
 private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val image = ImageBitmap.imageResource(R.drawable.jw_btn_photos)
     BoxWithConstraints(modifier.noRippleClick(onClick)) {
         val s = maxHeight / 204f
-        val fixed = s * (215f + 290f + 50f)
-        val extra = (maxWidth - fixed).coerceAtLeast(0.dp)
-        val mid1 = extra * 0.42f
-        val mid2 = extra - mid1
-        // קטעי מקור ויעד
-        val segs = listOf(
-            Triple(0f, 215f, s * 215f), Triple(215f, 430f, mid1), Triple(430f, 720f, s * 290f),
-            Triple(720f, 905f, mid2), Triple(905f, 955f, s * 50f)
-        )
+        val fixed = s * (200f + 275f + 50f)
+        val mid = (maxWidth - fixed).coerceAtLeast(0.dp)
+        val segs = listOf(Triple(0f, 200f, s * 200f), Triple(200f, 430f, mid), Triple(430f, 705f, s * 275f), Triple(905f, 955f, s * 50f))
         Canvas(Modifier.fillMaxSize()) {
             var x = 0f
             for ((a, b, w) in segs) {
@@ -288,14 +282,13 @@ private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier
         }
         val density = LocalDensity.current
         fun bsp(v: Float) = with(density) { (s * v).toSp() }
-        val leftStart = s * 205f
-        val ticketLeft = s * 215f + mid1
+        val ticketLeft = s * 200f + mid
         androidx.compose.foundation.layout.Column(
-            Modifier.offset(leftStart, 0.dp).width(s * 10f + mid1).fillMaxHeight(),
+            Modifier.offset(s * 196f, 0.dp).width(s * 4f + mid).fillMaxHeight(),
             verticalArrangement = Arrangement.Center
         ) {
-            OutlinedText("PLAY ON", fontSize = bsp(38f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-            OutlinedText("MY PHOTO", fontSize = bsp(50f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
+            OutlinedText("PLAY ON", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
+            OutlinedText("MY PHOTO", fontSize = bsp(46f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
         }
         Box(
             Modifier.offset(ticketLeft + s * (540f - 430f), s * 58f).size(s * 100f, s * 90f).graphicsLayer { rotationZ = -17f },
@@ -303,24 +296,16 @@ private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier
         ) {
             OutlinedText("AI", fontSize = bsp(50f), color = Color(0xFFD8261A), outline = Color(0xFFFFF2A0), outlineWidth = 6f, maxLines = 1, tight = true)
         }
-        Row(
-            Modifier.offset(ticketLeft + s * (712f - 430f), 0.dp).width(s * 18f + mid2).fillMaxHeight(),
-            verticalAlignment = Alignment.CenterVertically
+        // כמה כרטיסי AI יש: עיגול זהב בפינה של הכרטיס
+        val badge = s * 64f
+        Box(
+            Modifier.offset(ticketLeft + s * (676f - 430f) - badge / 2, s * 40f - badge / 2).size(badge)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Brush.verticalGradient(listOf(Color(0xFFFF6A5C), Color(0xFFD81E2A))))
+                .border(s * 5f, Color.White, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center
         ) {
-            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.Center) {
-                OutlinedText("USE", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-                OutlinedText("AI TICKET", fontSize = bsp(38f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
-            }
-            Spacer(Modifier.width(s * 8f))
-            // כמה כרטיסי AI יש: עיגול זהב בולט עם המספר
-            Box(
-                Modifier.size(s * 62f).clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFE45C), Color(0xFFFFA81C))))
-                    .border(s * 4f, Color(0xFF5A2A00), androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                OutlinedText("$tickets", fontSize = bsp(40f), color = Color.White, outline = Color(0xFF5A2A00), outlineWidth = 7f, maxLines = 1, tight = true)
-            }
+            OutlinedText("$tickets", fontSize = bsp(40f), color = Color.White, outline = Color(0xFF6A0A10), outlineWidth = 6f, maxLines = 1, tight = true)
         }
     }
 }
