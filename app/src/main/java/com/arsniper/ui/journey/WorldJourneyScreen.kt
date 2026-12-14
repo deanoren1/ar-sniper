@@ -76,7 +76,6 @@ import kotlinx.coroutines.launch
 private const val BG_W = 1846f
 private const val BG_H = 852f
 
-/** מרכז המשטח העליון של כל אי במפה (פיקסלים של הרקע): הבסיס של העיגול יושב עליו */
 /** האמנות של כל עולם במסע: רקע המפה, הכותרת, מרכזי האיים (פיקסלים של הרקע 1846x852), ציור הבוס אם יש */
 private class JourneyArt(val bg: Int, val title: Int, val titleAspect: Float, val sky: Color, val islands: List<Offset>, val bossArt: Boolean)
 
@@ -90,7 +89,6 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
         listOf(Offset(220f, 612f), Offset(540f, 448f), Offset(840f, 632f), Offset(1182f, 492f), Offset(1612f, 528f)), bossArt = true
     )
 }
-)
 
 /** הגאומטריה בתוך תמונות העיגול (פיקסלים של התמונה) */
 private object NodeArt {
