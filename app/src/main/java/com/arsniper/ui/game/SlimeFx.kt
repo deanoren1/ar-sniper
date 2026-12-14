@@ -104,7 +104,7 @@ object SlimeFx {
         variant = random.nextInt(1000),
         x = x.coerceIn(0.14f, 0.86f),
         y = y.coerceIn(0.28f, 0.7f),
-        size = if (big) 1.1f + random.nextFloat() * 0.2f else 0.75f + random.nextFloat() * 0.15f,
+        size = if (big) 0.5f + random.nextFloat() * 0.08f else 0.34f + random.nextFloat() * 0.06f,
         rotation = random.nextFloat() * 360f,
         snow = true
     )
