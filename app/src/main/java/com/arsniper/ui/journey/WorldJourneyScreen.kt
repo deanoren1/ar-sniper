@@ -347,13 +347,9 @@ private fun StageNode(
                 .size(unit * (win[2] + pad * 2), unit * (win[3] + pad * 2))
                 .clip(shape).background(Color(0xFF0B1636))
         ) {
-            plain?.let {
+            // התמונה הקטנה תמיד בגרסה של העולם (קרח), גם לפני שמשחקים: מתאים יותר למפה. בלי עולם: התמונה הרגילה
+            (ai ?: plain)?.let {
                 Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            }
-            if (unlocked && !done && ai != null) {
-                Image(ai, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else if (done && ai != null) {
-                Image(ai, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = reveal.value })
             }
             if (flash.value > 0f) {
                 Canvas(Modifier.fillMaxSize()) {
