@@ -210,7 +210,9 @@ fun AppNavigation() {
                     screen = Screen.Arena
                 }
             },
-            auto = true
+            auto = true,
+            // שלב רשמי במסע: הניתוח מוכן מראש, ומדלגים על חיפוש העצמים (נפתח מיד)
+            stage = journeyStage > 0
         )
         Screen.SceneDebug -> SceneScreen(onContinue = { screen = Screen.Settings })
         Screen.Arena -> ArenaSelectScreen(
