@@ -62,4 +62,3 @@ for path in sorted(glob.glob("app/src/main/assets/journey/*/s*_photo.jpg") + glo
     with gzip.open(out, "wb", 6) as f: f.write(blob)
     top = np.bincount(lab, minlength=150).argsort()[::-1][:6]
     print("ok", path, gw, gh, tiles, "top classes", top.tolist(), "depth", float(dep.min()), float(dep.max()))
-# toxic
