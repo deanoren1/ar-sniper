@@ -18,6 +18,28 @@ import java.io.File
 object StageAssets {
     private fun dir(style: ArenaStyle) = "journey/${style.worldKey}"
 
+    private const val WORLD_STAMP = 1_765_000_000_000L
+
+    private fun copyAnalysis(context: Context, asset: String, key: String) {
+        val target = AnalysisCache.fileFor(context.filesDir, key)
+        if (target.exists()) return
+        try {
+            target.parentFile?.mkdirs()
+            val temp = File(target.parentFile, target.name + ".tmp")
+            context.assets.open(asset).use { raw ->
+                java.util.zip.GZIPInputStream(raw).use { input -> temp.outputStream().use { input.copyTo(it) } }
+            }
+            temp.renameTo(target)
+        } catch (_: Exception) {
+            // אין ניתוח מוכן לשלב הזה: ינותח במכשיר כרגיל
+        }
+    }
+
+    /** מכין את כל השלבים של העולם מראש (העתקת קבצים בלבד), כדי שכל שלב ייפתח מיד */
+    fun installAll(context: Context, style: ArenaStyle) {
+        for (stage in 1..com.arsniper.game.progress.JourneyStages.COUNT) install(context, style, stage)
+    }
+
     fun thumb(context: Context, style: ArenaStyle, stage: Int, ai: Boolean): Bitmap? = try {
         context.assets.open("${dir(style)}/s${stage}_thumb_${if (ai) "ai" else "plain"}.jpg").use { BitmapFactory.decodeStream(it) }
     } catch (_: Exception) { null }
@@ -31,14 +53,19 @@ object StageAssets {
         }
         // סקירת אנשים: בתמונות הרשמיות אין אנשים, אז מסומנות כנסקרו (בלי מסך הסקירה)
         File(folder, "${style.worldKey}_s$stage.ok").writeText("2")
+        val key = AnalysisCache.keyFor(photo)
+        // הניתוח של התמונה מוכן מראש (נבנה מחוץ למכשיר באותו מודל ובאותה חלוקה): השלב נפתח בלי לחכות לניתוח
+        copyAnalysis(context, "${dir(style)}/s${stage}_photo.bin.gz", key)
         val server = AiWorld.serverStyle(style)
         if (server != null) {
-            val key = AnalysisCache.keyFor(photo)
             val world = AiWorld.worldFile(context, key, server)
             if (!world.exists()) {
                 world.parentFile?.mkdirs()
                 context.assets.open("${dir(style)}/s${stage}_world.jpg").use { input -> world.outputStream().use { input.copyTo(it) } }
             }
+            // זמן קבוע לקובץ העולם: מפתח הניתוח שלו (w-key-style-זמן) קבוע, ולכן הניתוח המוכן שלו נמצא
+            world.setLastModified(WORLD_STAMP)
+            copyAnalysis(context, "${dir(style)}/s${stage}_world.bin.gz", "w-$key-$server-${WORLD_STAMP / 1000}")
         }
         photo
     } catch (e: Exception) {

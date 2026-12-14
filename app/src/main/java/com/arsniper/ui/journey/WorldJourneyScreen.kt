@@ -126,6 +126,10 @@ fun WorldJourneyScreen(
         (1..JourneyStages.COUNT).map { StageAssets.thumb(context, style, it, false)?.asImageBitmap() to StageAssets.thumb(context, style, it, true)?.asImageBitmap() }
     }
     var message by remember { mutableStateOf<String?>(null) }
+    // כל השלבים מוכנים מראש ברקע (תמונות, עולם ה-AI והניתוח), כדי שלחיצה על שלב תפתח אותו מיד
+    LaunchedEffect(style) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { StageAssets.installAll(context, style) }
+    }
     LaunchedEffect(message) { if (message != null) { delay(2500); message = null } }
 
     androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
