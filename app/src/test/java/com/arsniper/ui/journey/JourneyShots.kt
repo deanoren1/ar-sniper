@@ -53,6 +53,9 @@ class JourneyShots {
     fun journey_jungle_a54() = shot("journey_jungle_a54", fresh = true, style = ArenaStyle.Jungle)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun journey_toxic_a54() = shot("journey_toxic_a54", fresh = true, style = ArenaStyle.Toxic)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun journey_a54_plain() = shot("journey_a54_plain", plainOnly = true)
 
     @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
