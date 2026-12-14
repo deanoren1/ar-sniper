@@ -23,7 +23,7 @@ import com.arsniper.ui.menu.ScanLabScreen
 import com.arsniper.ui.menu.SettingsScreen
 import com.arsniper.ui.menu.StatsScreen
 
-enum class Screen { Start, ChooseGame, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt }
+enum class Screen { Start, ChooseGame, WorldJourney, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt }
 
 @Composable
 fun AppNavigation() {
@@ -53,6 +53,10 @@ fun AppNavigation() {
     var coopPreselect by rememberSaveable { mutableStateOf(false) }
     // מצב שנבחר במסך CHOOSE YOUR GAME: "journey" / "classic" / "random" / "worlds". ריק = לא נפתח משם
     var chosenMode by rememberSaveable { mutableStateOf("") }
+    // שלב במסע העולם שמשחקים עכשיו (1..5), 0 = לא במסע. בסוף המשחק חוזרים למפת העולם
+    var journeyStage by rememberSaveable { mutableStateOf(0) }
+    fun currentStyle() = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
+    fun journeyWorld() = mapFromStart && com.arsniper.game.progress.JourneyStages.hasStages(currentStyle())
     fun goScene() {
         restoreTried = false
         if (coopPick) { screen = Screen.Scene; return }
@@ -96,9 +100,10 @@ fun AppNavigation() {
 
     BackHandler(enabled = screen != Screen.Start) {
         screen = when (screen) {
-            Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (quick) Screen.Play else Screen.Arena
-            Screen.ArenaMode -> { modeArena = false; Screen.Arena }
-            Screen.Capture, Screen.Review, Screen.Scene, Screen.PanoView -> if (coopPick) { coopPick = false; Screen.Coop } else if (modeArena && (chosenMode == "random" || chosenMode == "worlds")) { modeArena = false; Screen.WorldPlay } else if (modeArena) Screen.ArenaMode else Screen.Play
+            Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (journeyStage > 0) Screen.WorldJourney else if (quick) Screen.Play else Screen.Arena
+            Screen.ArenaMode -> { modeArena = false; if (journeyWorld()) Screen.WorldJourney else Screen.Arena }
+            Screen.WorldJourney -> { journeyStage = 0; Screen.Arena }
+            Screen.Capture, Screen.Review, Screen.Scene, Screen.PanoView -> if (coopPick) { coopPick = false; Screen.Coop } else if (journeyStage > 0) { modeArena = false; Screen.WorldJourney } else if (modeArena && (chosenMode == "random" || chosenMode == "worlds")) { modeArena = false; Screen.WorldPlay } else if (modeArena) Screen.ArenaMode else Screen.Play
             Screen.Play -> if (chosenMode == "classic") Screen.ChooseGame else Screen.Start
             Screen.ChooseGame -> { chosenMode = ""; Screen.Start }
             Screen.WorldPlay -> Screen.ChooseGame
@@ -107,7 +112,7 @@ fun AppNavigation() {
             Screen.Multiplayer -> if (fromMain == "multi") Screen.Start else Screen.Arena
             Screen.CrystalHunt -> Screen.Multiplayer
             Screen.Armory -> if (fromMain == "armory") Screen.Start else Screen.Shop
-            Screen.Shop -> if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start
+            Screen.Shop -> if (fromMain == "journey") Screen.WorldJourney else if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start
             else -> Screen.Start
         }
     }
@@ -123,10 +128,10 @@ fun AppNavigation() {
         )
         Screen.ChooseGame -> com.arsniper.ui.menu.ChooseGameScreen(
             onBack = { chosenMode = ""; screen = Screen.Start },
-            onJourney = { chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
-            onClassic = { chosenMode = "classic"; arenaFirst = false; mapFromStart = false; screen = Screen.Play },
-            onRandom = { chosenMode = "random"; screen = Screen.WorldPlay },
-            onMyWorlds = { chosenMode = "worlds"; screen = Screen.WorldPlay },
+            onJourney = { journeyStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
+            onClassic = { journeyStage = 0; chosenMode = "classic"; arenaFirst = false; mapFromStart = false; screen = Screen.Play },
+            onRandom = { journeyStage = 0; chosenMode = "random"; screen = Screen.WorldPlay },
+            onMyWorlds = { journeyStage = 0; chosenMode = "worlds"; screen = Screen.WorldPlay },
             onShop = { fromMain = "choose"; shopTab = 0; screen = Screen.Shop }
         )
         Screen.WorldPlay -> com.arsniper.ui.menu.WorldPlayScreen(
@@ -214,6 +219,8 @@ fun AppNavigation() {
                 if (arenaFirst) {
                     com.arsniper.ml.AiWorldWorker.startFor(context, it)
                     screen = Screen.Scene
+                } else if (mapFromStart && com.arsniper.game.progress.JourneyStages.hasStages(it)) {
+                    screen = Screen.WorldJourney
                 } else if (mapFromStart) {
                     screen = Screen.ArenaMode
                 } else {
@@ -226,11 +233,39 @@ fun AppNavigation() {
             onMultiplayer = { fromMain = ""; screen = Screen.Multiplayer },
             onBack = { if (mapFromStart && !arenaFirst) { screen = if (chosenMode == "journey") Screen.ChooseGame else Screen.Start } else { arenaFirst = false; screen = Screen.Play } }
         )
+        Screen.WorldJourney -> com.arsniper.ui.journey.WorldJourneyScreen(
+            style = currentStyle(),
+            onBack = { journeyStage = 0; screen = Screen.Arena },
+            onShop = { fromMain = "journey"; shopTab = 0; screen = Screen.Shop },
+            onPlayStage = { stage ->
+                val file = com.arsniper.data.StageAssets.install(context, currentStyle(), stage)
+                if (file != null) {
+                    journeyStage = stage
+                    PhotoLibrary.select(context, file)
+                    PhotoLibrary.clearPending(context)
+                    com.arsniper.pano.PanoramaStore.clearPendingGame(context)
+                    quick = false
+                    modeArena = true
+                    goScene()
+                }
+            },
+            onMyPhotos = { journeyStage = 0; modeArena = false; screen = Screen.ArenaMode },
+            onPlayWorld = { file ->
+                journeyStage = 0
+                PhotoLibrary.select(context, file)
+                PhotoLibrary.clearPending(context)
+                com.arsniper.pano.PanoramaStore.clearPendingGame(context)
+                quick = false
+                modeArena = true
+                if (PhotoLibrary.isReviewed(file) || file.name.startsWith("src_")) { goScene() } else { screen = Screen.Review }
+            }
+        )
         Screen.ArenaMode -> com.arsniper.ui.arena.ArenaModeScreen(
             style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)],
-            onBack = { modeArena = false; screen = Screen.Arena },
+            onBack = { modeArena = false; screen = if (journeyWorld()) Screen.WorldJourney else Screen.Arena },
             onShop = { fromMain = ""; shopTab = 0; screen = Screen.Shop },
             onUseLast = { file ->
+                journeyStage = 0
                 PhotoLibrary.select(context, file)
                 PhotoLibrary.clearPending(context)
                 com.arsniper.pano.PanoramaStore.clearPendingGame(context)
@@ -239,6 +274,7 @@ fun AppNavigation() {
                 goScene()
             },
             onPlayWorld = { file, worldStyle, worldKey ->
+                journeyStage = 0
                 arenaIndex = worldStyle.ordinal
                 PhotoLibrary.select(context, file, worldKey)
                 PhotoLibrary.clearPending(context)
@@ -249,6 +285,7 @@ fun AppNavigation() {
                 if (PhotoLibrary.isReviewed(file) || file.name.startsWith("src_")) { goScene() } else { screen = Screen.Review }
             },
             onCamera = {
+                journeyStage = 0
                 PhotoLibrary.clearPending(context)
                 com.arsniper.pano.PanoramaStore.clearPendingGame(context)
                 quick = false
@@ -256,6 +293,7 @@ fun AppNavigation() {
                 screen = Screen.Capture
             },
             onGalleryImported = {
+                journeyStage = 0
                 com.arsniper.pano.PanoramaStore.clearPendingGame(context)
                 quick = false
                 modeArena = true
@@ -271,8 +309,11 @@ fun AppNavigation() {
         } else GameScreen(
             style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)],
             coop = coopRole.ifEmpty { null },
+            stage = if (coopRole.isEmpty()) journeyStage else 0,
             onExit = {
-                if (coopRole.isNotEmpty()) {
+                if (coopRole.isEmpty() && journeyStage > 0) {
+                    screen = Screen.WorldJourney
+                } else if (coopRole.isNotEmpty()) {
                     if (coopRole == "host") com.arsniper.coop.CoopSync.sendEnd()
                     coopRole = ""
                     screen = Screen.Coop
@@ -280,11 +321,11 @@ fun AppNavigation() {
                     screen = Screen.Play
                 }
             },
-            onNextArena = { quick = false; arenaFirst = false; screen = Screen.Arena }
+            onNextArena = { quick = false; arenaFirst = false; screen = if (journeyStage > 0) Screen.WorldJourney else Screen.Arena }
         )
         Screen.Shop -> com.arsniper.ui.shop.CurrencyShopScreen(
             initialTab = shopTab,
-            onBack = { screen = if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start },
+            onBack = { screen = if (fromMain == "journey") Screen.WorldJourney else if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start },
             onArmory = { fromMain = ""; screen = Screen.Armory }
         )
         Screen.Multiplayer -> com.arsniper.ui.menu.MultiplayerScreen(
@@ -315,6 +356,7 @@ fun AppNavigation() {
                 screen = if (camera) Screen.Capture else Screen.Review
             },
             onStart = { style, role ->
+                journeyStage = 0
                 coopPreselect = false
                 // החיבור נשאר פתוח, והמשחק לוקח את ההודעות מהלובי
                 com.arsniper.coop.CoopSync.keepConnection = true

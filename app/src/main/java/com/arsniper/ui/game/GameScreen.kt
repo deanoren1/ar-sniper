@@ -196,8 +196,12 @@ fun GameScreen(
     onNextArena: (() -> Unit)? = null,
     /** משחק משותף: null = רגיל, "host" = מארח (מריץ הכל), "guest" = אורח (מציג ויורה) */
     coop: String? = null,
+    /** שלב במסע העולם (1..5), 0 = משחק רגיל בארנה */
+    stage: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    // מפתח השמירה של הריצה: כל שלב שומר נקודת המשך משלו (הגלים שונים בכל שלב)
+    val runKey = if (stage > 0) "${style.name}_s$stage" else style.name
     val context = LocalContext.current
     // צבע כדור האנרגיה של העולם (לפיצוץ כשמיירטים אותו); null = הכדור הירוק הקלאסי
     val orbTint = remember(style) {
@@ -260,7 +264,11 @@ fun GameScreen(
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     val difficulty = remember { PlayerProfile.difficulty }
     val director = remember {
-        ArenaDirector(difficulty.apply(if (style.windowSniper) ArenaDirector.SNIPER_WAVES else ArenaDirector.DEFAULT_WAVES))
+        ArenaDirector(difficulty.apply(when {
+            style.windowSniper -> ArenaDirector.SNIPER_WAVES
+            stage in 1..ArenaDirector.STAGE_WAVES.size -> ArenaDirector.STAGE_WAVES[stage - 1]
+            else -> ArenaDirector.DEFAULT_WAVES
+        }))
     }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
@@ -407,7 +415,7 @@ fun GameScreen(
     var started by remember { mutableStateOf(false) }
     checkpointRef[0] = {
         if (started && coop == null && director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) {
-            PlayerProfile.saveCheckpoint(style.name, director.waveIndex, director.hearts, score)
+            PlayerProfile.saveCheckpoint(runKey, director.waveIndex, director.hearts, score)
         }
     }
     // יציאה רגילה מהמסך (חזרה לתפריט): אין מה להמשיך
@@ -751,7 +759,7 @@ fun GameScreen(
             director.restart()
             // יצאו באמצע ריצה בארנה הזו (והמערכת סגרה את המשחק): חוזרים לאותו גל
             if (coop == null && !isHost) {
-                PlayerProfile.takeCheckpoint(style.name)?.let { cp ->
+                PlayerProfile.takeCheckpoint(runKey)?.let { cp ->
                     director.resumeAt(cp.wave, cp.hearts)
                     score = cp.score
                     showToast("RESUMED  WAVE ${cp.wave + 1}")
@@ -997,7 +1005,13 @@ fun GameScreen(
                                         gainCoins(com.arsniper.game.progress.Economy.NO_DAMAGE_COINS)
                                         showToast("NO DAMAGE  +${com.arsniper.game.progress.Economy.NO_DAMAGE_COINS}")
                                     }
-                                    PlayerProfile.recordStars(style, director.stars)
+                                    // מסע העולם: כוכבים לשלב; העולם עצמו נחשב מנוצח (ופותח את הבא במפה) רק אחרי הבוס
+                                    if (stage > 0) {
+                                        PlayerProfile.recordStageStars(style, stage, director.stars)
+                                        if (stage == com.arsniper.game.progress.JourneyStages.BOSS) PlayerProfile.recordStars(style, director.stars)
+                                    } else {
+                                        PlayerProfile.recordStars(style, director.stars)
+                                    }
                                     PlayerProfile.recordRun(true, director.waveIndex + 1, runCoins)
                                     bankRun()
                                     photoBonusOnEnd()

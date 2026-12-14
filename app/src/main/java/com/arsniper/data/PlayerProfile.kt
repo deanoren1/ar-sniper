@@ -380,6 +380,19 @@ object PlayerProfile {
     }
 
     /** הכוכבים הטובים ביותר שהושגו בארנה (0..3) */
+    /** כוכבים של שלב במסע העולם (1..5), 0 = עוד לא עבר */
+    fun stageStars(style: ArenaStyle, stage: Int): Int = getInt("stage_stars_${style.name}_$stage").also { revision.hashCode() }
+
+    fun recordStageStars(style: ArenaStyle, stage: Int, stars: Int) {
+        val value = stars.coerceIn(0, 3)
+        if (value > stageStars(style, stage)) putInt("stage_stars_${style.name}_$stage", value)
+    }
+
+    /** האם כבר הוצגה החשיפה של עולם ה-AI בעיגול של השלב (אחרי הסיום הראשון) */
+    fun stageRevealed(style: ArenaStyle, stage: Int): Boolean = getInt("stage_seen_${style.name}_$stage") == 1
+
+    fun markStageRevealed(style: ArenaStyle, stage: Int) = putInt("stage_seen_${style.name}_$stage", 1)
+
     fun starsOf(style: ArenaStyle): Int = getInt("arena_stars_${style.name}").also { revision.hashCode() }
 
     /** שומר רק אם התוצאה טובה מהקודמת */
