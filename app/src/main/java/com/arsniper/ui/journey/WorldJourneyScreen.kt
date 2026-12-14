@@ -227,7 +227,7 @@ fun WorldJourneyScreen(
         // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
         // באותו גובה כמו PLAY, קצר, צמוד משמאל ל-PLAY
         val photosH = u * 150f
-        val photosW = u * 520f
+        val photosW = u * 560f
         PhotoTicketBar(
             tickets = PlayerProfile.aiTickets,
             onClick = onMyPhotos,
@@ -257,16 +257,17 @@ fun WorldJourneyScreen(
 
 /**
  * הבר הסגול: מצלמה, PLAY ON MY PHOTO, וכרטיס AI עם מספר הכרטיסים בפינה שלו.
- * מהתמונה (955x204) לוקחים: קצה שמאלי ומצלמה 0..200, חלק נמתח 200..430 (לטקסט), קו וכרטיס 430..705, קצה ימני 905..955.
+ * מהתמונה (955x204) לוקחים: קצה שמאלי ומצלמה 0..200, חלק נמתח 200..430 (לטקסט), קו וכרטיס 430..720, קצה ימני 850..955.
  */
 @Composable
 private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val image = ImageBitmap.imageResource(R.drawable.jw_btn_photos)
     BoxWithConstraints(modifier.noRippleClick(onClick)) {
         val s = maxHeight / 204f
-        val fixed = s * (200f + 275f + 50f)
+        // הקצה הימני נלקח מהחלק הישר (850..955), כדי שהמסגרת תתחבר בלי תפר
+        val fixed = s * (200f + 290f + 105f)
         val mid = (maxWidth - fixed).coerceAtLeast(0.dp)
-        val segs = listOf(Triple(0f, 200f, s * 200f), Triple(200f, 430f, mid), Triple(430f, 705f, s * 275f), Triple(905f, 955f, s * 50f))
+        val segs = listOf(Triple(0f, 200f, s * 200f), Triple(200f, 430f, mid), Triple(430f, 720f, s * 290f), Triple(850f, 955f, s * 105f))
         Canvas(Modifier.fillMaxSize()) {
             var x = 0f
             for ((a, b, w) in segs) {
