@@ -394,7 +394,6 @@ private fun StageNode(
                 ) {
                     OutlinedText(
                         "$ch", fontSize = fsp(44f), maxLines = 1, tight = true,
-                        brush = Brush.verticalGradient(listOf(Color(0xFFFFF59A), Color(0xFFFFC21C))),
                         color = Color(0xFFFFD84A), outline = Color(0xFF5A0A00), outlineWidth = 8f
                     )
                 }
