@@ -201,7 +201,7 @@ fun WorldJourneyScreen(
             modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * (1153f / 268f))
         )
         CurrencyBar(
-            PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop,
+            PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop, aiTickets = PlayerProfile.aiTickets,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 10.dp)
         )
 
@@ -229,7 +229,6 @@ fun WorldJourneyScreen(
         val photosH = u * 150f
         val photosW = u * 560f
         PhotoTicketBar(
-            tickets = PlayerProfile.aiTickets,
             onClick = onMyPhotos,
             modifier = Modifier.offset(px(BG_W - 14f - 402f - 14f) - photosW, py(BG_H - 10f) - photosH).size(photosW, photosH)
         )
@@ -260,7 +259,7 @@ fun WorldJourneyScreen(
  * מהתמונה (955x204) לוקחים: קצה שמאלי ומצלמה 0..200, חלק נמתח 200..430 (לטקסט), קו וכרטיס 430..720, קצה ימני 850..955.
  */
 @Composable
-private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PhotoTicketBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val image = ImageBitmap.imageResource(R.drawable.jw_btn_photos)
     BoxWithConstraints(modifier.noRippleClick(onClick)) {
         val s = maxHeight / 204f
@@ -296,17 +295,6 @@ private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier
             contentAlignment = Alignment.Center
         ) {
             OutlinedText("AI", fontSize = bsp(50f), color = Color(0xFFD8261A), outline = Color(0xFFFFF2A0), outlineWidth = 6f, maxLines = 1, tight = true)
-        }
-        // כמה כרטיסי AI יש: עיגול זהב בפינה של הכרטיס
-        val badge = s * 64f
-        Box(
-            Modifier.offset(ticketLeft + s * (676f - 430f) - badge / 2, s * 40f - badge / 2).size(badge)
-                .clip(androidx.compose.foundation.shape.CircleShape)
-                .background(Brush.verticalGradient(listOf(Color(0xFFFF6A5C), Color(0xFFD81E2A))))
-                .border(s * 5f, Color.White, androidx.compose.foundation.shape.CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            OutlinedText("$tickets", fontSize = bsp(40f), color = Color.White, outline = Color(0xFF6A0A10), outlineWidth = 6f, maxLines = 1, tight = true)
         }
     }
 }

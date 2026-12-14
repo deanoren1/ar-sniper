@@ -128,8 +128,8 @@ fun PlusSquare(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 34
 
 /** מטבעות + יהלומים + כפתור + ירוק אחד בסוף, כמו בלוח העיצוב */
 @Composable
-fun CurrencyBar(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onPlus: (() -> Unit)? = null) {
-    CurrencyRow(coins, diamonds, modifier, onPlus)
+fun CurrencyBar(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onPlus: (() -> Unit)? = null, aiTickets: Int? = null) {
+    CurrencyRow(coins, diamonds, modifier, onPlus, aiTickets)
 }
 
 /** כותרת מסך: כפתור חזרה, כותרת במרכז ומטבעות בצד */

@@ -85,7 +85,7 @@ val CURRENCY_ICON = 28.dp
 
 /** מטבעות ויהלומים (ו-+ ירוק אם יש לאן) בגודל האחיד, לכל המסכים ולמשחק */
 @Composable
-fun CurrencyRow(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onShop: (() -> Unit)? = null) {
+fun CurrencyRow(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onShop: (() -> Unit)? = null, aiTickets: Int? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
@@ -93,6 +93,18 @@ fun CurrencyRow(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onShop
     ) {
         CurrencyItem(com.arsniper.R.drawable.ui_icon_coin, coins, "Coins", 0.dp)
         CurrencyItem(com.arsniper.R.drawable.ui_icon_gem, diamonds, "Gems", 0.dp)
+        // כרטיסי AI: רק במסכים שקשורים ל-AI (כמו בחנות), באותו מבנה כמו המטבעות והיהלומים
+        if (aiTickets != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(CURRENCY_ICON + 6.dp)) {
+                com.arsniper.ui.shop.AiChip(CURRENCY_ICON / 58f, Modifier.size(CURRENCY_ICON))
+                Spacer(Modifier.width(CURRENCY_ICON * 0.08f))
+                OutlinedText(
+                    String.format(java.util.Locale.US, "%,d", aiTickets),
+                    fontSize = (CURRENCY_ICON.value * 0.66f).sp, color = Color.White,
+                    outline = Color(0xFF0B1B52), outlineWidth = 8f
+                )
+            }
+        }
         if (onShop != null) AddCurrencyButton(onClick = onShop, unit = 0.dp)
     }
 }

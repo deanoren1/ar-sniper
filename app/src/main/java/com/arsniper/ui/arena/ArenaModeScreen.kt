@@ -257,7 +257,7 @@ fun ArenaModeScreen(
                     OutlinedText(style.title, fontSize = 22.sp, color = Color.White, outlineWidth = 10f, modifier = Modifier.align(Alignment.Center))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterEnd)) {
-                    CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds)
+                    CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = PlayerProfile.aiTickets)
                     GameIconButton(icon = GameIcon.Cart, onClick = onShop, style = GameButtonStyle.Secondary, size = 38.dp)
                 }
             }
