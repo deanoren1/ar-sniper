@@ -1,0 +1,34 @@
+{
+ "edit": [
+  {
+   "name": "toxic_s1_R2",
+   "src": "toxic_s1.jpg",
+   "prompt": "Bright, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, each object's position, size, shape and identity: each stays its own type (car stays car; rock stays rock). Change surfaces only. Never move, add, remove, merge, split or reshape objects. No new puddles, pools, sludge rivers, statues or objects. Sludge only as thin drips ON existing objects and flat glowing stains ON existing ground. Add lime glow, rust, hazard stripes, radiation symbols. Bright daylight, purple-violet sky, crisp, high contrast; no fog, dusk, murk or dark shadows. Ground visible, center open, windows clear. No people, text or characters.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "toxic_s2_R2",
+   "src": "toxic_s2.jpg",
+   "prompt": "Bright, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, each object's position, size, shape and identity: each stays its own type (car stays car; rock stays rock). Change surfaces only. Never move, add, remove, merge, split or reshape objects. No new puddles, pools, sludge rivers, statues or objects. Sludge only as thin drips ON existing objects and flat glowing stains ON existing ground. Add lime glow, rust, hazard stripes, radiation symbols. Bright daylight, purple-violet sky, crisp, high contrast; no fog, dusk, murk or dark shadows. Ground visible, center open, windows clear. No people, text or characters.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "toxic_s3_R2",
+   "src": "toxic_s3.jpg",
+   "prompt": "Bright, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, each object's position, size, shape and identity: each stays its own type (car stays car; rock stays rock). Change surfaces only. Never move, add, remove, merge, split or reshape objects. No new puddles, pools, sludge rivers, statues or objects. Sludge only as thin drips ON existing objects and flat glowing stains ON existing ground. Add lime glow, rust, hazard stripes, radiation symbols. Bright daylight, purple-violet sky, crisp, high contrast; no fog, dusk, murk or dark shadows. Ground visible, center open, windows clear. No people, text or characters.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "toxic_s4_R2",
+   "src": "toxic_s4.jpg",
+   "prompt": "Bright, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, each object's position, size, shape and identity: each stays its own type (car stays car; rock stays rock). Change surfaces only. Never move, add, remove, merge, split or reshape objects. No new puddles, pools, sludge rivers, statues or objects. Sludge only as thin drips ON existing objects and flat glowing stains ON existing ground. Add lime glow, rust, hazard stripes, radiation symbols. Bright daylight, purple-violet sky, crisp, high contrast; no fog, dusk, murk or dark shadows. Ground visible, center open, windows clear. No people, text or characters.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "toxic_s5_R2",
+   "src": "toxic_s5.jpg",
+   "prompt": "Bright, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, each object's position, size, shape and identity: each stays its own type (car stays car; rock stays rock). Change surfaces only. Never move, add, remove, merge, split or reshape objects. No new puddles, pools, sludge rivers, statues or objects. Sludge only as thin drips ON existing objects and flat glowing stains ON existing ground. Add lime glow, rust, hazard stripes, radiation symbols. Bright daylight, purple-violet sky, crisp, high contrast; no fog, dusk, murk or dark shadows. Ground visible, center open, windows clear. No people, text or characters.",
+   "aspect": "21:9"
+  }
+ ]
+}
