@@ -1,0 +1,18 @@
+{
+ "t2i": [
+  {
+   "name": "probe_s1",
+   "prompt": "Photorealistic wide smartphone photo, eye level from about 1.5 m. A quiet suburban backyard behind a small house, soft even daylight, normal season. Grass and paving clearly visible across the lower 40% of the image, open center. Many solid opaque objects to hide behind, spread evenly left, center and right, near, middle and far: wooden shed, three metal oil barrels, stack of tires, wheelbarrow, garden bench, compost bin, low brick wall, parked old pickup truck, doghouse, house back door and two windows at standing height. Sharp focus, straight horizon, no fisheye, no strong shadows. No people, no animals, no text.",
+   "aspect": "21:9",
+   "models": [
+    "seedream-5.0-flash",
+    "seedream-5.0",
+    "bytedance-seedream-v4.5",
+    "bytedance-seedream-v4",
+    "seedream-v4",
+    "flux-dev-image",
+    "flux-schnell"
+   ]
+  }
+ ]
+}

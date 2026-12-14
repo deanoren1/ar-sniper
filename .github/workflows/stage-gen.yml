@@ -1,0 +1,23 @@
+name: Stage images (Muapi)
+on:
+  push:
+    branches: ['gen/**']
+    paths: ['docs/gen/job.json']
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env:
+          MUAPI_KEY: ${{ secrets.SNAPBOO }}
+        run: python3 docs/gen/run.py || true
+      - name: Publish
+        run: |
+          B="gen-out-${GITHUB_REF_NAME//\//-}"
+          cd out && git init -q && git checkout -q -b "$B"
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "stage images $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
