@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -259,7 +260,7 @@ fun WorldJourneyScreen(
  */
 @Composable
 private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val image = androidx.compose.ui.res.imageResource(R.drawable.jw_btn_photos)
+    val image = ImageBitmap.imageResource(R.drawable.jw_btn_photos)
     BoxWithConstraints(modifier.noRippleClick(onClick)) {
         val s = maxHeight / 204f
         val fixed = s * (215f + 290f + 50f)
