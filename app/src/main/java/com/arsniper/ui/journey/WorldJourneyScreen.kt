@@ -58,19 +58,13 @@ import com.arsniper.data.StageAssets
 import com.arsniper.game.progress.ArenaStyle
 import com.arsniper.game.progress.Difficulty
 import com.arsniper.game.progress.JourneyStages
-import com.arsniper.ml.AiWorld
-import com.arsniper.ml.CommunityWorlds
-import com.arsniper.ui.arena.CommunityState
 import com.arsniper.ui.components.CurrencyBar
 import com.arsniper.ui.components.GameIcon
 import com.arsniper.ui.components.GameIconButton
 import com.arsniper.ui.components.OutlinedText
 import com.arsniper.ui.theme.GameButtonStyle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
 
 /*
  * מסך המסע של עולם: מפת העולם (רקע), 5 עיגולי שלבים על האיים, PLAY לשלב הבא,
@@ -118,7 +112,6 @@ fun WorldJourneyScreen(
     onShop: () -> Unit,
     onPlayStage: (Int) -> Unit,
     onMyPhotos: () -> Unit,
-    onPlayWorld: (File) -> Unit,
     modifier: Modifier = Modifier
 ) {
     PlayerProfile.revision.hashCode()
@@ -132,32 +125,9 @@ fun WorldJourneyScreen(
         (1..JourneyStages.COUNT).map { StageAssets.thumb(context, style, it, false)?.asImageBitmap() to StageAssets.thumb(context, style, it, true)?.asImageBitmap() }
     }
     var message by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
     LaunchedEffect(message) { if (message != null) { delay(2500); message = null } }
 
-    fun random() {
-        val serverStyle = AiWorld.serverStyle(style)
-        if (busy) return
-        if (serverStyle == null) { message = "No worlds to explore here yet"; return }
-        busy = true
-        message = "Looking for a world..."
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { CommunityWorlds.downloadRandom(context, serverStyle, CommunityState.seen(context)) }
-            busy = false
-            when (result) {
-                is CommunityWorlds.Result.Ok -> {
-                    message = null
-                    val (file, id) = result.value
-                    CommunityState.setOrigin(context, file.nameWithoutExtension, id)
-                    CommunityState.addSeen(context, id)
-                    onPlayWorld(file)
-                }
-                is CommunityWorlds.Result.Error ->
-                    message = if (result.message == "none") "No shared worlds here yet. Create one and share it!" else "RANDOM needs an internet connection"
-            }
-        }
-    }
-
+    androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
     BoxWithConstraints(modifier.fillMaxSize().background(Color(0xFF041B7E))) {
         val w = maxWidth
         val h = maxHeight
@@ -253,14 +223,43 @@ fun WorldJourneyScreen(
             }
         }
 
-        // ---- כפתורים: הבר הסגול משמאל למטה, PLAY מימין למטה (בקואורדינטות של המפה, מתחת לעיגולים)
+        // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) משמאל למטה, PLAY מימין למטה
         val photosH = u * 118f
-        val photosW = photosH * (950f / 200f)
-        Box(Modifier.offset(px(40f), py(BG_H - 10f) - photosH).size(photosW, photosH)) {
-            Image(painterResource(R.drawable.jw_btn_photos), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-            Row(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxHeight().weight(0.459f).noRippleClick(onMyPhotos))
-                Box(Modifier.fillMaxHeight().weight(0.541f).noRippleClick { random() })
+        val photosW = photosH * (955f / 204f)
+        Box(Modifier.offset(px(40f), py(BG_H - 10f) - photosH).size(photosW, photosH).noRippleClick(onMyPhotos)) {
+            Image(painterResource(R.drawable.jw_btn_photos), "Play on my photo", contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+            val bu = photosH / 204f
+            val density = LocalDensity.current
+            fun bsp(v: Float) = with(density) { (bu * v).toSp() }
+            androidx.compose.foundation.layout.Column(
+                Modifier.offset(bu * 205f, 0.dp).width(bu * 245f).fillMaxHeight(),
+                verticalArrangement = Arrangement.Center
+            ) {
+                OutlinedText("PLAY ON", fontSize = bsp(40f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
+                OutlinedText("MY PHOTO", fontSize = bsp(56f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
+            }
+            Box(
+                Modifier.offset(bu * 540f, bu * 58f).size(bu * 100f, bu * 90f).graphicsLayer { rotationZ = -17f },
+                contentAlignment = Alignment.Center
+            ) {
+                OutlinedText("AI", fontSize = bsp(50f), color = Color(0xFFD8261A), outline = Color(0xFFFFF2A0), outlineWidth = 6f, maxLines = 1, tight = true)
+            }
+            Row(
+                Modifier.offset(bu * 708f, 0.dp).width(bu * 225f).fillMaxHeight(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.Center) {
+                    OutlinedText("USE", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
+                    OutlinedText("AI TICKET", fontSize = bsp(44f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
+                }
+                Spacer(Modifier.width(bu * 8f))
+                Box(
+                    Modifier.offset(0.dp, bu * 14f).size(bu * 40f, bu * 42f).clip(RoundedCornerShape(bu * 10f))
+                        .background(Color(0xFF14104A)).border(bu * 3f, Color(0xFF9FB4FF), RoundedCornerShape(bu * 10f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    OutlinedText("${PlayerProfile.aiTickets}", fontSize = bsp(30f), color = Color.White, outline = null, maxLines = 1, tight = true)
+                }
             }
         }
         val playH = u * 150f
@@ -282,6 +281,7 @@ fun WorldJourneyScreen(
             )
         }
     }
+}
 }
 
 @Composable
@@ -349,7 +349,8 @@ private fun StageNode(
             .graphicsLayer { scaleX = bob; scaleY = bob; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.78f) }
             .noRippleClick(onClick)
     ) {
-        // התמונה, מעט מתחת למסגרת כדי שלא יישאר רווח
+        // התמונה, מעט מתחת למסגרת כדי שלא יישאר רווח (לבוס יש ציור משלו, בלי תמונה)
+        if (!boss) {
         val pad = 6f
         val shape = RoundedCornerShape(unit * 30f)
         Box(
@@ -373,6 +374,7 @@ private fun StageNode(
                     ))
                 }
             }
+        }
         }
         // המסגרת
         Image(

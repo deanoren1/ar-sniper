@@ -249,16 +249,7 @@ fun AppNavigation() {
                     goScene()
                 }
             },
-            onMyPhotos = { journeyStage = 0; modeArena = false; screen = Screen.ArenaMode },
-            onPlayWorld = { file ->
-                journeyStage = 0
-                PhotoLibrary.select(context, file)
-                PhotoLibrary.clearPending(context)
-                com.arsniper.pano.PanoramaStore.clearPendingGame(context)
-                quick = false
-                modeArena = true
-                if (PhotoLibrary.isReviewed(file) || file.name.startsWith("src_")) { goScene() } else { screen = Screen.Review }
-            }
+            onMyPhotos = { journeyStage = 0; modeArena = false; screen = Screen.ArenaMode }
         )
         Screen.ArenaMode -> com.arsniper.ui.arena.ArenaModeScreen(
             style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)],
