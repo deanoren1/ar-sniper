@@ -92,7 +92,7 @@ private object NodeArt {
     // עיגול רגיל 293x401
     const val W = 293f; const val H = 401f
     val win = floatArrayOf(24f, 68f, 242f, 181f)
-    val badge = floatArrayOf(149f, 54f)
+    val badge = floatArrayOf(146f, 50f)
     val pill = floatArrayOf(145f, 257f, 180f, 56f)
     val icon = floatArrayOf(142.5f, 328.5f)
     // הבוס 416x532
@@ -388,6 +388,20 @@ private fun StageNode(
                 }
             }
         }
+        }
+        // הבוס: המפלצת של העולם בחלון, על רקע זוהר קר (במקום הטירה)
+        if (boss) {
+            Box(
+                Modifier.offset(unit * 70f, unit * 86f).size(unit * 278f, unit * 220f)
+                    .clip(RoundedCornerShape(unit * 36f))
+                    .background(Brush.radialGradient(listOf(Color(0xFF8FE3FF), Color(0xFF3C6BE0), Color(0xFF1A1550))))
+            ) {
+                Image(
+                    painterResource(R.drawable.jw_boss_tundra), "Boss",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.align(Alignment.BottomCenter).offset(0.dp, unit * 6f).size(unit * 236f, unit * 210f)
+                )
+            }
         }
         // המסגרת
         Image(
