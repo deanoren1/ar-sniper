@@ -385,7 +385,7 @@ private fun StageNode(
         }
         // המסגרת
         Image(
-            painterResource(if (boss) R.drawable.jw_node_boss else if (unlocked) R.drawable.jw_node_gold else R.drawable.jw_node_silver),
+            painterResource(if (boss) R.drawable.jw_node_boss else if (art.bossArt) { if (unlocked) R.drawable.jw_node_gold else R.drawable.jw_node_silver } else { if (unlocked) R.drawable.jw_node_gold_noice else R.drawable.jw_node_silver_noice }),
             null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()
         )
         // המספר (לבוס הוא כבר בתמונה)
