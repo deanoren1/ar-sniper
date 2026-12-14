@@ -905,6 +905,7 @@ object BalloonShot {
 
     fun forWorld(worldKey: String?): Color = when (worldKey) {
         "tundra" -> Color(0xFFBFEFFF)
+        "toxic" -> Color(0xFF9CFF2E)
         "jungle", "forest" -> Color(0xFF3DDC5A)
         "cyber" -> Color(0xFFFF3FD8)
         "volcano" -> Color(0xFFFF6A1A)

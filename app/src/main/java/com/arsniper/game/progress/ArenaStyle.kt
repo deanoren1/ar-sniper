@@ -43,7 +43,10 @@ enum class ArenaStyle(
      * מצב הניסוי "צליפה בחלונות" (היה בעבר עולם העננים; נפתח בלחיצה על עולם "בקרוב" במפה): "צליפה בחלונות" (בלי קשר לעננים): התמונה כמו שהיא, ורק מפלצות שמציצות
      * מחלונות. פתוח תמיד כדי שאפשר יהיה לנסות אותו.
      */
-    Sky("WINDOW TEST", 0xFF000000, 0f, 0f, ParticleKind.Drift, 0xFFFFFFFF, 0, fog = 0f);
+    Sky("WINDOW TEST", 0xFF000000, 0f, 0f, ParticleKind.Drift, 0xFFFFFFFF, 0, fog = 0f),
+
+    /** עולם הפסולת הרעילה: העולם הראשון במסע (במקום הקלאסי). נוסף בסוף כדי לא לשנות את המספור של הקיימים */
+    Toxic("TOXIC WASTELAND", 0xFF7CFF3A, 0.16f, 0.35f, ParticleKind.Rise, 0xFFC8FF4A, 28, fog = 0.10f);
 
     /** מצב צליפה בחלונות: מפלצות רק בחלונות, בלי מפלצות שהולכות */
     val windowSniper: Boolean get() = this == Sky
@@ -52,7 +55,10 @@ enum class ArenaStyle(
     val testMode: Boolean get() = this == Sky
 
     /** שם העולם לנכסים (מפלצות, ירי, מסגרות, בוס). עולם העננים משתמש בנכסים של הקלאסי */
-    val worldKey: String get() = if (this == Sky) "classic" else name.lowercase()
+    val worldKey: String get() = if (this == Sky || this == Toxic) "classic" else name.lowercase()
+
+    /** שם העולם לשלבים הרשמיים של המסע (assets/journey/<stageKey>) */
+    val stageKey: String get() = name.lowercase()
 
     /** הארנה שצריך לנצח לפניה, או null לראשונה (נשאר לתאימות; הפתיחה בפועל לפי שכנים במפה) */
     val previous: ArenaStyle? get() = values().getOrNull(ordinal - 1)
@@ -61,6 +67,7 @@ enum class ArenaStyle(
     val neighbors: List<ArenaStyle>
         get() = when (this) {
             Classic -> listOf(Tundra, Cyber)
+            Toxic -> listOf(Tundra)
             Tundra -> listOf(Classic, Jungle)
             Jungle -> listOf(Tundra, Military, Cyber)
             Military -> listOf(Jungle, Ruins, Volcano)
@@ -84,13 +91,13 @@ enum class ArenaStyle(
     /** מיקום האי במפה, כשבר מרוחב וגובה התמונה (0..1) */
     val mapX: Float
         get() = when (this) {
-            Classic -> 0.15f; Tundra -> 0.16f; Jungle -> 0.37f; Military -> 0.56f; Ruins -> 0.83f
+            Classic, Toxic -> 0.15f; Tundra -> 0.16f; Jungle -> 0.37f; Military -> 0.56f; Ruins -> 0.83f
             Market -> 0.88f; Cyber -> 0.48f; Forest -> 0.68f; Industrial -> 0.88f; Sky -> 0.5f
             Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate, Cloud, Volcano -> 0.5f
         }
     val mapY: Float
         get() = when (this) {
-            Classic -> 0.79f; Tundra -> 0.34f; Jungle -> 0.44f; Military -> 0.31f; Ruins -> 0.24f
+            Classic, Toxic -> 0.79f; Tundra -> 0.34f; Jungle -> 0.44f; Military -> 0.31f; Ruins -> 0.24f
             Market -> 0.54f; Cyber -> 0.80f; Forest -> 0.78f; Industrial -> 0.87f; Sky -> 0.5f
             Underwater, Space, Candy, Desert, Haunted, Crystal, Pirate, Cloud, Volcano -> 0.5f
         }

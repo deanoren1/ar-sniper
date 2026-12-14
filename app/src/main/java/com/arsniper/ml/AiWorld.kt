@@ -128,6 +128,7 @@ object AiWorld {
         com.arsniper.game.progress.ArenaStyle.Pirate -> "pirate_s"
         com.arsniper.game.progress.ArenaStyle.Volcano -> "volcano_s"
         com.arsniper.game.progress.ArenaStyle.Cloud -> "cloud_s"
+        com.arsniper.game.progress.ArenaStyle.Toxic -> "toxic_s"
         else -> null
     }
 

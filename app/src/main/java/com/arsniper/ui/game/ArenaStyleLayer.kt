@@ -169,6 +169,7 @@ private fun gradeOf(style: ArenaStyle): Grade? = when (style) {
     ArenaStyle.Volcano -> Grade(0xFF8A2A10, 0xFFFFC070, 1.12f, 1.15f, true)
     ArenaStyle.Cloud -> Grade(0xFF7AA8E0, 0xFFFFF4D8, 1.05f, 1.1f, true)
     ArenaStyle.Sky -> null
+    ArenaStyle.Toxic -> Grade(0xFF6A4A9A, 0xFFE8FF9A, 1.10f, 1.15f, true)
 }
 
 /** מסנן צבע (ניגודיות ורוויה) לתמונת הרקע של הארנה */

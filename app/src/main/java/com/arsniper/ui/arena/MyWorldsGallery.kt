@@ -42,6 +42,7 @@ import com.arsniper.ui.components.OutlinedText
 /** סמל של כל עולם ברשימת הקטגוריות (מהעיצוב של Dean) */
 internal fun worldIcon(style: ArenaStyle): Int? = when (style) {
     ArenaStyle.Classic -> R.drawable.wm_icon_all
+    ArenaStyle.Toxic -> R.drawable.wm_icon_all
     ArenaStyle.Tundra -> R.drawable.wm_icon_tundra
     ArenaStyle.Jungle -> R.drawable.wm_icon_jungle
     ArenaStyle.Cyber -> R.drawable.wm_icon_cyber

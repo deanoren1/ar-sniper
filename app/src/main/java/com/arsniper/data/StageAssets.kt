@@ -16,7 +16,7 @@ import java.io.File
  * כך שהמשחק טוען אותו מיד, בלי שרת ובלי כרטיס AI.
  */
 object StageAssets {
-    private fun dir(style: ArenaStyle) = "journey/${style.worldKey}"
+    private fun dir(style: ArenaStyle) = "journey/${style.stageKey}"
 
     private const val WORLD_STAMP = 1_765_000_000_000L
 
@@ -47,12 +47,12 @@ object StageAssets {
     /** מכין את השלב למשחק ומחזיר את קובץ התמונה, או null אם חסרים קבצים */
     fun install(context: Context, style: ArenaStyle, stage: Int): File? = try {
         val folder = File(context.filesDir, "journey").apply { mkdirs() }
-        val photo = File(folder, "${style.worldKey}_s$stage.jpg")
+        val photo = File(folder, "${style.stageKey}_s$stage.jpg")
         if (!photo.exists()) {
             context.assets.open("${dir(style)}/s${stage}_photo.jpg").use { input -> photo.outputStream().use { input.copyTo(it) } }
         }
         // סקירת אנשים: בתמונות הרשמיות אין אנשים, אז מסומנות כנסקרו (בלי מסך הסקירה)
-        File(folder, "${style.worldKey}_s$stage.ok").writeText("2")
+        File(folder, "${style.stageKey}_s$stage.ok").writeText("2")
         val key = AnalysisCache.keyFor(photo)
         // הניתוח של התמונה מוכן מראש (נבנה מחוץ למכשיר באותו מודל ובאותה חלוקה): השלב נפתח בלי לחכות לניתוח
         copyAnalysis(context, "${dir(style)}/s${stage}_photo.bin.gz", key)
