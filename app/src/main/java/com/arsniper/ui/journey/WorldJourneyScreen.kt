@@ -189,6 +189,7 @@ fun WorldJourneyScreen(
                 stage = stage,
                 boss = boss,
                 bossRibbon = plainBoss,
+                icy = art.bossArt,
                 stars = starsOf(stage),
                 unlocked = unlocked,
                 current = stage == next && starsOf(stage) == 0 && unlocked,
@@ -320,6 +321,8 @@ private fun StageNode(
     boss: Boolean,
     /** בוס בלי ציור משלו: עיגול רגיל עם סרט BOSS אדום */
     bossRibbon: Boolean = false,
+    /** עולם הקרח: העיגולים עם בסיס הקרח */
+    icy: Boolean = true,
     stars: Int,
     unlocked: Boolean,
     current: Boolean,
@@ -385,7 +388,7 @@ private fun StageNode(
         }
         // המסגרת
         Image(
-            painterResource(if (boss) R.drawable.jw_node_boss else if (art.bossArt) { if (unlocked) R.drawable.jw_node_gold else R.drawable.jw_node_silver } else { if (unlocked) R.drawable.jw_node_gold_noice else R.drawable.jw_node_silver_noice }),
+            painterResource(if (boss) R.drawable.jw_node_boss else if (icy) { if (unlocked) R.drawable.jw_node_gold else R.drawable.jw_node_silver } else { if (unlocked) R.drawable.jw_node_gold_noice else R.drawable.jw_node_silver_noice }),
             null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()
         )
         // המספר (לבוס הוא כבר בתמונה)
