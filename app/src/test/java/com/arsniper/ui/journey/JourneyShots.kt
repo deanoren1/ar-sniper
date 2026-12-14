@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 class JourneyShots {
     @get:Rule val rule = createComposeRule()
 
-    private fun shot(name: String, fresh: Boolean = false) {
+    private fun shot(name: String, fresh: Boolean = false, plainOnly: Boolean = false) {
         val app = RuntimeEnvironment.getApplication()
         // a new Robolectric app per test, but PlayerProfile keeps the previous test's prefs object: start clean
         PlayerProfile::class.java.getDeclaredField("prefs").apply { isAccessible = true; set(PlayerProfile, null) }
@@ -36,7 +36,7 @@ class JourneyShots {
             for (s in 1..3) PlayerProfile.markStageRevealed(ArenaStyle.Tundra, s)
         }
         rule.setContent {
-            WorldJourneyScreen(style = ArenaStyle.Tundra, onBack = {}, onShop = {}, onPlayStage = {}, onMyPhotos = {})
+            WorldJourneyScreen(style = ArenaStyle.Tundra, onBack = {}, onShop = {}, onPlayStage = {}, onMyPhotos = {}, plainOnly = plainOnly)
         }
         rule.mainClock.advanceTimeBy(3000)
         rule.waitForIdle()
@@ -48,6 +48,9 @@ class JourneyShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun journey_a54_new() = shot("journey_a54_new", fresh = true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun journey_a54_plain() = shot("journey_a54_plain", plainOnly = true)
 
     @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
     fun journey_16x9() = shot("journey_16x9")

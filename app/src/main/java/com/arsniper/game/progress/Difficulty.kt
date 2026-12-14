@@ -53,6 +53,6 @@ enum class Difficulty(
     }
 
     companion object {
-        fun fromName(name: String?): Difficulty = values().firstOrNull { it.name == name } ?: NORMAL
+        fun fromName(name: String?): Difficulty = values().firstOrNull { it.name == name } ?: EASY
     }
 }

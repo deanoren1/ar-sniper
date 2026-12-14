@@ -76,15 +76,9 @@ import kotlinx.coroutines.launch
 private const val BG_W = 1846f
 private const val BG_H = 852f
 
-/** מיקום עיגול על המפה: המסגרת המקורית בגיליון (x, y, רוחב, גובה בפיקסלים של הרקע) */
-private class NodeSpot(val x: Float, val y: Float, val w: Float, val h: Float)
-
-private val NODE_SPOTS = listOf(
-    NodeSpot(61f, 310f, 293f, 401f),
-    NodeSpot(397f, 156f, 269f, 366f),
-    NodeSpot(672f, 361f, 295f, 385f),
-    NodeSpot(1006f, 195f, 271f, 367f),
-    NodeSpot(1377f, 138f, 414f, 532f)
+/** מרכז המשטח העליון של כל אי במפה (פיקסלים של הרקע): הבסיס של העיגול יושב עליו */
+private val ISLANDS = listOf(
+    Offset(220f, 612f), Offset(540f, 448f), Offset(840f, 632f), Offset(1182f, 492f), Offset(1612f, 528f)
 )
 
 /** הגאומטריה בתוך תמונות העיגול (פיקסלים של התמונה) */
@@ -101,6 +95,9 @@ private object NodeArt {
     val bPill = floatArrayOf(207f, 347f, 178f, 40f)
     val bIcon = floatArrayOf(209.5f, 418.5f)
     const val ICON = 80f
+    // מרכז המשטח העליון של הבסיס בתוך תמונת העיגול
+    val base = floatArrayOf(146f, 292f)
+    val bBase = floatArrayOf(209f, 372f)
 }
 
 /** הקטנה קלה מהגיליון סביב המשטח של העיגול, כדי שהעיגולים לא ייגעו בכותרת ובכפתורים */
@@ -113,7 +110,9 @@ fun WorldJourneyScreen(
     onShop: () -> Unit,
     onPlayStage: (Int) -> Unit,
     onMyPhotos: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** להשוואה: כל העיגולים בתמונה הרגילה גם אחרי שעברו */
+    plainOnly: Boolean = false
 ) {
     PlayerProfile.revision.hashCode()
     val context = LocalContext.current
@@ -159,13 +158,12 @@ fun WorldJourneyScreen(
         // ---- עיגולי השלבים
         for (i in 0 until JourneyStages.COUNT) {
             val stage = i + 1
-            val spot = NODE_SPOTS[i]
+            val island = ISLANDS[i]
             val boss = stage == JourneyStages.BOSS
-            val anchorY = if (boss) 0.78f else 0.75f
-            val ax = spot.x + spot.w / 2
-            val ay = spot.y + spot.h * anchorY
-            val nw = spot.w * NODE_SCALE
-            val nh = spot.h * NODE_SCALE
+            val base = if (boss) NodeArt.bBase else NodeArt.base
+            val scale = NODE_SCALE * (if (boss) 1.0f else 0.94f)
+            val nw = (if (boss) NodeArt.BW else NodeArt.W) * scale
+            val nh = (if (boss) NodeArt.BH else NodeArt.H) * scale
             val unlocked = JourneyStages.isUnlocked(stage, ::starsOf)
             StageNode(
                 stage = stage,
@@ -174,14 +172,14 @@ fun WorldJourneyScreen(
                 unlocked = unlocked,
                 current = stage == next && starsOf(stage) == 0 && unlocked,
                 plain = thumbs[i].first,
-                ai = thumbs[i].second,
+                ai = if (plainOnly) null else thumbs[i].second,
                 revealed = PlayerProfile.stageRevealed(style, stage),
                 onRevealed = { PlayerProfile.markStageRevealed(style, stage) },
                 unit = u * (nw / (if (boss) NodeArt.BW else NodeArt.W)),
                 onClick = {
                     if (unlocked) onPlayStage(stage) else message = "Finish stage ${stage - 1} first"
                 },
-                modifier = Modifier.offset(px(ax - nw / 2), py(ay - nh * anchorY))
+                modifier = Modifier.offset(px(island.x - base[0] * scale), py(island.y - base[1] * scale))
             )
         }
 
@@ -207,10 +205,10 @@ fun WorldJourneyScreen(
 
         // ---- קושי
         val diff = PlayerProfile.difficulty
-        val pillH = ui * 50f
+        val pillH = ui * 62f
         Row(
             horizontalArrangement = Arrangement.spacedBy(ui * 14f),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 134f)
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 130f)
         ) {
             for ((d, on, off) in listOf(
                 Triple(Difficulty.EASY, R.drawable.wm_pill_easy_on, R.drawable.wm_pill_easy_off),
@@ -226,11 +224,11 @@ fun WorldJourneyScreen(
 
         // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
         // ברוחב של PLAY, צמוד משמאל אליו ובאמצע הגובה שלו
-        val photosW = u * (150f * 684f / 255f)
-        val photosH = u * 112f
-        PhotoTicketBar(
+        val photosH = u * 150f
+        val photosW = photosH * (684f / 255f)
+        PhotoButton(
             onClick = onMyPhotos,
-            modifier = Modifier.offset(px(BG_W - 14f - 402f - 18f) - photosW, py(BG_H - 10f - 75f) - photosH / 2).size(photosW, photosH)
+            modifier = Modifier.offset(px(BG_W - 14f) - photosW * 2 - u * 12f, py(BG_H - 10f) - photosH).size(photosW, photosH)
         )
         val playH = u * 150f
         val playW = playH * (684f / 255f)
@@ -254,48 +252,23 @@ fun WorldJourneyScreen(
 }
 }
 
-/**
- * הבר הסגול: מצלמה, PLAY ON MY PHOTO, וכרטיס AI עם מספר הכרטיסים בפינה שלו.
- * מהתמונה (955x204) לוקחים: קצה שמאלי ומצלמה 0..200, חלק נמתח 200..430 (לטקסט), קו וכרטיס 430..720, קצה ימני 850..955.
- */
+/** כפתור סגול באותה צורה וגודל כמו PLAY: מצלמה, PLAY ON MY PHOTO, וכרטיס AI (העלות: כרטיס אחד). קואורדינטות של 684x255 */
 @Composable
-private fun PhotoTicketBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val image = ImageBitmap.imageResource(R.drawable.jw_btn_photos)
+private fun PhotoButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.noRippleClick(onClick)) {
-        val s = maxHeight / 204f
-        // הקצה הימני נלקח מהחלק הישר (850..955), כדי שהמסגרת תתחבר בלי תפר
-        val fixed = s * (200f + 280f + 75f)
-        val mid = (maxWidth - fixed).coerceAtLeast(0.dp)
-        val segs = listOf(Triple(0f, 200f, s * 200f), Triple(200f, 430f, mid), Triple(430f, 710f, s * 280f), Triple(880f, 955f, s * 75f))
-        Canvas(Modifier.fillMaxSize()) {
-            var x = 0f
-            for ((a, b, w) in segs) {
-                val wpx = w.toPx()
-                drawImage(
-                    image, srcOffset = androidx.compose.ui.unit.IntOffset(a.toInt(), 0),
-                    srcSize = androidx.compose.ui.unit.IntSize((b - a).toInt(), image.height),
-                    dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt(), 0),
-                    dstSize = androidx.compose.ui.unit.IntSize(kotlin.math.ceil(wpx).toInt() + 1, size.height.toInt())
-                )
-                x += wpx
-            }
-        }
+        val s = maxHeight / 255f
         val density = LocalDensity.current
         fun bsp(v: Float) = with(density) { (s * v).toSp() }
-        val ticketLeft = s * 200f + mid
+        Image(painterResource(R.drawable.jw_btn_photo), "Play on my photo", contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+        Image(painterResource(R.drawable.jw_icon_camera), null, modifier = Modifier.offset(s * 62f, s * 70f).size(s * 136f, s * 111f))
         androidx.compose.foundation.layout.Column(
-            Modifier.offset(s * 196f, 0.dp).width(s * 4f + mid).fillMaxHeight(),
+            Modifier.offset(s * 212f, 0.dp).width(s * 262f).fillMaxHeight(),
             verticalArrangement = Arrangement.Center
         ) {
-            OutlinedText("PLAY ON", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-            OutlinedText("MY PHOTO", fontSize = bsp(46f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
+            OutlinedText("PLAY ON", fontSize = bsp(44f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
+            OutlinedText("MY PHOTO", fontSize = bsp(58f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
         }
-        Box(
-            Modifier.offset(ticketLeft + s * (540f - 430f), s * 58f).size(s * 100f, s * 90f).graphicsLayer { rotationZ = -17f },
-            contentAlignment = Alignment.Center
-        ) {
-            OutlinedText("AI", fontSize = bsp(50f), color = Color(0xFFD8261A), outline = Color(0xFFFFF2A0), outlineWidth = 6f, maxLines = 1, tight = true)
-        }
+        Image(painterResource(R.drawable.jw_icon_ticket), "Costs one AI ticket", modifier = Modifier.offset(s * 474f, s * 68f).size(s * 160f, s * 113f))
     }
 }
 
@@ -408,6 +381,25 @@ private fun StageNode(
             painterResource(if (boss) R.drawable.jw_node_boss else if (unlocked) R.drawable.jw_node_gold else R.drawable.jw_node_silver),
             null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize()
         )
+        // BOSS בצהוב, בקשת על הסרט האדום
+        if (boss) {
+            val letters = "BOSS"
+            for ((k, ch) in letters.withIndex()) {
+                val t = (k - 1.5f) / 1.5f
+                val lx = 209f + t * 62f
+                val ly = 302f - (1f - t * t) * 9f
+                Box(
+                    Modifier.offset(unit * (lx - 30f), unit * (ly - 30f)).size(unit * 60f).graphicsLayer { rotationZ = t * 12f },
+                    contentAlignment = Alignment.Center
+                ) {
+                    OutlinedText(
+                        "$ch", fontSize = fsp(44f), maxLines = 1, tight = true,
+                        brush = Brush.verticalGradient(listOf(Color(0xFFFFF59A), Color(0xFFFFC21C))),
+                        color = Color(0xFFFFD84A), outline = Color(0xFF5A0A00), outlineWidth = 8f
+                    )
+                }
+            }
+        }
         // המספר (לבוס הוא כבר בתמונה)
         if (!boss) {
             Box(

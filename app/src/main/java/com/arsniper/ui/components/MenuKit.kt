@@ -96,7 +96,7 @@ fun CurrencyRow(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onShop
         // כרטיסי AI: רק במסכים שקשורים ל-AI (כמו בחנות), באותו מבנה כמו המטבעות והיהלומים
         if (aiTickets != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(CURRENCY_ICON + 6.dp)) {
-                com.arsniper.ui.shop.AiChip(CURRENCY_ICON / 58f, Modifier.size(CURRENCY_ICON))
+                Image(painter = painterResource(com.arsniper.R.drawable.jw_icon_ticket), contentDescription = "AI tickets", modifier = Modifier.size(CURRENCY_ICON * (196f / 139f), CURRENCY_ICON))
                 Spacer(Modifier.width(CURRENCY_ICON * 0.08f))
                 OutlinedText(
                     String.format(java.util.Locale.US, "%,d", aiTickets),
