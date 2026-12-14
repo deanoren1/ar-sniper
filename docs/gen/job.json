@@ -1,33 +1,33 @@
 {
  "edit": [
   {
-   "name": "jungle_s1_E",
+   "name": "jungle_s1_F",
    "src": "jungle_s1.jpg",
-   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, never turn one object into another. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles and carts overgrown with vines, benches as logs, statues as tiki idols. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, no new water or statues. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles overgrown with vines, existing statues as tiki idols, rocks stay rocks. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s2_E",
+   "name": "jungle_s2_F",
    "src": "jungle_s2.jpg",
-   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, never turn one object into another. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles and carts overgrown with vines, benches as logs, statues as tiki idols. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, no new water or statues. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles overgrown with vines, existing statues as tiki idols, rocks stay rocks. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s3_E",
+   "name": "jungle_s3_F",
    "src": "jungle_s3.jpg",
-   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, never turn one object into another. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles and carts overgrown with vines, benches as logs, statues as tiki idols. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, no new water or statues. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles overgrown with vines, existing statues as tiki idols, rocks stay rocks. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s4_E",
+   "name": "jungle_s4_F",
    "src": "jungle_s4.jpg",
-   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, never turn one object into another. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles and carts overgrown with vines, benches as logs, statues as tiki idols. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, no new water or statues. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles overgrown with vines, existing statues as tiki idols, rocks stay rocks. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s5_E",
+   "name": "jungle_s5_F",
    "src": "jungle_s5.jpg",
-   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, never turn one object into another. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles and carts overgrown with vines, benches as logs, statues as tiki idols. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size, shape and type; add, move or remove nothing, no new water or statues. Reskin only: vines and moss on huts, walls as mossy temple stone, pots as carved stone urns, vehicles overgrown with vines, existing statues as tiki idols, rocks stay rocks. Monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   }
  ]
