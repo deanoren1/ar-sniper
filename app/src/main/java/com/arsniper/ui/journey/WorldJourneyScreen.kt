@@ -225,12 +225,12 @@ fun WorldJourneyScreen(
         }
 
         // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
-        // באותו גובה כמו PLAY, קצר, צמוד משמאל ל-PLAY
-        val photosH = u * 150f
-        val photosW = u * 560f
+        // ברוחב של PLAY, צמוד משמאל אליו ובאמצע הגובה שלו
+        val photosW = u * (150f * 684f / 255f)
+        val photosH = u * 112f
         PhotoTicketBar(
             onClick = onMyPhotos,
-            modifier = Modifier.offset(px(BG_W - 14f - 402f - 14f) - photosW, py(BG_H - 10f) - photosH).size(photosW, photosH)
+            modifier = Modifier.offset(px(BG_W - 14f - 402f - 18f) - photosW, py(BG_H - 10f - 75f) - photosH / 2).size(photosW, photosH)
         )
         val playH = u * 150f
         val playW = playH * (684f / 255f)
@@ -264,9 +264,9 @@ private fun PhotoTicketBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.noRippleClick(onClick)) {
         val s = maxHeight / 204f
         // הקצה הימני נלקח מהחלק הישר (850..955), כדי שהמסגרת תתחבר בלי תפר
-        val fixed = s * (200f + 290f + 105f)
+        val fixed = s * (200f + 280f + 75f)
         val mid = (maxWidth - fixed).coerceAtLeast(0.dp)
-        val segs = listOf(Triple(0f, 200f, s * 200f), Triple(200f, 430f, mid), Triple(430f, 720f, s * 290f), Triple(850f, 955f, s * 105f))
+        val segs = listOf(Triple(0f, 200f, s * 200f), Triple(200f, 430f, mid), Triple(430f, 710f, s * 280f), Triple(880f, 955f, s * 75f))
         Canvas(Modifier.fillMaxSize()) {
             var x = 0f
             for ((a, b, w) in segs) {
