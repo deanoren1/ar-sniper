@@ -1,33 +1,33 @@
 {
  "edit": [
   {
-   "name": "toxic_s1_R3",
+   "name": "toxic_s1_R4",
    "src": "toxic_s1.jpg",
-   "prompt": "Transform into a vivid, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, every object's exact position, size, shape and identity. Surface changes ONLY: grass becomes sickly yellow-green dead grass with glowing patches; asphalt and concrete become cracked with thin glowing lime fissures; metal becomes rusty and corroded; blue tanks and barrels gain toxic green stains; vehicles become weathered rusty versions of themselves; wood becomes rotten and discolored; fences gain rust and hazard stripes. No new objects, pools, puddles, sludge rivers or statues. Sludge only as thin drips on existing surfaces. Bright daylight, vivid purple-violet sky, crisp colors, no fog or dark shadows. Ground visible, center open, windows clear.",
+   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and each object's position, size, shape and identity; each stays its own type. Surface only: never move, add, remove, merge, split or reshape. Ground: sickly yellow-olive dead grass, never healthy green; asphalt/concrete cracked with glowing lime cracks and flat stains. Buildings: rusty walls, stains, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No new objects, pools, puddles, sludge rivers or statues. Sludge only as drips or flat ground stains. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s2_R3",
+   "name": "toxic_s2_R4",
    "src": "toxic_s2.jpg",
-   "prompt": "Transform into a vivid, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, every object's exact position, size, shape and identity. Surface changes ONLY: grass becomes sickly yellow-green dead grass with glowing patches; asphalt and concrete become cracked with thin glowing lime fissures; metal becomes rusty and corroded; blue tanks and barrels gain toxic green stains; vehicles become weathered rusty versions of themselves; wood becomes rotten and discolored; fences gain rust and hazard stripes. No new objects, pools, puddles, sludge rivers or statues. Sludge only as thin drips on existing surfaces. Bright daylight, vivid purple-violet sky, crisp colors, no fog or dark shadows. Ground visible, center open, windows clear.",
+   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and each object's position, size, shape and identity; each stays its own type. Surface only: never move, add, remove, merge, split or reshape. Ground: sickly yellow-olive dead grass, never healthy green; asphalt/concrete cracked with glowing lime cracks and flat stains. Buildings: rusty walls, stains, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No new objects, pools, puddles, sludge rivers or statues. Sludge only as drips or flat ground stains. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s3_R3",
+   "name": "toxic_s3_R4",
    "src": "toxic_s3.jpg",
-   "prompt": "Transform into a vivid, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, every object's exact position, size, shape and identity. Surface changes ONLY: grass becomes sickly yellow-green dead grass with glowing patches; asphalt and concrete become cracked with thin glowing lime fissures; metal becomes rusty and corroded; blue tanks and barrels gain toxic green stains; vehicles become weathered rusty versions of themselves; wood becomes rotten and discolored; fences gain rust and hazard stripes. No new objects, pools, puddles, sludge rivers or statues. Sludge only as thin drips on existing surfaces. Bright daylight, vivid purple-violet sky, crisp colors, no fog or dark shadows. Ground visible, center open, windows clear.",
+   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and each object's position, size, shape and identity; each stays its own type. Surface only: never move, add, remove, merge, split or reshape. Ground: sickly yellow-olive dead grass, never healthy green; asphalt/concrete cracked with glowing lime cracks and flat stains. Buildings: rusty walls, stains, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No new objects, pools, puddles, sludge rivers or statues. Sludge only as drips or flat ground stains. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s4_R3",
+   "name": "toxic_s4_R4",
    "src": "toxic_s4.jpg",
-   "prompt": "Transform into a vivid, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, every object's exact position, size, shape and identity. Surface changes ONLY: grass becomes sickly yellow-green dead grass with glowing patches; asphalt and concrete become cracked with thin glowing lime fissures; metal becomes rusty and corroded; blue tanks and barrels gain toxic green stains; vehicles become weathered rusty versions of themselves; wood becomes rotten and discolored; fences gain rust and hazard stripes. No new objects, pools, puddles, sludge rivers or statues. Sludge only as thin drips on existing surfaces. Bright daylight, vivid purple-violet sky, crisp colors, no fog or dark shadows. Ground visible, center open, windows clear.",
+   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and each object's position, size, shape and identity; each stays its own type. Surface only: never move, add, remove, merge, split or reshape. Ground: sickly yellow-olive dead grass, never healthy green; asphalt/concrete cracked with glowing lime cracks and flat stains. Buildings: rusty walls, stains, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No new objects, pools, puddles, sludge rivers or statues. Sludge only as drips or flat ground stains. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s5_R3",
+   "name": "toxic_s5_R4",
    "src": "toxic_s5.jpg",
-   "prompt": "Transform into a vivid, saturated cartoon TOXIC WASTELAND. Preserve camera, perspective, every object's exact position, size, shape and identity. Surface changes ONLY: grass becomes sickly yellow-green dead grass with glowing patches; asphalt and concrete become cracked with thin glowing lime fissures; metal becomes rusty and corroded; blue tanks and barrels gain toxic green stains; vehicles become weathered rusty versions of themselves; wood becomes rotten and discolored; fences gain rust and hazard stripes. No new objects, pools, puddles, sludge rivers or statues. Sludge only as thin drips on existing surfaces. Bright daylight, vivid purple-violet sky, crisp colors, no fog or dark shadows. Ground visible, center open, windows clear.",
+   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and each object's position, size, shape and identity; each stays its own type. Surface only: never move, add, remove, merge, split or reshape. Ground: sickly yellow-olive dead grass, never healthy green; asphalt/concrete cracked with glowing lime cracks and flat stains. Buildings: rusty walls, stains, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No new objects, pools, puddles, sludge rivers or statues. Sludge only as drips or flat ground stains. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
    "aspect": "21:9"
   }
  ]
