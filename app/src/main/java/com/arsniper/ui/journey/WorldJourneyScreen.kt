@@ -223,45 +223,14 @@ fun WorldJourneyScreen(
             }
         }
 
-        // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) משמאל למטה, PLAY מימין למטה
-        val photosH = u * 118f
-        val photosW = photosH * (955f / 204f)
-        Box(Modifier.offset(px(40f), py(BG_H - 10f) - photosH).size(photosW, photosH).noRippleClick(onMyPhotos)) {
-            Image(painterResource(R.drawable.jw_btn_photos), "Play on my photo", contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-            val bu = photosH / 204f
-            val density = LocalDensity.current
-            fun bsp(v: Float) = with(density) { (bu * v).toSp() }
-            androidx.compose.foundation.layout.Column(
-                Modifier.offset(bu * 205f, 0.dp).width(bu * 245f).fillMaxHeight(),
-                verticalArrangement = Arrangement.Center
-            ) {
-                OutlinedText("PLAY ON", fontSize = bsp(40f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-                OutlinedText("MY PHOTO", fontSize = bsp(56f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
-            }
-            Box(
-                Modifier.offset(bu * 540f, bu * 58f).size(bu * 100f, bu * 90f).graphicsLayer { rotationZ = -17f },
-                contentAlignment = Alignment.Center
-            ) {
-                OutlinedText("AI", fontSize = bsp(50f), color = Color(0xFFD8261A), outline = Color(0xFFFFF2A0), outlineWidth = 6f, maxLines = 1, tight = true)
-            }
-            Row(
-                Modifier.offset(bu * 708f, 0.dp).width(bu * 225f).fillMaxHeight(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.Center) {
-                    OutlinedText("USE", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-                    OutlinedText("AI TICKET", fontSize = bsp(44f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
-                }
-                Spacer(Modifier.width(bu * 8f))
-                Box(
-                    Modifier.offset(0.dp, bu * 14f).size(bu * 40f, bu * 42f).clip(RoundedCornerShape(bu * 10f))
-                        .background(Color(0xFF14104A)).border(bu * 3f, Color(0xFF9FB4FF), RoundedCornerShape(bu * 10f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    OutlinedText("${PlayerProfile.aiTickets}", fontSize = bsp(30f), color = Color.White, outline = null, maxLines = 1, tight = true)
-                }
-            }
-        }
+        // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
+        val photosH = u * 104f
+        val photosW = u * 650f
+        PhotoTicketBar(
+            tickets = PlayerProfile.aiTickets,
+            onClick = onMyPhotos,
+            modifier = Modifier.offset(px(478f), py(BG_H - 8f) - photosH).size(photosW, photosH)
+        )
         val playH = u * 150f
         val playW = playH * (684f / 255f)
         val pulse = rememberInfiniteTransition(label = "play")
@@ -282,6 +251,74 @@ fun WorldJourneyScreen(
         }
     }
 }
+}
+
+/**
+ * הבר הסגול: התמונה נמתחת רק בקטעים החלקים (בין המצלמה לכרטיס, ואחרי הכרטיס), כך שהמצלמה, הכרטיס והקצוות לא מתעוותים.
+ * בתמונה (955x204): קצה שמאלי ומצלמה 0..215, חלק 215..430, קו וכרטיס 430..720, חלק 720..905, קצה ימני 905..955.
+ */
+@Composable
+private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val image = androidx.compose.ui.res.imageResource(R.drawable.jw_btn_photos)
+    BoxWithConstraints(modifier.noRippleClick(onClick)) {
+        val s = maxHeight / 204f
+        val fixed = s * (215f + 290f + 50f)
+        val extra = (maxWidth - fixed).coerceAtLeast(0.dp)
+        val mid1 = extra * 0.42f
+        val mid2 = extra - mid1
+        // קטעי מקור ויעד
+        val segs = listOf(
+            Triple(0f, 215f, s * 215f), Triple(215f, 430f, mid1), Triple(430f, 720f, s * 290f),
+            Triple(720f, 905f, mid2), Triple(905f, 955f, s * 50f)
+        )
+        Canvas(Modifier.fillMaxSize()) {
+            var x = 0f
+            for ((a, b, w) in segs) {
+                val wpx = w.toPx()
+                drawImage(
+                    image, srcOffset = androidx.compose.ui.unit.IntOffset(a.toInt(), 0),
+                    srcSize = androidx.compose.ui.unit.IntSize((b - a).toInt(), image.height),
+                    dstOffset = androidx.compose.ui.unit.IntOffset(x.toInt(), 0),
+                    dstSize = androidx.compose.ui.unit.IntSize(kotlin.math.ceil(wpx).toInt() + 1, size.height.toInt())
+                )
+                x += wpx
+            }
+        }
+        val density = LocalDensity.current
+        fun bsp(v: Float) = with(density) { (s * v).toSp() }
+        val leftStart = s * 205f
+        val ticketLeft = s * 215f + mid1
+        androidx.compose.foundation.layout.Column(
+            Modifier.offset(leftStart, 0.dp).width(s * 10f + mid1).fillMaxHeight(),
+            verticalArrangement = Arrangement.Center
+        ) {
+            OutlinedText("PLAY ON", fontSize = bsp(38f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
+            OutlinedText("MY PHOTO", fontSize = bsp(54f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
+        }
+        Box(
+            Modifier.offset(ticketLeft + s * (540f - 430f), s * 58f).size(s * 100f, s * 90f).graphicsLayer { rotationZ = -17f },
+            contentAlignment = Alignment.Center
+        ) {
+            OutlinedText("AI", fontSize = bsp(50f), color = Color(0xFFD8261A), outline = Color(0xFFFFF2A0), outlineWidth = 6f, maxLines = 1, tight = true)
+        }
+        Row(
+            Modifier.offset(ticketLeft + s * (712f - 430f), 0.dp).width(s * 18f + mid2).fillMaxHeight(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.Center) {
+                OutlinedText("USE", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
+                OutlinedText("AI TICKET", fontSize = bsp(44f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
+            }
+            Spacer(Modifier.width(s * 10f))
+            Box(
+                Modifier.offset(0.dp, s * 14f).size(s * 44f, s * 46f).clip(RoundedCornerShape(s * 10f))
+                    .background(Color(0xFF14104A)).border(s * 3f, Color(0xFF9FB4FF), RoundedCornerShape(s * 10f)),
+                contentAlignment = Alignment.Center
+            ) {
+                OutlinedText("$tickets", fontSize = bsp(32f), color = Color.White, outline = null, maxLines = 1, tight = true)
+            }
+        }
+    }
 }
 
 @Composable
