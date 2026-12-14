@@ -206,7 +206,8 @@ object HidingSpotFinder {
             // חפץ קומפקטי (פח, חבית, ארגז, עציץ): המכסה/השפה העליונה לרוב מסווגת כרקע, ואז המפלצת נראית לפניה.
             // ממלאים כל שורה מקצה לקצה ומוסיפים "כובע" קטן מעל העצם ברוחב החלק העליון שלו.
             if (kind == SpotKind.COVER && Ade20kClasses.NAMES.getOrNull(dominant) in CAPPED_PROPS) {
-                val capRows = kotlin.math.ceil(finalHeight * CAP_SHARE).toInt().coerceIn(1, finalY)
+                // חפץ שנוגע בראש התמונה (finalY = 0): אין מקום לכובע (קודם זה הפיל את הסריקה)
+                val capRows = if (finalY <= 0) 0 else kotlin.math.ceil(finalHeight * CAP_SHARE).toInt().coerceIn(1, finalY)
                 if (finalY > 0 && capRows > 0) {
                     val nh = finalHeight + capRows
                     val nm = BooleanArray(finalWidth * nh)
