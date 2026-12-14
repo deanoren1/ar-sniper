@@ -110,7 +110,9 @@ private class SpotsUpdate(val overlay: ImageBitmap, val legend: List<String>)
 fun SceneScreen(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
-    auto: Boolean = false
+    auto: Boolean = false,
+    /** שלב רשמי של המסע: בלי חיפוש עצמים אוטומטי (SAM), כדי שהשלב ייפתח מיד */
+    stage: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -463,7 +465,7 @@ fun SceneScreen(
                 autoStage == 0 -> {
                     // פנורמה: מודל העצמים עובד על ריבוע, ולכן מדלגים עליו וממשיכים עם הזיהוי הרגיל
                     val wide = view.analysis.width.toFloat() / view.analysis.height > 2.2f
-                    if (view.samMasks.isNotEmpty() || wide) {
+                    if (view.samMasks.isNotEmpty() || wide || stage) {
                         autoStage = 9
                         onContinue()
                     } else {
