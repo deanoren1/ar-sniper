@@ -77,8 +77,19 @@ private const val BG_W = 1846f
 private const val BG_H = 852f
 
 /** מרכז המשטח העליון של כל אי במפה (פיקסלים של הרקע): הבסיס של העיגול יושב עליו */
-private val ISLANDS = listOf(
-    Offset(220f, 612f), Offset(540f, 448f), Offset(840f, 632f), Offset(1182f, 492f), Offset(1612f, 528f)
+/** האמנות של כל עולם במסע: רקע המפה, הכותרת, מרכזי האיים (פיקסלים של הרקע 1846x852), ציור הבוס אם יש */
+private class JourneyArt(val bg: Int, val title: Int, val titleAspect: Float, val sky: Color, val islands: List<Offset>, val bossArt: Boolean)
+
+private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
+    ArenaStyle.Jungle -> JourneyArt(
+        R.drawable.jw_bg_jungle, R.drawable.jw_title_jungle, 967f / 244f, Color(0xFF2E8FD6),
+        listOf(Offset(205f, 612f), Offset(540f, 455f), Offset(840f, 628f), Offset(1175f, 485f), Offset(1610f, 545f)), bossArt = false
+    )
+    else -> JourneyArt(
+        R.drawable.jw_bg_tundra, R.drawable.jw_title_tundra, 1153f / 268f, Color(0xFF041B7E),
+        listOf(Offset(220f, 612f), Offset(540f, 448f), Offset(840f, 632f), Offset(1182f, 492f), Offset(1612f, 528f)), bossArt = true
+    )
+}
 )
 
 /** הגאומטריה בתוך תמונות העיגול (פיקסלים של התמונה) */
@@ -133,7 +144,8 @@ fun WorldJourneyScreen(
     LaunchedEffect(message) { if (message != null) { delay(2500); message = null } }
 
     androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
-    BoxWithConstraints(modifier.fillMaxSize().background(Color(0xFF041B7E))) {
+    val art = artFor(style)
+    BoxWithConstraints(modifier.fillMaxSize().background(art.sky)) {
         val w = maxWidth
         val h = maxHeight
         // הרקע נכנס כולו (ברוחב או בגובה) ונצמד לתחתית; מה שנשאר מעליו או בצדדים מתמלא באותו רקע מוגדל ומוחשך
@@ -142,7 +154,7 @@ fun WorldJourneyScreen(
         val bgH = u * BG_H
         val bgLeft = (w - bgW) / 2
         val bgTop = h - bgH
-        val bgPainter = painterResource(R.drawable.jw_bg_tundra)
+        val bgPainter = painterResource(art.bg)
         // מה שנשאר מעל המפה (מסך צר) או בצדדים (מסך רחב) מתמלא בהשתקפות של המפה עצמה, כך שאין תפר
         if (bgLeft > 0.dp) {
             Image(bgPainter, null, contentScale = ContentScale.FillBounds,
@@ -154,7 +166,7 @@ fun WorldJourneyScreen(
         if (bgTop > 0.dp) {
             // מסך צר: מעל המפה שמיים בצבע השמיים שלה, ומעבר רך לתוכה
             Box(Modifier.offset(bgLeft, bgTop - 1.dp).size(bgW, u * 90f)
-                .background(Brush.verticalGradient(listOf(Color(0xFF041B7E), Color(0x00041B7E)))))
+                .background(Brush.verticalGradient(listOf(art.sky, art.sky.copy(alpha = 0f)))))
         }
 
         fun px(x: Float): Dp = bgLeft + u * x
@@ -163,16 +175,18 @@ fun WorldJourneyScreen(
         // ---- עיגולי השלבים
         for (i in 0 until JourneyStages.COUNT) {
             val stage = i + 1
-            val island = ISLANDS[i]
-            val boss = stage == JourneyStages.BOSS
+            val island = art.islands[i]
+            val boss = stage == JourneyStages.BOSS && art.bossArt
+            val plainBoss = stage == JourneyStages.BOSS && !art.bossArt
             val base = if (boss) NodeArt.bBase else NodeArt.base
-            val scale = NODE_SCALE * (if (boss) 0.40f else 0.94f)
+            val scale = NODE_SCALE * (if (boss) 0.40f else if (plainBoss) 1.1f else 0.94f)
             val nw = (if (boss) NodeArt.BW else NodeArt.W) * scale
             val nh = (if (boss) NodeArt.BH else NodeArt.H) * scale
             val unlocked = JourneyStages.isUnlocked(stage, ::starsOf)
             StageNode(
                 stage = stage,
                 boss = boss,
+                bossRibbon = plainBoss,
                 stars = starsOf(stage),
                 unlocked = unlocked,
                 current = stage == next && starsOf(stage) == 0 && unlocked,
@@ -200,8 +214,8 @@ fun WorldJourneyScreen(
         }
         val titleH = ui * 128f
         Image(
-            painterResource(R.drawable.jw_title_tundra), style.title, contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * (1153f / 268f))
+            painterResource(art.title), style.title, contentScale = ContentScale.Fit,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * art.titleAspect)
         )
         CurrencyBar(
             PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop, aiTickets = PlayerProfile.aiTickets,
@@ -302,6 +316,8 @@ private fun StarsCounter(have: Int, max: Int) {
 private fun StageNode(
     stage: Int,
     boss: Boolean,
+    /** בוס בלי ציור משלו: עיגול רגיל עם סרט BOSS אדום */
+    bossRibbon: Boolean = false,
     stars: Int,
     unlocked: Boolean,
     current: Boolean,
@@ -404,6 +420,17 @@ private fun StageNode(
                 painterResource(it), null,
                 modifier = Modifier.offset(unit * (icon[0] - NodeArt.ICON / 2), unit * (icon[1] - NodeArt.ICON / 2)).size(unit * NodeArt.ICON)
             )
+        }
+        if (bossRibbon) {
+            Box(
+                Modifier.offset(unit * 46f, unit * 196f).size(unit * 200f, unit * 52f)
+                    .clip(RoundedCornerShape(unit * 12f))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFF4A3A), Color(0xFFB3120E))))
+                    .border(unit * 4f, Color(0xFFFFC83A), RoundedCornerShape(unit * 12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                OutlinedText("BOSS", fontSize = fsp(40f), color = Color(0xFFFFE04A), outline = Color(0xFF5A0A00), outlineWidth = 8f, maxLines = 1, tight = true)
+            }
         }
         if (!unlocked) {
             val lockSize = if (boss) 230f else 104f
