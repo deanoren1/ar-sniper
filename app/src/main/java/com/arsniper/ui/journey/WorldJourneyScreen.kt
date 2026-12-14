@@ -167,17 +167,19 @@ fun WorldJourneyScreen(
         val bgH = u * BG_H
         val bgLeft = (w - bgW) / 2
         val bgTop = h - bgH
-        Image(painterResource(R.drawable.jw_bg_tundra), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Color(0x66020A30)))
-        Image(
-            painterResource(R.drawable.jw_bg_tundra), null, contentScale = ContentScale.FillBounds,
-            modifier = Modifier.offset(bgLeft, bgTop).size(bgW, bgH)
-        )
-        if (bgTop > 1.dp) {
-            // מעבר רך מהשמיים של המפה לפס העליון
-            Box(Modifier.offset(0.dp, bgTop - 1.dp).fillMaxWidth().height(u * 60f)
-                .background(Brush.verticalGradient(listOf(Color(0xFF041B7E), Color(0x00041B7E)))))
+        val bgPainter = painterResource(R.drawable.jw_bg_tundra)
+        // מה שנשאר מעל המפה (מסך צר) או בצדדים (מסך רחב) מתמלא בהשתקפות של המפה עצמה, כך שאין תפר
+        if (bgTop > 0.dp) {
+            Image(bgPainter, null, contentScale = ContentScale.FillBounds,
+                modifier = Modifier.offset(bgLeft, bgTop - bgH).size(bgW, bgH).graphicsLayer { scaleY = -1f })
         }
+        if (bgLeft > 0.dp) {
+            Image(bgPainter, null, contentScale = ContentScale.FillBounds,
+                modifier = Modifier.offset(bgLeft - bgW, bgTop).size(bgW, bgH).graphicsLayer { scaleX = -1f })
+            Image(bgPainter, null, contentScale = ContentScale.FillBounds,
+                modifier = Modifier.offset(bgLeft + bgW, bgTop).size(bgW, bgH).graphicsLayer { scaleX = -1f })
+        }
+        Image(bgPainter, null, contentScale = ContentScale.FillBounds, modifier = Modifier.offset(bgLeft, bgTop).size(bgW, bgH))
 
         fun px(x: Float): Dp = bgLeft + u * x
         fun py(y: Float): Dp = bgTop + u * y
@@ -218,13 +220,13 @@ fun WorldJourneyScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 12.dp, top = 8.dp)
         ) {
-            GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = 40.dp)
+            GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = 40.dp)
             StarsCounter(total, JourneyStages.COUNT * 3)
         }
         val titleH = ui * 128f
         Image(
             painterResource(R.drawable.jw_title_tundra), style.title, contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * (1163f / 281f))
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * (1153f / 268f))
         )
         CurrencyBar(
             PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop,

@@ -25,6 +25,7 @@ class JourneyShots {
 
     private fun shot(name: String, fresh: Boolean = false) {
         val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("profile", android.content.Context.MODE_PRIVATE).edit().clear().commit()
         PlayerProfile.init(app)
         if (!fresh) {
             PlayerProfile.recordStageStars(ArenaStyle.Tundra, 1, 3)
