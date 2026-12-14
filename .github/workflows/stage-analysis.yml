@@ -1,0 +1,33 @@
+name: Stage analysis (pre-computed)
+on:
+  push:
+    branches: ['sg/**']
+    paths: ['docs/gen/analyze.py', 'app/src/main/assets/journey/**.jpg', '.github/workflows/stage-analysis.yml']
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/tips
+          key: tips-v2-b14-dpt-fp16
+      - name: Model
+        run: |
+          mkdir -p ~/tips
+          [ -s ~/tips/m.tflite ] || curl -sL -o ~/tips/m.tflite https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/tipsv2_b14_dpt_fp16.tflite
+          ls -la ~/tips
+      - name: Analyze
+        run: |
+          pip install -q ai-edge-litert pillow numpy
+          python3 docs/gen/analyze.py ~/tips/m.tflite 2>&1 | tee analyze.log
+      - name: Publish
+        run: |
+          B="sg-out-${GITHUB_REF_NAME//\//-}"
+          mkdir pub && cp analyze.log pub/ && (cd app/src/main/assets && find journey -name '*.bin.gz' | cpio -pdm ../../../../pub) 
+          cd pub && git init -q && git checkout -q -b "$B"
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "stage analysis $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
