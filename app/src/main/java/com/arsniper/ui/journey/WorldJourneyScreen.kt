@@ -225,12 +225,13 @@ fun WorldJourneyScreen(
         }
 
         // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
-        val photosH = u * 104f
-        val photosW = u * 650f
+        // באותו גובה כמו PLAY, צמוד לשמאל (באמצע הוא היה נוגע בשלב 3)
+        val photosH = u * 150f
+        val photosW = u * 740f
         PhotoTicketBar(
             tickets = PlayerProfile.aiTickets,
             onClick = onMyPhotos,
-            modifier = Modifier.offset(px(478f), py(BG_H - 8f) - photosH).size(photosW, photosH)
+            modifier = Modifier.offset(px(20f), py(BG_H - 10f) - photosH).size(photosW, photosH)
         )
         val playH = u * 150f
         val playW = playH * (684f / 255f)
@@ -294,7 +295,7 @@ private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier
             verticalArrangement = Arrangement.Center
         ) {
             OutlinedText("PLAY ON", fontSize = bsp(38f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-            OutlinedText("MY PHOTO", fontSize = bsp(54f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
+            OutlinedText("MY PHOTO", fontSize = bsp(50f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
         }
         Box(
             Modifier.offset(ticketLeft + s * (540f - 430f), s * 58f).size(s * 100f, s * 90f).graphicsLayer { rotationZ = -17f },
@@ -308,15 +309,17 @@ private fun PhotoTicketBar(tickets: Int, onClick: () -> Unit, modifier: Modifier
         ) {
             androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.Center) {
                 OutlinedText("USE", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 7f, maxLines = 1, tight = true)
-                OutlinedText("AI TICKET", fontSize = bsp(44f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
+                OutlinedText("AI TICKET", fontSize = bsp(38f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
             }
-            Spacer(Modifier.width(s * 10f))
+            Spacer(Modifier.width(s * 8f))
+            // כמה כרטיסי AI יש: עיגול זהב בולט עם המספר
             Box(
-                Modifier.offset(0.dp, s * 14f).size(s * 44f, s * 46f).clip(RoundedCornerShape(s * 10f))
-                    .background(Color(0xFF14104A)).border(s * 3f, Color(0xFF9FB4FF), RoundedCornerShape(s * 10f)),
+                Modifier.size(s * 62f).clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFE45C), Color(0xFFFFA81C))))
+                    .border(s * 4f, Color(0xFF5A2A00), androidx.compose.foundation.shape.CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                OutlinedText("$tickets", fontSize = bsp(32f), color = Color.White, outline = null, maxLines = 1, tight = true)
+                OutlinedText("$tickets", fontSize = bsp(40f), color = Color.White, outline = Color(0xFF5A2A00), outlineWidth = 7f, maxLines = 1, tight = true)
             }
         }
     }
@@ -396,14 +399,12 @@ private fun StageNode(
                 .size(unit * (win[2] + pad * 2), unit * (win[3] + pad * 2))
                 .clip(shape).background(Color(0xFF0B1636))
         ) {
-            val grey = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.15f) }) }
             plain?.let {
-                Image(it, null, contentScale = ContentScale.Crop, colorFilter = if (!unlocked) grey else null, modifier = Modifier.fillMaxSize())
+                Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
             if (done && ai != null) {
                 Image(ai, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = reveal.value })
             }
-            if (!unlocked) Box(Modifier.fillMaxSize().background(Color(0x77061026)))
             if (flash.value > 0f) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawRect(Brush.radialGradient(
@@ -441,16 +442,26 @@ private fun StageNode(
                 modifier = Modifier.offset(unit * (cx - starSize / 2), unit * (pill[1] - starSize / 2 - 1f)).size(unit * starSize)
             )
         }
-        // הסימן
+        // הסימן: וי / PLAY מתחת לעיגול; שלב נעול: מנעול גדול באמצע התמונה (לבוס, שבאמצע שלו הציור, המנעול נשאר למטה)
         val iconRes = when {
             done -> R.drawable.jw_icon_check
             unlocked -> R.drawable.jw_icon_play
-            else -> R.drawable.jw_icon_lock
+            boss -> R.drawable.jw_icon_lock
+            else -> null
         }
-        Image(
-            painterResource(iconRes), null,
-            modifier = Modifier.offset(unit * (icon[0] - NodeArt.ICON / 2), unit * (icon[1] - NodeArt.ICON / 2)).size(unit * NodeArt.ICON)
-        )
+        iconRes?.let {
+            Image(
+                painterResource(it), null,
+                modifier = Modifier.offset(unit * (icon[0] - NodeArt.ICON / 2), unit * (icon[1] - NodeArt.ICON / 2)).size(unit * NodeArt.ICON)
+            )
+        }
+        if (!unlocked && !boss) {
+            val lockSize = 104f
+            Image(
+                painterResource(R.drawable.jw_icon_lock), "Locked",
+                modifier = Modifier.offset(unit * (win[0] + win[2] / 2 - lockSize / 2), unit * (win[1] + win[3] * 0.48f - lockSize / 2)).size(unit * lockSize)
+            )
+        }
     }
 }
 
