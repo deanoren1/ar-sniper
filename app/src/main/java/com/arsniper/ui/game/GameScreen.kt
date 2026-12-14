@@ -272,6 +272,7 @@ fun GameScreen(
     }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
+    remember(style) { BalloonShot.color = BalloonShot.forWorld(style.worldKey); 0 }
     LaunchedEffect(style, director.waveIndex) { engine.windowSniper = style.windowSniper || director.isWindowWave }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
@@ -922,7 +923,8 @@ fun GameScreen(
                                 val spikeHit = hitKind == com.arsniper.game.engine.ShotKind.Spike
                                 val boomHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb || hitKind == com.arsniper.game.engine.ShotKind.Rocket
                                 // עולם הקרח: פצצת הבלון היא כדור שלג, אז על המסך מתפוצץ כדור שלג (לא בלון אדום)
-                                val snowHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb && style.worldKey == "tundra"
+                                // בלון המים מתפוצץ על המסך בצבע העולם (בקרח: כדור שלג)
+                                val snowHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb
                                 val fireHit = hitKind == com.arsniper.game.engine.ShotKind.Fire
                                 if (hitKind == com.arsniper.game.engine.ShotKind.Gas || spikeHit || boomHit || fireHit) {
                                     flash = FLASH_START * 0.5f

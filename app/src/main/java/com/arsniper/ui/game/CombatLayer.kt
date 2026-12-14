@@ -561,6 +561,15 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
         }
         return
     }
+    // פצצת הבלון: בלון מים/צבע בצבע העולם, מתנדנד ומתקרב (במקום הבלונים הקטנים)
+    if (s.kind == ShotKind.Bomb) {
+        drawWaterBalloon(center, diameter, p, time + s.id, BalloonShot.color)
+        if (s.hp < s.maxHp) {
+            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+        }
+        if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
+        return
+    }
     // קוץ הקיפוד: קריסטל מסתובב עם הילה ושובל בקוד. טבעת האזהרה נשארת (רמז לשחקן)
     if (s.kind == ShotKind.Spike && growSprite != null) {
         drawSlimeFlight(s, growSprite, center, diameter, p, time, slime = false)
@@ -886,5 +895,55 @@ private fun DrawScope.drawSlimeFlight(s: Shot, fl: FlightSprite, center: Offset,
     if (lo == hi) frame(lo, center, 1f, 1f, wob) else {
         frame(lo, center, 1f, 1f - t, wob)
         frame(hi, center, 1f, t, wob)
+    }
+}
+
+
+/** צבע בלון המים לפי העולם (נקבע במסך המשחק): שלג בקרח, רעל ירוק, ניאון בסייבר... */
+object BalloonShot {
+    @Volatile var color: Color = Color(0xFF2FA8FF)
+
+    fun forWorld(worldKey: String?): Color = when (worldKey) {
+        "tundra" -> Color(0xFFBFEFFF)
+        "jungle", "forest" -> Color(0xFF3DDC5A)
+        "cyber" -> Color(0xFFFF3FD8)
+        "volcano" -> Color(0xFFFF6A1A)
+        "candy" -> Color(0xFFFF6FB5)
+        "haunted" -> Color(0xFFA45CFF)
+        "underwater" -> Color(0xFF2FE0D0)
+        "space" -> Color(0xFF8A7CFF)
+        "military" -> Color(0xFF9DB84A)
+        "industrial" -> Color(0xFFFFB020)
+        else -> Color(0xFF2FA8FF)
+    }
+}
+
+/** בלון מים מבריק: גוף אליפטי שמתנדנד ונמתח, קשר קטן מאחור, ברק לבן וטיפות שנוזלות */
+private fun DrawScope.drawWaterBalloon(center: Offset, diameter: Float, p: Float, time: Float, color: Color) {
+    val wob = sin(time * 9f)
+    val w = diameter * (1f + 0.06f * wob)
+    val h = diameter * (1.1f - 0.06f * wob)
+    val tl = Offset(center.x - w / 2f, center.y - h / 2f)
+    val dark = Color(color.red * 0.45f, color.green * 0.45f, color.blue * 0.55f, 1f)
+    // צל רך
+    drawOval(Color.Black.copy(alpha = 0.22f), Offset(tl.x + w * 0.06f, tl.y + h * 0.1f), androidx.compose.ui.geometry.Size(w, h))
+    // הקשר
+    val knot = Offset(center.x + w * 0.05f, center.y + h * 0.5f)
+    drawCircle(dark, diameter * 0.09f, knot)
+    // הגוף
+    drawOval(
+        Brush.radialGradient(
+            listOf(Color.White.copy(alpha = 0.95f), color, dark),
+            center = Offset(center.x - w * 0.18f, center.y - h * 0.2f), radius = maxOf(w, h) * 0.75f
+        ),
+        tl, androidx.compose.ui.geometry.Size(w, h)
+    )
+    drawOval(dark.copy(alpha = 0.8f), tl, androidx.compose.ui.geometry.Size(w, h), style = Stroke(width = diameter * 0.04f + 1f))
+    // ברק
+    drawOval(Color.White.copy(alpha = 0.85f), Offset(center.x - w * 0.3f, center.y - h * 0.34f), androidx.compose.ui.geometry.Size(w * 0.2f, h * 0.13f))
+    // טיפות קטנות שנוזלות מהבלון כשהוא מתקרב
+    for (i in 0 until 3) {
+        val k = ((time * 1.6f + i / 3f) % 1f)
+        drawCircle(color.copy(alpha = (1f - k) * 0.85f * p), diameter * 0.05f, Offset(knot.x + (i - 1) * diameter * 0.08f, knot.y + diameter * (0.08f + 0.35f * k)))
     }
 }

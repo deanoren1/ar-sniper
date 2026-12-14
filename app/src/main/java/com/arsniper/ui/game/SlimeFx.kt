@@ -301,8 +301,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSnowBurst(sp: S
     val dia = sp.size * size.height * pop
     val c = Offset(sp.x * size.width, sp.y * size.height)
     val seed = sp.variant
-    val ice = Color(0xFF9BD8FF)
-    val shade = Color(0xFFB9D7EE)
+    // בקרח: שלג לבן-כחלחל. בשאר העולמות: אותה התפוצצות בצבע של בלון המים
+    val tint = BalloonShot.color
+    val snowWorld = tint == BalloonShot.forWorld("tundra")
+    val ice = if (snowWorld) Color(0xFF9BD8FF) else tint
+    val shade = if (snowWorld) Color(0xFFB9D7EE) else Color(tint.red * 0.7f, tint.green * 0.7f, tint.blue * 0.7f, 1f)
     // הבזק כפור כחלחל
     drawCircle(
         brush = Brush.radialGradient(
@@ -340,7 +343,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSnowBurst(sp: S
         val r = radii[k]
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color.White.copy(alpha = a), Color(0xFFF4FAFF).copy(alpha = a), Color(0xFFDCEBF7).copy(alpha = a)),
+                colors = if (snowWorld) listOf(Color.White.copy(alpha = a), Color(0xFFF4FAFF).copy(alpha = a), Color(0xFFDCEBF7).copy(alpha = a)) else listOf(Color.White.copy(alpha = 0.7f * a), tint.copy(alpha = a), shade.copy(alpha = a)),
                 center = Offset(pc.x - r * 0.25f, pc.y - r * 0.3f), radius = r * 1.2f
             ),
             radius = r * 0.94f, center = pc
