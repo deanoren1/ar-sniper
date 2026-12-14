@@ -1,63 +1,39 @@
 {
  "edit": [
   {
-   "name": "jungle_s1_A",
+   "name": "jungle_s1_C",
    "src": "jungle_s1.jpg",
-   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing. Reskin in place: huts with vines and leaf roofs, walls as mossy temple stone, pots as carved stone urns, cars as overgrown jeeps, benches as logs, statues as tiki idols. Giant monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s1_B",
+   "name": "jungle_s1_D",
    "src": "jungle_s1.jpg",
-   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "prompt": "Transform into a BRIGHT, cheerful JUNGLE game world with vivid AAA mobile-game art, highly saturated emerald greens, turquoise water, vibrant red/orange tropical flowers and luminous golden sunlight. Bright clear daylight, crisp details, strong color contrast, NO fog, haze, gloomy mood, dark shadows or muted brown/olive palette. Preserve camera, perspective and every object's exact position, size, shape and identity. Never move, add, remove or reshape objects. Convert in place: sheds/houses to mossy vine-covered huts; walls to ancient temple stone; pots to planted stone urns; cars to overgrown jeeps; benches to log benches; statues to mossy tiki idols; fountains to stone springs. Ground clearly visible with moss, roots and leaves; center open. Windows transparent. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s2_A",
-   "src": "jungle_s2.jpg",
-   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "jungle_s2_B",
-   "src": "jungle_s2.jpg",
-   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "jungle_s3_A",
-   "src": "jungle_s3.jpg",
-   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "jungle_s3_B",
-   "src": "jungle_s3.jpg",
-   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "jungle_s4_A",
+   "name": "jungle_s4_C",
    "src": "jungle_s4.jpg",
-   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing. Reskin in place: huts with vines and leaf roofs, walls as mossy temple stone, pots as carved stone urns, cars as overgrown jeeps, benches as logs, statues as tiki idols. Giant monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s4_B",
+   "name": "jungle_s4_D",
    "src": "jungle_s4.jpg",
-   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "prompt": "Transform into a BRIGHT, cheerful JUNGLE game world with vivid AAA mobile-game art, highly saturated emerald greens, turquoise water, vibrant red/orange tropical flowers and luminous golden sunlight. Bright clear daylight, crisp details, strong color contrast, NO fog, haze, gloomy mood, dark shadows or muted brown/olive palette. Preserve camera, perspective and every object's exact position, size, shape and identity. Never move, add, remove or reshape objects. Convert in place: sheds/houses to mossy vine-covered huts; walls to ancient temple stone; pots to planted stone urns; cars to overgrown jeeps; benches to log benches; statues to mossy tiki idols; fountains to stone springs. Ground clearly visible with moss, roots and leaves; center open. Windows transparent. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s5_A",
+   "name": "jungle_s5_C",
    "src": "jungle_s5.jpg",
-   "prompt": "Transform this place into a lush tropical jungle that reclaimed it, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Trees become giant tropical trees with lianas, monstera leaves and red flowers. Moss, vines and roots cover walls, railings, benches and objects. Ferns in corners. Floor: mossy stone with roots and leaves. Golden light shafts, humid haze.",
+   "prompt": "Bright cheerful stylized jungle game world, vivid mobile-game art: emerald greens, turquoise water, red and orange tropical flowers, warm golden sunlight, clear daylight, crisp, no fog, no dark shadows. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing. Reskin in place: huts with vines and leaf roofs, walls as mossy temple stone, pots as carved stone urns, cars as overgrown jeeps, benches as logs, statues as tiki idols. Giant monstera leaves and lianas on edges. Ground clearly visible, mossy stone with leaves, open center. Windows clear. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "jungle_s5_B",
+   "name": "jungle_s5_D",
    "src": "jungle_s5.jpg",
-   "prompt": "Create a AAA JUNGLE game world, lush tropical growth reclaiming the photo. Preserve camera, perspective, framing and every object's position, size, shape and identity. Never move, add, remove or reshape objects. Re-skin in place: sheds/houses as mossy vine-covered huts; walls as ancient temple stone; pots as planted stone urns; cars as overgrown jeeps; benches as log benches; statues as mossy tiki idols; fountains as stone springs. Keep ground readable with moss, roots and leaves; center open. Windows stay transparent. Golden sunbeams, contrast, haze only far away. No people, animals or text.",
+   "prompt": "Transform into a BRIGHT, cheerful JUNGLE game world with vivid AAA mobile-game art, highly saturated emerald greens, turquoise water, vibrant red/orange tropical flowers and luminous golden sunlight. Bright clear daylight, crisp details, strong color contrast, NO fog, haze, gloomy mood, dark shadows or muted brown/olive palette. Preserve camera, perspective and every object's exact position, size, shape and identity. Never move, add, remove or reshape objects. Convert in place: sheds/houses to mossy vine-covered huts; walls to ancient temple stone; pots to planted stone urns; cars to overgrown jeeps; benches to log benches; statues to mossy tiki idols; fountains to stone springs. Ground clearly visible with moss, roots and leaves; center open. Windows transparent. No people, animals or text.",
    "aspect": "21:9"
   }
  ]
