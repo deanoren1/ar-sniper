@@ -1362,13 +1362,13 @@ class GameEngine(
 
         /** טווח גובה דמות גלויה (חלק מגובה המסך): מועדף, ואם אין מקום כזה: הרחב */
         private const val STRICT_MIN_HEIGHT = 0.10f
-        private const val STRICT_MAX_HEIGHT = 0.42f
+        private const val STRICT_MAX_HEIGHT = 0.34f
         private const val RELAXED_MIN_HEIGHT = 0.07f
-        private const val RELAXED_MAX_HEIGHT = 0.52f
+        private const val RELAXED_MAX_HEIGHT = 0.40f
 
         /** טווח גובה דמות שקשורה למחבוא או לחלון */
         private const val SPOT_MIN_HEIGHT = 0.07f
-        private const val SPOT_MAX_HEIGHT = 0.52f
+        private const val SPOT_MAX_HEIGHT = 0.40f
 
         /** עצם שגובהו לפחות כך (ביחידות רדיוס) נחשב גבוה: מציצים מהצד שלו, אחרת עולים מאחוריו */
         private const val TALL_OBJECT_RADII = 2.1f
