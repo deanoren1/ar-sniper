@@ -1,27 +1,15 @@
 {
  "edit": [
   {
-   "name": "cyber_s1_N2",
-   "src": "cyber_s1.jpg",
-   "prompt": "Transform the entire image into a vivid Cyberpunk world. Apply intense neon cyan, electric blue, magenta and purple lighting, glowing accents and colorful reflections. Create a futuristic nighttime atmosphere through lighting, colors and surface treatments only. STRICTLY preserve the original image: exact composition, camera angle, perspective, geometry, materials, object shapes, sizes and positions. Do not add, remove, replace, duplicate, invent or move ANY objects. Do not alter the environment layout. Apply the transformation consistently to ALL existing objects and surfaces. Only change colors, lighting, glow and reflections. Keep the original scene fully recognizable.",
+   "name": "cyber_s2_N1",
+   "src": "cyber_s2.jpg",
+   "prompt": "Turn this photo into a vivid CYBERPUNK NEON city at night, polished game art. Glowing magenta and cyan neon tubes trace the edges of every existing object: umbrellas, poles, planters, trees, furniture, vehicles, roofs and walls. Plants glow with pink and teal fairy lights. The sky becomes a dark blue night with a distant futuristic skyline, holograms and flying cars, only far behind. Ground keeps its material, wet with bright magenta and cyan reflections, clearly lit and readable. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing in the scene. No text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s3_N2",
-   "src": "cyber_s3.jpg",
-   "prompt": "Transform the entire image into a vivid Cyberpunk world. Apply intense neon cyan, electric blue, magenta and purple lighting, glowing accents and colorful reflections. Create a futuristic nighttime atmosphere through lighting, colors and surface treatments only. STRICTLY preserve the original image: exact composition, camera angle, perspective, geometry, materials, object shapes, sizes and positions. Do not add, remove, replace, duplicate, invent or move ANY objects. Do not alter the environment layout. Apply the transformation consistently to ALL existing objects and surfaces. Only change colors, lighting, glow and reflections. Keep the original scene fully recognizable.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "cyber_s5_N2",
-   "src": "cyber_s5.jpg",
-   "prompt": "Transform the entire image into a vivid Cyberpunk world. Apply intense neon cyan, electric blue, magenta and purple lighting, glowing accents and colorful reflections. Create a futuristic nighttime atmosphere through lighting, colors and surface treatments only. STRICTLY preserve the original image: exact composition, camera angle, perspective, geometry, materials, object shapes, sizes and positions. Do not add, remove, replace, duplicate, invent or move ANY objects. Do not alter the environment layout. Apply the transformation consistently to ALL existing objects and surfaces. Only change colors, lighting, glow and reflections. Keep the original scene fully recognizable.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "garden_N2",
-   "src": "garden_s1.jpg",
-   "prompt": "Transform the entire image into a vivid Cyberpunk world. Apply intense neon cyan, electric blue, magenta and purple lighting, glowing accents and colorful reflections. Create a futuristic nighttime atmosphere through lighting, colors and surface treatments only. STRICTLY preserve the original image: exact composition, camera angle, perspective, geometry, materials, object shapes, sizes and positions. Do not add, remove, replace, duplicate, invent or move ANY objects. Do not alter the environment layout. Apply the transformation consistently to ALL existing objects and surfaces. Only change colors, lighting, glow and reflections. Keep the original scene fully recognizable.",
+   "name": "cyber_s4_N1",
+   "src": "cyber_s4.jpg",
+   "prompt": "Turn this photo into a vivid CYBERPUNK NEON city at night, polished game art. Glowing magenta and cyan neon tubes trace the edges of every existing object: umbrellas, poles, planters, trees, furniture, vehicles, roofs and walls. Plants glow with pink and teal fairy lights. The sky becomes a dark blue night with a distant futuristic skyline, holograms and flying cars, only far behind. Ground keeps its material, wet with bright magenta and cyan reflections, clearly lit and readable. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing in the scene. No text.",
    "aspect": "21:9"
   }
  ]
