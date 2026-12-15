@@ -94,4 +94,25 @@ class JourneyShots {
         java.io.File("build/shots").mkdirs()
         java.io.File("build/shots/stage_check.txt").writeText(out.toString())
     }
+
+    /** מחבואים אוטומטיים לכל שלב רשמי (בלי ליטוש): נכתבים לקובץ לבדיקה ולבחירה ידנית */
+    @Test
+    fun stage_spots_dump() {
+        val app = RuntimeEnvironment.getApplication()
+        val out = StringBuilder()
+        for (style in listOf(ArenaStyle.Tundra, ArenaStyle.Jungle, ArenaStyle.Toxic, ArenaStyle.Cyber)) for (stage in 1..5) {
+            try {
+                val file = com.arsniper.data.StageAssets.install(app, style, stage) ?: continue
+                val key = com.arsniper.ml.AnalysisCache.keyFor(file)
+                val a = com.arsniper.ml.AnalysisCache.load(app.filesDir, key) ?: run { out.append("${style.stageKey} s$stage NOANALYSIS\n"); null } ?: continue
+                com.arsniper.ml.SceneSession.set(a, null)
+                for (sp in com.arsniper.ml.SceneSession.spots) {
+                    val name = com.arsniper.ml.Ade20kClasses.NAMES.getOrNull(sp.classIndex) ?: "?"
+                    out.append("${style.stageKey} s$stage ${sp.id} ${sp.kind} $name ${sp.minX} ${sp.minY} ${sp.maxX} ${sp.maxY} ${sp.depth} ${com.arsniper.game.spots.HidingSpotFinder.standsOnFloor(a, sp)}\n")
+                }
+            } catch (e: Throwable) { out.append("${style.stageKey} s$stage ERROR $e\n") }
+        }
+        java.io.File("build/shots").mkdirs()
+        java.io.File("build/shots/stage_spots.txt").writeText(out.toString())
+    }
 }
