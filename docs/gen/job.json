@@ -1,33 +1,33 @@
 {
  "edit": [
   {
-   "name": "cyber_s1_R2",
+   "name": "cyber_s1_R3",
    "src": "cyber_s1.jpg",
-   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
+   "prompt": "Saturated CYBERPUNK NEON art: deep violet-magenta sky, vivid cyan/magenta, crisp contrast, dark accents; no haze. SURFACE ONLY: many neon lines and hologram panels on walls; neon edges and underglow on vehicles. Abstract glowing signs, no readable text. Preserve object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground keeps material (asphalt/concrete/paving); add thin cyan grid lines and neon reflections, never a black mirror. Ground visible, center open, windows clear. Bright; no fog/shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s2_R2",
+   "name": "cyber_s2_R3",
    "src": "cyber_s2.jpg",
-   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
+   "prompt": "Saturated CYBERPUNK NEON art: deep violet-magenta sky, vivid cyan/magenta, crisp contrast, dark accents; no haze. SURFACE ONLY: many neon lines and hologram panels on walls; neon edges and underglow on vehicles. Abstract glowing signs, no readable text. Preserve object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground keeps material (asphalt/concrete/paving); add thin cyan grid lines and neon reflections, never a black mirror. Ground visible, center open, windows clear. Bright; no fog/shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s3_R2",
+   "name": "cyber_s3_R3",
    "src": "cyber_s3.jpg",
-   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
+   "prompt": "Saturated CYBERPUNK NEON art: deep violet-magenta sky, vivid cyan/magenta, crisp contrast, dark accents; no haze. SURFACE ONLY: many neon lines and hologram panels on walls; neon edges and underglow on vehicles. Abstract glowing signs, no readable text. Preserve object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground keeps material (asphalt/concrete/paving); add thin cyan grid lines and neon reflections, never a black mirror. Ground visible, center open, windows clear. Bright; no fog/shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s4_R2",
+   "name": "cyber_s4_R3",
    "src": "cyber_s4.jpg",
-   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
+   "prompt": "Saturated CYBERPUNK NEON art: deep violet-magenta sky, vivid cyan/magenta, crisp contrast, dark accents; no haze. SURFACE ONLY: many neon lines and hologram panels on walls; neon edges and underglow on vehicles. Abstract glowing signs, no readable text. Preserve object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground keeps material (asphalt/concrete/paving); add thin cyan grid lines and neon reflections, never a black mirror. Ground visible, center open, windows clear. Bright; no fog/shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s5_R2",
+   "name": "cyber_s5_R3",
    "src": "cyber_s5.jpg",
-   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
+   "prompt": "Saturated CYBERPUNK NEON art: deep violet-magenta sky, vivid cyan/magenta, crisp contrast, dark accents; no haze. SURFACE ONLY: many neon lines and hologram panels on walls; neon edges and underglow on vehicles. Abstract glowing signs, no readable text. Preserve object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground keeps material (asphalt/concrete/paving); add thin cyan grid lines and neon reflections, never a black mirror. Ground visible, center open, windows clear. Bright; no fog/shadows. No people, animals or text.",
    "aspect": "21:9"
   }
  ]
