@@ -69,5 +69,29 @@ class JourneyShots {
 
     @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
     fun journey_16x10() = shot("journey_16x10")
-}
 
+    /** בדיקה: שלב רשמי נטען עם הניתוח המוכן (בלי ניתוח במכשיר). התוצאה נכתבת לקובץ שמתפרסם עם התמונות */
+    @Test
+    fun stage_cache_check() {
+        val app = RuntimeEnvironment.getApplication()
+        val out = StringBuilder()
+        for (style in listOf(ArenaStyle.Tundra, ArenaStyle.Jungle)) for (stage in 1..5) {
+            try {
+                val file = com.arsniper.data.StageAssets.install(app, style, stage)
+                if (file == null) { out.append("$style s$stage: install null\n"); continue }
+                com.arsniper.data.PhotoLibrary.select(app, file)
+                val cur = com.arsniper.data.PhotoRepository.currentFile(app)
+                val key = com.arsniper.ml.AnalysisCache.keyFor(cur!!)
+                val bin = com.arsniper.ml.AnalysisCache.fileFor(app.filesDir, key)
+                val exists = bin.exists(); val len = bin.length()
+                val a = com.arsniper.ml.AnalysisCache.load(app.filesDir, key)
+                out.append("$style s$stage key=$key bin=$exists/$len load=${a?.let { "${it.width}x${it.height}" }}\n")
+            } catch (e: Throwable) { out.append("$style s$stage ERROR $e\n") }
+        }
+        out.append("assets: " + (app.assets.list("journey/tundra")?.joinToString() ?: "null") + "\n")
+        try { app.assets.open("journey/tundra/s3_photo.bin.gz").use { out.append("open gz ok ${it.available()}\n") } } catch (e: Throwable) { out.append("open gz: $e\n") }
+        try { app.assets.open("journey/tundra/s3_photo.bin").use { out.append("open bin ok ${it.available()}\n") } } catch (e: Throwable) { out.append("open bin: $e\n") }
+        java.io.File("build/shots").mkdirs()
+        java.io.File("build/shots/stage_check.txt").writeText(out.toString())
+    }
+}

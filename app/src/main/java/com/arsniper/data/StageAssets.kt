@@ -28,8 +28,15 @@ object StageAssets {
         try {
             target.parentFile?.mkdirs()
             val temp = File(target.parentFile, target.name + ".tmp")
-            context.assets.open(asset).use { raw ->
-                java.util.zip.GZIPInputStream(raw).use { input -> temp.outputStream().use { input.copyTo(it) } }
+            // כלי הבנייה של אנדרואיד פותח קבצי .gz בתוך האפליקציה ומוריד את הסיומת: הקובץ נמצא כ-.bin רגיל.
+            // (עד עכשיו חיפשנו .bin.gz, הוא לא נמצא, ולכן כל שלב נותח מחדש במכשיר)
+            val plain = asset.removeSuffix(".gz")
+            try {
+                context.assets.open(plain).use { input -> temp.outputStream().use { input.copyTo(it) } }
+            } catch (_: java.io.FileNotFoundException) {
+                context.assets.open(asset).use { raw ->
+                    java.util.zip.GZIPInputStream(raw).use { input -> temp.outputStream().use { input.copyTo(it) } }
+                }
             }
             temp.renameTo(target)
         } catch (_: Exception) {
