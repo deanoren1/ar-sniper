@@ -188,9 +188,16 @@ async function restyle(request: Request, env: Env): Promise<Response> {
   if (!basePrompt) return Response.json({ error: "bad-style" }, { status: 400 });
   // הרחבה לרוחב המסך: התמונה מגיעה עם צדדים אפורים, והמודל ממשיך את הסצנה לתוכם (באותה קריאה)
   const widen = new URL(request.url).searchParams.get("wide") === "1";
-  const prompt = (widen ? WIDE_PREFIX : "") + basePrompt;
+  // אנשים בתמונה של השחקן: "No people" בסוף הפרומפט לא הספיק (המודל שומר כל עצם, כולל אנשים), אז מבקשים במפורש למחוק אותם.
+  // נכנס רק כשיש מקום בתקרה של 800 התווים; ברוחב מסך משתמשים בפתיח קצר יותר כדי לפנות לו מקום
+  const fits = (t: string) => t.length + PEOPLE_RULE.length <= PROMPT_LIMIT;
+  const base = SHORT_PROMPTS[style] ?? basePrompt;
+  const prompt = widen
+    ? (fits(WIDE_PREFIX + basePrompt) ? WIDE_PREFIX + basePrompt + PEOPLE_RULE
+      : fits(WIDE_PREFIX_SHORT + basePrompt) ? WIDE_PREFIX_SHORT + basePrompt + PEOPLE_RULE : WIDE_PREFIX + basePrompt)
+    : basePrompt + PEOPLE_RULE;
   // מגבלת אורך: לא חותכים בשקט (הכללים החשובים היו נחתכים), מחזירים שגיאה
-  const sent = widen ? prompt : (SHORT_PROMPTS[style] ?? prompt);
+  const sent = widen ? prompt : (fits(base) ? base + PEOPLE_RULE : base);
   if (sent.length > PROMPT_LIMIT) return Response.json({ error: "prompt-too-long", length: sent.length, limit: PROMPT_LIMIT }, { status: 400 });
   const body = new Uint8Array(await request.arrayBuffer());
   if (body.length < 1000 || body.length > MAX_UPLOAD_BYTES) return Response.json({ error: "bad-size" }, { status: 413 });
@@ -251,7 +258,7 @@ async function restyle(request: Request, env: Env): Promise<Response> {
     const model = /^gpt-image-[a-z0-9.\-]{1,30}$/.test(q.get("model") ?? "") ? (q.get("model") as string) : undefined;
     const muModel = MUAPI_MODELS.includes(q.get("model") ?? "") ? (q.get("model") as string) : "qwen3-image-to-image";
     const result =
-      provider === "muapi" ? await callMuapi(env, style, prompt, body, muModel, q.get("sandbox") === "1", wantedAspect(q, size === "1024x1536"))
+      provider === "muapi" ? await callMuapi(env, style, sent, body, muModel, q.get("sandbox") === "1", wantedAspect(q, size === "1024x1536"))
       : provider === "openai" ? await callOpenAI(env, prompt, body, size, quality, model)
       : await callGemini(env, prompt, body);
     if ("error" in result) return fail(502, result.error, result.url);
@@ -346,6 +353,8 @@ const MUAPI_MODELS = [
 /** גרסה קצרה של הפרומפט (ל-Muapi יש תקרה של 800 תווים לפרומפט) */
 const PROMPT_LIMIT = 800;
 const WIDE_PREFIX = "Fill the gray side areas by naturally continuing the scene to the left and right (same perspective, floor and light) into one seamless wide image. ";
+const WIDE_PREFIX_SHORT = "Extend the scene seamlessly into the gray side areas, same perspective, floor and light. ";
+const PEOPLE_RULE = " Erase every person completely and fill in what is behind them.";
 
 const SHORT_PROMPTS: Record<string, string> = {
   // הבסיס הצבאי נשאר כמו שהוא (Dean): מה שנשלח בפועל עד היום, מקוצר לגבול 750 בסוף משפט
@@ -406,7 +415,7 @@ async function callMuapi(env: Env, style: string, prompt: string, body: Uint8Arr
     headers: { "x-api-key": key, "content-type": "application/json" },
     // לדגמים שונים שמות שדות שונים לתמונה ולגודל: שולחים את כולם (שדות מיותרים מתעלמים מהם)
     body: JSON.stringify({
-      prompt: prompt.startsWith(WIDE_PREFIX) ? prompt : (SHORT_PROMPTS[style] ?? prompt),
+      prompt,
       image_url: imageUrl,
       images_list: [imageUrl],
       aspect_ratio: pick.a,
