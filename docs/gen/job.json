@@ -1,33 +1,33 @@
 {
  "edit": [
   {
-   "name": "cyber_s1_R1",
+   "name": "cyber_s1_R2",
    "src": "cyber_s1.jpg",
-   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
+   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s2_R1",
+   "name": "cyber_s2_R2",
    "src": "cyber_s2.jpg",
-   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
+   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s3_R1",
+   "name": "cyber_s3_R2",
    "src": "cyber_s3.jpg",
-   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
+   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s4_R1",
+   "name": "cyber_s4_R2",
    "src": "cyber_s4.jpg",
-   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
+   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s5_R1",
+   "name": "cyber_s5_R2",
    "src": "cyber_s5.jpg",
-   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
+   "prompt": "Vivid CYBERPUNK NEON game art (cyan, magenta, purple). SURFACE ONLY: neon edge strips, holographic panels, glowing abstract signs (no readable text), glossy dark-metal finishes. Preserve each object's identity, exact position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues or scenery. Keep ground materials: asphalt stays asphalt, concrete stays concrete, paving stays paving; alter surfaces only. Ground visible, center open, windows clear. Bright violet twilight, even neon lighting, crisp; no darkness, fog or heavy shadows. No people, animals or text.",
    "aspect": "21:9"
   }
  ]
