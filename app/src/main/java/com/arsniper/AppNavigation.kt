@@ -83,17 +83,11 @@ fun AppNavigation() {
     }
 
     /**
-     * אחרי צילום או בחירה מהגלריה: בעולם AI ממשיכים ישר לטעינה ולמשחק (ה-AI מסיר אנשים בעצמו),
-     * ורק בקלאסי (בלי AI) עוברים במסך הבדיקה שמסיר אנשים.
+     * אחרי צילום או בחירה מהגלריה: תמיד עוברים במסך סריקת הדמויות שמסיר אנשים, גם בעולם AI
+     * (ה-AI לא מסיר אנשים באופן אמין, ודין ביקש את הסריקה כמו שהייתה).
      */
     fun afterPhotoPicked() {
-        val style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
-        if (modeArena && !coopPick && coopRole.isEmpty() && com.arsniper.ml.AiWorld.serverStyle(style) != null) {
-            try { com.arsniper.pano.PanoGame.finalizeReview(context) } catch (e: Throwable) { android.util.Log.w("SnapBoo", "finalizeReview failed", e) }
-            goScene()
-        } else {
-            screen = Screen.Review
-        }
+        screen = Screen.Review
     }
 
 
@@ -264,7 +258,8 @@ fun AppNavigation() {
                 com.arsniper.pano.PanoramaStore.clearPendingGame(context)
                 quick = false
                 modeArena = true
-                goScene()
+                // תמונה שלא עברה סריקת דמויות עוברת קודם במסך הסקירה
+                if (PhotoLibrary.isReviewed(file) || file.name.startsWith("src_")) { goScene() } else { screen = Screen.Review }
             },
             onPlayWorld = { file, worldStyle, worldKey ->
                 journeyStage = 0
