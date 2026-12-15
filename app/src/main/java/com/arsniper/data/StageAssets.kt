@@ -22,7 +22,9 @@ object StageAssets {
 
     private fun copyAnalysis(context: Context, asset: String, key: String) {
         val target = AnalysisCache.fileFor(context.filesDir, key)
-        if (target.exists()) return
+        // מפתח של שלב רשמי: המטמון לא מוחק אותו כשהוא מתמלא (קודם ניתוחי שלבים נמחקו כשנפתחו עולמות נוספים)
+        AnalysisCache.protect(context.filesDir, key)
+        if (target.exists() && target.length() > 16) return
         try {
             target.parentFile?.mkdirs()
             val temp = File(target.parentFile, target.name + ".tmp")
@@ -48,8 +50,11 @@ object StageAssets {
     fun install(context: Context, style: ArenaStyle, stage: Int): File? = try {
         val folder = File(context.filesDir, "journey").apply { mkdirs() }
         val photo = File(folder, "${style.stageKey}_s$stage.jpg")
-        if (!photo.exists()) {
-            context.assets.open("${dir(style)}/s${stage}_photo.jpg").use { input -> photo.outputStream().use { input.copyTo(it) } }
+        // תמיד בדיוק התמונה שבאפליקציה: תמונה ישנה מגרסה קודמת נתנה מפתח אחר, ולכן ניתוח מלא במכשיר
+        val bytes = context.assets.open("${dir(style)}/s${stage}_photo.jpg").use { it.readBytes() }
+        if (!photo.exists() || photo.length() != bytes.size.toLong() || !photo.readBytes().contentEquals(bytes)) {
+            photo.writeBytes(bytes)
+            File(folder, photo.name + ".key").delete()
         }
         // סקירת אנשים: בתמונות הרשמיות אין אנשים, אז מסומנות כנסקרו (בלי מסך הסקירה)
         File(folder, "${style.stageKey}_s$stage.ok").writeText("2")

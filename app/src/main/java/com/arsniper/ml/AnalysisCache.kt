@@ -119,9 +119,24 @@ object AnalysisCache {
         }
     }
 
-    /** משאירים רק את הניתוחים האחרונים, כדי לא למלא את הטלפון */
+    private fun protectedFile(baseDir: File) = File(cacheDir(baseDir), "protected.txt")
+
+    /** ניתוח של שלב רשמי במסע: לא נמחק בניקוי המטמון */
+    @Synchronized
+    fun protect(baseDir: File, key: String) {
+        try {
+            val f = protectedFile(baseDir)
+            f.parentFile?.mkdirs()
+            val keys = if (f.exists()) f.readLines().toMutableSet() else mutableSetOf()
+            if (keys.add(key)) f.writeText(keys.joinToString("\n"))
+        } catch (_: Exception) {
+        }
+    }
+
+    /** משאירים רק את הניתוחים האחרונים, כדי לא למלא את הטלפון (ניתוחי השלבים הרשמיים לא נספרים ולא נמחקים) */
     private fun trim(dir: File) {
-        val files = dir.listFiles { f -> f.name.endsWith(".bin") } ?: return
+        val keep = try { File(dir, "protected.txt").takeIf { it.exists() }?.readLines()?.toSet() ?: emptySet() } catch (_: Exception) { emptySet() }
+        val files = dir.listFiles { f -> f.name.endsWith(".bin") && f.name.removeSuffix(".bin") !in keep } ?: return
         if (files.size <= MAX_FILES) return
         files.sortedBy { it.lastModified() }.take(files.size - MAX_FILES).forEach { it.delete() }
     }

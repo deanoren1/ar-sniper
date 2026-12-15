@@ -242,7 +242,9 @@ fun SceneScreen(
             statusText = if (savedAnalysis != null) {
                 "Loading saved scene analysis..."
             } else {
-                "Preparing scene analysis (first run takes longer)..."
+                // שלב רשמי שבכל זאת מנותח: מציגים את המפתח, כדי שנדע למה הניתוח המוכן לא נמצא
+                if (stage) "Preparing scene analysis (stage cache miss: ${PhotoRepository.currentFile(context)?.let { AnalysisCache.keyFor(it).take(14) } ?: "no photo"})..."
+                else "Preparing scene analysis (first run takes longer)..."
             }
             val outcome = withContext(Dispatchers.Default) {
                 runCatching {
