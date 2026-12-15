@@ -1,33 +1,27 @@
 {
  "edit": [
   {
-   "name": "cyber_s1_R5",
+   "name": "cyber_s1_N1",
    "src": "cyber_s1.jpg",
-   "prompt": "CYBERPUNK NEON: vivid violet balanced with cyan/teal and hot pink; crisp contrast, dark accents. SURFACE ONLY: neon wall trims, holograms, signs. ALL vehicles: glossy purple/dark-chrome paint, neon edges, cyan glowing wheels; same shape. Preserve object's identity, position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground retains material (asphalt/concrete/paving), medium-bright and neon-lit, roads included; thin cyan grid, never dark/mirror-like. Ground visible, center open, windows clear. Bright, no fog/shadows. No people, animals or text.",
+   "prompt": "Turn this photo into a vivid CYBERPUNK NEON city at night, polished game art. Glowing magenta and cyan neon tubes trace the edges of every existing object: umbrellas, poles, planters, trees, furniture, vehicles, roofs and walls. Plants glow with pink and teal fairy lights. The sky becomes a dark blue night with a distant futuristic skyline, holograms and flying cars, only far behind. Ground keeps its material, wet with bright magenta and cyan reflections, clearly lit and readable. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing in the scene. No text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s2_R5",
-   "src": "cyber_s2.jpg",
-   "prompt": "CYBERPUNK NEON: vivid violet balanced with cyan/teal and hot pink; crisp contrast, dark accents. SURFACE ONLY: neon wall trims, holograms, signs. ALL vehicles: glossy purple/dark-chrome paint, neon edges, cyan glowing wheels; same shape. Preserve object's identity, position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground retains material (asphalt/concrete/paving), medium-bright and neon-lit, roads included; thin cyan grid, never dark/mirror-like. Ground visible, center open, windows clear. Bright, no fog/shadows. No people, animals or text.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "cyber_s3_R5",
+   "name": "cyber_s3_N1",
    "src": "cyber_s3.jpg",
-   "prompt": "CYBERPUNK NEON: vivid violet balanced with cyan/teal and hot pink; crisp contrast, dark accents. SURFACE ONLY: neon wall trims, holograms, signs. ALL vehicles: glossy purple/dark-chrome paint, neon edges, cyan glowing wheels; same shape. Preserve object's identity, position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground retains material (asphalt/concrete/paving), medium-bright and neon-lit, roads included; thin cyan grid, never dark/mirror-like. Ground visible, center open, windows clear. Bright, no fog/shadows. No people, animals or text.",
+   "prompt": "Turn this photo into a vivid CYBERPUNK NEON city at night, polished game art. Glowing magenta and cyan neon tubes trace the edges of every existing object: umbrellas, poles, planters, trees, furniture, vehicles, roofs and walls. Plants glow with pink and teal fairy lights. The sky becomes a dark blue night with a distant futuristic skyline, holograms and flying cars, only far behind. Ground keeps its material, wet with bright magenta and cyan reflections, clearly lit and readable. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing in the scene. No text.",
    "aspect": "21:9"
   },
   {
-   "name": "cyber_s4_R5",
-   "src": "cyber_s4.jpg",
-   "prompt": "CYBERPUNK NEON: vivid violet balanced with cyan/teal and hot pink; crisp contrast, dark accents. SURFACE ONLY: neon wall trims, holograms, signs. ALL vehicles: glossy purple/dark-chrome paint, neon edges, cyan glowing wheels; same shape. Preserve object's identity, position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground retains material (asphalt/concrete/paving), medium-bright and neon-lit, roads included; thin cyan grid, never dark/mirror-like. Ground visible, center open, windows clear. Bright, no fog/shadows. No people, animals or text.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "cyber_s5_R5",
+   "name": "cyber_s5_N1",
    "src": "cyber_s5.jpg",
-   "prompt": "CYBERPUNK NEON: vivid violet balanced with cyan/teal and hot pink; crisp contrast, dark accents. SURFACE ONLY: neon wall trims, holograms, signs. ALL vehicles: glossy purple/dark-chrome paint, neon edges, cyan glowing wheels; same shape. Preserve object's identity, position, size, shape and layout; never replace, move, resize, reshape, hide or remove. Add nothing: no props, structures, pools, statues. Ground retains material (asphalt/concrete/paving), medium-bright and neon-lit, roads included; thin cyan grid, never dark/mirror-like. Ground visible, center open, windows clear. Bright, no fog/shadows. No people, animals or text.",
+   "prompt": "Turn this photo into a vivid CYBERPUNK NEON city at night, polished game art. Glowing magenta and cyan neon tubes trace the edges of every existing object: umbrellas, poles, planters, trees, furniture, vehicles, roofs and walls. Plants glow with pink and teal fairy lights. The sky becomes a dark blue night with a distant futuristic skyline, holograms and flying cars, only far behind. Ground keeps its material, wet with bright magenta and cyan reflections, clearly lit and readable. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing in the scene. No text.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "garden_N1",
+   "src": "garden_s1.jpg",
+   "prompt": "Turn this photo into a vivid CYBERPUNK NEON city at night, polished game art. Glowing magenta and cyan neon tubes trace the edges of every existing object: umbrellas, poles, planters, trees, furniture, vehicles, roofs and walls. Plants glow with pink and teal fairy lights. The sky becomes a dark blue night with a distant futuristic skyline, holograms and flying cars, only far behind. Ground keeps its material, wet with bright magenta and cyan reflections, clearly lit and readable. Keep camera, perspective and every object's exact position, size and shape; add, move or remove nothing in the scene. No text.",
    "aspect": "21:9"
   }
  ]
