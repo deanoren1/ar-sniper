@@ -1,33 +1,33 @@
 {
  "edit": [
   {
-   "name": "toxic_s1_R5",
-   "src": "toxic_s1.jpg",
-   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and objects' position, size, shape, identity. Surface only; never move, add, remove, merge, split or reshape. Ground materials stay the same: grass becomes dead yellow-olive; dirt stays dirt; concrete/asphalt stay paved, with bold bright neon-lime glowing cracks and a few large flat glowing stains. Buildings: rusty walls, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No additions, pools, puddles, sludge rivers or statues. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
+   "name": "cyber_s1_R1",
+   "src": "cyber_s1.jpg",
+   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s2_R5",
-   "src": "toxic_s2.jpg",
-   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and objects' position, size, shape, identity. Surface only; never move, add, remove, merge, split or reshape. Ground materials stay the same: grass becomes dead yellow-olive; dirt stays dirt; concrete/asphalt stay paved, with bold bright neon-lime glowing cracks and a few large flat glowing stains. Buildings: rusty walls, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No additions, pools, puddles, sludge rivers or statues. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
+   "name": "cyber_s2_R1",
+   "src": "cyber_s2.jpg",
+   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s3_R5",
-   "src": "toxic_s3.jpg",
-   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and objects' position, size, shape, identity. Surface only; never move, add, remove, merge, split or reshape. Ground materials stay the same: grass becomes dead yellow-olive; dirt stays dirt; concrete/asphalt stay paved, with bold bright neon-lime glowing cracks and a few large flat glowing stains. Buildings: rusty walls, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No additions, pools, puddles, sludge rivers or statues. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
+   "name": "cyber_s3_R1",
+   "src": "cyber_s3.jpg",
+   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s4_R5",
-   "src": "toxic_s4.jpg",
-   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and objects' position, size, shape, identity. Surface only; never move, add, remove, merge, split or reshape. Ground materials stay the same: grass becomes dead yellow-olive; dirt stays dirt; concrete/asphalt stay paved, with bold bright neon-lime glowing cracks and a few large flat glowing stains. Buildings: rusty walls, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No additions, pools, puddles, sludge rivers or statues. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
+   "name": "cyber_s4_R1",
+   "src": "cyber_s4.jpg",
+   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
    "aspect": "21:9"
   },
   {
-   "name": "toxic_s5_R5",
-   "src": "toxic_s5.jpg",
-   "prompt": "Cartoon TOXIC WASTELAND. Preserve camera, perspective and objects' position, size, shape, identity. Surface only; never move, add, remove, merge, split or reshape. Ground materials stay the same: grass becomes dead yellow-olive; dirt stays dirt; concrete/asphalt stay paved, with bold bright neon-lime glowing cracks and a few large flat glowing stains. Buildings: rusty walls, lime drips. Barrels/tanks: rust, hazard stripes, radiation symbols. No additions, pools, puddles, sludge rivers or statues. Bright daylight, purple-violet sky; no fog or dark shadows. Ground visible, center open, windows clear. No people or text.",
+   "name": "cyber_s5_R1",
+   "src": "cyber_s5.jpg",
+   "prompt": "Transform this place into a neon cyberpunk night city, vivid stylized game art, rich saturated colors, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove any object. No people, no animals, no text. Sky and windows: night skyline with glowing towers. Trees: holographic cyan-magenta light trees. Walls, railings and objects: dark glossy metal with magenta, purple and cyan neon strips on edges. Floor: wet glossy dark floor with neon reflections. Light fog, bright neon, easy to read.",
    "aspect": "21:9"
   }
  ]
