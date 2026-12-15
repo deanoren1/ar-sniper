@@ -70,3 +70,4 @@ class JourneyShots {
     @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
     fun journey_16x10() = shot("journey_16x10")
 }
+
