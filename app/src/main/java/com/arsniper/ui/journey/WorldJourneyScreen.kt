@@ -84,6 +84,10 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
         R.drawable.jw_bg_jungle, R.drawable.jw_title_jungle, 967f / 244f, Color(0xFF2E8FD6),
         listOf(Offset(205f, 612f), Offset(540f, 455f), Offset(840f, 628f), Offset(1175f, 485f), Offset(1610f, 545f)), bossArt = false
     )
+    ArenaStyle.Cyber -> JourneyArt(
+        R.drawable.jw_bg_cyber, R.drawable.jw_title_cyber, 974f / 262f, Color(0xFF120A3A),
+        listOf(Offset(224f, 590f), Offset(523f, 405f), Offset(838f, 590f), Offset(1145f, 405f), Offset(1601f, 480f)), bossArt = false
+    )
     ArenaStyle.Toxic -> JourneyArt(
         R.drawable.jw_bg_toxic, R.drawable.jw_title_toxic, 997f / 235f, Color(0xFF1A2A4A),
         listOf(Offset(220f, 583f), Offset(507f, 405f), Offset(834f, 590f), Offset(1141f, 405f), Offset(1581f, 494f)), bossArt = false

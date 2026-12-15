@@ -10,7 +10,7 @@ object JourneyStages {
     const val BOSS = COUNT
 
     /** עולמות שכבר יש להם שלבים מוכנים (תמונות ומסך מפה) */
-    fun hasStages(style: ArenaStyle): Boolean = style == ArenaStyle.Tundra || style == ArenaStyle.Jungle || style == ArenaStyle.Toxic
+    fun hasStages(style: ArenaStyle): Boolean = style == ArenaStyle.Tundra || style == ArenaStyle.Jungle || style == ArenaStyle.Toxic || style == ArenaStyle.Cyber
 
     fun isUnlocked(stage: Int, stars: (Int) -> Int): Boolean = stage == 1 || (stage in 2..COUNT && stars(stage - 1) > 0)
 
