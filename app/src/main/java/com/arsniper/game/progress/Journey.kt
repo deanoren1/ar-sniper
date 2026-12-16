@@ -35,7 +35,7 @@ object Journey {
     const val CHAPTER_SIZE = 6
 
     val worlds: List<JourneyWorld> = listOf(
-        JourneyWorld("TOXIC WASTELAND", ArenaStyle.Toxic, 327f, 627f),
+        JourneyWorld("CLASSIC", ArenaStyle.Classic, 327f, 627f),
         JourneyWorld("FROZEN TUNDRA", ArenaStyle.Tundra, 680f, 327f),
         JourneyWorld("JUNGLE", ArenaStyle.Jungle, 1167f, 627f),
         JourneyWorld("CYBERPUNK", ArenaStyle.Cyber, 1533f, 327f),

@@ -77,7 +77,7 @@ private const val BG_W = 1846f
 private const val BG_H = 852f
 
 /** האמנות של כל עולם במסע: רקע המפה, הכותרת, מרכזי האיים (פיקסלים של הרקע 1846x852), ציור הבוס אם יש */
-private class JourneyArt(val bg: Int, val title: Int, val titleAspect: Float, val sky: Color, val islands: List<Offset>, val bossArt: Boolean)
+private class JourneyArt(val bg: Int, val title: Int?, val titleAspect: Float, val sky: Color, val islands: List<Offset>, val bossArt: Boolean)
 
 private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     ArenaStyle.Jungle -> JourneyArt(
@@ -87,6 +87,11 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     ArenaStyle.Cyber -> JourneyArt(
         R.drawable.jw_bg_cyber, R.drawable.jw_title_cyber, 974f / 262f, Color(0xFF120A3A),
         listOf(Offset(224f, 590f), Offset(523f, 420f), Offset(838f, 595f), Offset(1145f, 420f), Offset(1601f, 480f)), bossArt = false
+    )
+    // קלאסי: אין עדיין רקע וכותרת משלו (דין ישלח); בינתיים רקע האיים של העולם הרעיל וכותרת בטקסט
+    ArenaStyle.Classic -> JourneyArt(
+        R.drawable.jw_bg_toxic, null, 1f, Color(0xFF1A2A4A),
+        listOf(Offset(220f, 583f), Offset(507f, 405f), Offset(834f, 590f), Offset(1141f, 405f), Offset(1581f, 494f)), bossArt = false
     )
     ArenaStyle.Toxic -> JourneyArt(
         R.drawable.jw_bg_toxic, R.drawable.jw_title_toxic, 997f / 235f, Color(0xFF1A2A4A),
@@ -220,10 +225,20 @@ fun WorldJourneyScreen(
             StarsCounter(total, JourneyStages.COUNT * 3)
         }
         val titleH = ui * 128f
-        Image(
-            painterResource(art.title), style.title, contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * art.titleAspect)
-        )
+        val titleRes = art.title
+        if (titleRes != null) {
+            Image(
+                painterResource(titleRes), style.title, contentScale = ContentScale.Fit,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 2f).height(titleH).width(titleH * art.titleAspect)
+            )
+        } else {
+            androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+                OutlinedText(
+                    style.title, fontSize = (titleH.value * 0.55f).sp, color = Color.White, outlineWidth = 10f, maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = ui * 24f)
+                )
+            }
+        }
         CurrencyBar(
             PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop, aiTickets = PlayerProfile.aiTickets,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 10.dp)
@@ -252,10 +267,13 @@ fun WorldJourneyScreen(
         // ברוחב של PLAY, צמוד משמאל אליו ובאמצע הגובה שלו
         val photosH = u * 150f
         val photosW = photosH * (684f / 255f)
-        PhotoButton(
-            onClick = onMyPhotos,
-            modifier = Modifier.offset(px(BG_W - 14f) - photosW * 2 - u * 12f, py(BG_H - 10f) - photosH).size(photosW, photosH)
-        )
+        // קלאסי: בלי AI, רק PLAY
+        if (style != ArenaStyle.Classic) {
+            PhotoButton(
+                onClick = onMyPhotos,
+                modifier = Modifier.offset(px(BG_W - 14f) - photosW * 2 - u * 12f, py(BG_H - 10f) - photosH).size(photosW, photosH)
+            )
+        }
         val playH = u * 150f
         val playW = playH * (684f / 255f)
         val pulse = rememberInfiniteTransition(label = "play")

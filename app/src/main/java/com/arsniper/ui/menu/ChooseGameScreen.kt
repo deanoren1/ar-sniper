@@ -127,7 +127,7 @@ fun ChooseGameScreen(
 
         val cards = listOf(
             Triple(R.drawable.cg_journey, "World Journey", onJourney),
-            Triple(R.drawable.cg_classic, "Classic", onClassic),
+            Triple(R.drawable.cg_classic, "Play on my photo", onClassic),
             Triple(R.drawable.cg_random, "Random", onRandom),
             Triple(R.drawable.cg_myworlds, "My Worlds", onMyWorlds)
         )
@@ -162,6 +162,18 @@ fun ChooseGameScreen(
                 width = size.first, height = size.second,
                 modifier = Modifier.offset(x = pos.first, y = pos.second)
             )
+            // הכרטיס של התמונות שלי: הטקסט נמחק מהציור ונכתב כאן (PLAY ON קטן, MY PHOTO גדול)
+            if (i == 1) {
+                androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.offset(x = pos.first + size.first * 0.245f, y = pos.second).requiredSize(size.first * 0.39f, size.second)
+                    ) {
+                        OutlinedText("PLAY ON", fontSize = (size.second.value * 0.17f).sp, color = Color.White, outlineWidth = 5f, maxLines = 1, tight = true)
+                        OutlinedText("MY PHOTO", fontSize = (size.second.value * 0.30f).sp, color = Color.White, outlineWidth = 8f, maxLines = 1, tight = true)
+                    }
+                }
+            }
         }
 
         Image(
