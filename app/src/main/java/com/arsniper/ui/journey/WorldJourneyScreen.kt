@@ -91,7 +91,7 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     // קלאסי: אין עדיין רקע וכותרת משלו (דין ישלח); בינתיים רקע האיים של העולם הרעיל וכותרת בטקסט
     ArenaStyle.Classic -> JourneyArt(
         R.drawable.jw_bg_toxic, null, 1f, Color(0xFF1A2A4A),
-        listOf(Offset(220f, 583f), Offset(507f, 405f), Offset(834f, 590f), Offset(1141f, 405f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
     )
     ArenaStyle.Toxic -> JourneyArt(
         R.drawable.jw_bg_toxic, R.drawable.jw_title_toxic, 997f / 235f, Color(0xFF1A2A4A),
@@ -240,7 +240,7 @@ fun WorldJourneyScreen(
             }
         }
         CurrencyBar(
-            PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop, aiTickets = PlayerProfile.aiTickets,
+            PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop, aiTickets = if (style == ArenaStyle.Classic) null else PlayerProfile.aiTickets,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 10.dp)
         )
 
