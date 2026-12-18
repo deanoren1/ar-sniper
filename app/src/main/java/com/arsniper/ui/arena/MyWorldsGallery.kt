@@ -242,13 +242,15 @@ internal fun MyWorldsGallery(
                         .verticalScroll(gridScroll)
                 ) {
                     Box(Modifier.size(unit * (2f * cardW + 12f), unit * maxOf(viewH, rows * (cardH + 10f)))) {
-                for ((i, w) in shown.withIndex()) key(w.key) {
+                for ((i, w) in shown.withIndex()) key(w.world.path) {
                     val x = (i % 2) * (cardW + 12f)
                     val y = (i / 2) * (cardH + 10f)
                     val s = cardW / 972f
                     // התמונות נטענות ברקע (רשימה ארוכה בגלילה), ונשמרות בזיכרון לפי הקובץ
                     val bmp by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(thumbCache[w.world.path], w.world.path) {
-                        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        // תמיד לפי הקובץ הנוכחי: אותה תמונה יכולה להיות עולם ג'ונגל וגם עולם סייבר (אותו מפתח),
+                        // ובלי זה הכרטיס הראה את התמונה של העולם הקודם אחרי החלפת קטגוריה
+                        value = thumbCache[w.world.path] ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             PhotoLibrary.thumbnail(w.world, 480)
                         }?.also { thumbCache[w.world.path] = it }
                     }
