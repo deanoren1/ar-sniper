@@ -44,6 +44,21 @@ object StageAssets {
         }
     }
 
+    /**
+     * העצמים ש-SAM מצא בתמונת השלב, מחושבים מראש באמולטור (StageSamActivity): הקצוות של המחבואים מדויקים
+     * (בלי מפלצת "בתוך עציץ" או חתוכה בגזע), והשלב נפתח מיד. מתעדכן כשהקובץ באפליקציה משתנה.
+     */
+    private fun copySam(context: Context, asset: String, key: String) {
+        try {
+            val bytes = context.assets.open(asset).use { it.readBytes() }
+            val target = com.arsniper.ml.UserObjects.file(context.filesDir, key, com.arsniper.ml.SamAuto.CACHE_PREFIX)
+            if (target.exists() && target.length() == bytes.size.toLong()) return
+            target.writeBytes(bytes)
+        } catch (_: Exception) {
+            // אין עצמים מוכנים לשלב הזה: המחבואים לפי סוגי העצמים, כמו קודם
+        }
+    }
+
     /** מכין את כל השלבים של העולם מראש (העתקת קבצים בלבד), כדי שכל שלב ייפתח מיד */
     fun installAll(context: Context, style: ArenaStyle) {
         for (stage in 1..com.arsniper.game.progress.JourneyStages.COUNT) install(context, style, stage)
@@ -68,6 +83,7 @@ object StageAssets {
         val key = AnalysisCache.keyFor(photo)
         // הניתוח של התמונה מוכן מראש (נבנה מחוץ למכשיר באותו מודל ובאותה חלוקה): השלב נפתח בלי לחכות לניתוח
         copyAnalysis(context, "${dir(style)}/s${stage}_photo.bin.gz", key)
+        copySam(context, "${dir(style)}/s${stage}_photo.sam2.bin", key)
         val server = AiWorld.serverStyle(style)
         if (server != null) {
             val world = AiWorld.worldFile(context, key, server)
