@@ -31,21 +31,18 @@ class ArmoryItem(
 
 object Armory {
 
-    const val MAX_LEVEL = 5
+    /** 30 רמות (Dean: הרבה יותר רמות, כל אחת מוסיפה נזק, ובעולמות מתקדמים בלי שדרוג לא מורידים מספיק חיים) */
+    const val MAX_LEVEL = 30
 
-    /** עלות השדרוג לרמה הבאה (נשקים ויכולות): 2=300, 3=600, 4=1000, 5=1500 */
-    fun upgradeCost(level: Int): Int = when (level) {
-        1 -> 300
-        2 -> 600
-        3 -> 1000
-        4 -> 1500
-        else -> 0
-    }
+    /** עלות השדרוג לרמה הבאה: 200 ועולה ב-13% לכל רמה (מעוגל ל-50). רמה 2 = 200, רמה 10 = 550, רמה 30 = 6,150 */
+    fun upgradeCost(level: Int): Int =
+        if (level < 1 || level >= MAX_LEVEL) 0
+        else (Math.round(200f * Math.pow(1.13, (level - 1).toDouble()).toFloat() / 50f) * 50)
 
-    /** כל רמה מוסיפה 8% נזק ו-5% מחסנית, ומקצרת טעינה ב-5% */
-    fun levelDamage(level: Int) = 1f + 0.08f * (level - 1)
-    fun levelMagazine(level: Int) = 1f + 0.05f * (level - 1)
-    fun levelReload(level: Int) = 1f - 0.05f * (level - 1)
+    /** כל רמה: נזק פי 1.11 (רמה 30 בערך פי 21, כמו החיים בסוף המסע), מחסנית +2%, טעינה -1.5% (עד 40% פחות) */
+    fun levelDamage(level: Int): Float = Math.pow(1.11, (level - 1).coerceAtLeast(0).toDouble()).toFloat()
+    fun levelMagazine(level: Int) = 1f + 0.02f * (level - 1)
+    fun levelReload(level: Int) = (1f - 0.015f * (level - 1)).coerceAtLeast(0.6f)
 
     val items: List<ArmoryItem> = listOf(
         // GUNS: הכתום (Assault Rifle) ראשון וחינמי

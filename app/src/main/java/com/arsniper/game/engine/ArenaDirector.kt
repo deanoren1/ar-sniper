@@ -692,8 +692,8 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                             id = BOSS_ID, position = center, radius = BOSS_START_RADIUS, kind = EnemyKind.Static,
                             state = EnemyState.Exposed, spot = null, hidePos = center, peekPos = center,
                             exposure = 1f,
-                            maxHp = if (BossEntrance.portal) (foe.hp * PORTAL_BOSS_HP_SCALE).toInt() else foe.hp,
-                            hp = if (BossEntrance.portal) (foe.hp * PORTAL_BOSS_HP_SCALE).toInt() else foe.hp
+                            maxHp = com.arsniper.game.progress.Progression.scaledHp(if (BossEntrance.portal) (foe.hp * PORTAL_BOSS_HP_SCALE).toInt() else foe.hp),
+                            hp = com.arsniper.game.progress.Progression.scaledHp(if (BossEntrance.portal) (foe.hp * PORTAL_BOSS_HP_SCALE).toInt() else foe.hp)
                         )
                     )
                     assigned = true
@@ -711,7 +711,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                     }
                 }
                 foeById[id] = foe
-                out.add(e.copy(id = id, maxHp = foe.hp * HP_SCALE, hp = foe.hp * HP_SCALE))
+                out.add(e.copy(id = id, maxHp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE), hp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE)))
                 assigned = true
             } else {
                 out.add(e)

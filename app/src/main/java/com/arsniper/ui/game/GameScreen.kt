@@ -156,7 +156,9 @@ private const val HURT_POINTS = 25
 /** כמה זמן מפלצת שנפגעה ולא מתה רצה (מתעצבנת), בשניות */
 private const val ENRAGE_SECONDS = 2f
 
-private fun hpFor(id: Int): Int = MONSTER_HP[((id % MONSTER_HP.size) + MONSTER_HP.size) % MONSTER_HP.size] * ArenaDirector.HP_SCALE
+private fun hpFor(id: Int): Int = com.arsniper.game.progress.Progression.scaledHp(
+    MONSTER_HP[((id % MONSTER_HP.size) + MONSTER_HP.size) % MONSTER_HP.size] * ArenaDirector.HP_SCALE
+)
 
 /** קובע חיים למפלצות חדשות. מחזיר את אותה רשימה אם לכולן כבר יש חיים. */
 private fun withHp(list: List<Enemy>): List<Enemy> =
@@ -202,6 +204,9 @@ fun GameScreen(
 ) {
     // מפתח השמירה של הריצה: כל שלב שומר נקודת המשך משלו (הגלים שונים בכל שלב)
     val runKey = if (stage > 0) "${style.name}_s$stage" else style.name
+    // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
+    com.arsniper.game.progress.Progression.current =
+        if (coop != null) 1f else com.arsniper.game.progress.Progression.hpMultiplier(style, stage)
     val context = LocalContext.current
     // צבע כדור האנרגיה של העולם (לפיצוץ כשמיירטים אותו); null = הכדור הירוק הקלאסי
     val orbTint = remember(style) {
@@ -506,8 +511,8 @@ fun GameScreen(
             if (e.isAlive) {
                 seenAlive.add(e.id)
             } else if (e.id in seenAlive && rewarded.add(e.id)) {
-                val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, e.maxHp)
-                gainCoins(r.coins)
+                val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, com.arsniper.game.progress.Progression.baseHp(e.maxHp))
+                gainCoins(com.arsniper.game.progress.Progression.scaledCoins(r.coins))
                 if (r.gemChance > 0f && kotlin.random.Random.nextFloat() < r.gemChance) {
                     PlayerProfile.addDiamonds(1)
                     diamondsGained += 1
@@ -1444,8 +1449,8 @@ fun GameScreen(
                     sfxMemo.lootSeen.add(e.id)
                     e.copy(isAlive = false)
                 }
-            } else if (e.hp > 1) {
-                e.copy(hp = e.hp - 1, hurtAt = now)
+            } else if (e.hp > com.arsniper.game.progress.Progression.scaledHit(1)) {
+                e.copy(hp = e.hp - com.arsniper.game.progress.Progression.scaledHit(1), hurtAt = now)
             } else {
                 kills++
                 sfxMemo.lootSeen.add(e.id)
@@ -1520,7 +1525,7 @@ fun GameScreen(
                     hurt++
                     val max = if (e.maxHp > 0) e.maxHp else hpFor(e.id)
                     val hp = if (e.maxHp > 0) e.hp else max
-                    if (hp > BACKFIRE_DAMAGE) e.copy(maxHp = max, hp = hp - BACKFIRE_DAMAGE, hurtAt = now) else e.copy(isAlive = false)
+                    if (hp > com.arsniper.game.progress.Progression.scaledHit(BACKFIRE_DAMAGE)) e.copy(maxHp = max, hp = hp - com.arsniper.game.progress.Progression.scaledHit(BACKFIRE_DAMAGE), hurtAt = now) else e.copy(isAlive = false)
                 }
             }
             blasts = blasts + Blast(

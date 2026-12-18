@@ -366,10 +366,14 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
 
 @Composable
 private fun Stars(level: Int, unit: Dp) {
-    Row {
-        for (i in 1..Armory.MAX_LEVEL) {
-            Image(painterResource(if (i <= level) R.drawable.arm_star else R.drawable.arm_star_off), null, modifier = Modifier.size(unit * 34f))
-        }
+    // 30 רמות: כוכב ו-"Lv.12" (5 כוכבים כבר לא מספיקים), ובמקסימום "MAX"
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.arm_star), null, modifier = Modifier.size(unit * 34f))
+        Spacer(Modifier.width(unit * 6f))
+        OutlinedText(
+            if (level >= Armory.MAX_LEVEL) "MAX" else "Lv.$level", fontSize = (unit * 28f).tsp(),
+            color = Color(0xFFFFD84A), maxLines = 1, tight = true
+        )
     }
 }
 
@@ -509,7 +513,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     val dmg = { l: Int -> Math.round(item.stats[0] * Armory.levelDamage(l)) }
                     val mag = { l: Int -> Math.round(spec.baseMagazine * item.magazine * Armory.levelMagazine(l)).coerceAtLeast(1) }
                     val rel = { l: Int -> spec.baseReloadSeconds * item.reload * Armory.levelReload(l) }
-                    StatRow(R.drawable.arm_ic_damage, "Damage", dmg(lv) / 100f, "${dmg(lv)}", if (next) "+${dmg(nx) - dmg(lv)}" else null, pu)
+                    StatRow(R.drawable.arm_ic_damage, "Damage", (item.stats[0] / 100f) * (0.3f + 0.7f * (lv - 1) / (Armory.MAX_LEVEL - 1)), "${dmg(lv)}", if (next) "+${dmg(nx) - dmg(lv)}" else null, pu)
                     StatRow(R.drawable.arm_ic_rate, "Fire Rate", item.stats[1] / 100f, "${item.stats[1]}", null, pu)
                     StatRow(R.drawable.arm_ic_range, "Range", item.stats[2] / 100f, "${item.stats[2]}", null, pu)
                     StatRow(
