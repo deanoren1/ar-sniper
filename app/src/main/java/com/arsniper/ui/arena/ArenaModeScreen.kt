@@ -171,8 +171,8 @@ fun ArenaModeScreen(
     var worldsRevision by remember { mutableStateOf(0) }
     val worlds = remember(style, worldsRevision) { allSavedWorlds(context) }
     val thisArenaWorlds = remember(worlds) { worlds.filter { it.style == style } }
-    // QUICK PLAY: בחירה אקראית אחת לכל כניסה למסך
-    val quickWorld = remember(thisArenaWorlds) { thisArenaWorlds.randomOrNull() }
+    // QUICK PLAY: העולם האחרון שהשחקן יצר בעולם הזה (הרשימה ממוינת מהחדש לישן)
+    val quickWorld = remember(thisArenaWorlds) { thisArenaWorlds.firstOrNull() }
     var favorites by remember { mutableStateOf(WorldFavorites.all(context)) }
     var filter by remember { mutableStateOf<Any>(if (openGallery) "all" else style) } // ArenaStyle, או "fav", או "all"
     val worldThumbs = remember(worlds, style) { worlds.filter { it.style == style }.take(4).map { PhotoLibrary.thumbnail(it.world, 240) } }
