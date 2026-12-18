@@ -77,16 +77,43 @@ private const val BG_W = 1846f
 private const val BG_H = 852f
 
 /** האמנות של כל עולם במסע: רקע המפה, הכותרת, מרכזי האיים (פיקסלים של הרקע 1846x852), ציור הבוס אם יש */
-private class JourneyArt(val bg: Int, val title: Int?, val titleAspect: Float, val sky: Color, val islands: List<Offset>, val bossArt: Boolean)
+private class JourneyArt(val bg: Int, val title: Int?, val titleAspect: Float, val sky: Color, val islands: List<Offset>, val bossArt: Boolean, val painted: List<PaintedNode>? = null)
+
+/**
+ * עיגול שלב מצויר (הציור של Dean: מסגרת, מספר, תמונה וכוכבים בציור אחד). הכוכבים שבציור נמחקו,
+ * ובמקומם מצוירים כוכבים אמיתיים (זהב/אפור לפי ההתקדמות). stars: מרכזי 3 הכוכבים (x, y) בפיקסלים של הציור.
+ */
+private class PaintedNode(val res: Int, val w: Float, val h: Float, val stars: FloatArray, val starSize: Float)
+
+private val PAINTED_JUNGLE = listOf(
+    PaintedNode(R.drawable.jw_pn_jungle_1, 350f, 388f, floatArrayOf(114.2f, 330.3f, 177.5f, 330.2f, 240.2f, 330.4f), 68.6f),
+    PaintedNode(R.drawable.jw_pn_jungle_2, 343f, 387f, floatArrayOf(107.6f, 329.2f, 171.3f, 329.1f, 234.6f, 329.1f), 68.6f),
+    PaintedNode(R.drawable.jw_pn_jungle_3, 338f, 383f, floatArrayOf(107.4f, 326.0f, 169.7f, 326.2f, 232.6f, 326.1f), 66.7f),
+    PaintedNode(R.drawable.jw_pn_jungle_4, 341f, 383f, floatArrayOf(108.0f, 325.6f, 170.9f, 325.4f, 233.4f, 325.5f), 67.7f),
+    PaintedNode(R.drawable.jw_pn_jungle_5, 435f, 482f, floatArrayOf(150.9f, 421.0f, 216.5f, 420.9f, 281.7f, 420.5f), 72.1f)
+)
+
+private val PAINTED_CYBER = listOf(
+    PaintedNode(R.drawable.jw_pn_cyber_1, 349f, 383f, floatArrayOf(111.7f, 324.8f, 174.7f, 324.9f, 237.8f, 324.7f), 66.7f),
+    PaintedNode(R.drawable.jw_pn_cyber_2, 342f, 383f, floatArrayOf(109.8f, 324.7f, 172.0f, 324.6f, 234.8f, 324.8f), 66.3f),
+    PaintedNode(R.drawable.jw_pn_cyber_3, 340f, 383f, floatArrayOf(108.6f, 324.7f, 171.2f, 325.2f, 233.7f, 324.7f), 66.3f),
+    PaintedNode(R.drawable.jw_pn_cyber_4, 343f, 383f, floatArrayOf(108.2f, 324.9f, 170.6f, 324.9f, 232.1f, 324.1f), 66.7f),
+    PaintedNode(R.drawable.jw_pn_cyber_5, 433f, 482f, floatArrayOf(152.8f, 422.9f, 215.0f, 423.0f, 276.5f, 421.6f), 67.1f)
+)
+
+/** גודל העיגולים המצוירים ביחס לרקע המפה (רוחב עיגול רגיל כ-260 פיקסלים של הרקע) */
+private const val PAINTED_SCALE = 0.74f
 
 private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     ArenaStyle.Jungle -> JourneyArt(
         R.drawable.jw_bg_jungle, R.drawable.jw_title_jungle, 967f / 244f, Color(0xFF2E8FD6),
-        listOf(Offset(205f, 612f), Offset(540f, 455f), Offset(840f, 628f), Offset(1175f, 485f), Offset(1610f, 545f)), bossArt = false
+        listOf(Offset(205f, 612f), Offset(540f, 455f), Offset(840f, 628f), Offset(1175f, 485f), Offset(1610f, 545f)), bossArt = false,
+        painted = PAINTED_JUNGLE
     )
     ArenaStyle.Cyber -> JourneyArt(
         R.drawable.jw_bg_cyber, R.drawable.jw_title_cyber, 974f / 262f, Color(0xFF120A3A),
-        listOf(Offset(224f, 590f), Offset(523f, 420f), Offset(838f, 595f), Offset(1145f, 420f), Offset(1601f, 480f)), bossArt = false
+        listOf(Offset(224f, 590f), Offset(523f, 420f), Offset(838f, 595f), Offset(1145f, 420f), Offset(1601f, 480f)), bossArt = false,
+        painted = PAINTED_CYBER
     )
     // קלאסי: אין עדיין רקע וכותרת משלו (דין ישלח); בינתיים רקע האיים של העולם הרעיל וכותרת בטקסט
     ArenaStyle.Classic -> JourneyArt(
@@ -194,6 +221,18 @@ fun WorldJourneyScreen(
             val nw = (if (boss) NodeArt.BW else NodeArt.W) * scale
             val nh = (if (boss) NodeArt.BH else NodeArt.H) * scale
             val unlocked = JourneyStages.isUnlocked(stage, ::starsOf)
+            val pn = art.painted?.getOrNull(i)
+            if (pn != null) {
+                // עיגול מצויר: התחתית שלו (מעט מעל הקצה) יושבת על האי
+                PaintedStageNode(
+                    node = pn, stage = stage, stars = starsOf(stage), unlocked = unlocked,
+                    current = stage == next && starsOf(stage) == 0 && unlocked,
+                    unit = u * PAINTED_SCALE,
+                    onClick = { if (unlocked) onPlayStage(stage) else message = "Finish stage ${stage - 1} first" },
+                    modifier = Modifier.offset(px(island.x - pn.w / 2f * PAINTED_SCALE), py(island.y - pn.h * 0.9f * PAINTED_SCALE))
+                )
+                continue
+            }
             StageNode(
                 stage = stage,
                 boss = boss,
@@ -464,6 +503,49 @@ private fun StageNode(
             Image(
                 painterResource(R.drawable.jw_icon_lock), "Locked",
                 modifier = Modifier.offset(unit * (win[0] + win[2] / 2 - lockSize / 2), unit * (win[1] + win[3] * 0.48f - lockSize / 2)).size(unit * lockSize)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaintedStageNode(
+    node: PaintedNode,
+    stage: Int,
+    stars: Int,
+    unlocked: Boolean,
+    current: Boolean,
+    /** dp לכל פיקסל של הציור */
+    unit: Dp,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val pulse = rememberInfiniteTransition(label = "pnode$stage")
+    val bob by pulse.animateFloat(1f, if (current) 1.06f else 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "bob")
+    // שלב נעול: הציור באפור כהה ומנעול באמצע
+    val locked = if (unlocked) null else androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+        androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.15f) }.apply { timesAssign(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+            0.7f, 0f, 0f, 0f, 0f, 0f, 0.7f, 0f, 0f, 0f, 0f, 0f, 0.7f, 0f, 0f, 0f, 0f, 0f, 1f, 0f))) }
+    )
+    Box(
+        modifier.size(unit * node.w, unit * node.h)
+            .graphicsLayer { scaleX = bob; scaleY = bob; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.85f) }
+            .noRippleClick(onClick)
+    ) {
+        Image(painterResource(node.res), "Stage $stage", contentScale = ContentScale.FillBounds, colorFilter = locked, modifier = Modifier.fillMaxSize())
+        for (k in 0 until 3) {
+            val cx = node.stars[k * 2]
+            val cy = node.stars[k * 2 + 1]
+            Image(
+                painterResource(if (k < stars) R.drawable.wm_star_gold else R.drawable.wm_star_grey), null,
+                modifier = Modifier.offset(unit * (cx - node.starSize / 2), unit * (cy - node.starSize / 2)).size(unit * node.starSize)
+            )
+        }
+        if (!unlocked) {
+            val lockSize = node.w * 0.32f
+            Image(
+                painterResource(R.drawable.jw_icon_lock), "Locked",
+                modifier = Modifier.offset(unit * (node.w / 2 - lockSize / 2), unit * (node.h * 0.48f - lockSize / 2)).size(unit * lockSize)
             )
         }
     }
