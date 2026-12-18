@@ -1,0 +1,34 @@
+{
+ "edit": [
+  {
+   "name": "military_s1_A",
+   "src": "military_s1.jpg",
+   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "military_s2_A",
+   "src": "military_s2.jpg",
+   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "military_s3_A",
+   "src": "military_s3.jpg",
+   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "military_s4_A",
+   "src": "military_s4.jpg",
+   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
+   "aspect": "21:9"
+  },
+  {
+   "name": "military_s5_A",
+   "src": "military_s5.jpg",
+   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
+   "aspect": "21:9"
+  }
+ ]
+}
