@@ -11,6 +11,7 @@ on:
       - 'app/build.gradle.kts'
       - 'app/src/main/java/com/arsniper/ui/components/**'
       - 'app/src/main/java/com/arsniper/ui/journey/**'
+      - 'app/src/main/java/com/arsniper/ui/arena/**'
 
 permissions:
   contents: write
