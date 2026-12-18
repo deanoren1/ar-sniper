@@ -1,0 +1,16 @@
+{
+  "classic": {
+    "s1": "living room interior sofa wide",
+    "s2": "backyard garden lawn patio",
+    "s3": "Paris street view Eiffel Tower",
+    "s4": "Hundertwasserhaus facade",
+    "s5": "parking lot cars"
+  },
+  "military": {
+    "s1": "garage interior tools workshop",
+    "s2": "supermarket aisle interior",
+    "s3": "gas station forecourt",
+    "s4": "construction site crane",
+    "s5": "container terminal port containers"
+  }
+}
