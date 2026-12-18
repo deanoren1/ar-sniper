@@ -21,6 +21,7 @@
 | desert | sand_octopus, sunstone_balloon, dune_lurker, pharaoh_chest_mimic, cactus_creep (כחול), sandstone_golem_brute, mirage_slinger, dust_devil_imp (השאר על ירוק) |
 | haunted | phantom_octopus, ghost_lantern_balloon, grave_lurker (כחול), coffin_mimic, shadow_creep, stitched_brute (כחול), hex_slinger (כחול), wisp_wraith |
 | volcano | magma_octopus, ember_balloon, lava_lurker, rock_mimic, ash_wraith, obsidian_brute, flame_slinger, cinder_wing (כולם על ירוק) |
+| cyber | circuit_brute (0_0), spider_drone (0_1), spike_roller (2_0), cyber_cat (2_1), neon_balloon (3_0 + b0-b2 מ-balloon_split.py, תאים 0/2,0/3,0/5,4/2 תוקנו ידנית), goggle_snail (4_0), hacker_wraith (4_1, עפה) (כולם על ירוק) |
 | forest (Rocky Forest) | moss_octopus, spore_balloon, boulder_lurker, stump_mimic, granite_brute, thorn_slinger, pinecone_roller, leafwing_sprite |
 
 ## בוסים (פורמט bossbuild, 6 גיליונות 3x2)
