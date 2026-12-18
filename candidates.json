@@ -1,0 +1,285 @@
+{
+ "classic_s1": {
+  "query": "living room interior sofa wide",
+  "candidates": []
+ },
+ "classic_s2": {
+  "query": "backyard garden lawn patio",
+  "candidates": []
+ },
+ "classic_s3": {
+  "query": "Paris street view Eiffel Tower",
+  "candidates": []
+ },
+ "classic_s4": {
+  "query": "Hundertwasserhaus facade",
+  "candidates": [
+   {
+    "title": "File:Wien, Hundertwasserhaus -- 2018 -- 3166.jpg",
+    "w": 6720,
+    "h": 4480,
+    "license": "CC BY-SA 4.0",
+    "author": "Dietmar Rabich",
+    "page": "https://commons.wikimedia.org/wiki/File:Wien,_Hundertwasserhaus_--_2018_--_3166.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Wien%2C_Hundertwasserhaus_--_2018_--_3166.jpg/3840px-Wien%2C_Hundertwasserhaus_--_2018_--_3166.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/classic_s4_0.jpg"
+   },
+   {
+    "title": "File:Wien, Hundertwasserhaus -- 2018 -- 3168.jpg",
+    "w": 6720,
+    "h": 4480,
+    "license": "CC BY-SA 4.0",
+    "author": "Dietmar Rabich",
+    "page": "https://commons.wikimedia.org/wiki/File:Wien,_Hundertwasserhaus_--_2018_--_3168.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Wien%2C_Hundertwasserhaus_--_2018_--_3168.jpg/3840px-Wien%2C_Hundertwasserhaus_--_2018_--_3168.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/classic_s4_1.jpg"
+   },
+   {
+    "title": "File:Wien, Hundertwasserhaus -- 2018 -- 3169.jpg",
+    "w": 6720,
+    "h": 4480,
+    "license": "CC BY-SA 4.0",
+    "author": "Dietmar Rabich",
+    "page": "https://commons.wikimedia.org/wiki/File:Wien,_Hundertwasserhaus_--_2018_--_3169.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Wien%2C_Hundertwasserhaus_--_2018_--_3169.jpg/3840px-Wien%2C_Hundertwasserhaus_--_2018_--_3169.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/classic_s4_2.jpg"
+   },
+   {
+    "title": "File:Wien, Hundertwasserhaus -- 2018 -- 3170.jpg",
+    "w": 6606,
+    "h": 4404,
+    "license": "CC BY-SA 4.0",
+    "author": "Dietmar Rabich",
+    "page": "https://commons.wikimedia.org/wiki/File:Wien,_Hundertwasserhaus_--_2018_--_3170.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Wien%2C_Hundertwasserhaus_--_2018_--_3170.jpg/3840px-Wien%2C_Hundertwasserhaus_--_2018_--_3170.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/classic_s4_3.jpg"
+   },
+   {
+    "title": "File:Wien, Hundertwasserhaus -- 2018 -- 3176.jpg",
+    "w": 6720,
+    "h": 4480,
+    "license": "CC BY-SA 4.0",
+    "author": "Dietmar Rabich",
+    "page": "https://commons.wikimedia.org/wiki/File:Wien,_Hundertwasserhaus_--_2018_--_3176.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Wien%2C_Hundertwasserhaus_--_2018_--_3176.jpg/3840px-Wien%2C_Hundertwasserhaus_--_2018_--_3176.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/classic_s4_4.jpg"
+   }
+  ]
+ },
+ "classic_s5": {
+  "query": "parking lot cars",
+  "candidates": []
+ },
+ "military_s1": {
+  "query": "garage interior tools workshop",
+  "candidates": []
+ },
+ "military_s2": {
+  "query": "supermarket aisle interior",
+  "candidates": [
+   {
+    "title": "File:Extra (Coop supermarket) Bergen Storsenter Norway 2017-11-16 snacks aisle distorted panorama.jpg",
+    "w": 13719,
+    "h": 3524,
+    "license": "CC BY-SA 4.0",
+    "author": "Wolfmann",
+    "page": "https://commons.wikimedia.org/wiki/File:Extra_(Coop_supermarket)_Bergen_Storsenter_Norway_2017-11-16_snacks_aisle_distorted_panorama.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Extra_%28Coop_supermarket%29_Bergen_Storsenter_Norway_2017-11-16_snacks_aisle_distorted_panorama.jpg/3840px-Extra_%28Coop_supermarket%29_Bergen_Storsenter_Norway_2017-11-16_snacks_aisle_distorted_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s2_0.jpg"
+   },
+   {
+    "title": "File:Interior of Supermarket in Japan 01.jpg",
+    "w": 2496,
+    "h": 1664,
+    "license": "CC BY-SA 3.0",
+    "author": "Corpse Reviver",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Supermarket_in_Japan_01.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Interior_of_Supermarket_in_Japan_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "file": "out/military_s2_1.jpg"
+   },
+   {
+    "title": "File:Interior of Supermarket in Japan 02.jpg",
+    "w": 2496,
+    "h": 1664,
+    "license": "CC BY-SA 3.0",
+    "author": "Corpse Reviver",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Supermarket_in_Japan_02.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/92/Interior_of_Supermarket_in_Japan_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "file": "out/military_s2_2.jpg"
+   },
+   {
+    "title": "File:Interior of Supermarket in Japan 05.jpg",
+    "w": 2496,
+    "h": 1664,
+    "license": "CC BY-SA 3.0",
+    "author": "Corpse Reviver",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Supermarket_in_Japan_05.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Interior_of_Supermarket_in_Japan_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   {
+    "title": "File:Langenstein's Supermarket Uptown New Orleans, Center aisle, March 2021 01.jpg",
+    "w": 5010,
+    "h": 3682,
+    "license": "CC BY-SA 4.0",
+    "author": "Infrogmation of New Orleans",
+    "page": "https://commons.wikimedia.org/wiki/File:Langenstein%27s_Supermarket_Uptown_New_Orleans,_Center_aisle,_March_2021_01.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Langenstein%27s_Supermarket_Uptown_New_Orleans%2C_Center_aisle%2C_March_2021_01.jpg/3840px-Langenstein%27s_Supermarket_Uptown_New_Orleans%2C_Center_aisle%2C_March_2021_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s2_4.jpg"
+   },
+   {
+    "title": "File:Langenstein's Supermarket Uptown New Orleans, Center aisle, March 2021 02.jpg",
+    "w": 5184,
+    "h": 3888,
+    "license": "CC BY-SA 4.0",
+    "author": "Infrogmation of New Orleans",
+    "page": "https://commons.wikimedia.org/wiki/File:Langenstein%27s_Supermarket_Uptown_New_Orleans,_Center_aisle,_March_2021_02.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Langenstein%27s_Supermarket_Uptown_New_Orleans%2C_Center_aisle%2C_March_2021_02.jpg/3840px-Langenstein%27s_Supermarket_Uptown_New_Orleans%2C_Center_aisle%2C_March_2021_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s2_5.jpg"
+   },
+   {
+    "title": "File:Maxima supermarket in Jelgava - the interior 02.jpg",
+    "w": 4080,
+    "h": 3072,
+    "license": "CC BY-SA 4.0",
+    "author": "Андрей Романенко",
+    "page": "https://commons.wikimedia.org/wiki/File:Maxima_supermarket_in_Jelgava_-_the_interior_02.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Maxima_supermarket_in_Jelgava_-_the_interior_02.jpg/3840px-Maxima_supermarket_in_Jelgava_-_the_interior_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s2_6.jpg"
+   },
+   {
+    "title": "File:REMA 1000 rengjøringsmidler Klorin Jif - supermarket grocery store interior aisle shelves cleaning products - Tønsberg Norway 2017-11-03 a.jpg",
+    "w": 3962,
+    "h": 2972,
+    "license": "CC BY-SA 4.0",
+    "author": "Wolfmann",
+    "page": "https://commons.wikimedia.org/wiki/File:REMA_1000_rengj%C3%B8ringsmidler_Klorin_Jif_-_supermarket_grocery_store_interior_aisle_shelves_cleaning_products_-_T%C3%B8nsberg_Norway_2017-11-03_a.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/REMA_1000_rengj%C3%B8ringsmidler_Klorin_Jif_-_supermarket_grocery_store_interior_aisle_shelves_cleaning_products_-_T%C3%B8nsberg_Norway_2017-11-03_a.jpg/3840px-REMA_1000_rengj%C3%B8ringsmidler_Klorin_Jif_-_supermarket_grocery_store_interior_aisle_shelves_cleaning_products_-_T%C3%B8nsberg_Norway_2017-11-03_a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s2_7.jpg"
+   }
+  ]
+ },
+ "military_s3": {
+  "query": "gas station forecourt",
+  "candidates": [
+   {
+    "title": "File:BRISBANE-New Farm from Galloways Hill 1909 A554 (44789053364).jpg",
+    "w": 4148,
+    "h": 2198,
+    "license": "Public domain",
+    "author": "Queensland State Archives from Runcorn, Queensland, Australia",
+    "page": "https://commons.wikimedia.org/wiki/File:BRISBANE-New_Farm_from_Galloways_Hill_1909_A554_(44789053364).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/BRISBANE-New_Farm_from_Galloways_Hill_1909_A554_%2844789053364%29.jpg/3840px-BRISBANE-New_Farm_from_Galloways_Hill_1909_A554_%2844789053364%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s3_0.jpg"
+   },
+   {
+    "title": "File:DZ6 2617 Empty Shell station at night - bright lights and clean pumps ready for early-morning customers. (55017570203).jpg",
+    "w": 6048,
+    "h": 4024,
+    "license": "CC BY-SA 4.0",
+    "author": "PattayaPatrol (thanks for 41 Mio views!) from Pattaya",
+    "page": "https://commons.wikimedia.org/wiki/File:DZ6_2617_Empty_Shell_station_at_night_-_bright_lights_and_clean_pumps_ready_for_early-morning_customers._(55017570203).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/DZ6_2617_Empty_Shell_station_at_night_-_bright_lights_and_clean_pumps_ready_for_early-morning_customers._%2855017570203%29.jpg/3840px-DZ6_2617_Empty_Shell_station_at_night_-_bright_lights_and_clean_pumps_ready_for_early-morning_customers._%2855017570203%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s3_1.jpg"
+   },
+   {
+    "title": "File:湖口休息區台亞加油站.jpg",
+    "w": 4160,
+    "h": 3120,
+    "license": "CC BY-SA 4.0",
+    "author": "Cjackh",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%B9%96%E5%8F%A3%E4%BC%91%E6%81%AF%E5%8D%80%E5%8F%B0%E4%BA%9E%E5%8A%A0%E6%B2%B9%E7%AB%99.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/%E6%B9%96%E5%8F%A3%E4%BC%91%E6%81%AF%E5%8D%80%E5%8F%B0%E4%BA%9E%E5%8A%A0%E6%B2%B9%E7%AB%99.jpg/3840px-%E6%B9%96%E5%8F%A3%E4%BC%91%E6%81%AF%E5%8D%80%E5%8F%B0%E4%BA%9E%E5%8A%A0%E6%B2%B9%E7%AB%99.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s3_2.jpg"
+   }
+  ]
+ },
+ "military_s4": {
+  "query": "construction site crane",
+  "candidates": []
+ },
+ "military_s5": {
+  "query": "container terminal port containers",
+  "candidates": [
+   {
+    "title": "File:2025-08-31 D300-7711 Achim-Lammerts Mannheim-Rheinhafen.jpg",
+    "w": 4288,
+    "h": 2848,
+    "license": "CC BY-SA 4.0",
+    "author": "Achim Lammerts (Syntaxys)",
+    "page": "https://commons.wikimedia.org/wiki/File:2025-08-31_D300-7711_Achim-Lammerts_Mannheim-Rheinhafen.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/2025-08-31_D300-7711_Achim-Lammerts_Mannheim-Rheinhafen.jpg/3840px-2025-08-31_D300-7711_Achim-Lammerts_Mannheim-Rheinhafen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_0.jpg"
+   },
+   {
+    "title": "File:Altenwerder Damm, Containers, WPAhoi, Hamburg (P1080560).jpg",
+    "w": 4000,
+    "h": 3000,
+    "license": "CC BY-SA 4.0",
+    "author": "Matti Blume",
+    "page": "https://commons.wikimedia.org/wiki/File:Altenwerder_Damm,_Containers,_WPAhoi,_Hamburg_(P1080560).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Altenwerder_Damm%2C_Containers%2C_WPAhoi%2C_Hamburg_%28P1080560%29.jpg/3840px-Altenwerder_Damm%2C_Containers%2C_WPAhoi%2C_Hamburg_%28P1080560%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_1.jpg"
+   },
+   {
+    "title": "File:Belfast Container Terminal, April 2019.jpg",
+    "w": 4032,
+    "h": 3024,
+    "license": "CC BY-SA 4.0",
+    "author": "Belfast Dissenter",
+    "page": "https://commons.wikimedia.org/wiki/File:Belfast_Container_Terminal,_April_2019.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Belfast_Container_Terminal%2C_April_2019.jpg/3840px-Belfast_Container_Terminal%2C_April_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_2.jpg"
+   },
+   {
+    "title": "File:CMA CGM Kerguelen, Container Terminal Burchardkai, Hamburg (P1080471).jpg",
+    "w": 4000,
+    "h": 2667,
+    "license": "CC BY-SA 4.0",
+    "author": "Matti Blume",
+    "page": "https://commons.wikimedia.org/wiki/File:CMA_CGM_Kerguelen,_Container_Terminal_Burchardkai,_Hamburg_(P1080471).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/CMA_CGM_Kerguelen%2C_Container_Terminal_Burchardkai%2C_Hamburg_%28P1080471%29.jpg/3840px-CMA_CGM_Kerguelen%2C_Container_Terminal_Burchardkai%2C_Hamburg_%28P1080471%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_3.jpg"
+   },
+   {
+    "title": "File:Chiwan Container Terminal 2006.jpg",
+    "w": 1962,
+    "h": 1306,
+    "license": "CC BY-SA 4.0",
+    "author": "Niels Johannes",
+    "page": "https://commons.wikimedia.org/wiki/File:Chiwan_Container_Terminal_2006.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/6/69/Chiwan_Container_Terminal_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "file": "out/military_s5_4.jpg"
+   },
+   {
+    "title": "File:Container-Terminal Bremerhaven 01.jpg",
+    "w": 5788,
+    "h": 3543,
+    "license": "CC BY-SA 3.0",
+    "author": "H. Zell",
+    "page": "https://commons.wikimedia.org/wiki/File:Container-Terminal_Bremerhaven_01.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Container-Terminal_Bremerhaven_01.jpg/3840px-Container-Terminal_Bremerhaven_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_5.jpg"
+   },
+   {
+    "title": "File:Container Ship at the Hai Phong International Container Terminal 01.jpg",
+    "w": 6000,
+    "h": 4000,
+    "license": "CC BY-SA 4.0",
+    "author": "Nathan.cima",
+    "page": "https://commons.wikimedia.org/wiki/File:Container_Ship_at_the_Hai_Phong_International_Container_Terminal_01.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Container_Ship_at_the_Hai_Phong_International_Container_Terminal_01.jpg/3840px-Container_Ship_at_the_Hai_Phong_International_Container_Terminal_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_6.jpg"
+   },
+   {
+    "title": "File:Container Terminal Tollerort, Vorhafen, Hamburg (P1080405).jpg",
+    "w": 4000,
+    "h": 3000,
+    "license": "CC BY-SA 4.0",
+    "author": "Matti Blume",
+    "page": "https://commons.wikimedia.org/wiki/File:Container_Terminal_Tollerort,_Vorhafen,_Hamburg_(P1080405).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Container_Terminal_Tollerort%2C_Vorhafen%2C_Hamburg_%28P1080405%29.jpg/3840px-Container_Terminal_Tollerort%2C_Vorhafen%2C_Hamburg_%28P1080405%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "out/military_s5_7.jpg"
+   }
+  ]
+ }
+}
