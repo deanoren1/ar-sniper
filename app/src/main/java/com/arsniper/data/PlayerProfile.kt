@@ -57,7 +57,7 @@ object PlayerProfile {
     fun resetWorldProgress() {
         val p = prefs ?: return
         val e = p.edit()
-        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp")
+        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_")
         for (k in p.all.keys) if (prefixes.any { k.startsWith(it) }) e.remove(k)
         e.apply()
         revision++
@@ -151,9 +151,79 @@ object PlayerProfile {
     val avatar: Int get() = getInt("p_avatar", 1).coerceIn(1, AVATARS).also { revision.hashCode() }
     fun setAvatar(index: Int) = putInt("p_avatar", index.coerceIn(1, AVATARS))
 
-    /** XP: מהריגות ומהשלמת שלבים בלבד (לא ממטבעות שנקנו) */
+    /** XP: מהריגות ומהשלמת שלבים בלבד (לא ממטבעות שנקנו). לא יורד לעולם */
     val xp: Int get() = getInt("p_xp").also { revision.hashCode() }
-    fun addXp(amount: Int) { if (amount > 0) putInt("p_xp", xp + amount) }
+
+    /** מוסיף XP; בעליית רמה: מטבעות (50 כפול הרמה החדשה). מחזיר כמה רמות עלו */
+    fun addXp(amount: Int): Int {
+        if (amount <= 0) return 0
+        val before = xpLevel().first
+        putInt("p_xp", xp + amount)
+        val after = xpLevel().first
+        for (l in before + 1..after) addCoins(50 * l)
+        return after - before
+    }
+
+    // ---- גביעים (מסמך ההתקדמות של Dean): יתרה שעולה ויורדת, שיא, דרגות ו-Trophy Road ----
+
+    val trophies: Int get() = getInt("tr_cur").also { revision.hashCode() }
+    val trophiesBest: Int get() = getInt("tr_best").also { revision.hashCode() }
+
+    /** משנה את יתרת הגביעים (לא יורדת מתחת ל-0) ומעדכן שיא */
+    fun addTrophies(delta: Int) {
+        if (delta == 0) return
+        val cur = (trophies + delta).coerceAtLeast(0)
+        putInt("tr_cur", cur)
+        if (cur > trophiesBest) putInt("tr_best", cur)
+    }
+
+    /** פעם אחת בלבד לכל מפתח (בונוס בוס, השלמת עולם): true אם עכשיו נוצל */
+    fun claimOnce(key: String): Boolean {
+        if (getInt("once_$key") == 1) return false
+        putInt("once_$key", 1)
+        return true
+    }
+
+    /** גביעים על כוכבים בשלב: 2/4/6, ועל שיפור רק ההפרש. לקרוא לפני recordStageStars */
+    fun stageTrophyGain(style: ArenaStyle, stage: Int, stars: Int): Int {
+        val t = intArrayOf(0, 2, 4, 6)
+        val prev = t[stageStars(style, stage).coerceIn(0, 3)]
+        return (t[stars.coerceIn(0, 3)] - prev).coerceAtLeast(0)
+    }
+
+    class Tier(val name: String, val from: Int, val to: Int?)
+    val TIERS = listOf(Tier("ROOKIE", 0, 100), Tier("HUNTER", 100, 300), Tier("ELITE", 300, 600), Tier("MASTER", 600, 1000), Tier("LEGEND", 1000, 2000), Tier("CHAMPION", 2000, null))
+    fun tierOf(t: Int): Tier = TIERS.last { t >= it.from }
+
+    /** Trophy Road: פרסים לפי שיא הגביעים; פרס שנפתח נשאר לתמיד (צריך לאסוף) */
+    class RoadReward(val at: Int, val title: String, val coins: Int = 0, val item: String? = null, val flag: String? = null)
+    val ROAD = listOf(
+        RoadReward(50, "500 COINS", coins = 500),
+        RoadReward(100, "PROFILE FRAME", flag = "frame_gold"),
+        RoadReward(200, "NEW WEAPON: SMG", item = "smg"),
+        RoadReward(300, "1,000 COINS", coins = 1000),
+        RoadReward(500, "JUNGLE SKIN", item = "skin_jungle"),
+        RoadReward(750, "SHOT EFFECT", flag = "shot_fx"),
+        RoadReward(1000, "MASTER TITLE", flag = "title_master"),
+        RoadReward(1500, "RARE WEAPON: ROCKET POD", item = "rocket_pod"),
+        RoadReward(2000, "CHAMPION SKIN", item = "skin_galaxy")
+    )
+    fun roadClaimed(i: Int): Boolean = getInt("road_$i") == 1.also { revision.hashCode() }
+    fun roadReady(i: Int): Boolean = !roadClaimed(i) && trophiesBest >= ROAD[i].at
+    fun claimRoad(i: Int): Boolean {
+        if (!roadReady(i)) return false
+        val r = ROAD[i]
+        putInt("road_$i", 1)
+        if (r.coins > 0) addCoins(r.coins)
+        r.item?.let { putInt("arm_own_$it", 1) }
+        r.flag?.let { putInt("flag_$it", 1) }
+        return true
+    }
+    /** כל הכוכבים שנאספו בשלבי המסע */
+    fun totalStageStars(): Int = com.arsniper.game.progress.Journey.worlds.mapNotNull { it.style }
+        .sumOf { st -> (1..com.arsniper.game.progress.JourneyStages.COUNT).sumOf { stageStars(st, it) } }
+
+    fun hasFlag(name: String): Boolean = getInt("flag_$name") == 1.also { revision.hashCode() }
 
     /** XP לעלות מרמה l לרמה l+1: 150, 200, 250... */
     fun xpForLevel(l: Int): Int = 100 + 50 * l

@@ -81,6 +81,7 @@ class GalleryShots {
         com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 1, 3)
         com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 2, 2)
         com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 3, 1)
+        com.arsniper.data.PlayerProfile.addTrophies(130)
         rule.setContent {
             if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {})
             else com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})

@@ -513,7 +513,10 @@ fun GameScreen(
             } else if (e.id in seenAlive && rewarded.add(e.id)) {
                 val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, com.arsniper.game.progress.Progression.baseHp(e.maxHp))
                 // פרופיל: XP לפי סוג המפלצת (כמו המטבעות הבסיסיים), ומונה הריגות
-                PlayerProfile.addXp(r.coins)
+                if (coop == null) PlayerProfile.addXp(
+                    if (e.id == ArenaDirector.BOSS_ID) 100
+                    else if (com.arsniper.game.progress.Progression.baseHp(e.maxHp) >= 5) 10 else 5
+                )
                 PlayerProfile.addKill()
                 gainCoins(com.arsniper.game.progress.Progression.scaledCoins(r.coins))
                 if (r.gemChance > 0f && kotlin.random.Random.nextFloat() < r.gemChance) {
@@ -1017,8 +1020,19 @@ fun GameScreen(
                                     }
                                     // מסע העולם: כוכבים לשלב; העולם עצמו נחשב מנוצח (ופותח את הבא במפה) רק אחרי הבוס
                                     if (stage > 0) {
+                                        // התקדמות (מסמך Dean): גביעים על כוכבים (רק ההפרש), XP על השלמה (מלא בפעם הראשונה),
+                                        // בונוס בוס ובונוס עולם פעם אחת
+                                        val firstClear = PlayerProfile.stageStars(style, stage) == 0
+                                        var tr = PlayerProfile.stageTrophyGain(style, stage, director.stars)
+                                        var xpGain = if (firstClear) 30 else 10
+                                        if (stage == com.arsniper.game.progress.JourneyStages.BOSS) {
+                                            if (PlayerProfile.claimOnce("boss_${style.name}")) tr += 10
+                                            if (PlayerProfile.claimOnce("world_${style.name}")) { tr += 20; xpGain += 150 }
+                                        }
+                                        PlayerProfile.addTrophies(tr)
+                                        PlayerProfile.addXp(xpGain)
+                                        showToast(if (tr > 0) "+$tr TROPHIES   +$xpGain XP" else "+$xpGain XP")
                                         PlayerProfile.recordStageStars(style, stage, director.stars)
-                                        PlayerProfile.addXp(40 * director.stars)
                                         if (stage == com.arsniper.game.progress.JourneyStages.BOSS) PlayerProfile.recordStars(style, director.stars)
                                     } else {
                                         PlayerProfile.recordStars(style, director.stars)
@@ -1028,6 +1042,11 @@ fun GameScreen(
                                     photoBonusOnEnd()
                                 }
                                 ArenaPhase.Lost -> {
+                                    // כישלון בשלב במסע: -1 גביע (בוס: -2), פעם אחת לכל ניסיון
+                                    if (stage > 0 && coop == null && !sfxMemo.trophyLoss) {
+                                        sfxMemo.trophyLoss = true
+                                        PlayerProfile.addTrophies(if (stage == com.arsniper.game.progress.JourneyStages.BOSS) -2 else -1)
+                                    }
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Lose)
                                     PlayerProfile.recordRun(false, director.waveIndex + 1, runCoins)
@@ -1832,6 +1851,10 @@ fun GameScreen(
     }
 
     fun retry() {
+        // ניסיון חדש: נטישה באמצע (לא אחרי כישלון) מורידה גביע, ואז מתחילים ספירה מחדש
+        if (stage > 0 && coop == null && started && !sfxMemo.trophyLoss &&
+            director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) PlayerProfile.addTrophies(-1)
+        sfxMemo.trophyLoss = false
         bankRun()
         if (isHost) CoopSync.queueRestart()
         revives = 0
@@ -2441,6 +2464,12 @@ fun GameScreen(
                 },
                 onMainMenu = {
                     paused = false
+                    // נטישת שלב במסע באמצע: -1 גביע (רק אם השלב כבר התחיל ועוד לא נגמר)
+                    if (stage > 0 && coop == null && started && !sfxMemo.trophyLoss &&
+                        director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) {
+                        sfxMemo.trophyLoss = true
+                        PlayerProfile.addTrophies(-1)
+                    }
                     onExit()
                 },
                 onRecenter = if (panoMode) null else ({ crosshair = Vec2(0.5f, 0.5f); paused = false })
@@ -2470,6 +2499,9 @@ fun GameScreen(
 }
 /** מה כבר ננגן ממנו צליל: כמה קליעים יצאו, ובאיזה שלב היה הארנה בפריים הקודם */
 private class SfxMemo {
+    /** כבר ירד גביע בניסיון הזה (כישלון/נטישה: לכל היותר אחד לניסיון) */
+    var trophyLoss: Boolean = false
+
     /** כמה מהמטבעות כבר נכנסו לפרופיל */
     var banked: Int = 0
 
