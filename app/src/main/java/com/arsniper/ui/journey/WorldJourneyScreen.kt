@@ -115,9 +115,14 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
         listOf(Offset(224f, 590f), Offset(523f, 420f), Offset(838f, 595f), Offset(1145f, 420f), Offset(1601f, 480f)), bossArt = false,
         painted = PAINTED_CYBER
     )
-    // קלאסי: אין עדיין רקע וכותרת משלו (דין ישלח); בינתיים רקע האיים של העולם הרעיל וכותרת בטקסט
+    // קלאסי: פארק עירוני שטוף שמש (אותה פריסת במות כמו בסייבר)
     ArenaStyle.Classic -> JourneyArt(
-        R.drawable.jw_bg_toxic, null, 1f, Color(0xFF1A2A4A),
+        R.drawable.jw_bg_classic, R.drawable.jw_title_classic, 974f / 223f, Color(0xFF3A9BE0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    // בסיס צבאי: אותה פריסת במות כמו בסייבר ובקלאסי
+    ArenaStyle.Military -> JourneyArt(
+        R.drawable.jw_bg_military, R.drawable.jw_title_military, 974f / 247f, Color(0xFF4C8FD0),
         listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
     )
     ArenaStyle.Toxic -> JourneyArt(
