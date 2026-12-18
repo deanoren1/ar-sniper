@@ -59,6 +59,36 @@ object StageAssets {
         }
     }
 
+    // ---- מעבדת שלבים (כלי יוצר): assets/journey/lab/s<N>_photo.jpg, תמונה רגילה בלבד, לבדיקה ולסימון שלבים טובים ----
+    private const val LAB = "journey/lab"
+
+    /** כמה שלבי מעבדה יש באפליקציה */
+    fun labCount(context: Context): Int =
+        (context.assets.list(LAB) ?: emptyArray()).count { it.matches(Regex("s\\d+_photo\\.jpg")) }
+
+    fun labThumb(context: Context, n: Int): Bitmap? = try {
+        context.assets.open("$LAB/s${n}_thumb_plain.jpg").use { BitmapFactory.decodeStream(it) }
+    } catch (_: Exception) { null }
+
+    /** מכין שלב מעבדה למשחק (כמו install, בלי עולם AI) */
+    fun installLab(context: Context, n: Int): File? = try {
+        val folder = File(context.filesDir, "journey").apply { mkdirs() }
+        val photo = File(folder, "lab_s$n.jpg")
+        val bytes = context.assets.open("$LAB/s${n}_photo.jpg").use { it.readBytes() }
+        if (!photo.exists() || photo.length() != bytes.size.toLong() || !photo.readBytes().contentEquals(bytes)) {
+            photo.writeBytes(bytes)
+            File(folder, photo.name + ".key").delete()
+        }
+        File(folder, "lab_s$n.ok").writeText("2")
+        val key = AnalysisCache.keyFor(photo)
+        copyAnalysis(context, "$LAB/s${n}_photo.bin.gz", key)
+        copySam(context, "$LAB/s${n}_photo.sam2.bin", key)
+        photo
+    } catch (e: Exception) {
+        android.util.Log.w("SnapBoo", "lab install failed", e)
+        null
+    }
+
     /** מכין את כל השלבים של העולם מראש (העתקת קבצים בלבד), כדי שכל שלב ייפתח מיד */
     fun installAll(context: Context, style: ArenaStyle) {
         for (stage in 1..com.arsniper.game.progress.JourneyStages.COUNT) install(context, style, stage)

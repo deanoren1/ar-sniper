@@ -23,7 +23,7 @@ import com.arsniper.ui.menu.ScanLabScreen
 import com.arsniper.ui.menu.SettingsScreen
 import com.arsniper.ui.menu.StatsScreen
 
-enum class Screen { Start, ChooseGame, WorldJourney, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt, Profile }
+enum class Screen { Start, ChooseGame, WorldJourney, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt, Profile, StageLab }
 
 @Composable
 fun AppNavigation() {
@@ -55,6 +55,8 @@ fun AppNavigation() {
     var chosenMode by rememberSaveable { mutableStateOf("") }
     // שלב במסע העולם שמשחקים עכשיו (1..5), 0 = לא במסע. בסוף המשחק חוזרים למפת העולם
     var journeyStage by rememberSaveable { mutableStateOf(0) }
+    /** שלב מעבדה (כלי יוצר) שמשוחק עכשיו, 0 = לא */
+    var labStage by rememberSaveable { mutableStateOf(0) }
     fun currentStyle() = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
     fun journeyWorld() = mapFromStart && com.arsniper.game.progress.JourneyStages.hasStages(currentStyle())
     fun goScene() {
@@ -94,10 +96,10 @@ fun AppNavigation() {
 
     BackHandler(enabled = screen != Screen.Start) {
         screen = when (screen) {
-            Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (journeyStage > 0) Screen.WorldJourney else if (quick) Screen.Play else Screen.Arena
+            Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (labStage > 0) Screen.StageLab else if (journeyStage > 0) Screen.WorldJourney else if (quick) Screen.Play else Screen.Arena
             Screen.ArenaMode -> { modeArena = false; if (chosenMode == "worlds") Screen.ChooseGame else if (journeyWorld()) Screen.WorldJourney else Screen.Arena }
             Screen.WorldJourney -> { journeyStage = 0; Screen.Arena }
-            Screen.Capture, Screen.Review, Screen.Scene, Screen.PanoView -> if (coopPick) { coopPick = false; Screen.Coop } else if (journeyStage > 0) { modeArena = false; Screen.WorldJourney } else if (modeArena && chosenMode == "random") { modeArena = false; Screen.WorldPlay } else if (modeArena) Screen.ArenaMode else Screen.Play
+            Screen.Capture, Screen.Review, Screen.Scene, Screen.PanoView -> if (coopPick) { coopPick = false; Screen.Coop } else if (labStage > 0) Screen.StageLab else if (journeyStage > 0) { modeArena = false; Screen.WorldJourney } else if (modeArena && chosenMode == "random") { modeArena = false; Screen.WorldPlay } else if (modeArena) Screen.ArenaMode else Screen.Play
             Screen.Play -> if (chosenMode == "classic") Screen.ChooseGame else Screen.Start
             Screen.ChooseGame -> { chosenMode = ""; Screen.Start }
             Screen.WorldPlay -> Screen.ChooseGame
@@ -124,11 +126,11 @@ fun AppNavigation() {
         Screen.Profile -> com.arsniper.ui.menu.ProfileScreen(onBack = { screen = Screen.Start })
         Screen.ChooseGame -> com.arsniper.ui.menu.ChooseGameScreen(
             onBack = { chosenMode = ""; screen = Screen.Start },
-            onJourney = { journeyStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
-            onClassic = { journeyStage = 0; chosenMode = "classic"; arenaFirst = false; mapFromStart = false; screen = Screen.Play },
-            onRandom = { journeyStage = 0; chosenMode = "random"; screen = Screen.WorldPlay },
+            onJourney = { journeyStage = 0; labStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
+            onClassic = { journeyStage = 0; labStage = 0; chosenMode = "classic"; arenaFirst = false; mapFromStart = false; screen = Screen.Play },
+            onRandom = { journeyStage = 0; labStage = 0; chosenMode = "random"; screen = Screen.WorldPlay },
             // MY WORLDS: הגלריה המלאה (קטגוריות, מועדפים, שיתוף, מחיקה), כמו מתוך מסך הארנה
-            onMyWorlds = { journeyStage = 0; chosenMode = "worlds"; mapFromStart = false; modeArena = false; screen = Screen.ArenaMode },
+            onMyWorlds = { journeyStage = 0; labStage = 0; chosenMode = "worlds"; mapFromStart = false; modeArena = false; screen = Screen.ArenaMode },
             onShop = { fromMain = "choose"; shopTab = 0; screen = Screen.Shop }
         )
         Screen.WorldPlay -> com.arsniper.ui.menu.WorldPlayScreen(
@@ -209,7 +211,7 @@ fun AppNavigation() {
             },
             auto = true,
             // שלב רשמי במסע: הניתוח מוכן מראש, ומדלגים על חיפוש העצמים (נפתח מיד)
-            stage = journeyStage > 0
+            stage = journeyStage > 0 || labStage > 0
         )
         Screen.SceneDebug -> SceneScreen(onContinue = { screen = Screen.Settings })
         Screen.Arena -> ArenaSelectScreen(
@@ -334,7 +336,24 @@ fun AppNavigation() {
             onBack = { screen = if (fromMain == "armory") Screen.Start else Screen.Shop },
             onGetCurrency = { shopTab = 0; fromMain = ""; screen = Screen.Shop }
         )
-        Screen.Settings -> SettingsScreen(onBack = { screen = Screen.Start }, onArtLab = { screen = Screen.ArtLab }, onScanLab = { screen = Screen.ScanLab }, onSceneDebug = { screen = Screen.SceneDebug }, onCoop = { coopFromMulti = false; screen = Screen.Coop })
+        Screen.Settings -> SettingsScreen(onBack = { screen = Screen.Start }, onArtLab = { screen = Screen.ArtLab }, onScanLab = { screen = Screen.ScanLab }, onSceneDebug = { screen = Screen.SceneDebug }, onCoop = { coopFromMulti = false; screen = Screen.Coop }, onStageLab = { screen = Screen.StageLab })
+        Screen.StageLab -> com.arsniper.ui.menu.StageLabScreen(
+            onBack = { labStage = 0; screen = Screen.Settings },
+            onPlay = { n ->
+                val file = com.arsniper.data.StageAssets.installLab(context, n)
+                if (file != null) {
+                    journeyStage = 0
+                    labStage = n
+                    arenaIndex = ArenaStyle.Classic.ordinal
+                    PhotoLibrary.select(context, file)
+                    PhotoLibrary.clearPending(context)
+                    com.arsniper.pano.PanoramaStore.clearPendingGame(context)
+                    quick = false
+                    modeArena = true
+                    goScene()
+                }
+            }
+        )
         Screen.ScanLab -> ScanLabScreen(onBack = { screen = Screen.Settings })
         Screen.ArtLab -> ArtLabScreen(onBack = { screen = Screen.Settings }, onUsePhoto = { screen = Screen.Review })
         Screen.Stats -> StatsScreen(onBack = { screen = Screen.Start })

@@ -55,6 +55,26 @@ class StageSamActivity : ComponentActivity() {
                         runOnUiThread { text.text = line }
                     }
                 }
+                // שלבי המעבדה (כלי יוצר)
+                for (n in 1..StageAssets.labCount(this)) {
+                    val name = "lab_s$n"
+                    val t0 = System.currentTimeMillis()
+                    val photo = StageAssets.installLab(this, n) ?: continue
+                    val key = AnalysisCache.keyFor(photo)
+                    val analysis = AnalysisCache.load(filesDir, key)
+                    if (analysis == null) { log.append("$name: no analysis\n"); continue }
+                    val bmp = android.graphics.BitmapFactory.decodeFile(photo.absolutePath)
+                    SceneSession.set(analysis, null)
+                    val masks = Sam2Segmenter(files).use { sam ->
+                        sam.encode(bmp)
+                        SamAuto.run(analysis, SceneSession.finderSpots, { x, y -> sam.segment(x, y) }, { _, _ -> })
+                    }
+                    UserObjects.save(out, name, masks, "sam2", SamAuto.MAX_MASKS)
+                    val line = "$name: ${masks.size} objects, ${(System.currentTimeMillis() - t0) / 1000}s"
+                    log.append(line).append('\n')
+                    Log.i("StageSam", line)
+                    runOnUiThread { text.text = line }
+                }
             } catch (e: Throwable) {
                 log.append("FAILED: ").append(Log.getStackTraceString(e))
                 Log.e("StageSam", "failed", e)

@@ -32,7 +32,7 @@ import com.arsniper.ui.theme.ResponsiveBox
 
 /** הגדרות: צלילים ורטט. נשמרות בפרופיל ופועלות מיד */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Unit, onSceneDebug: () -> Unit, onCoop: () -> Unit = {}, modifier: Modifier = Modifier) {
+fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Unit, onSceneDebug: () -> Unit, onCoop: () -> Unit = {}, onStageLab: () -> Unit = {}, modifier: Modifier = Modifier) {
     PlayerProfile.revision.hashCode()
     ResponsiveBox(modifier = modifier.background(GameColors.Navy900)) { ui ->
         com.arsniper.ui.components.MenuBackdrop()
@@ -104,6 +104,15 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                         GameButton(
                             text = "RESET COINS & GEMS (TEST)",
                             onClick = { confirmReset = true },
+                            style = GameButtonStyle.Secondary,
+                            height = 44.dp,
+                            fontSize = 16.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        // כלי יוצר: מעבדת שלבים, לשחק בכל תמונות הבדיקה ולסמן את הטובות
+                        GameButton(
+                            text = "STAGE LAB (CREATOR)",
+                            onClick = onStageLab,
                             style = GameButtonStyle.Secondary,
                             height = 44.dp,
                             fontSize = 16.sp,
