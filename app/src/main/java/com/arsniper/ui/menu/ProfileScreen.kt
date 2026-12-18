@@ -81,7 +81,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         verticalArrangement = Arrangement.SpaceEvenly
                     ) {
                         Box(contentAlignment = Alignment.BottomEnd) {
-                            AvatarCircle(PlayerProfile.avatar, ui.dp(120f), Modifier.clickable { pickAvatar = true })
+                            AvatarCircle(PlayerProfile.avatar, ui.dp(92f), Modifier.clickable { pickAvatar = true })
                             OutlinedText(
                                 "EDIT", fontSize = (ui.factor * 13f).sp, color = Color.White, outline = null,
                                 modifier = Modifier.clip(RoundedCornerShape(50)).background(GameColors.Purple)
@@ -89,7 +89,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { editName = true }) {
-                            OutlinedText(PlayerProfile.playerName, fontSize = (ui.factor * 30f).sp, maxLines = 1, tight = true)
+                            OutlinedText(PlayerProfile.playerName, fontSize = (ui.factor * 24f).sp, maxLines = 1, tight = true)
                             Spacer(Modifier.width(ui.dp(8f)))
                             OutlinedText("✎", fontSize = (ui.factor * 22f).sp, color = GameColors.Yellow, outline = null)
                         }
