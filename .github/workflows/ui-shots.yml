@@ -12,6 +12,7 @@ on:
       - 'app/src/main/java/com/arsniper/ui/components/**'
       - 'app/src/main/java/com/arsniper/ui/journey/**'
       - 'app/src/main/java/com/arsniper/ui/arena/**'
+      - 'app/src/main/java/com/arsniper/ui/menu/**'
 
 permissions:
   contents: write
