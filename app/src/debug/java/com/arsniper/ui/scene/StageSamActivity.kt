@@ -1,0 +1,66 @@
+package com.arsniper.ui.scene
+
+import android.os.Bundle
+import android.util.Log
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+import com.arsniper.data.StageAssets
+import com.arsniper.game.progress.ArenaStyle
+import com.arsniper.game.progress.JourneyStages
+import com.arsniper.ml.AnalysisCache
+import com.arsniper.ml.ModelStore
+import com.arsniper.ml.Sam2Segmenter
+import com.arsniper.ml.SamAuto
+import com.arsniper.ml.SceneSession
+import com.arsniper.ml.UserObjects
+import java.io.File
+
+/**
+ * דיבאג בלבד (אמולטור ב-CI): מריץ את זיהוי העצמים האוטומטי (SAM) על כל תמונות השלבים הרשמיים,
+ * בדיוק כמו במכשיר, ושומר את התוצאה לכל שלב: stage_sam/<world>_s<N>.sam2.bin
+ * (נכנס לאפליקציה כ-assets/journey/<world>/s<N>_photo.sam2.bin, כך שהשלב נפתח מיד ועם קצוות מדויקים).
+ * am start -n com.arsniper/com.arsniper.ui.scene.StageSamActivity
+ */
+class StageSamActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val text = TextView(this).apply { textSize = 18f; text = "Stage SAM..." }
+        setContentView(text)
+        val out = File(getExternalFilesDir(null), "stage_sam").apply { mkdirs() }
+        File(out, "done.txt").delete()
+        Thread {
+            val log = StringBuilder()
+            try {
+                val files = kotlinx.coroutines.runBlocking { ModelStore.ensureSamModels(this@StageSamActivity) { _, _, _ -> } }
+                for (style in ArenaStyle.values()) {
+                    if (!JourneyStages.hasStages(style)) continue
+                    for (stage in 1..JourneyStages.COUNT) {
+                        val name = "${style.stageKey}_s$stage"
+                        val t0 = System.currentTimeMillis()
+                        val photo = StageAssets.install(this, style, stage)
+                        if (photo == null) { log.append("$name: no photo\n"); continue }
+                        val key = AnalysisCache.keyFor(photo)
+                        val analysis = AnalysisCache.load(filesDir, key)
+                        if (analysis == null) { log.append("$name: no analysis\n"); continue }
+                        val bmp = android.graphics.BitmapFactory.decodeFile(photo.absolutePath)
+                        SceneSession.set(analysis, null)
+                        val masks = Sam2Segmenter(files).use { sam ->
+                            sam.encode(bmp)
+                            SamAuto.run(analysis, SceneSession.finderSpots, { x, y -> sam.segment(x, y) }, { _, _ -> })
+                        }
+                        UserObjects.save(out, name, masks, "sam2", SamAuto.MAX_MASKS)
+                        val line = "$name: ${masks.size} objects, ${(System.currentTimeMillis() - t0) / 1000}s"
+                        log.append(line).append('\n')
+                        Log.i("StageSam", line)
+                        runOnUiThread { text.text = line }
+                    }
+                }
+            } catch (e: Throwable) {
+                log.append("FAILED: ").append(Log.getStackTraceString(e))
+                Log.e("StageSam", "failed", e)
+            }
+            File(out, "log.txt").writeText(log.toString())
+            File(out, "done.txt").writeText("1")
+        }.start()
+    }
+}
