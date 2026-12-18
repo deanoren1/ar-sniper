@@ -57,7 +57,7 @@ object PlayerProfile {
     fun resetWorldProgress() {
         val p = prefs ?: return
         val e = p.edit()
-        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_")
+        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp")
         for (k in p.all.keys) if (prefixes.any { k.startsWith(it) }) e.remove(k)
         e.apply()
         revision++
@@ -135,7 +135,44 @@ object PlayerProfile {
             revision++
         }
 
-    val playerName: String get() = "Player"
+    val playerName: String get() = (prefs?.getString("p_name", null)?.takeIf { it.isNotBlank() } ?: "Player").also { revision.hashCode() }
+
+    // ---- פרופיל הדמות: שם, אווטאר, XP ורמה, הצגת סטטיסטיקות ----
+
+    fun setPlayerName(name: String) {
+        prefs?.edit()?.putString("p_name", name.trim().take(MAX_NAME))?.apply()
+        revision++
+    }
+
+    const val MAX_NAME = 14
+    const val AVATARS = 16
+
+    /** האווטאר שנבחר (1..AVATARS) */
+    val avatar: Int get() = getInt("p_avatar", 1).coerceIn(1, AVATARS).also { revision.hashCode() }
+    fun setAvatar(index: Int) = putInt("p_avatar", index.coerceIn(1, AVATARS))
+
+    /** XP: מהריגות ומהשלמת שלבים בלבד (לא ממטבעות שנקנו) */
+    val xp: Int get() = getInt("p_xp").also { revision.hashCode() }
+    fun addXp(amount: Int) { if (amount > 0) putInt("p_xp", xp + amount) }
+
+    /** XP לעלות מרמה l לרמה l+1: 150, 200, 250... */
+    fun xpForLevel(l: Int): Int = 100 + 50 * l
+
+    /** רמה, XP בתוך הרמה, וכמה צריך לרמה הבאה */
+    fun xpLevel(): Triple<Int, Int, Int> {
+        var left = xp
+        var l = 1
+        while (left >= xpForLevel(l) && l < 999) { left -= xpForLevel(l); l++ }
+        return Triple(l, left, xpForLevel(l))
+    }
+
+    /** האם להציג את הסטטיסטיקות בפרופיל (אפשר להסתיר) */
+    var showStats: Boolean
+        get() = (prefs?.getBoolean("p_show_stats", true) ?: true).also { revision.hashCode() }
+        set(value) { prefs?.edit()?.putBoolean("p_show_stats", value)?.apply(); revision++ }
+
+    val kills: Int get() = getInt("stat_kills").also { revision.hashCode() }
+    fun addKill() = putInt("stat_kills", kills + 1)
 
     /**
      * נקודת המשך של ריצה: כשיוצאים מהמשחק באמצע (האפליקציה ברקע, המערכת סגרה אותה) חוזרים לאותו גל
@@ -204,16 +241,14 @@ object PlayerProfile {
         if (runCoins > bestRunCoins) putInt("stat_best_run", runCoins)
     }
 
-    /** רמת שחקן לפי כל המטבעות שהרוויח אי פעם */
-    val level: Int get() = kotlin.math.sqrt(lifetimeCoins / 40f).toInt() + 1
+    /** רמת שחקן לפי XP (הריגות והשלמת שלבים) */
+    val level: Int get() = xpLevel().first
 
     /** התקדמות (0..1) לרמה הבאה */
     val levelProgress: Float
         get() {
-            val l = level - 1
-            val lo = 40f * l * l
-            val hi = 40f * (l + 1) * (l + 1)
-            return ((lifetimeCoins - lo) / (hi - lo)).coerceIn(0f, 1f)
+            val (_, into, need) = xpLevel()
+            return (into.toFloat() / need).coerceIn(0f, 1f)
         }
 
     /** ערך נוכחי של מדד יעד */

@@ -70,6 +70,32 @@ class GalleryShots {
         rule.onRoot().captureRoboImage("build/shots/$name.png")
     }
 
+    private fun menuShot(name: String, profile: Boolean, tab: Int = 0) {
+        val app = RuntimeEnvironment.getApplication()
+        com.arsniper.data.PlayerProfile::class.java.getDeclaredField("prefs").apply { isAccessible = true; set(com.arsniper.data.PlayerProfile, null) }
+        app.getSharedPreferences("profile", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        com.arsniper.data.PlayerProfile.init(app)
+        com.arsniper.data.PlayerProfile.setPlayerName("Dean")
+        com.arsniper.data.PlayerProfile.setAvatar(4)
+        com.arsniper.data.PlayerProfile.addXp(700)
+        com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 1, 3)
+        com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 2, 2)
+        com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 3, 1)
+        rule.setContent {
+            if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {})
+            else com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})
+        }
+        rule.mainClock.advanceTimeBy(1500)
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/shots/$name.png")
+    }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun profile_a54() = menuShot("profile_a54", true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun mainmenu_a54() = menuShot("mainmenu_a54", false)
+
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun world_journey_a54() = worldShot("world_journey_a54", journey = true)
 

@@ -23,7 +23,7 @@ import com.arsniper.ui.menu.ScanLabScreen
 import com.arsniper.ui.menu.SettingsScreen
 import com.arsniper.ui.menu.StatsScreen
 
-enum class Screen { Start, ChooseGame, WorldJourney, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt }
+enum class Screen { Start, ChooseGame, WorldJourney, WorldPlay, ArenaMode, Play, PanoView, Capture, Review, Scene, Arena, Game, Shop, Armory, Multiplayer, Settings, Stats, ArtLab, ScanLab, SceneDebug, Coop, CrystalHunt, Profile }
 
 @Composable
 fun AppNavigation() {
@@ -118,8 +118,10 @@ fun AppNavigation() {
             onMultiplayer = { fromMain = "multi"; screen = Screen.Multiplayer },
             onArmory = { fromMain = "armory"; screen = Screen.Armory },
             onSettings = { screen = Screen.Settings },
-            onStats = { screen = Screen.Stats }
+            onStats = { screen = Screen.Stats },
+            onProfile = { screen = Screen.Profile }
         )
+        Screen.Profile -> com.arsniper.ui.menu.ProfileScreen(onBack = { screen = Screen.Start })
         Screen.ChooseGame -> com.arsniper.ui.menu.ChooseGameScreen(
             onBack = { chosenMode = ""; screen = Screen.Start },
             onJourney = { journeyStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
