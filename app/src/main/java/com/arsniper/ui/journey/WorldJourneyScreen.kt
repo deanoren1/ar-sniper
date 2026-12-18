@@ -229,7 +229,7 @@ fun WorldJourneyScreen(
                     current = stage == next && starsOf(stage) == 0 && unlocked,
                     unit = u * PAINTED_SCALE,
                     onClick = { if (unlocked) onPlayStage(stage) else message = "Finish stage ${stage - 1} first" },
-                    modifier = Modifier.offset(px(island.x - pn.w / 2f * PAINTED_SCALE), py(island.y - pn.h * 0.9f * PAINTED_SCALE))
+                    modifier = Modifier.offset(px(island.x - pn.w / 2f * PAINTED_SCALE), py(island.y - pn.h * 0.82f * PAINTED_SCALE))
                 )
                 continue
             }
