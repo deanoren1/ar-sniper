@@ -1,34 +1,28 @@
 {
  "edit": [
   {
-   "name": "military_s1_A",
-   "src": "military_s1.jpg",
-   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
-   "aspect": "21:9"
+   "name": "map_military",
+   "src": "map_cyber_pad.jpg",
+   "aspect": "21:9",
+   "prompt": "Restyle this mobile game world map into a MILITARY BASE world, daytime. Keep EXACTLY the same composition, camera and layout: the five round stage platforms, the curved bridges between them and the big gate on the right stay in exactly the same positions, sizes and shapes. Only restyle the theme. Polished, bright, glossy 3D cartoon mobile game art, same quality. No text, no people. Platforms become round olive-drab armored steel helipad-like platforms with hazard stripes, rivets and orange lights; bridges become steel ramps with sandbags; the gate on the right becomes a fortified army bunker gate with a tank-shaped crest and camouflage netting. Background: army base with hangars, watchtowers, radar dishes, tents, crates, distant helicopters, desert-tan hills and a blue sky with clouds; ground is packed dirt and concrete with puddles."
   },
   {
-   "name": "military_s2_A",
-   "src": "military_s2.jpg",
-   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
-   "aspect": "21:9"
+   "name": "map_classic",
+   "src": "map_cyber_pad.jpg",
+   "aspect": "21:9",
+   "prompt": "Restyle this mobile game world map into a cheerful everyday CITY PARK world, sunny daytime. Keep EXACTLY the same composition, camera and layout: the five round stage platforms, the curved bridges between them and the big gate on the right stay in exactly the same positions, sizes and shapes. Only restyle the theme. Polished, bright, glossy 3D cartoon mobile game art, same quality. No text, no people. Platforms become round stone-and-grass plazas with a light-blue rim and warm lamps; bridges become paved park paths with low hedges; the gate on the right becomes a grand old stone arch gate with flags. Background: friendly town with colorful houses, apartment buildings, trees, a lake, benches, street lamps, and a bright blue sky with soft clouds."
   },
   {
-   "name": "military_s3_A",
-   "src": "military_s3.jpg",
-   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
-   "aspect": "21:9"
+   "name": "title_military",
+   "src": "title_cyber_pad.jpg",
+   "aspect": "21:9",
+   "prompt": "Replace this game title banner with a new one in exactly the same size, position, shape and glossy 3D cartoon game style, on the same flat pure green #00FF00 background with nothing else. The banner reads MILITARY BASE in big bold chunky letters, olive green and sand yellow with a dark outline, on an army-style plate of riveted olive steel with hazard stripes, a small tank and a star emblem on the left instead of the city. Exact spelling: MILITARY BASE."
   },
   {
-   "name": "military_s4_A",
-   "src": "military_s4.jpg",
-   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
-   "aspect": "21:9"
-  },
-  {
-   "name": "military_s5_A",
-   "src": "military_s5.jpg",
-   "prompt": "Transform this place into an abandoned military base, vivid stylized game art, strong contrast. Keep the exact camera, perspective, and the position, size and shape of every object; do not add, move or remove objects. No people, no text. Olive and khaki painted steel, rust, hazard stripes, sandbags at wall bases, camo nets over edges. Each car, truck or forklift becomes a DIFFERENT military vehicle of the same size: armored jeep, armored carrier, canvas army truck, tan humvee; the largest car a tank. Mixed olive, tan, camo and gray paint. Floor: cracked concrete, tire tracks. Overcast light.",
-   "aspect": "21:9"
+   "name": "title_classic",
+   "src": "title_cyber_pad.jpg",
+   "aspect": "21:9",
+   "prompt": "Replace this game title banner with a new one in exactly the same size, position, shape and glossy 3D cartoon game style, on the same flat pure green #00FF00 background with nothing else. The banner reads CLASSIC in big bold chunky letters, bright sky blue and white with a dark outline, on a friendly rounded plate with small houses and a tree on the left instead of the city. Exact spelling: CLASSIC."
   }
  ]
 }
