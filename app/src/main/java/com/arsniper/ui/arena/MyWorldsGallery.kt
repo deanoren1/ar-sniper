@@ -252,7 +252,8 @@ internal fun MyWorldsGallery(
                             PhotoLibrary.thumbnail(w.world, 480)
                         }?.also { thumbCache[w.world.path] = it }
                     }
-                    Box(Modifier.at(x + 40f * s, y + 38f * s, 893f * s, 300f * s).clip(RoundedCornerShape(unit * 22f)).background(Color(0xFF1A0B36))
+                    // התמונה ממלאת את כל הכרטיס (גם מתחת לכפתורים), והכפתורים יושבים עליה
+                    Box(Modifier.at(x + 38f * s, y + 36f * s, 898f * s, 460f * s).clip(RoundedCornerShape(unit * 46f * s)).background(Color(0xFF1A0B36))
                         .clickable { if (w.style == ArenaStyle.Classic) onPlayPhoto(w.world) else onPlay(w) }) {
                         bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                         // צילום פנורמה: סימון 180° / 360° בפינה
@@ -274,12 +275,15 @@ internal fun MyWorldsGallery(
                         if (name != null) {
                             OutlinedText(
                                 name, fontSize = (unit.value * 20f).sp, color = Color.White, outline = null,
-                                modifier = Modifier.align(Alignment.BottomStart).padding(unit * 10f)
+                                modifier = Modifier.align(Alignment.TopStart).padding(start = unit * 10f, top = unit * (if (pano != null) 52f else 10f))
                                     .background(Color(0xAA000000), RoundedCornerShape(50)).padding(horizontal = unit * 12f, vertical = unit * 2f)
                             )
                         }
                     }
-                    Image(painterResource(R.drawable.wm_gal_card), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x, y, cardW, cardH))
+                    Image(painterResource(R.drawable.wm_gal_frame), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x, y, cardW, cardH))
+                    Image(painterResource(R.drawable.wm_gal_btn_share), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 90f * s, y + 357f * s, 156f * s, 111f * s))
+                    Image(painterResource(R.drawable.wm_gal_btn_delete), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 285f * s, y + 357f * s, 158f * s, 111f * s))
+                    Image(painterResource(R.drawable.wm_gal_btn_play), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 480f * s, y + 353f * s, 422f * s, 118f * s))
                     // כוכב: זהב = מועדף, אפור = לא, באותו מקום ובאותו גודל
                     val fav = w.key in favorites
                     Image(painterResource(if (fav) R.drawable.wm_fav_on else R.drawable.wm_fav_off), null, contentScale = ContentScale.Fit,
