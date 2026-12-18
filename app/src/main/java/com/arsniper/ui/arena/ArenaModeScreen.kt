@@ -311,14 +311,15 @@ fun ArenaModeScreen(
                 BoardImage(if (aiStyleName != null) com.arsniper.R.drawable.wm_menu else com.arsniper.R.drawable.wm_menu_classic, Modifier.fillMaxSize())
 
                 if (aiStyleName != null) {
-                    // כרטיסי AI: המספר מתעדכן
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.at(604f, 42f, 90f, 46f).wrapContentSize(Alignment.CenterStart)
-                    ) {
-                        OutlinedText("AI ", fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 6f)
-                        OutlinedText("${PlayerProfile.aiTickets}", fontSize = (unit.value * 32f).sp, color = Color(0xFFFFD21F), outlineWidth = 6f)
-                    }
+                    // כרטיסי AI: אותו כרטיס כמו בכפתור ה-AI במסע העולמות, והמספר מתעדכן לידו
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(com.arsniper.R.drawable.jw_icon_ticket), "AI tickets",
+                        modifier = Modifier.at(528f, 30f, 92f, 65f)
+                    )
+                    OutlinedText(
+                        "${PlayerProfile.aiTickets}", fontSize = (unit.value * 34f).sp, color = Color(0xFFFFD21F), outlineWidth = 6f,
+                        modifier = Modifier.at(624f, 42f, 70f, 46f).wrapContentSize(Alignment.CenterStart)
+                    )
                 } else {
                     // קלאסי: בלי AI ובלי כרטיסים; מצלמה או גלריה, בחינם
                     OutlinedText(
