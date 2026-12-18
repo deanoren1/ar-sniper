@@ -94,7 +94,29 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             OutlinedText("✎", fontSize = (ui.factor * 22f).sp, color = GameColors.Yellow, outline = null)
                         }
                         val (lvl, into, need) = PlayerProfile.xpLevel()
-                        LevelBadge(lvl, ui.dp(56f))
+                        // גביעים ודרגה (מתעדכנת לפי היתרה), רמה וכוכבים
+                        val tr = PlayerProfile.trophies
+                        val tier = PlayerProfile.tierOf(tr)
+                        val title = if (PlayerProfile.hasFlag("title_master")) " · MASTER" else ""
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ui.dp(10f))) {
+                            LevelBadge(lvl, ui.dp(52f))
+                            Column {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TrophyIcon(3, ui.dp(26f))
+                                    Spacer(Modifier.width(ui.dp(4f)))
+                                    OutlinedText("$tr", fontSize = (ui.factor * 22f).sp, color = GameColors.Yellow, tight = true)
+                                    Spacer(Modifier.width(ui.dp(10f)))
+                                    OutlinedText("★ ${PlayerProfile.totalStageStars()}", fontSize = (ui.factor * 18f).sp, color = Color(0xFFFFE27A), tight = true)
+                                }
+                                OutlinedText(tier.name + title, fontSize = (ui.factor * 15f).sp, color = Color(0xFFBFD3FF), outline = null, tight = true)
+                            }
+                        }
+                        tier.to?.let { top ->
+                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                XpBar((tr - tier.from).toFloat() / (top - tier.from), Modifier.fillMaxWidth().height(ui.dp(12f)), gold = true)
+                                OutlinedText("$tr / $top TROPHIES", fontSize = (ui.factor * 12f).sp, color = Color(0xFFBFD3FF), outline = null)
+                            }
+                        }
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             XpBar(into.toFloat() / need, Modifier.fillMaxWidth().height(ui.dp(18f)))
                             Spacer(Modifier.height(ui.dp(4f)))
@@ -106,11 +128,16 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 NavyPanel(Modifier.weight(0.64f).fillMaxHeight()) {
                     Column(Modifier.fillMaxSize().padding(ui.dp(12f))) {
                         Row(horizontalArrangement = Arrangement.spacedBy(ui.dp(10f))) {
-                            TabPill("TROPHIES", tab == 0, ui.dp(40f)) { tab = 0 }
-                            TabPill("STATS", tab == 1, ui.dp(40f)) { tab = 1 }
+                            TabPill("TROPHY ROAD", tab == 0, ui.dp(38f)) { tab = 0 }
+                            TabPill("JOURNEY", tab == 1, ui.dp(38f)) { tab = 1 }
+                            TabPill("STATS", tab == 2, ui.dp(38f)) { tab = 2 }
                         }
                         Spacer(Modifier.height(ui.dp(10f)))
-                        if (tab == 0) TrophiesTab(ui.dp(1f)) else StatsTab(ui.dp(1f))
+                        when (tab) {
+                            0 -> RoadTab(ui.dp(1f))
+                            1 -> TrophiesTab(ui.dp(1f))
+                            else -> StatsTab(ui.dp(1f))
+                        }
                     }
                 }
             }
@@ -158,11 +185,11 @@ fun LevelBadge(level: Int, size: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun XpBar(fraction: Float, modifier: Modifier) {
+private fun XpBar(fraction: Float, modifier: Modifier, gold: Boolean = false) {
     Box(modifier.clip(RoundedCornerShape(50)).background(Color(0xFF061032)).border(2.dp, Color(0xFF2F8BFF), RoundedCornerShape(50))) {
         Box(
             Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0.02f, 1f)).clip(RoundedCornerShape(50))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF3DDC84), Color(0xFFB6FF5A))))
+                .background(Brush.horizontalGradient(if (gold) listOf(Color(0xFFE08A12), Color(0xFFFFE27A)) else listOf(Color(0xFF3DDC84), Color(0xFFB6FF5A))))
         )
     }
 }
@@ -199,11 +226,9 @@ private fun trophyCounts(): Pair<Int, Int> {
 private fun TrophiesTab(u: Dp) {
     val (have, total) = trophyCounts()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TrophyIcon(3, u * 34f)
-        Spacer(Modifier.width(u * 8f))
-        OutlinedText("$have / $total", fontSize = (u.value * 24f).sp, color = GameColors.Yellow, tight = true)
+        OutlinedText("$have / $total STAGES", fontSize = (u.value * 22f).sp, color = GameColors.Yellow, tight = true)
         Spacer(Modifier.width(u * 12f))
-        OutlinedText("A trophy for every stage you complete", fontSize = (u.value * 13f).sp, color = Color(0xFFBFD3FF), outline = null)
+        OutlinedText("Bronze 1★  ·  Silver 2★  ·  Gold 3★", fontSize = (u.value * 13f).sp, color = Color(0xFFBFD3FF), outline = null)
     }
     Spacer(Modifier.height(u * 8f))
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(u * 6f)) {
@@ -290,7 +315,7 @@ private fun StatsTab(u: Dp) {
         "KILLS" to "${PlayerProfile.kills}",
         "BEST WAVE" to "${PlayerProfile.bestWave}",
         "BEST RUN" to "${PlayerProfile.bestRunCoins}",
-        "TROPHIES" to "$have/$total",
+        "TROPHIES" to "${PlayerProfile.trophies}",
         "COINS EARNED" to "${PlayerProfile.lifetimeCoins}"
     )
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -309,6 +334,39 @@ private fun StatsTab(u: Dp) {
                             OutlinedText(label, fontSize = (u.value * 12f).sp, color = Color(0xFFBFD3FF), outline = null, maxLines = 1, textAlign = TextAlign.Center)
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Trophy Road: פרסים לפי שיא הגביעים. פרס שהגיעו אליו נאסף בלחיצה ונשאר לתמיד */
+@Composable
+private fun RoadTab(u: Dp) {
+    val best = PlayerProfile.trophiesBest
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedText("BEST $best", fontSize = (u.value * 20f).sp, color = GameColors.Yellow, tight = true)
+        Spacer(Modifier.width(u * 12f))
+        OutlinedText("Rewards unlock by your best trophy count and stay yours", fontSize = (u.value * 13f).sp, color = Color(0xFFBFD3FF), outline = null)
+    }
+    Spacer(Modifier.height(u * 8f))
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(u * 6f)) {
+        for ((i, r) in PlayerProfile.ROAD.withIndex()) {
+            val claimed = PlayerProfile.roadClaimed(i)
+            val ready = PlayerProfile.roadReady(i)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(u * 14f))
+                    .background(if (ready) Color(0x66FFB020) else Color(0x55061032)).padding(horizontal = u * 10f, vertical = u * 6f)
+            ) {
+                TrophyIcon(if (best >= r.at) 3 else 0, u * 30f)
+                Spacer(Modifier.width(u * 6f))
+                OutlinedText("${r.at}", fontSize = (u.value * 18f).sp, color = GameColors.Yellow, tight = true, modifier = Modifier.width(u * 60f))
+                OutlinedText(r.title, fontSize = (u.value * 16f).sp, maxLines = 1, tight = true, modifier = Modifier.weight(1f))
+                when {
+                    claimed -> OutlinedText("✓", fontSize = (u.value * 22f).sp, color = Color(0xFF3DDC84), tight = true)
+                    ready -> TabPill("CLAIM", true, u * 32f) { PlayerProfile.claimRoad(i) }
+                    else -> OutlinedText("🔒", fontSize = (u.value * 18f).sp, outline = null, tight = true)
                 }
             }
         }
