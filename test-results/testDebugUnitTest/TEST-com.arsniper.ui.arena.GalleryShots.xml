@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.arena.GalleryShots" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-18T15:13:30.457Z" hostname="runnervmee2he" time="10.363">
+  <properties/>
+  <testcase name="gallery_a54_scrolled" classname="com.arsniper.ui.arena.GalleryShots" time="6.678"/>
+  <testcase name="world_journey_a54" classname="com.arsniper.ui.arena.GalleryShots" time="1.195"/>
+  <testcase name="profile_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.613"/>
+  <testcase name="world_full_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.647"/>
+  <testcase name="mainmenu_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.614"/>
+  <testcase name="gallery_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.616"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
