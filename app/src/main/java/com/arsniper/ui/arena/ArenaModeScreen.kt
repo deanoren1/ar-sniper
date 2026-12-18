@@ -154,6 +154,8 @@ fun ArenaModeScreen(
     onGalleryImported: () -> Unit,
     /** נפתח ישר על גלריית MY WORLDS (מהכרטיס במסך Choose Game); חזרה מהגלריה יוצאת מהמסך */
     openGallery: Boolean = false,
+    /** נפתח מכפתור ה-AI במסע העולמות: רק CREATE ו-QUICK PLAY במרכז (בלי MY WORLDS ו-RANDOM) */
+    journey: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     PlayerProfile.revision.hashCode()
@@ -284,11 +286,12 @@ fun ArenaModeScreen(
             val cardsTop = topH + pillH + 6.dp
             val availW = w * 0.96f
             val availH = h - cardsTop - 2.dp
-            val unit = minOf(availW / MENU_W, availH / MENU_H) // dp לכל פיקסל בעיצוב
+            val menuW = if (journey) MENU_W_JOURNEY else MENU_W
+            val unit = minOf(availW / menuW, availH / MENU_H) // dp לכל פיקסל בעיצוב
             Box(
                 Modifier.align(Alignment.TopCenter)
                     .padding(top = cardsTop + (availH - unit * MENU_H) / 2)
-                    .size(unit * MENU_W, unit * MENU_H)
+                    .size(unit * menuW, unit * MENU_H)
             ) {
                 fun Modifier.at(x: Float, y: Float, ww: Float, hh: Float) =
                     this.then(Modifier.padding(start = unit * x, top = unit * y).size(unit * ww, unit * hh))
@@ -308,7 +311,11 @@ fun ArenaModeScreen(
                     if (quickBmp != null) Image(quickBmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     else if (bgRes != null) Image(androidx.compose.ui.res.painterResource(bgRes), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
-                BoardImage(if (aiStyleName != null) com.arsniper.R.drawable.wm_menu else com.arsniper.R.drawable.wm_menu_classic, Modifier.fillMaxSize())
+                BoardImage(
+                    if (aiStyleName == null) com.arsniper.R.drawable.wm_menu_classic
+                    else if (journey) com.arsniper.R.drawable.wm_menu_journey else com.arsniper.R.drawable.wm_menu,
+                    Modifier.fillMaxSize()
+                )
 
                 if (aiStyleName != null) {
                     // כרטיסי AI: אותו כרטיס כמו בכפתור ה-AI במסע העולמות, והמספר מתעדכן לידו
@@ -377,7 +384,7 @@ fun ArenaModeScreen(
                         }
                     }
                 }
-                HotSpot(Modifier.at(1067f, 9f, 355f, 295f)) {
+                if (!journey) HotSpot(Modifier.at(1067f, 9f, 355f, 295f)) {
                     // תמיד פותחים את הגלריה: על העולם הזה אם יש בו עולמות, אחרת על הכל (ואם אין כלום בכלל, הגלריה עצמה אומרת)
                     filter = when {
                         aiStyleName == null && classicPhotos.isNotEmpty() -> ArenaStyle.Classic
@@ -386,7 +393,7 @@ fun ArenaModeScreen(
                     }
                     showWorlds = true
                 }
-                HotSpot(Modifier.at(1042f, 319f, 360f, 295f)) {
+                if (!journey) HotSpot(Modifier.at(1042f, 319f, 360f, 295f)) {
                     if (aiStyleName == null) {
                         // קלאסי: תמונה אקראית מהתמונות שלך (לא האחרונה, אם יש יותר מאחת)
                         val pick = classicPhotos.drop(if (classicPhotos.size > 1) 1 else 0).randomOrNull()
@@ -630,6 +637,9 @@ fun ArenaModeScreen(
 
 /** הלוח בקואורדינטות של העיצוב המקורי (3000x1690): התחלה ומידות */
 private const val MENU_W = 1432f
+
+/** במסע העולמות: הלוח בלי העמודה הימנית (MY WORLDS, RANDOM), חתוך אחרי QUICK PLAY */
+private const val MENU_W_JOURNEY = 1080f
 private const val MENU_H = 626f
 
 /** שלטי השם והרקעים של העולמות, לפי הסדר במסע */

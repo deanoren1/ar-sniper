@@ -251,6 +251,7 @@ fun AppNavigation() {
         Screen.ArenaMode -> com.arsniper.ui.arena.ArenaModeScreen(
             style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)],
             openGallery = chosenMode == "worlds",
+            journey = chosenMode != "worlds" && journeyWorld(),
             onBack = { modeArena = false; screen = if (chosenMode == "worlds") Screen.ChooseGame else if (journeyWorld()) Screen.WorldJourney else Screen.Arena },
             onShop = { fromMain = ""; shopTab = 0; screen = Screen.Shop },
             onUseLast = { file ->
