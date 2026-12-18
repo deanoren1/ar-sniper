@@ -152,6 +152,8 @@ fun ArenaModeScreen(
     onPlayWorld: (File, ArenaStyle, String?) -> Unit,
     onCamera: () -> Unit,
     onGalleryImported: () -> Unit,
+    /** נפתח ישר על גלריית MY WORLDS (מהכרטיס במסך Choose Game); חזרה מהגלריה יוצאת מהמסך */
+    openGallery: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     PlayerProfile.revision.hashCode()
@@ -172,10 +174,10 @@ fun ArenaModeScreen(
     // QUICK PLAY: בחירה אקראית אחת לכל כניסה למסך
     val quickWorld = remember(thisArenaWorlds) { thisArenaWorlds.randomOrNull() }
     var favorites by remember { mutableStateOf(WorldFavorites.all(context)) }
-    var filter by remember { mutableStateOf<Any>(style) } // ArenaStyle, או "fav", או "all"
+    var filter by remember { mutableStateOf<Any>(if (openGallery) "all" else style) } // ArenaStyle, או "fav", או "all"
     val worldThumbs = remember(worlds, style) { worlds.filter { it.style == style }.take(4).map { PhotoLibrary.thumbnail(it.world, 240) } }
     var message by remember { mutableStateOf<String?>(null) }
-    var showWorlds by remember { mutableStateOf(false) }
+    var showWorlds by remember { mutableStateOf(openGallery) }
     // קלאסי (בלי AI): "העולמות שלי" הם התמונות שכבר צילמת ונותחו, ו-RANDOM מגריל אחת מהן (בלי אינטרנט)
     var photosRevision by remember { mutableStateOf(0) }
     val classicPhotos = remember(photosRevision) {
@@ -511,7 +513,7 @@ fun ArenaModeScreen(
                         else -> ShareState.None
                     }
                 },
-                onBack = { showWorlds = false },
+                onBack = { if (openGallery) onBack() else showWorlds = false },
                 onPlay = { w -> onPlayWorld(w.source, w.style, w.key) },
                 onShare = { w ->
                     val origin = CommunityState.originId(context, w.key)

@@ -95,9 +95,9 @@ fun AppNavigation() {
     BackHandler(enabled = screen != Screen.Start) {
         screen = when (screen) {
             Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (journeyStage > 0) Screen.WorldJourney else if (quick) Screen.Play else Screen.Arena
-            Screen.ArenaMode -> { modeArena = false; if (journeyWorld()) Screen.WorldJourney else Screen.Arena }
+            Screen.ArenaMode -> { modeArena = false; if (chosenMode == "worlds") Screen.ChooseGame else if (journeyWorld()) Screen.WorldJourney else Screen.Arena }
             Screen.WorldJourney -> { journeyStage = 0; Screen.Arena }
-            Screen.Capture, Screen.Review, Screen.Scene, Screen.PanoView -> if (coopPick) { coopPick = false; Screen.Coop } else if (journeyStage > 0) { modeArena = false; Screen.WorldJourney } else if (modeArena && (chosenMode == "random" || chosenMode == "worlds")) { modeArena = false; Screen.WorldPlay } else if (modeArena) Screen.ArenaMode else Screen.Play
+            Screen.Capture, Screen.Review, Screen.Scene, Screen.PanoView -> if (coopPick) { coopPick = false; Screen.Coop } else if (journeyStage > 0) { modeArena = false; Screen.WorldJourney } else if (modeArena && chosenMode == "random") { modeArena = false; Screen.WorldPlay } else if (modeArena) Screen.ArenaMode else Screen.Play
             Screen.Play -> if (chosenMode == "classic") Screen.ChooseGame else Screen.Start
             Screen.ChooseGame -> { chosenMode = ""; Screen.Start }
             Screen.WorldPlay -> Screen.ChooseGame
@@ -125,7 +125,8 @@ fun AppNavigation() {
             onJourney = { journeyStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
             onClassic = { journeyStage = 0; chosenMode = "classic"; arenaFirst = false; mapFromStart = false; screen = Screen.Play },
             onRandom = { journeyStage = 0; chosenMode = "random"; screen = Screen.WorldPlay },
-            onMyWorlds = { journeyStage = 0; chosenMode = "worlds"; screen = Screen.WorldPlay },
+            // MY WORLDS: הגלריה המלאה (קטגוריות, מועדפים, שיתוף, מחיקה), כמו מתוך מסך הארנה
+            onMyWorlds = { journeyStage = 0; chosenMode = "worlds"; mapFromStart = false; modeArena = false; screen = Screen.ArenaMode },
             onShop = { fromMain = "choose"; shopTab = 0; screen = Screen.Shop }
         )
         Screen.WorldPlay -> com.arsniper.ui.menu.WorldPlayScreen(
@@ -249,7 +250,8 @@ fun AppNavigation() {
         )
         Screen.ArenaMode -> com.arsniper.ui.arena.ArenaModeScreen(
             style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)],
-            onBack = { modeArena = false; screen = if (journeyWorld()) Screen.WorldJourney else Screen.Arena },
+            openGallery = chosenMode == "worlds",
+            onBack = { modeArena = false; screen = if (chosenMode == "worlds") Screen.ChooseGame else if (journeyWorld()) Screen.WorldJourney else Screen.Arena },
             onShop = { fromMain = ""; shopTab = 0; screen = Screen.Shop },
             onUseLast = { file ->
                 journeyStage = 0
@@ -305,6 +307,9 @@ fun AppNavigation() {
                     if (coopRole == "host") com.arsniper.coop.CoopSync.sendEnd()
                     coopRole = ""
                     screen = Screen.Coop
+                } else if (chosenMode == "worlds") {
+                    // משחק מתוך MY WORLDS: חזרה לגלריה
+                    screen = Screen.ArenaMode
                 } else {
                     screen = Screen.Play
                 }
