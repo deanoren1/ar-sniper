@@ -125,6 +125,55 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
         R.drawable.jw_bg_military, R.drawable.jw_title_military, 974f / 247f, Color(0xFF4C8FD0),
         listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
     )
+    // רקעי המפה של Dean לעולמות הבאים (אותה פריסת במות כמו בקלאסי). הכותרת בטקסט עד שתגיע כותרת מצוירת
+    ArenaStyle.Cloud -> JourneyArt(
+        R.drawable.jw_bg_cloud, null, 1f, Color(0xFF8FCBFF),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Pirate -> JourneyArt(
+        R.drawable.jw_bg_pirate, null, 1f, Color(0xFF2A9AD0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Crystal -> JourneyArt(
+        R.drawable.jw_bg_crystal, null, 1f, Color(0xFF2A1A5A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Haunted -> JourneyArt(
+        R.drawable.jw_bg_haunted, null, 1f, Color(0xFF1A1A3A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Market -> JourneyArt(
+        R.drawable.jw_bg_market, null, 1f, Color(0xFFE09A5A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Forest -> JourneyArt(
+        R.drawable.jw_bg_forest, null, 1f, Color(0xFF3A8FD0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Candy -> JourneyArt(
+        R.drawable.jw_bg_candy, null, 1f, Color(0xFFFF9AD0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Space -> JourneyArt(
+        R.drawable.jw_bg_space, null, 1f, Color(0xFF120A3A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Underwater -> JourneyArt(
+        R.drawable.jw_bg_underwater, null, 1f, Color(0xFF0A3A6A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Ruins -> JourneyArt(
+        R.drawable.jw_bg_ruins, null, 1f, Color(0xFF8A6AA0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Industrial -> JourneyArt(
+        R.drawable.jw_bg_industrial, null, 1f, Color(0xFF2A2A3A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
+    ArenaStyle.Volcano -> JourneyArt(
+        R.drawable.jw_bg_volcano, null, 1f, Color(0xFF5A1A0A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+    )
     ArenaStyle.Toxic -> JourneyArt(
         R.drawable.jw_bg_toxic, R.drawable.jw_title_toxic, 997f / 235f, Color(0xFF1A2A4A),
         listOf(Offset(220f, 583f), Offset(507f, 405f), Offset(834f, 590f), Offset(1141f, 405f), Offset(1581f, 494f)), bossArt = false
