@@ -54,6 +54,28 @@ class GalleryShots {
         rule.onRoot().captureRoboImage("build/shots/$name.png")
     }
 
+    /** מסך העולם מתוך כפתור ה-AI במסע: רק CREATE ו-QUICK PLAY, במרכז */
+    private fun worldShot(name: String, journey: Boolean) {
+        val app = RuntimeEnvironment.getApplication()
+        com.arsniper.data.PlayerProfile::class.java.getDeclaredField("prefs").apply { isAccessible = true; set(com.arsniper.data.PlayerProfile, null) }
+        com.arsniper.data.PlayerProfile.init(app)
+        rule.setContent {
+            ArenaModeScreen(
+                style = ArenaStyle.Jungle, onBack = {}, onShop = {}, onUseLast = {}, onPlayWorld = { _, _, _ -> },
+                onCamera = {}, onGalleryImported = {}, journey = journey
+            )
+        }
+        rule.mainClock.advanceTimeBy(2000)
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/shots/$name.png")
+    }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun world_journey_a54() = worldShot("world_journey_a54", journey = true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun world_full_a54() = worldShot("world_full_a54", journey = false)
+
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun gallery_a54() = shot("gallery_a54", scroll = false)
 
