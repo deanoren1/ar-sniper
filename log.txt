@@ -1,0 +1,4 @@
+ok map_military seedream-5.0-flash-edit 2426512
+ok map_classic seedream-5.0-flash-edit 2227416
+ok title_military seedream-5.0-flash-edit 1341271
+ok title_classic seedream-5.0-flash-edit 1431184
