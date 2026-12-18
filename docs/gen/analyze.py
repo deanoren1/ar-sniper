@@ -54,7 +54,12 @@ def analyze(img):
                 labels[idx] = tl[int(v * 256) * 256 + (uu * 256).astype(int)]
                 depth[idx] = td[int(v * 448) * 448 + (uu * 448).astype(int)]
     return gw, gh, labels, depth, len(L) * len(T)
-for path in sorted(glob.glob("app/src/main/assets/journey/*/s*_photo.jpg") + glob.glob("app/src/main/assets/journey/*/s*_world.jpg")):
+ONLY = os.environ.get("ONLY", "*")
+SHARD = os.environ.get("SHARD", "")
+paths = sorted(glob.glob(f"app/src/main/assets/journey/{ONLY}/s*_photo.jpg") + glob.glob(f"app/src/main/assets/journey/{ONLY}/s*_world.jpg"))
+if SHARD:
+    si, sn = map(int, SHARD.split("/")); paths = paths[si::sn]
+for path in paths:
     out = path[:-4] + ".bin.gz"
     if os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(path): continue
     gw, gh, lab, dep, tiles = analyze(Image.open(path).convert("RGB"))
