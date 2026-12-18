@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.journey.JourneyShots" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-18T14:16:12.836Z" hostname="runnervmee2he" time="7.215">
+  <properties/>
+  <testcase name="stage_cache_check" classname="com.arsniper.ui.journey.JourneyShots" time="0.325"/>
+  <testcase name="journey_16x9" classname="com.arsniper.ui.journey.JourneyShots" time="0.475"/>
+  <testcase name="journey_21x9" classname="com.arsniper.ui.journey.JourneyShots" time="0.438"/>
+  <testcase name="journey_cyber_a54" classname="com.arsniper.ui.journey.JourneyShots" time="0.708"/>
+  <testcase name="journey_a54_new" classname="com.arsniper.ui.journey.JourneyShots" time="0.786"/>
+  <testcase name="journey_classic_a54" classname="com.arsniper.ui.journey.JourneyShots" time="0.638"/>
+  <testcase name="journey_a54" classname="com.arsniper.ui.journey.JourneyShots" time="0.69"/>
+  <testcase name="journey_jungle_a54" classname="com.arsniper.ui.journey.JourneyShots" time="0.687"/>
+  <testcase name="journey_toxic_a54" classname="com.arsniper.ui.journey.JourneyShots" time="0.661"/>
+  <testcase name="journey_16x10" classname="com.arsniper.ui.journey.JourneyShots" time="0.334"/>
+  <testcase name="stage_spots_dump" classname="com.arsniper.ui.journey.JourneyShots" time="0.8"/>
+  <testcase name="journey_a54_plain" classname="com.arsniper.ui.journey.JourneyShots" time="0.671"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
