@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -903,6 +904,19 @@ private fun DrawScope.drawSlimeFlight(s: Shot, fl: FlightSprite, center: Offset,
 object BalloonShot {
     @Volatile var color: Color = Color(0xFF2FA8FF)
 
+    /** הציור של בלון המים בעולם הזה (shot_wballoon_<עולם>, מ-ChatGPT). null = מצויר בקוד */
+    @Volatile var image: ImageBitmap? = null
+
+    fun load(context: android.content.Context, worldKey: String?) {
+        val res = context.resources
+        val id = res.getIdentifier("shot_wballoon_${worldKey ?: "classic"}", "drawable", context.packageName)
+            .takeIf { it != 0 } ?: res.getIdentifier("shot_wballoon_classic", "drawable", context.packageName)
+        image = if (id == 0) null else runCatching {
+            val o = android.graphics.BitmapFactory.Options().apply { inScaled = false }
+            android.graphics.BitmapFactory.decodeResource(res, id, o)?.also { it.density = android.graphics.Bitmap.DENSITY_NONE }?.asImageBitmap()
+        }.getOrNull()
+    }
+
     fun forWorld(worldKey: String?): Color = when (worldKey) {
         "tundra" -> Color(0xFFBFEFFF)
         "toxic" -> Color(0xFF9CFF2E)
@@ -922,6 +936,25 @@ object BalloonShot {
 /** בלון מים מבריק: גוף אליפטי שמתנדנד ונמתח, קשר קטן מאחור, ברק לבן וטיפות שנוזלות */
 private fun DrawScope.drawWaterBalloon(center: Offset, diameter: Float, p: Float, time: Float, color: Color) {
     val wob = sin(time * 9f)
+    val art = BalloonShot.image
+    if (art != null) {
+        // הציור כולל את הקשר והטיפות סביב הבלון: גדול מהקוטר כדי שהבלון עצמו יהיה באותו גודל כמו קודם
+        val size = diameter * 1.35f
+        val sx = 1f + 0.07f * wob
+        val sy = 1f - 0.07f * wob
+        withTransform({
+            rotate(sin(time * 3.1f) * 10f, center)
+            scale(sx, sy, center)
+        }) {
+            drawImage(
+                art,
+                dstOffset = androidx.compose.ui.unit.IntOffset((center.x - size / 2f).toInt(), (center.y - size / 2f).toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(size.toInt().coerceAtLeast(1), size.toInt().coerceAtLeast(1)),
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium
+            )
+        }
+        return
+    }
     val w = diameter * (1f + 0.06f * wob)
     val h = diameter * (1.1f - 0.06f * wob)
     val tl = Offset(center.x - w / 2f, center.y - h / 2f)

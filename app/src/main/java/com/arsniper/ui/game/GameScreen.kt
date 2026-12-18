@@ -277,7 +277,7 @@ fun GameScreen(
     }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
-    remember(style) { BalloonShot.color = BalloonShot.forWorld(style.stageKey); 0 }
+    remember(style) { BalloonShot.color = BalloonShot.forWorld(style.stageKey); BalloonShot.load(context, style.stageKey); 0 }
     LaunchedEffect(style, director.waveIndex) { engine.windowSniper = style.windowSniper || director.isWindowWave }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
