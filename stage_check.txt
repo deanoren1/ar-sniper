@@ -1,0 +1,13 @@
+Tundra s1 key=v1-02ffec086e50bec845f57f8f48f1c90ecfe047fc bin=true/944016 load=640x295
+Tundra s2 key=v1-b51a46c23261197d547070fd8bf6017db0767034 bin=true/1395536 load=784x356
+Tundra s3 key=v1-2d58eebc8f3e34fb65637ef55e1c3d8ba360ed56 bin=true/966416 load=640x302
+Tundra s4 key=v1-a832efe216169ad6ad59cfc34eb8acc5b7ed19c5 bin=true/931216 load=640x291
+Tundra s5 key=v1-8bd18884e3644a41aec26630532e7bf0d3491652 bin=true/1475636 load=829x356
+Jungle s1 key=v1-7821868b88af0afbd2bdc164100b4024e2557b63 bin=true/1484536 load=834x356
+Jungle s2 key=v1-5ed649108627ba71be28cef15f088e820963ce8d bin=true/1478591 load=833x355
+Jungle s3 key=v1-522142d452c1e21489a18b8cc25dd4da04d67828 bin=true/1478591 load=833x355
+Jungle s4 key=v1-3309a14d095e00460b598379e0f7ef3664c1ca63 bin=true/1484536 load=834x356
+Jungle s5 key=v1-a77a16d7998e76cb65b271d35dce543892b4a9d6 bin=true/1482141 load=835x355
+assets: s1_photo.bin, s1_photo.jpg, s1_thumb_ai.jpg, s1_thumb_plain.jpg, s1_world.bin, s1_world.jpg, s2_photo.bin, s2_photo.jpg, s2_thumb_ai.jpg, s2_thumb_plain.jpg, s2_world.bin, s2_world.jpg, s3_photo.bin, s3_photo.jpg, s3_thumb_ai.jpg, s3_thumb_plain.jpg, s3_world.bin, s3_world.jpg, s4_photo.bin, s4_photo.jpg, s4_thumb_ai.jpg, s4_thumb_plain.jpg, s4_world.bin, s4_world.jpg, s5_photo.bin, s5_photo.jpg, s5_thumb_ai.jpg, s5_thumb_plain.jpg, s5_world.bin, s5_world.jpg
+open gz: java.io.FileNotFoundException: journey/tundra/s3_photo.bin.gz
+open bin ok 966416
