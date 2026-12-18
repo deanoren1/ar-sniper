@@ -1,0 +1,21 @@
+--------- beginning of main
+12-18 13:08:59.342  4485  4562 I StageSam: classic_s1: 27 objects, 27s
+12-18 13:09:22.099  4485  4562 I StageSam: classic_s2: 28 objects, 22s
+12-18 13:09:44.153  4485  4562 I StageSam: classic_s3: 27 objects, 22s
+12-18 13:10:06.972  4485  4562 I StageSam: classic_s4: 32 objects, 22s
+12-18 13:10:21.674  4485  4562 I StageSam: classic_s5: 40 objects, 14s
+12-18 13:10:38.361  4485  4562 I StageSam: tundra_s1: 40 objects, 16s
+12-18 13:10:56.760  4485  4562 I StageSam: tundra_s2: 33 objects, 18s
+12-18 13:11:10.721  4485  4562 I StageSam: tundra_s3: 40 objects, 13s
+12-18 13:11:28.091  4485  4562 I StageSam: tundra_s4: 27 objects, 17s
+12-18 13:11:45.378  4485  4562 I StageSam: tundra_s5: 40 objects, 17s
+12-18 13:12:02.774  4485  4562 I StageSam: jungle_s1: 37 objects, 17s
+12-18 13:12:18.678  4485  4562 I StageSam: jungle_s2: 40 objects, 15s
+12-18 13:12:37.410  4485  4562 I StageSam: jungle_s3: 29 objects, 18s
+12-18 13:12:58.095  4485  4562 I StageSam: jungle_s4: 31 objects, 20s
+12-18 13:13:19.202  4485  4562 I StageSam: jungle_s5: 39 objects, 21s
+12-18 13:13:40.168  4485  4562 I StageSam: cyber_s1: 26 objects, 20s
+12-18 13:14:02.251  4485  4562 I StageSam: cyber_s2: 21 objects, 22s
+12-18 13:14:22.331  4485  4562 I StageSam: cyber_s3: 37 objects, 20s
+12-18 13:14:37.884  4485  4562 I StageSam: cyber_s4: 40 objects, 15s
+12-18 13:14:53.070  4485  4562 I StageSam: cyber_s5: 40 objects, 15s
