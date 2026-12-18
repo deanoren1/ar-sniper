@@ -1,0 +1,5 @@
+ok military_s1_A seedream-5.0-flash-edit 2448190
+ok military_s2_A seedream-5.0-flash-edit 2667153
+ok military_s3_A seedream-5.0-flash-edit 2442178
+ok military_s4_A seedream-5.0-flash-edit 2542174
+ok military_s5_A seedream-5.0-flash-edit 2471633
