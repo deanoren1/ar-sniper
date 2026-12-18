@@ -50,6 +50,19 @@ object PlayerProfile {
         putInt("diamonds", 0)
     }
 
+    /**
+     * כלי יוצר: התקדמות העולמות מתחילה מחדש, כמו שחקן חדש: כוכבים של שלבים ועולמות, חשיפת שלבים,
+     * בונוסי יהלומים חד-פעמיים, נקודת המשך וסטטיסטיקות. מטבעות, יהלומים ונשקים נשארים (יש להם איפוס משלהם)
+     */
+    fun resetWorldProgress() {
+        val p = prefs ?: return
+        val e = p.edit()
+        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_")
+        for (k in p.all.keys) if (prefixes.any { k.startsWith(it) }) e.remove(k)
+        e.apply()
+        revision++
+    }
+
     /** כלי יוצר: כל הנשקים (וגם היכולות) חוזרים לרמה הבסיסית. הנשקים שנקנו נשארים */
     fun resetWeaponLevels() {
         val p = prefs ?: return

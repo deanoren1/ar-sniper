@@ -109,6 +109,33 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                             fontSize = 16.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        // כלי יוצר: העולמות מההתחלה, כמו שחקן חדש
+                        var confirmWorlds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                        GameButton(
+                            text = "RESET WORLDS - NEW PLAYER (CREATOR)",
+                            onClick = { confirmWorlds = true },
+                            style = GameButtonStyle.Secondary,
+                            height = 44.dp,
+                            fontSize = 16.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (confirmWorlds) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { confirmWorlds = false },
+                                title = { androidx.compose.material3.Text("Start the worlds over?") },
+                                text = { androidx.compose.material3.Text("All stars, stages and opened worlds go back to the start, like a new player. Coins, gems and weapons stay. This cannot be undone.") },
+                                confirmButton = {
+                                    androidx.compose.material3.TextButton(onClick = { PlayerProfile.resetWorldProgress(); confirmWorlds = false }) {
+                                        androidx.compose.material3.Text("RESET")
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton(onClick = { confirmWorlds = false }) {
+                                        androidx.compose.material3.Text("CANCEL")
+                                    }
+                                }
+                            )
+                        }
                         // כלי יוצר: כל הנשקים לרמה הבסיסית, לבדיקת ההתקדמות
                         var confirmWeapons by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                         GameButton(
