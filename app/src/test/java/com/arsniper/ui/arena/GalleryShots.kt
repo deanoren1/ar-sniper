@@ -1,0 +1,62 @@
+package com.arsniper.ui.arena
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import com.arsniper.game.progress.ArenaStyle
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** גלריית MY WORLDS בגלילה: 10 עולמות (תמונות השלבים הרשמיים), למעלה ואחרי גלילה */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class GalleryShots {
+    @get:Rule val rule = createComposeRule()
+
+    private fun worlds(): List<SavedWorld> {
+        val app = RuntimeEnvironment.getApplication()
+        val out = ArrayList<SavedWorld>()
+        val styles = listOf(ArenaStyle.Jungle, ArenaStyle.Tundra, ArenaStyle.Cyber)
+        for (i in 0 until 10) {
+            val st = styles[i % styles.size]
+            val dir = st.name.lowercase()
+            val f = File(app.cacheDir, "w$i.jpg")
+            app.assets.open("journey/$dir/s${i % 5 + 1}_photo.jpg").use { inp -> f.outputStream().use { inp.copyTo(it) } }
+            out.add(SavedWorld(f, f, st, "k$i"))
+        }
+        return out
+    }
+
+    private fun shot(name: String, scroll: Boolean) {
+        val list = worlds()
+        rule.setContent {
+            MyWorldsGallery(
+                worlds = list, photos = emptyList(), favorites = setOf("k1"), initialFilter = "all",
+                shareState = { ShareState.Share }, onBack = {}, onPlay = {}, onShare = {}, onDelete = {}, onToggleFavorite = {}
+            )
+        }
+        rule.mainClock.advanceTimeBy(2000)
+        rule.waitForIdle()
+        if (scroll) {
+            rule.onRoot().performTouchInput { swipeUp(startY = bottom * 0.85f, endY = bottom * 0.25f) }
+            rule.mainClock.advanceTimeBy(2000)
+            rule.waitForIdle()
+        }
+        rule.onRoot().captureRoboImage("build/shots/$name.png")
+    }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun gallery_a54() = shot("gallery_a54", scroll = false)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun gallery_a54_scrolled() = shot("gallery_a54_scrolled", scroll = true)
+}

@@ -1,6 +1,9 @@
 package com.arsniper.ui.arena
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -104,7 +107,6 @@ internal fun MyWorldsGallery(
 ) {
     val context = LocalContext.current
     var filter by remember { mutableStateOf(initialFilter) }
-    var page by remember { mutableStateOf(0) }
     var listTop by remember { mutableStateOf(0) }
 
     // תמונות הקלאסי מוצגות ככרטיסים כמו העולמות (סגנון Classic, מפתח photo:)
@@ -118,8 +120,10 @@ internal fun MyWorldsGallery(
         is ArenaStyle -> all.filter { it.style == f }
         else -> all
     }
-    val pages = maxOf(1, (shown.size + 3) / 4)
-    if (page >= pages) page = pages - 1
+    // העולמות בשתי עמודות שגוללות למעלה ולמטה; החלפת קטגוריה חוזרת לראש הרשימה
+    val gridScroll = androidx.compose.foundation.rememberScrollState()
+    val thumbCache = remember { HashMap<String, android.graphics.Bitmap>() }
+    LaunchedEffect(filter) { gridScroll.scrollTo(0) }
 
     androidx.activity.compose.BackHandler { onBack() }
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2A)).clickable(enabled = false) {}) {
@@ -129,25 +133,17 @@ internal fun MyWorldsGallery(
             // beyond or short of the design's 1895 goes to the world cards, so nothing letterboxes
             val unit: Dp = minOf(maxWidth / 1300f, maxHeight / 875f)
             val vw = maxWidth / unit
-            // החלקה: על הרשימה משמאל למעלה/למטה גוללת את הקטגוריות, בשאר המסך ימינה/שמאלה מדפדפת.
-            // גרירה לא נחשבת ללחיצה על עולם
+            // החלקה על הרשימה משמאל גוללת את הקטגוריות; העולמות מימין גוללים בעצמם (הגלילה שלהם קודמת)
             val density = androidx.compose.ui.platform.LocalDensity.current
-            val swipeMin = with(density) { (unit * 60f).toPx() }
             val rowStep = with(density) { (unit * 94f).toPx() }
             val panelRight = with(density) { (unit * 562f).toPx() }
             Box(
-                Modifier.size(unit * vw, unit * 875f).pointerInput(pages, categories.size) {
+                Modifier.size(unit * vw, unit * 875f).pointerInput(categories.size) {
                     var dx = 0f
                     var dy = 0f
                     var onList = false
                     detectDragGestures(
-                        onDragStart = { o -> dx = 0f; dy = 0f; onList = o.x < panelRight },
-                        onDragEnd = {
-                            if (!onList) {
-                                if (dx < -swipeMin && page < pages - 1) page++
-                                else if (dx > swipeMin && page > 0) page--
-                            }
-                        }
+                        onDragStart = { o -> dx = 0f; dy = 0f; onList = o.x < panelRight }
                     ) { change, amount ->
                         change.consume()
                         dx += amount.x
@@ -181,7 +177,7 @@ internal fun MyWorldsGallery(
                     val h = 86f * k
                     if (c == null) continue
                     val selected = c == filter
-                    PressImage(if (selected) R.drawable.wm_gal_row_on else R.drawable.wm_gal_row, Modifier.at(x, y, w, h)) { filter = c; page = 0 }
+                    PressImage(if (selected) R.drawable.wm_gal_row_on else R.drawable.wm_gal_row, Modifier.at(x, y, w, h)) { filter = c }
                     val (icon, label) = when (c) {
                         "all" -> R.drawable.wm_icon_all to "All (${all.size})"
                         "fav" -> R.drawable.wm_fav_on to "Favorites (${all.count { it.key in favorites }})"
@@ -225,14 +221,15 @@ internal fun MyWorldsGallery(
                 PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 14f * k, arrowS, arrowS).graphicsLayer { rotationZ = 90f; alpha = if (listTop > 0) 1f else 0.4f }) { if (listTop > 0) listTop-- }
                 PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 548f * k, arrowS, arrowS).graphicsLayer { rotationZ = -90f; alpha = if (listTop + 5 < categories.size) 1f else 0.4f }) { if (listTop + 5 < categories.size) listTop++ }
 
-                // 4 עולמות בעמוד
+                // העולמות: שתי עמודות, גלילה למעלה ולמטה
                 // הכרטיסים גדולים ככל האפשר: כל הרוחב שמימין לרשימה (החיצים עברו לשורת הנקודות למטה)
                 // cards fill the width right of the list (up to the design size), the grid centred in what is left
                 val cardW = minOf(650f, (vw - 572f - 30f - 12f) / 2f)
                 val cardH = cardW * 530f / 972f
                 val gx = 572f + ((vw - 572f - 30f) - (2f * cardW + 12f)) / 2f
-                val gy = 108f + maxOf(0f, (757f - (2f * cardH + 10f + 70f)) / 2f)
-                val slots = listOf(gx to gy, gx + cardW + 12f to gy, gx to gy + cardH + 10f, gx + cardW + 12f to gy + cardH + 10f)
+                val gy = 108f
+                val viewH = 875f - gy - 8f
+                val rows = (shown.size + 1) / 2
                 if (shown.isEmpty()) {
                     OutlinedText(
                         if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet. Create your first world!",
@@ -240,14 +237,24 @@ internal fun MyWorldsGallery(
                         modifier = Modifier.at(562f, 300f, vw - 562f - 40f, 200f).wrapContentSize(Alignment.Center)
                     )
                 }
-                for ((i, slot) in slots.withIndex()) {
-                    val w = shown.getOrNull(page * 4 + i) ?: continue
-                    val (x, y) = slot
+                Box(
+                    Modifier.at(gx, gy, 2f * cardW + 12f, viewH).clip(RoundedCornerShape(unit * 24f))
+                        .verticalScroll(gridScroll)
+                ) {
+                    Box(Modifier.size(unit * (2f * cardW + 12f), unit * maxOf(viewH, rows * (cardH + 10f)))) {
+                for ((i, w) in shown.withIndex()) key(w.key) {
+                    val x = (i % 2) * (cardW + 12f)
+                    val y = (i / 2) * (cardH + 10f)
                     val s = cardW / 972f
-                    val bmp = remember(w.world.path) { PhotoLibrary.thumbnail(w.world, 480) }
+                    // התמונות נטענות ברקע (רשימה ארוכה בגלילה), ונשמרות בזיכרון לפי הקובץ
+                    val bmp by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(thumbCache[w.world.path], w.world.path) {
+                        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            PhotoLibrary.thumbnail(w.world, 480)
+                        }?.also { thumbCache[w.world.path] = it }
+                    }
                     Box(Modifier.at(x + 40f * s, y + 38f * s, 893f * s, 300f * s).clip(RoundedCornerShape(unit * 22f)).background(Color(0xFF1A0B36))
                         .clickable { if (w.style == ArenaStyle.Classic) onPlayPhoto(w.world) else onPlay(w) }) {
-                        if (bmp != null) Image(bmp.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                         // צילום פנורמה: סימון 180° / 360° בפינה
                         val pano = remember(w.world.path) { runCatching { PhotoLibrary.panoLabel(w.world) }.getOrNull() }
                         if (pano != null) {
@@ -286,21 +293,17 @@ internal fun MyWorldsGallery(
                     HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { if (classic) onClassicShare() else onShare(w) }
                     HotArea(Modifier.at(x + 286f * s, y + 357f * s, 155f * s, 110f * s)) { if (classic) onDeletePhoto(w.world) else onDelete(w) }
                     HotArea(Modifier.at(x + 481f * s, y + 357f * s, 420f * s, 110f * s)) { if (classic) onPlayPhoto(w.world) else onPlay(w) }
+                
                 }
-
-                // עמודים
-                if (pages > 1) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(unit * 12f), verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.at(gx, gy + 2f * cardH + 14f, 2f * cardW + 12f, 56f).wrapContentSize(Alignment.Center)
-                    ) {
-                        PressImage(R.drawable.wm_gal_prev, Modifier.size(unit * 52f).graphicsLayer { alpha = if (page > 0) 1f else 0.4f }) { if (page > 0) page-- }
-                        for (p in 0 until pages) {
-                            Image(painterResource(if (p == page) R.drawable.wm_gal_dot_on else R.drawable.wm_gal_dot), null,
-                                modifier = Modifier.size(unit * (if (p == page) 36f else 30f)).clickable { page = p })
-                        }
-                        PressImage(R.drawable.wm_gal_next, Modifier.size(unit * 52f).graphicsLayer { alpha = if (page < pages - 1) 1f else 0.4f }) { if (page < pages - 1) page++ }
                     }
+                }
+                // פס גלילה דק מימין, רק כשיש יותר ממה שנכנס
+                if (rows * (cardH + 10f) > viewH + 1f) {
+                    val total = rows * (cardH + 10f)
+                    val barLen = maxOf(60f, viewH * viewH / total)
+                    val frac = if (gridScroll.maxValue > 0) gridScroll.value.toFloat() / gridScroll.maxValue else 0f
+                    Box(Modifier.at(gx + 2f * cardW + 18f, gy + (viewH - barLen) * frac, 10f, barLen)
+                        .background(Color(0xCCB98CFF), RoundedCornerShape(50)))
                 }
             }
         }

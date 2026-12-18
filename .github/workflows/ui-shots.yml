@@ -60,7 +60,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          gradle :app:testDebugUnitTest --tests "com.arsniper.ui.shop.ShopShots" --tests "com.arsniper.ui.journey.JourneyShots" -PuiShots -ProboDeps="$HOME/robo" --stacktrace 2>&1 | tee shots.log
+          gradle :app:testDebugUnitTest --tests "com.arsniper.ui.shop.ShopShots" --tests "com.arsniper.ui.journey.JourneyShots" --tests "com.arsniper.ui.arena.GalleryShots" -PuiShots -ProboDeps="$HOME/robo" --stacktrace 2>&1 | tee shots.log
           code=${PIPESTATUS[0]}
           grep -E "^e: |FAILED|Exception" shots.log | head -30 | while read -r l; do echo "::error::${l}"; done
           ls -l app/build/shots || true
