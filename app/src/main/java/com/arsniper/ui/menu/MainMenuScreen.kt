@@ -4,6 +4,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
@@ -79,6 +87,7 @@ fun MainMenuScreen(
     onArmory: () -> Unit,
     onSettings: () -> Unit,
     onStats: () -> Unit,
+    onProfile: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // המסך הראשי נפרש גם מאחורי חריץ המצלמה (אחרת נשאר פס שחור בצד); בעזיבה חוזרים להגדרה הקודמת
@@ -133,6 +142,39 @@ fun MainMenuScreen(
             CurrencyItem(R.drawable.ui_icon_coin, PlayerProfile.coins, "Coins", unit)
             CurrencyItem(R.drawable.ui_icon_gem, PlayerProfile.diamonds, "Gems", unit)
             AddCurrencyButton(onClick = { onShop(0) }, unit = unit)
+        }
+
+        // פרופיל: אווטאר, שם ורמה בפינה השמאלית העליונה (לחיצה פותחת את הפרופיל והגביעים)
+        run {
+            val av = unit * 130f
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(
+                        top = maxOf(unit * CORNER_MARGIN, insets.calculateTopPadding()),
+                        start = maxOf(unit * CORNER_MARGIN, insets.calculateLeftPadding(layoutDirection))
+                    )
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                    .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xE60E2358), Color(0x99071236))))
+                    .border(unit * 4f, Color(0xFF2F8BFF), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                    .clickable(onClick = onProfile)
+                    .padding(end = unit * 30f)
+            ) {
+                AvatarCircle(PlayerProfile.avatar, av)
+                Spacer(Modifier.width(unit * 14f))
+                Column {
+                    OutlinedText(PlayerProfile.playerName, fontSize = (unit.value * 40f).sp, maxLines = 1, tight = true)
+                    Spacer(Modifier.height(unit * 6f))
+                    Box(
+                        Modifier.width(unit * 200f).height(unit * 16f).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color(0xFF061032))
+                    ) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(PlayerProfile.levelProgress.coerceIn(0.03f, 1f)).background(Color(0xFF3DDC84)))
+                    }
+                }
+                Spacer(Modifier.width(unit * 12f))
+                LevelBadge(PlayerProfile.level, unit * 84f)
+            }
         }
 
         // PLAY: במרכז הקנבס

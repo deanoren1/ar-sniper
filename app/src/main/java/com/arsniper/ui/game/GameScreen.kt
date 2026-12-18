@@ -512,6 +512,9 @@ fun GameScreen(
                 seenAlive.add(e.id)
             } else if (e.id in seenAlive && rewarded.add(e.id)) {
                 val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, com.arsniper.game.progress.Progression.baseHp(e.maxHp))
+                // פרופיל: XP לפי סוג המפלצת (כמו המטבעות הבסיסיים), ומונה הריגות
+                PlayerProfile.addXp(r.coins)
+                PlayerProfile.addKill()
                 gainCoins(com.arsniper.game.progress.Progression.scaledCoins(r.coins))
                 if (r.gemChance > 0f && kotlin.random.Random.nextFloat() < r.gemChance) {
                     PlayerProfile.addDiamonds(1)
@@ -1015,6 +1018,7 @@ fun GameScreen(
                                     // מסע העולם: כוכבים לשלב; העולם עצמו נחשב מנוצח (ופותח את הבא במפה) רק אחרי הבוס
                                     if (stage > 0) {
                                         PlayerProfile.recordStageStars(style, stage, director.stars)
+                                        PlayerProfile.addXp(40 * director.stars)
                                         if (stage == com.arsniper.game.progress.JourneyStages.BOSS) PlayerProfile.recordStars(style, director.stars)
                                     } else {
                                         PlayerProfile.recordStars(style, director.stars)
