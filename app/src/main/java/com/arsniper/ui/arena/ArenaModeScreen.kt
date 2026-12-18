@@ -266,21 +266,11 @@ fun ArenaModeScreen(
                 }
             }
 
-            // קושי: שורה מתחת לכותרת
-            val diff = PlayerProfile.difficulty
-            val pillH = h * 0.075f
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = topH)
-            ) {
-                for ((d, res) in listOf(
-                    com.arsniper.game.progress.Difficulty.EASY to if (diff == com.arsniper.game.progress.Difficulty.EASY) com.arsniper.R.drawable.wm_pill_easy_on else com.arsniper.R.drawable.wm_pill_easy_off,
-                    com.arsniper.game.progress.Difficulty.NORMAL to if (diff == com.arsniper.game.progress.Difficulty.NORMAL) com.arsniper.R.drawable.wm_pill_normal_on else com.arsniper.R.drawable.wm_pill_normal_off,
-                    com.arsniper.game.progress.Difficulty.HARD to if (diff == com.arsniper.game.progress.Difficulty.HARD) com.arsniper.R.drawable.wm_pill_hard_on else com.arsniper.R.drawable.wm_pill_hard_off
-                )) {
-                    BoardImage(res, Modifier.size(pillH * 2.58f, pillH), onClick = { PlayerProfile.difficulty = d })
-                }
+            // בלי רמות קושי (Dean): הקושי עולה עם העולמות והשלבים
+            LaunchedEffect(Unit) {
+                if (PlayerProfile.difficulty != com.arsniper.game.progress.Difficulty.NORMAL) PlayerProfile.difficulty = com.arsniper.game.progress.Difficulty.NORMAL
             }
+            val pillH = 0.dp
 
             // הכרטיסים (מהעיצוב, בקואורדינטות של התמונה 1432x626): CREATE, QUICK PLAY, MY WORLDS, RANDOM
             val cardsTop = topH + pillH + 6.dp

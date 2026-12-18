@@ -50,6 +50,15 @@ object PlayerProfile {
         putInt("diamonds", 0)
     }
 
+    /** כלי יוצר: כל הנשקים (וגם היכולות) חוזרים לרמה הבסיסית. הנשקים שנקנו נשארים */
+    fun resetWeaponLevels() {
+        val p = prefs ?: return
+        val e = p.edit()
+        for (k in p.all.keys) if (k.startsWith("arm_lvl_") || k.startsWith("lvl_")) e.remove(k)
+        e.apply()
+        revision++
+    }
+
     /** כרטיסי AI: כל עולם AI חדש עולה כרטיס אחד. שחקן חדש מקבל START_TICKETS */
     val aiTickets: Int get() = getInt("ai_tickets", START_TICKETS).also { revision.hashCode() }
 

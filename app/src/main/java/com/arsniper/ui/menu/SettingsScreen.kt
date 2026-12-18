@@ -109,6 +109,33 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                             fontSize = 16.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        // כלי יוצר: כל הנשקים לרמה הבסיסית, לבדיקת ההתקדמות
+                        var confirmWeapons by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                        GameButton(
+                            text = "RESET WEAPON LEVELS (CREATOR)",
+                            onClick = { confirmWeapons = true },
+                            style = GameButtonStyle.Secondary,
+                            height = 44.dp,
+                            fontSize = 16.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (confirmWeapons) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { confirmWeapons = false },
+                                title = { androidx.compose.material3.Text("Reset all weapon levels?") },
+                                text = { androidx.compose.material3.Text("Every weapon and ability goes back to Lv.1. Weapons you bought stay yours. This cannot be undone.") },
+                                confirmButton = {
+                                    androidx.compose.material3.TextButton(onClick = { PlayerProfile.resetWeaponLevels(); confirmWeapons = false }) {
+                                        androidx.compose.material3.Text("RESET")
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton(onClick = { confirmWeapons = false }) {
+                                        androidx.compose.material3.Text("CANCEL")
+                                    }
+                                }
+                            )
+                        }
                         if (confirmReset) {
                             androidx.compose.material3.AlertDialog(
                                 onDismissRequest = { confirmReset = false },
