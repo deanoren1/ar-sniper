@@ -43,7 +43,7 @@ import com.arsniper.ui.theme.ResponsiveBox
 
 /**
  * מעבדת שלבים (כלי יוצר): כל תמונות הבדיקה בגריד. לחיצה על תמונה = משחק עליה (עולם Classic, תמונה רגילה),
- * לחיצה על הכוכב = מסמן שלב טוב. COPY מעתיק את רשימת המסומנים כדי לשלוח אותה.
+ * לחיצה על הכוכב = דירוג השלב מ-1 עד 5 (5 = הכי טוב). COPY מעתיק את הדירוגים מקובצים לפי ציון.
  */
 @Composable
 fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -51,7 +51,19 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
     val prefs = remember { context.getSharedPreferences("stage_lab", Context.MODE_PRIVATE) }
     val ids = remember { StageAssets.labIds(context) }
     val count = ids.size
-    var marked by remember { mutableStateOf(ids.filter { prefs.getBoolean("fav_$it", false) }.toSet()) }
+    // דירוג 1-5 לכל שלב. סימון ישן (כוכב אחד = שלב טוב) הופך פעם אחת ל-5
+    var ratings by remember {
+        mutableStateOf(ids.associateWith { n ->
+            val r = prefs.getInt("rate_$n", -1)
+            if (r >= 0) r else if (prefs.getBoolean("fav_$n", false)) 5.also { prefs.edit().putInt("rate_$n", 5).apply() } else 0
+        })
+    }
+    var picking by remember { mutableStateOf<Int?>(null) }
+    fun setRating(n: Int, v: Int) {
+        prefs.edit().putInt("rate_$n", v).apply()
+        ratings = ratings + (n to v)
+    }
+    val ratedCount = ratings.values.count { it > 0 }
     val played = remember { ids.filter { prefs.getBoolean("played_$it", false) }.toSet() }
     val clipboard = LocalClipboardManager.current
     ResponsiveBox(modifier = modifier.background(GameColors.Navy900)) { ui ->
@@ -59,11 +71,17 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
         Column(Modifier.padding(ui.dp(12f))) {
             ScreenHeader(title = "STAGE LAB", onBack = onBack) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedText("★ ${marked.size} / $count", fontSize = (ui.factor * 18f).sp, color = GameColors.Yellow)
+                    OutlinedText("★ $ratedCount / $count", fontSize = (ui.factor * 18f).sp, color = GameColors.Yellow)
                     Spacer(Modifier.size(ui.dp(10f)))
                     Box(
                         Modifier.clip(RoundedCornerShape(ui.dp(10f))).background(Color(0xFF2E7DFF))
-                            .clickable { clipboard.setText(AnnotatedString("Good stages: " + marked.sorted().joinToString(", "))) }
+                            .clickable {
+                                val text = (5 downTo 1).mapNotNull { v ->
+                                    val list = ids.filter { ratings[it] == v }
+                                    if (list.isEmpty()) null else "$v★: " + list.joinToString(", ")
+                                }.joinToString("\n")
+                                clipboard.setText(AnnotatedString("Stage ratings (5 = best)\n$text"))
+                            }
                             .padding(horizontal = ui.dp(12f), vertical = ui.dp(6f))
                     ) { OutlinedText("COPY LIST", fontSize = (ui.factor * 14f).sp) }
                 }
@@ -81,7 +99,8 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
             ) {
                 items(ids) { n ->
                     val thumb = remember(n) { StageAssets.labThumb(context, n)?.asImageBitmap() }
-                    val on = n in marked
+                    val rating = ratings[n] ?: 0
+                    val on = rating > 0
                     Box(
                         Modifier.fillMaxWidth().aspectRatio(400f / 299f).clip(RoundedCornerShape(ui.dp(10f)))
                             .border(ui.dp(3f), if (on) GameColors.Yellow else Color(0x55FFFFFF), RoundedCornerShape(ui.dp(10f)))
@@ -98,14 +117,48 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(ui.dp(4f)).size(ui.dp(40f))
                                 .clip(RoundedCornerShape(ui.dp(20f))).background(Color(0x88000000))
-                                .clickable {
-                                    val v = !on
-                                    prefs.edit().putBoolean("fav_$n", v).apply()
-                                    marked = if (v) marked + n else marked - n
-                                },
+                                .clickable { picking = n },
                             contentAlignment = Alignment.Center
                         ) {
                             OutlinedText(if (on) "★" else "☆", fontSize = (ui.factor * 24f).sp, color = if (on) GameColors.Yellow else Color.White, outline = null)
+                        }
+                        if (on) {
+                            OutlinedText(
+                                "$rating★", fontSize = (ui.factor * 20f).sp, color = GameColors.Yellow,
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(ui.dp(6f))
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        // בחירת דירוג: חלון באמצע עם 5 כוכבים גדולים (לחיצה על הדירוג הנוכחי מנקה אותו)
+        picking?.let { n ->
+            val cur = ratings[n] ?: 0
+            Box(
+                Modifier.fillMaxSize().background(Color(0xAA000000)).clickable { picking = null },
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    Modifier.clip(RoundedCornerShape(ui.dp(18f))).background(GameColors.Navy900)
+                        .border(ui.dp(3f), GameColors.Yellow, RoundedCornerShape(ui.dp(18f)))
+                        .clickable { }
+                        .padding(horizontal = ui.dp(24f), vertical = ui.dp(16f)),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    OutlinedText("STAGE $n  —  5 = BEST", fontSize = (ui.factor * 20f).sp)
+                    Spacer(Modifier.height(ui.dp(10f)))
+                    Row(horizontalArrangement = Arrangement.spacedBy(ui.dp(6f))) {
+                        for (v in 1..5) {
+                            Column(
+                                Modifier.clip(RoundedCornerShape(ui.dp(12f))).background(Color(0x33FFFFFF))
+                                    .clickable { setRating(n, if (v == cur) 0 else v); picking = null }
+                                    .padding(horizontal = ui.dp(10f), vertical = ui.dp(6f)),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                OutlinedText(if (v <= cur) "★" else "☆", fontSize = (ui.factor * 44f).sp, color = if (v <= cur) GameColors.Yellow else Color.White, outline = null)
+                                OutlinedText("$v", fontSize = (ui.factor * 16f).sp)
+                            }
                         }
                     }
                 }
