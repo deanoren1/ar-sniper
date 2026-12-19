@@ -28,11 +28,15 @@ class StageSamActivity : ComponentActivity() {
         setContentView(text)
         val out = File(getExternalFilesDir(null), "stage_sam").apply { mkdirs() }
         File(out, "done.txt").delete()
+        // אפשר להריץ רק את שלבי המעבדה ובחלקים (כמה אמולטורים במקביל): --es only lab --es shard 2/5
+        val only = intent.getStringExtra("only") ?: ""
+        val shard = intent.getStringExtra("shard")?.split("/")?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }
         Thread {
             val log = StringBuilder()
             try {
                 val files = kotlinx.coroutines.runBlocking { ModelStore.ensureSamModels(this@StageSamActivity) { _, _, _ -> } }
                 for (style in ArenaStyle.values()) {
+                    if (only == "lab") break
                     if (!JourneyStages.hasStages(style)) continue
                     for (stage in 1..JourneyStages.COUNT) {
                         val name = "${style.stageKey}_s$stage"
@@ -56,7 +60,8 @@ class StageSamActivity : ComponentActivity() {
                     }
                 }
                 // שלבי המעבדה (כלי יוצר)
-                for (n in StageAssets.labIds(this)) {
+                val labIds = StageAssets.labIds(this).let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
+                for (n in labIds) {
                     val name = "lab_s$n"
                     val t0 = System.currentTimeMillis()
                     val photo = StageAssets.installLab(this, n) ?: continue
