@@ -56,7 +56,7 @@ class StageSamActivity : ComponentActivity() {
                     }
                 }
                 // שלבי המעבדה (כלי יוצר)
-                for (n in 1..StageAssets.labCount(this)) {
+                for (n in StageAssets.labIds(this)) {
                     val name = "lab_s$n"
                     val t0 = System.currentTimeMillis()
                     val photo = StageAssets.installLab(this, n) ?: continue
