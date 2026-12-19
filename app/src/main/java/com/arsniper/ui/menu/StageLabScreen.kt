@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -91,7 +92,10 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                 OutlinedText("No lab stages in this build yet", fontSize = (ui.factor * 18f).sp)
                 return@Column
             }
+            // חזרה ממשחק: הרשימה נפתחת באותו מקום שבו היית
+            val gridState = rememberLazyGridState(prefs.getInt("scroll_index", 0), prefs.getInt("scroll_offset", 0))
             LazyVerticalGrid(
+                state = gridState,
                 columns = GridCells.Fixed(5),
                 horizontalArrangement = Arrangement.spacedBy(ui.dp(8f)),
                 verticalArrangement = Arrangement.spacedBy(ui.dp(8f)),
@@ -105,7 +109,9 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                         Modifier.fillMaxWidth().aspectRatio(400f / 299f).clip(RoundedCornerShape(ui.dp(10f)))
                             .border(ui.dp(3f), if (on) GameColors.Yellow else Color(0x55FFFFFF), RoundedCornerShape(ui.dp(10f)))
                             .clickable {
-                                prefs.edit().putBoolean("played_$n", true).apply()
+                                prefs.edit().putBoolean("played_$n", true)
+                                    .putInt("scroll_index", gridState.firstVisibleItemIndex)
+                                    .putInt("scroll_offset", gridState.firstVisibleItemScrollOffset).apply()
                                 onPlay(n)
                             }
                     ) {

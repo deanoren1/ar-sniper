@@ -306,7 +306,10 @@ fun AppNavigation() {
             coop = coopRole.ifEmpty { null },
             stage = if (coopRole.isEmpty()) journeyStage else 0,
             onExit = {
-                if (coopRole.isEmpty() && journeyStage > 0) {
+                if (coopRole.isEmpty() && labStage > 0) {
+                    // משחק מתוך מעבדת השלבים: חזרה לרשימת המקומות
+                    screen = Screen.StageLab
+                } else if (coopRole.isEmpty() && journeyStage > 0) {
                     screen = Screen.WorldJourney
                 } else if (coopRole.isNotEmpty()) {
                     if (coopRole == "host") com.arsniper.coop.CoopSync.sendEnd()
@@ -319,7 +322,7 @@ fun AppNavigation() {
                     screen = Screen.Play
                 }
             },
-            onNextArena = { quick = false; arenaFirst = false; screen = if (journeyStage > 0) Screen.WorldJourney else Screen.Arena }
+            onNextArena = { quick = false; arenaFirst = false; screen = if (labStage > 0) Screen.StageLab else if (journeyStage > 0) Screen.WorldJourney else Screen.Arena }
         )
         Screen.Shop -> com.arsniper.ui.shop.CurrencyShopScreen(
             initialTab = shopTab,
