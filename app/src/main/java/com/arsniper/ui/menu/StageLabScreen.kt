@@ -49,9 +49,10 @@ import com.arsniper.ui.theme.ResponsiveBox
 fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("stage_lab", Context.MODE_PRIVATE) }
-    val count = remember { StageAssets.labCount(context) }
-    var marked by remember { mutableStateOf((1..count).filter { prefs.getBoolean("fav_$it", false) }.toSet()) }
-    val played = remember { (1..count).filter { prefs.getBoolean("played_$it", false) }.toSet() }
+    val ids = remember { StageAssets.labIds(context) }
+    val count = ids.size
+    var marked by remember { mutableStateOf(ids.filter { prefs.getBoolean("fav_$it", false) }.toSet()) }
+    val played = remember { ids.filter { prefs.getBoolean("played_$it", false) }.toSet() }
     val clipboard = LocalClipboardManager.current
     ResponsiveBox(modifier = modifier.background(GameColors.Navy900)) { ui ->
         com.arsniper.ui.components.MenuBackdrop()
@@ -78,7 +79,7 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                 verticalArrangement = Arrangement.spacedBy(ui.dp(8f)),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items((1..count).toList()) { n ->
+                items(ids) { n ->
                     val thumb = remember(n) { StageAssets.labThumb(context, n)?.asImageBitmap() }
                     val on = n in marked
                     Box(

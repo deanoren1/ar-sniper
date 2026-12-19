@@ -62,9 +62,9 @@ object StageAssets {
     // ---- מעבדת שלבים (כלי יוצר): assets/journey/lab/s<N>_photo.jpg, תמונה רגילה בלבד, לבדיקה ולסימון שלבים טובים ----
     private const val LAB = "journey/lab"
 
-    /** כמה שלבי מעבדה יש באפליקציה */
-    fun labCount(context: Context): Int =
-        (context.assets.list(LAB) ?: emptyArray()).count { it.matches(Regex("s\\d+_photo\\.jpg")) }
+    /** מספרי שלבי המעבדה שיש באפליקציה (לא בהכרח רצופים: תמונות שהוצאו או ממתינות ליצירה מחדש חסרות) */
+    fun labIds(context: Context): List<Int> =
+        (context.assets.list(LAB) ?: emptyArray()).mapNotNull { Regex("s(\\d+)_photo\\.jpg").matchEntire(it)?.groupValues?.get(1)?.toInt() }.sorted()
 
     fun labThumb(context: Context, n: Int): Bitmap? = try {
         context.assets.open("$LAB/s${n}_thumb_plain.jpg").use { BitmapFactory.decodeStream(it) }
