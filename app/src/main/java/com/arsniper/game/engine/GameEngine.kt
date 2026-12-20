@@ -80,6 +80,37 @@ class GameEngine(
         return 0.77f
     }
 
+    /**
+     * כניסה רחוקה של בוס הפורטל: הרגליים בקצה הרחוק של הרצפה שבאמצע המסך (הרצפה רציפה מהמקום הסופי שלו),
+     * והגודל לפי הפרספקטיבה (רחוק = קטן). מחזיר (רגליים, רדיוס), או null אם אין רצפה רחוקה מספיק.
+     */
+    fun farBossStart(closeFeet: Float, closeRadius: Float): Pair<Float, Float>? {
+        val ctx = scene ?: return null
+        fun floorRow(y: Float) = floatArrayOf(0.44f, 0.5f, 0.56f).count { x -> ctx.isWalkable(x, y) } >= 2
+        // עולים מהמקום הסופי כל עוד יש רצפה (פער קטן, כמו שלולית או צל, לא עוצר)
+        var top = closeFeet
+        var y = closeFeet
+        var gap = 0
+        while (y > 0.2f) {
+            y -= 0.01f
+            if (floorRow(y)) { top = y; gap = 0 } else if (++gap > 3) break
+        }
+        val horizon = ctx.mapper.worldY(ground.horizon)
+        val below = closeFeet - horizon
+        if (below < 0.1f) return null
+        // לא ממש על הקצה: קצת פנימה לרצפה
+        var far = top + 0.03f
+        var radius = closeRadius * (far - horizon) / below
+        // קטן מדי לא רואים ולא פוגעים: לא פחות מ-40% מהגודל הסופי
+        val minRadius = closeRadius * 0.4f
+        if (radius < minRadius) {
+            radius = minRadius
+            far = horizon + below * minRadius / closeRadius
+        }
+        if (closeFeet - far < 0.08f) return null
+        return far to radius
+    }
+
     fun swapScene(scene: SceneContext?) {
         this.scene = scene
     }

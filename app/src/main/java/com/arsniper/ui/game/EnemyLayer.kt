@@ -424,6 +424,7 @@ object BossHitGate {
 /** מעקב אחרי תנועת הבוס על המסך: הליכה (וכיוון) לפי שינוי המיקום, כך שזה עובד גם אצל אורח ב-co-op */
 object BossWalk {
     private var lastX = Float.NaN
+    private var lastY = 0f
     private var lastT = 0L
     private var vx = 0f
     /** כמה מחזורי צעדים עברו (לפי המרחק שהלך) */
@@ -431,18 +432,22 @@ object BossWalk {
     val walking get() = abs(vx) > 0.012f
     val left get() = vx < 0f
 
-    fun track(x: Float) {
+    /** x = מרכז הבוס, feetY = הרגליים (כשהוא צועד קדימה מהכניסה הרחוקה הרגליים יורדות במסך) */
+    fun track(x: Float, feetY: Float = 0f) {
         val now = System.nanoTime()
         val dt = (now - lastT) / 1e9f
         if (lastX.isNaN() || dt > 0.5f) {
-            lastX = x; lastT = now; vx = 0f
+            lastX = x; lastY = feetY; lastT = now; vx = 0f
             return
         }
         if (dt < 0.008f) return
         val dx = x - lastX
+        val dy = feetY - lastY
         vx = vx * 0.6f + (dx / dt) * 0.4f
-        phase += abs(dx) / STRIDE
+        // צעדים לפי כל המרחק שעבר, גם קדימה (אחרת בהתקרבות הוא "מחליק")
+        phase += kotlin.math.sqrt(dx * dx + dy * dy) / STRIDE
         lastX = x
+        lastY = feetY
         lastT = now
     }
 
@@ -451,7 +456,7 @@ object BossWalk {
 }
 
 private fun bossFrame(base: BossAnim, enemy: Enemy, anim: Float, hurt: Float): MonsterSprite {
-    if (BossEntrance.portal) BossWalk.track(enemy.position.x)
+    if (BossEntrance.portal) BossWalk.track(enemy.position.x, enemy.position.y + enemy.radius)
     // הדרקון בשלב הכועס: נוחת (אנימציית נחיתה), ואחר כך אותן תנוחות מהגיליון של הקרקע
     var a = base
     val land = base.land

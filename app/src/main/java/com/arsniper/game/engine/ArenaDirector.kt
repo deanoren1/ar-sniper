@@ -242,6 +242,10 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     private var bossSpan: Pair<Float, Float>? = null
     private var bossFeet: Float? = null
 
+    /** נקודת הכניסה הרחוקה של בוס הפורטל: (רגליים, רדיוס) */
+    private var bossFar: Pair<Float, Float>? = null
+    private var bossFarSide = 1f
+
     /** כמה התקפות הבוס כבר שיגר (מתעדכן מ-EnemyFire) */
     var bossAttacks: Int = 0
 
@@ -340,6 +344,8 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         bossPause = 2f
         bossSpan = null
         bossFeet = null
+        bossFar = null
+        bossFarSide = if (kotlin.random.Random.nextBoolean()) 1f else -1f
         BossEntrance.reset()
         phase = ArenaPhase.Intro
         phaseTimer = if (isBossWave) BOSS_INTRO_SECONDS else INTRO_SECONDS
@@ -466,10 +472,22 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
             // אחרי היציאה מהפורטל: צועד על הרצפה בין נקודות, עוצר, יורה וממשיך (רק אם יש לו ציורי הליכה)
             // הרגליים על הרצפה שבתמונה (נמדד פעם אחת לכל בוס): בלי זה, ברצפה נמוכה הוא נראה מרחף
             val feet = bossFeet ?: (engine?.floorFeetY() ?: (PORTAL_BOSS_Y + PORTAL_BOSS_RADIUS)).also { bossFeet = it }
-            if (bossAge > BossEntrance.CLOSE && bossCanWalk?.invoke() == true) walkBoss(dt, engine)
-            val end = Vec2(bossX, feet - PORTAL_BOSS_RADIUS)
+            // הבוס יוצא מהפורטל בקצה הרחוק של הרצפה (קטן), ואחרי שהפורטל נסגר צועד קדימה עד המקום הסופי
+            if (bossFar == null) bossFar = engine?.farBossStart(feet, PORTAL_BOSS_RADIUS) ?: (feet to PORTAL_BOSS_RADIUS)
+            val (farFeet, farRadius) = bossFar!!
+            val t = ((bossAge - PORTAL_APPROACH_START) / PORTAL_APPROACH_SECONDS).coerceIn(0f, 1f)
+            val k = t * t * (3f - 2f * t)
+            val curFeet = farFeet + (feet - farFeet) * k
+            val radius = farRadius + (PORTAL_BOSS_RADIUS - farRadius) * k
+            // צועד באלכסון מהצד אל האמצע: ציורי ההליכה שלו מהצד, ככה הם מתאימים לתנועה
+            if (farFeet < feet && bossCanWalk?.invoke() == true && t < 1f) {
+                bossX = 0.5f + bossFarSide * PORTAL_APPROACH_SIDE * (1f - k)
+                bossTarget = bossX
+            }
+            if (t >= 1f && bossCanWalk?.invoke() == true) walkBoss(dt, engine)
+            val end = Vec2(bossX, curFeet - radius)
             return list.map {
-                if (it.id == BOSS_ID && it.isAlive) it.copy(position = end, radius = PORTAL_BOSS_RADIUS, hidePos = end, peekPos = end) else it
+                if (it.id == BOSS_ID && it.isAlive) it.copy(position = end, radius = radius, hidePos = end, peekPos = end) else it
             }
         }
         val t = (bossAge / BOSS_APPROACH_SECONDS).coerceIn(0f, 1f)
@@ -764,6 +782,12 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         /** בוס שנכנס מפורטל: עומד קרוב וגדול */
         const val PORTAL_BOSS_Y = 0.56f
         const val PORTAL_BOSS_RADIUS = 0.17f
+
+        /** הבוס מתחיל לצעוד קדימה כשהפורטל כבר נסגר ונעלם, וההתקרבות נמשכת כמה שניות */
+        const val PORTAL_APPROACH_START = BossEntrance.CLOSE + 0.6f
+        const val PORTAL_APPROACH_SECONDS = 5f
+        /** כמה מהצד (חלק מרוחב המסך) הבוס יוצא מהפורטל הרחוק */
+        const val PORTAL_APPROACH_SIDE = 0.14f
 
         /** כמה הבוס זז לצדדים (ביחידות רוחב מסך) */
         const val PORTAL_BOSS_SWAY = 0f
