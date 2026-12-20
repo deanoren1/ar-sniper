@@ -21,10 +21,10 @@ object SceneSession {
 
     /** בהירות התמונה (0..255) ברזולוציית רשת הניתוח, להתאמת צבע האויבים לתאורה */
     var luma: ByteArray? = null
+        private set
 
     /** רצפה שסומנה ביד לתמונה הזו (כלי יוצר), או null */
     var floorPaint: FloorPaint? = null
-        private set
 
     /** העצמים שהשחקן סימן: מסכות logit של SAM (256x256) */
     var userObjects: List<FloatArray> = emptyList()
