@@ -870,14 +870,14 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         )
 
         val DEFAULT_WAVES: List<WaveSpec> = listOf(
-            // גל 1: תמנונים (קלים לפגיעה), ובסוף הבלון הראשון
+            // גל 1: מגוון מההתחלה (תמנון, חייזר, בלון, קיפוד), כל אחד פעם אחת
             WaveSpec(
-                foes = listOf(Foe.Octopus, Foe.Octopus, Foe.Octopus, Foe.Balloon),
-                maxThreat = 3, maxAttacks = 1, cooldownMin = 3.85f, cooldownMax = 6.05f, flightScale = 1.27f
+                foes = listOf(Foe.Octopus, Foe.Alien, Foe.Balloon, Foe.Hedgehog),
+                maxThreat = 4, maxAttacks = 1, cooldownMin = 3.85f, cooldownMax = 6.05f, flightScale = 1.27f
             ),
-            // גל 2: מופיע החייזר
+            // גל 2: מופיע הענק
             WaveSpec(
-                foes = listOf(Foe.Balloon, Foe.Octopus, Foe.Balloon, Foe.Octopus, Foe.Alien),
+                foes = listOf(Foe.Alien, Foe.Octopus, Foe.Balloon, Foe.Hedgehog, Foe.Giant),
                 maxThreat = 4, maxAttacks = 2, cooldownMin = 3.3f, cooldownMax = 5.5f, flightScale = 1.16f
             ),
             // גל 3: מופיע הענק

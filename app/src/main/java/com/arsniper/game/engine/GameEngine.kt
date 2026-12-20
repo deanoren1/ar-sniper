@@ -120,6 +120,8 @@ class GameEngine(
         this.scene = scene
         stuckTime.clear()
         turnScore.clear()
+        spotUses.clear()
+        peekCounts.clear()
         this.scale = if (scene != null) calibrateScale(scene) else DEFAULT_SCALE
         this.ground = if (scene != null) GroundModel.fit(scene) else GroundModel.default()
     }
@@ -193,6 +195,7 @@ class GameEngine(
     fun update(enemies: List<Enemy>, dtSeconds: Float): List<Enemy> {
         val dt = dtSeconds.coerceAtMost(0.05f)
         // דמות שיצאה מהעולם (הלכה אל מחוץ לתמונה) מוסרת, ובהמשך תיכנס דמות חדשה
+        frameEnemies = enemies
         return enemies.mapNotNull { enemy ->
             if (!enemy.isAlive) {
                 enemy
@@ -234,14 +237,25 @@ class GameEngine(
             val exposure = (enemy.exposure - dt / RETREAT_SECONDS).coerceAtLeast(0f)
             val moved = enemy.copy(exposure = exposure, position = placeAt(enemy, exposure))
             if (exposure <= 0f) {
-                // אחרי שהסתתר: לפעמים יציץ מהצד השני
-                val relocated = if (enemy.kind == EnemyKind.Peek && random.nextFloat() < 0.5f) {
-                    enemy.spot?.let { spawnAtSpot(it) }
-                } else {
-                    null
+                // אחרי שהסתתר: אחרי 2-3 הצצות עובר למחבוא אחר (לא צץ שוב ושוב מאותו מקום),
+                // ובין לבין לפעמים מציץ מהצד השני של אותו מחבוא
+                val peeks = (peekCounts[enemy.id] ?: 0) + 1
+                peekCounts[enemy.id] = peeks
+                val moveAway = enemy.kind == EnemyKind.Peek && peeks >= 2 && random.nextFloat() < (if (peeks >= 3) 1f else 0.5f)
+                var relocated: Enemy? = null
+                if (moveAway) {
+                    relocated = spawnCover(frameEnemies.filter { it.id != enemy.id }, avoidSpot = enemy.spot?.id)
+                    if (relocated != null) peekCounts[enemy.id] = 0
+                }
+                if (relocated == null && enemy.kind == EnemyKind.Peek && random.nextFloat() < 0.5f) {
+                    relocated = enemy.spot?.let { spawnAtSpot(it) }
                 }
                 if (relocated != null) {
-                    relocated.copy(id = enemy.id, timer = randomBetween(1.0f, 2.5f))
+                    // אותה מפלצת במקום אחר: שומרת על החיים שנשארו לה
+                    relocated.copy(
+                        id = enemy.id, timer = randomBetween(1.0f, 2.5f),
+                        maxHp = enemy.maxHp, hp = enemy.hp, hurtAt = enemy.hurtAt, sizeScale = enemy.sizeScale
+                    )
                 } else {
                     moved.copy(state = EnemyState.Hidden, timer = if (windowSniper) randomBetween(0.8f, 2.6f) else randomBetween(1.2f, 3.0f))
                 }
@@ -551,22 +565,32 @@ class GameEngine(
         return spawnEntrant(existing) ?: spawnCover(existing)
     }
 
-    private fun spawnCover(existing: List<Enemy>, windowsOnly: Boolean = false, sniper: Boolean = false): Enemy? {
+    /** כמה פעמים כל מחבוא שימש בארנה הזו (כדי לגוון: מחבוא שכבר שימש מקבל פחות סיכוי) */
+    private val spotUses = HashMap<Int, Int>()
+
+    /** כמה פעמים כל מציץ הציץ מהמחבוא הנוכחי שלו */
+    private val peekCounts = HashMap<Int, Int>()
+
+    /** האויבים של הפריים הנוכחי (למעבר מציץ למחבוא פנוי אחר) */
+    private var frameEnemies: List<Enemy> = emptyList()
+
+    private fun spawnCover(existing: List<Enemy>, windowsOnly: Boolean = false, sniper: Boolean = false, avoidSpot: Int? = null): Enemy? {
         val ctx = scene ?: return null
         val usedIds = existing.mapNotNull { it.spot?.id }.toSet()
         val candidates = ctx.spots
-            .filter { it.id !in usedIds }
+            .filter { it.id !in usedIds && it.id != avoidSpot }
             .filter { !windowsOnly || it.kind == SpotKind.WINDOW }
             // עצם גדול שסומן "קיר" הוא בדרך כלל פתח או חדר ברקע (למשל מבט דרך דלת), לא עצם להסתתר מאחוריו
             .filter { !(it.kind == SpotKind.COVER && it.classIndex == 0 && it.cellCount.toFloat() / (it.gridWidth * it.gridHeight) >= 0.04f) }
-            // עדיפות למחבואים גדולים, עם מעט אקראיות
-            .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) }
+            // עדיפות למחבואים גדולים, עם מעט אקראיות; מחבוא שכבר שימש מקבל פחות סיכוי (גיוון)
+            .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) / (1f + 1.5f * (spotUses[it.id] ?: 0)) }
             .sortedByDescending { it.second }
             .map { it.first }
         for (spot in candidates.take(12)) {
             val enemy = spawnAtSpot(spot, sniper) ?: continue
             // מחבואים יכולים להיות קרובים זה לזה (שני משטחים זה ליד זה), לכן מרווח קטן יותר
             if (!tooClose(enemy.peekPos, enemy.radius, existing, ctx.mapper.screenAspect, 0.12f, 0.8f)) {
+                spotUses[spot.id] = (spotUses[spot.id] ?: 0) + 1
                 return enemy.copy(timer = randomBetween(0.3f, 2.5f))
             }
             coverFail[9]++
