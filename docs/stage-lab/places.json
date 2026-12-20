@@ -1626,5 +1626,65 @@
   "title": "Palm grove",
   "zones": "Near: palm trunks and coconuts. Middle: many palm trees, rocks and a thatched shelter. Far: a small hut with a door, an irrigation channel and more palms.",
   "regenerated_from": 161
+ },
+ {
+  "id": 400,
+  "title": "Bright modern living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 401,
+  "title": "Scandinavian family living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 402,
+  "title": "Mediterranean villa lounge",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 403,
+  "title": "Cozy apartment living room with kids play corner",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 404,
+  "title": "Rustic cabin living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 405,
+  "title": "Industrial loft living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 406,
+  "title": "Mid-century modern living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 407,
+  "title": "Boho apartment living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 408,
+  "title": "Luxury penthouse living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 409,
+  "title": "Japanese style living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 410,
+  "title": "Classic family living room",
+  "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 411,
+  "title": "Beach house living room",
+  "zones": "living room with open sides (enter left, right and front)"
  }
 ]
