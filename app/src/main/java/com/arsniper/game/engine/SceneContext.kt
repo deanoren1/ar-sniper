@@ -45,6 +45,30 @@ class SceneContext(
      * רצפה לפי הזיהוי בלבד (בלי רצפה שנוספה ביד, אבל כן בלי מה שסומן "לא רצפה"): לחישוב קו האופק.
      * רצפה מוגבהת שנוספה ביד לא באותו מישור כמו הרצפה הראשית, ולא צריכה להזיז את האופק של כל הסצנה.
      */
+    /**
+     * נקודות (בעולם) על הרצפה שסומנה ביד כ"רצפה" (דגימה בכל רשת הסימון). ריק אם לא סומן.
+     * בלי זה דמויות לא היו מגיעות לרצפה מוגבהת: הן נכנסות מקצה הרצפה הרחוק או מהצדדים, והולכות רק על הרצפה הרציפה.
+     */
+    val paintedFloor: List<Pair<Float, Float>> by lazy {
+        val p = paint ?: return@lazy emptyList<Pair<Float, Float>>()
+        val out = ArrayList<Pair<Float, Float>>()
+        val step = maxOf(1, p.height / 60)
+        var y = 0
+        while (y < p.height) {
+            var x = 0
+            while (x < p.width) {
+                if (p.cells[y * p.width + x].toInt() == com.arsniper.ml.FloorPaint.FLOOR) {
+                    val wx = mapper.worldX((x + 0.5f) / p.width)
+                    val wy = mapper.worldY((y + 0.5f) / p.height)
+                    if (wx in walkMinX..walkMaxX && wy in 0.06f..0.95f) out.add(wx to wy)
+                }
+                x += step
+            }
+            y += step
+        }
+        out
+    }
+
     fun isLabelWalkable(worldX: Float, worldY: Float): Boolean {
         if (worldX < walkMinX || worldX > walkMaxX || worldY < 0.04f || worldY > 0.98f) return false
         val px = mapper.photoX(worldX)

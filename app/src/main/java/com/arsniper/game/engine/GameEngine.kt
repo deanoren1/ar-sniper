@@ -982,6 +982,13 @@ class GameEngine(
     }
 
     private fun spawnEntrant(existing: List<Enemy>): Enemy? {
+        // רצפה שסומנה ביד (למשל מנחת מוגבה): חלק מהדמויות מופיעות עליה, אחרת אף אחת לא מגיעה לשם
+        val painted = scene?.paintedFloor.orEmpty()
+        if (painted.isNotEmpty()) {
+            val onPainted = existing.count { it.isAlive && it.kind == EnemyKind.Open && onPaintedFloor(it) }
+            val open = existing.count { it.isAlive && it.kind == EnemyKind.Open }
+            if (onPainted <= open / 3 && random.nextFloat() < 0.5f) spawnPainted(existing, painted)?.let { return it }
+        }
         // עדיפות לדמות שמגיעה מרחוק, קטנה, וגדלה בדרך אל המצלמה
         val order = when (random.nextInt(4)) {
             0 -> listOf(0, 2, 1)
@@ -998,6 +1005,40 @@ class GameEngine(
             failCounts[way]++
         }
         failCounts[3]++
+        return null
+    }
+
+    private fun onPaintedFloor(e: Enemy): Boolean {
+        val painted = scene?.paintedFloor.orEmpty()
+        val fx = e.position.x
+        val fy = e.position.y + e.radius
+        return painted.any { kotlin.math.abs(it.first - fx) < 0.03f && kotlin.math.abs(it.second - fy) < 0.03f }
+    }
+
+    /** דמות על רצפה שסומנה ביד: עומדת על נקודה אקראית שם והולכת לרוחב (לא קדימה: רצפה מוגבהת נגמרת בקצה) */
+    private fun spawnPainted(existing: List<Enemy>, painted: List<Pair<Float, Float>>): Enemy? {
+        val ctx = scene ?: return null
+        val aspect = ctx.mapper.screenAspect
+        repeat(20) {
+            val (wx, feetY) = painted[random.nextInt(painted.size)]
+            if (!ctx.isWalkable(wx, feetY + GROUND_PROBE)) return@repeat
+            val r = radiusForFeet(feetY)
+            if (tooClose(Vec2(wx, feetY - r), r, existing, aspect, 0.1f)) return@repeat
+            if (behindNearerObject(ctx, wx, feetY, r, ctx.depthAt(wx, feetY))) return@repeat
+            val candidate = Enemy(
+                id = nextEnemyId,
+                position = Vec2(wx, feetY - r),
+                radius = r,
+                kind = EnemyKind.Open,
+                state = EnemyState.Walking,
+                timer = randomBetween(4f, 7f),
+                direction = if (random.nextBoolean()) 1f else -1f,
+                dirY = 0f
+            )
+            if (!canRoam(candidate, existing)) return@repeat
+            nextEnemyId++
+            return candidate
+        }
         return null
     }
 
