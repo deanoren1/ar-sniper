@@ -70,6 +70,59 @@ object StageAssets {
         context.assets.open("$LAB/s${n}_thumb_plain.jpg").use { BitmapFactory.decodeStream(it) }
     } catch (_: Exception) { null }
 
+    // הניתוח וה-SAM של שלבי המעבדה לא בתוך האפליקציה (הם הגדילו אותה ל-1.2GB ולא היה מקום להתקין):
+    // הם יורדים מענף lab-data במאגר כשלוחצים על שלב, פעם אחת לכל שלב (בערך 3MB)
+    private const val LAB_DATA = "https://raw.githubusercontent.com/deanoren1/ar-sniper/lab-data/"
+
+    private fun labDataDir(context: Context) = File(context.filesDir, "labdata").apply { mkdirs() }
+
+    /** מוריד את הניתוח וה-SAM של שלב מעבדה (חוסם: לקרוא מחוץ ל-main thread). true אם שניהם נמצאים */
+    fun prefetchLab(context: Context, n: Int): Boolean {
+        val dir = labDataDir(context)
+        var ok = true
+        for (name in listOf("s${n}_photo.bin.gz", "s${n}_photo.sam2.bin")) {
+            val f = File(dir, name)
+            if (f.length() > 16) continue
+            try {
+                val c = java.net.URL(LAB_DATA + name).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 15000
+                c.readTimeout = 30000
+                if (c.responseCode != 200) { ok = false; c.disconnect(); continue }
+                val tmp = File(dir, "$name.tmp")
+                c.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                c.disconnect()
+                if (tmp.length() > 16) tmp.renameTo(f) else { tmp.delete(); ok = false }
+            } catch (e: Exception) {
+                android.util.Log.w("SnapBoo", "lab data download failed: $name", e)
+                ok = false
+            }
+        }
+        return ok
+    }
+
+    private fun copyLabData(context: Context, n: Int, key: String) {
+        val dir = labDataDir(context)
+        try {
+            val src = File(dir, "s${n}_photo.bin.gz")
+            val target = AnalysisCache.fileFor(context.filesDir, key)
+            AnalysisCache.protect(context.filesDir, key)
+            if (src.length() > 16 && !(target.exists() && target.length() > 16)) {
+                target.parentFile?.mkdirs()
+                val temp = File(target.parentFile, target.name + ".tmp")
+                java.util.zip.GZIPInputStream(src.inputStream()).use { input -> temp.outputStream().use { input.copyTo(it) } }
+                temp.renameTo(target)
+            }
+        } catch (e: Exception) { android.util.Log.w("SnapBoo", "lab analysis copy failed", e) }
+        try {
+            val src = File(dir, "s${n}_photo.sam2.bin")
+            val target = com.arsniper.ml.UserObjects.file(context.filesDir, key, com.arsniper.ml.SamAuto.CACHE_PREFIX)
+            if (src.length() > 16 && !(target.exists() && target.length() == src.length())) {
+                target.parentFile?.mkdirs()
+                src.copyTo(target, overwrite = true)
+            }
+        } catch (e: Exception) { android.util.Log.w("SnapBoo", "lab sam copy failed", e) }
+    }
+
     /** מכין שלב מעבדה למשחק (כמו install, בלי עולם AI) */
     fun installLab(context: Context, n: Int): File? = try {
         val folder = File(context.filesDir, "journey").apply { mkdirs() }
@@ -83,6 +136,7 @@ object StageAssets {
         val key = AnalysisCache.keyFor(photo)
         copyAnalysis(context, "$LAB/s${n}_photo.bin.gz", key)
         copySam(context, "$LAB/s${n}_photo.sam2.bin", key)
+        copyLabData(context, n, key)
         photo
     } catch (e: Exception) {
         android.util.Log.w("SnapBoo", "lab install failed", e)

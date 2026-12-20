@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,9 @@ import com.arsniper.data.StageAssets
 import com.arsniper.ui.components.OutlinedText
 import com.arsniper.ui.components.ScreenHeader
 import com.arsniper.ui.theme.GameColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.arsniper.ui.theme.ResponsiveBox
 
 /**
@@ -60,6 +64,9 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
         })
     }
     var picking by remember { mutableStateOf<Int?>(null) }
+    // שלב שהניתוח וה-SAM שלו יורדים עכשיו (לא בתוך האפליקציה, כדי שתהיה קטנה מספיק להתקנה)
+    var loading by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
     fun setRating(n: Int, v: Int) {
         prefs.edit().putInt("rate_$n", v).apply()
         ratings = ratings + (n to v)
@@ -108,11 +115,16 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                     Box(
                         Modifier.fillMaxWidth().aspectRatio(400f / 299f).clip(RoundedCornerShape(ui.dp(10f)))
                             .border(ui.dp(3f), if (on) GameColors.Yellow else Color(0x55FFFFFF), RoundedCornerShape(ui.dp(10f)))
-                            .clickable {
+                            .clickable(enabled = loading == null) {
                                 prefs.edit().putBoolean("played_$n", true)
                                     .putInt("scroll_index", gridState.firstVisibleItemIndex)
                                     .putInt("scroll_offset", gridState.firstVisibleItemScrollOffset).apply()
-                                onPlay(n)
+                                loading = n
+                                scope.launch {
+                                    withContext(Dispatchers.IO) { StageAssets.prefetchLab(context, n) }
+                                    loading = null
+                                    onPlay(n)
+                                }
                             }
                     ) {
                         if (thumb != null) Image(thumb, "Stage $n", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -136,6 +148,11 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                         }
                     }
                 }
+            }
+        }
+        loading?.let { n ->
+            Box(Modifier.fillMaxSize().background(Color(0xAA000000)).clickable { }, contentAlignment = Alignment.Center) {
+                OutlinedText("LOADING STAGE $n…", fontSize = (ui.factor * 26f).sp, color = GameColors.Yellow)
             }
         }
         // בחירת דירוג: חלון באמצע עם 5 כוכבים גדולים (לחיצה על הדירוג הנוכחי מנקה אותו)
