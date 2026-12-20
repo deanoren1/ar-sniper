@@ -17,7 +17,9 @@ class SceneContext(
     private val luma: ByteArray? = null,
     /** טווח ה-x (בעולם) שמותר ללכת בו: בפנורמה 360 המפלצות נשארות באמצע, וההרחבות בקצוות הן רק להמשכיות הציור */
     private val walkMinX: Float = 0.04f,
-    private val walkMaxX: Float = 0.96f
+    private val walkMaxX: Float = 0.96f,
+    /** רצפה שסומנה ביד (גוברת על הזיהוי): 1 = רצפה, 2 = לא רצפה */
+    private val paint: com.arsniper.ml.FloorPaint? = null
 ) {
 
     private val walkable = BooleanArray(256).also { table ->
@@ -30,8 +32,25 @@ class SceneContext(
     /** האם אפשר לעמוד על הנקודה הזו (כביש, מדרכה, רצפה, אדמה...) */
     fun isWalkable(worldX: Float, worldY: Float): Boolean {
         if (worldX < walkMinX || worldX > walkMaxX || worldY < 0.04f || worldY > 0.98f) return false
-        val label = analysis.labelAt(mapper.photoX(worldX), mapper.photoY(worldY))
-        return walkable[label and 0xFF]
+        val px = mapper.photoX(worldX)
+        val py = mapper.photoY(worldY)
+        when (paint?.at(px, py) ?: 0) {
+            com.arsniper.ml.FloorPaint.FLOOR -> return true
+            com.arsniper.ml.FloorPaint.NOT_FLOOR -> return false
+        }
+        return walkable[analysis.labelAt(px, py) and 0xFF]
+    }
+
+    /**
+     * רצפה לפי הזיהוי בלבד (בלי רצפה שנוספה ביד, אבל כן בלי מה שסומן "לא רצפה"): לחישוב קו האופק.
+     * רצפה מוגבהת שנוספה ביד לא באותו מישור כמו הרצפה הראשית, ולא צריכה להזיז את האופק של כל הסצנה.
+     */
+    fun isLabelWalkable(worldX: Float, worldY: Float): Boolean {
+        if (worldX < walkMinX || worldX > walkMaxX || worldY < 0.04f || worldY > 0.98f) return false
+        val px = mapper.photoX(worldX)
+        val py = mapper.photoY(worldY)
+        if ((paint?.at(px, py) ?: 0) == com.arsniper.ml.FloorPaint.NOT_FLOOR) return false
+        return walkable[analysis.labelAt(px, py) and 0xFF]
     }
 
     /** האם הנקודה בתוך התחום שמותר ללכת בו (בלי לבדוק את סוג הקרקע) */

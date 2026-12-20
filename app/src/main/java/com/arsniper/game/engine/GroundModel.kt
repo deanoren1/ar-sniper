@@ -48,7 +48,7 @@ class GroundModel(
                 val values = ArrayList<Float>()
                 for (col in 0 until COLUMNS) {
                     val px = (col + 0.5f) / COLUMNS
-                    if (!ctx.isWalkable(mapper.worldX(px), mapper.worldY(py))) continue
+                    if (!ctx.isLabelWalkable(mapper.worldX(px), mapper.worldY(py))) continue
                     val d = ctx.analysis.depthAt(px, py)
                     if (d.isNaN() || d < 0.3f || d > 80f) continue
                     values.add(1f / d)

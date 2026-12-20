@@ -21,6 +21,9 @@ object SceneSession {
 
     /** בהירות התמונה (0..255) ברזולוציית רשת הניתוח, להתאמת צבע האויבים לתאורה */
     var luma: ByteArray? = null
+
+    /** רצפה שסומנה ביד לתמונה הזו (כלי יוצר), או null */
+    var floorPaint: FloorPaint? = null
         private set
 
     /** העצמים שהשחקן סימן: מסכות logit של SAM (256x256) */
@@ -53,6 +56,7 @@ object SceneSession {
     fun set(analysis: SceneAnalysis, guide: GuideImage? = null) {
         this.analysis = analysis
         this.guide = guide
+        floorPaint = null
         // חצאית מתחת לכל מחבוא (גם דלת מהזיהוי הרגיל), כדי שכף רגל של דמות לא תציץ מתחתיו
         val byClass = HidingSpotFinder.find(analysis).map { UserObjects.addSkirt(it) }
         // חלונות שהמודל לא זיהה (זכוכית כהה שסווגה כ"בניין", במיוחד בלילה): לפי ניגודיות מול הקיר שסביבם

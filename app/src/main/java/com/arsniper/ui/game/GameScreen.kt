@@ -587,7 +587,9 @@ fun GameScreen(
         luma = SceneSession.luma,
         // בתמונה צרה מהמסך: הולכים רק על התמונה עצמה, לא על הצדדים המטושטשים
         walkMinX = if (wraps) ext + 0.02f else maxOf(0.04f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect, wideArena).photoLeft + 0.02f),
-        walkMaxX = if (wraps) 1f - ext - 0.02f else minOf(0.96f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect, wideArena).photoRight - 0.02f)
+        walkMaxX = if (wraps) 1f - ext - 0.02f else minOf(0.96f, WorldMapper(analysis.width.toFloat() / analysis.height, aspect, wideArena).photoRight - 0.02f),
+        // רצפה שסומנה ביד, רק אם היא שייכת לניתוח הזה (עולם AI מקבל ניתוח משלו)
+        paint = SceneSession.floorPaint?.takeIf { analysis === SceneSession.analysis }
     )
 
     // מוסיף מחבואי צמחים מתמונת העולם (ג'ונגל), ומעדכן את המשחק בלי להפסיק אותו

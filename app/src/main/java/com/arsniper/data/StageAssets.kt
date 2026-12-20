@@ -59,6 +59,18 @@ object StageAssets {
         }
     }
 
+    /** רצפה שסומנה ביד לשלב רשמי (אם יש): נכנסת למשחק כמו סימון שנעשה במכשיר */
+    private fun copyFloor(context: Context, asset: String, key: String) {
+        try {
+            val bytes = context.assets.open(asset).use { it.readBytes() }
+            val target = com.arsniper.ml.FloorPaint.file(context.filesDir, key)
+            if (target.exists() && target.readBytes().contentEquals(bytes)) return
+            target.writeBytes(bytes)
+        } catch (_: Exception) {
+            // אין סימון רצפה לשלב הזה
+        }
+    }
+
     // ---- מעבדת שלבים (כלי יוצר): assets/journey/lab/s<N>_photo.jpg, תמונה רגילה בלבד, לבדיקה ולסימון שלבים טובים ----
     private const val LAB = "journey/lab"
 
@@ -168,6 +180,7 @@ object StageAssets {
         // הניתוח של התמונה מוכן מראש (נבנה מחוץ למכשיר באותו מודל ובאותה חלוקה): השלב נפתח בלי לחכות לניתוח
         copyAnalysis(context, "${dir(style)}/s${stage}_photo.bin.gz", key)
         copySam(context, "${dir(style)}/s${stage}_photo.sam2.bin", key)
+        copyFloor(context, "${dir(style)}/s${stage}_floor.bin", key)
         val server = AiWorld.serverStyle(style)
         if (server != null) {
             val world = AiWorld.worldFile(context, key, server)

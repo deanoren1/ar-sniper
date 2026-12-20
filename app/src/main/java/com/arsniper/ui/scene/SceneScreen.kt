@@ -6,7 +6,9 @@ import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class ViewMode { Segmentation, Depth, Spots, Photo, Objects, Tundra }
+private enum class ViewMode { Segmentation, Depth, Spots, Photo, Objects, Tundra, Floor }
 
 /** כמה פעמים גבוהה מרשת הניתוח הרזולוציה של ליטוש הקצוות */
 private const val REFINE_SCALE = 3
@@ -201,6 +203,15 @@ fun SceneScreen(
     var samStatus by remember { mutableStateOf("") }
     var samBusy by remember { mutableStateOf(false) }
     var boxSize by remember { mutableStateOf(IntSize(1, 1)) }
+
+    // מצב FLOOR (כלי יוצר): צביעה ביד של איפה כן רצפה ואיפה לא, גוברת על הזיהוי
+    var floorPaint by remember { mutableStateOf<com.arsniper.ml.FloorPaint?>(null) }
+    var floorImage by remember { mutableStateOf<ImageBitmap?>(null) }
+    var floorValue by remember { mutableStateOf(com.arsniper.ml.FloorPaint.FLOOR) }
+    var floorBrush by remember { mutableStateOf(1) }
+    var floorStatus by remember { mutableStateOf("") }
+    val floorBase = remember { arrayOfNulls<IntArray>(1) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var masks by remember { mutableStateOf<Array<FloatArray>?>(null) }
     var maskIndex by remember { mutableStateOf(0) }
     var previewImage by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -320,6 +331,69 @@ fun SceneScreen(
             }
             previewImage = bmp.asImageBitmap()
         }
+    }
+
+    /** צבעי הרצפה לפי הזיהוי (כחול), פעם אחת לכל ניתוח */
+    fun floorBaseColors(view: SceneView): IntArray {
+        floorBase[0]?.let { if (it.size == view.analysis.width * view.analysis.height) return it }
+        val walk = BooleanArray(256)
+        for (n in com.arsniper.game.engine.SceneContext.WALKABLE_NAMES) {
+            val i = com.arsniper.ml.Ade20kClasses.NAMES.indexOf(n); if (i >= 0) walk[i] = true
+        }
+        val a = view.analysis
+        val out = IntArray(a.width * a.height) { if (walk[a.labelIndex(it)]) 0x772979FF else 0 }
+        floorBase[0] = out
+        return out
+    }
+
+    fun renderFloor(view: SceneView) {
+        val paint = floorPaint ?: return
+        val base = floorBaseColors(view)
+        val a = view.analysis
+        val px = IntArray(a.width * a.height)
+        for (y in 0 until a.height) for (x in 0 until a.width) {
+            val i = y * a.width + x
+            val v = paint.at((x + 0.5f) / a.width, (y + 0.5f) / a.height)
+            px[i] = when (v) {
+                com.arsniper.ml.FloorPaint.FLOOR -> 0x9900E676.toInt()
+                com.arsniper.ml.FloorPaint.NOT_FLOOR -> 0x99FF1744.toInt()
+                else -> base[i]
+            }
+        }
+        floorImage = Bitmap.createBitmap(px, a.width, a.height, Bitmap.Config.ARGB_8888).asImageBitmap()
+    }
+
+    fun startFloor(view: SceneView) {
+        val a = view.analysis
+        val saved = SceneSession.floorPaint
+        floorPaint = if (saved != null && saved.width == a.width && saved.height == a.height) saved
+            else com.arsniper.ml.FloorPaint(a.width, a.height)
+        floorStatus = "Paint with your finger: green = floor, red = not floor, blue = floor the model found"
+        renderFloor(view)
+    }
+
+    /** נקודה על המסך -> נקודה בתמונה (0..1), כמו בתצוגה (Crop) */
+    fun screenToPhoto(view: SceneView, x: Float, y: Float): Pair<Float, Float>? {
+        val pw = view.bitmap.width.toFloat()
+        val ph = view.bitmap.height.toFloat()
+        val scale = max(boxSize.width / pw, boxSize.height / ph)
+        val nx = ((x - (boxSize.width - pw * scale) / 2f) / scale) / pw
+        val ny = ((y - (boxSize.height - ph * scale) / 2f) / scale) / ph
+        return if (nx in 0f..1f && ny in 0f..1f) nx to ny else null
+    }
+
+    fun paintFloorAt(view: SceneView, x: Float, y: Float) {
+        val paint = floorPaint ?: return
+        val (nx, ny) = screenToPhoto(view, x, y) ?: return
+        paint.paint(nx, ny, listOf(0.015f, 0.035f, 0.07f)[floorBrush], floorValue)
+        renderFloor(view)
+    }
+
+    fun saveFloor(view: SceneView) {
+        val paint = floorPaint ?: return
+        val key = view.cacheKey ?: return
+        com.arsniper.ml.FloorPaint.save(context.filesDir, key, paint)
+        SceneSession.floorPaint = if (paint.isEmpty()) null else paint
     }
 
     fun onTap(view: SceneView, x: Float, y: Float) {
@@ -563,6 +637,14 @@ fun SceneScreen(
                     }
                 }
                 ViewMode.Photo -> Unit
+                ViewMode.Floor -> floorImage?.let {
+                    Image(
+                        bitmap = it,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
                 ViewMode.Tundra -> {
                     val baked = tundraImage
                     val ai = aiImage
@@ -582,6 +664,22 @@ fun SceneScreen(
                         )
                     }
                 }
+            }
+
+            if (viewMode == ViewMode.Floor) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .pointerInput(current) {
+                            detectTapGestures { o -> paintFloorAt(current, o.x, o.y); saveFloor(current) }
+                        }
+                        .pointerInput(current) {
+                            detectDragGestures(
+                                onDragStart = { o -> paintFloorAt(current, o.x, o.y) },
+                                onDragEnd = { saveFloor(current) },
+                                onDragCancel = { saveFloor(current) }
+                            ) { change, _ -> paintFloorAt(current, change.position.x, change.position.y) }
+                        }
+                )
             }
 
             val legendLines = when (viewMode) {
@@ -610,6 +708,7 @@ fun SceneScreen(
             errorText != null -> "Scene analysis failed: $errorText"
             current != null && viewMode == ViewMode.Tundra && aiStatus.isNotEmpty() -> aiStatus
             current != null && viewMode == ViewMode.Objects && samStatus.isNotEmpty() -> samStatus
+            current != null && viewMode == ViewMode.Floor && floorStatus.isNotEmpty() -> floorStatus
             current != null && current.cached ->
                 "Scene loaded from saved analysis in ${String.format(Locale.US, "%.1f", current.seconds)}s"
             current != null ->
@@ -667,6 +766,28 @@ fun SceneScreen(
                     }
                 }
             }
+            if (current != null && viewMode == ViewMode.Floor) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FloorButton("FLOOR", floorValue == com.arsniper.ml.FloorPaint.FLOOR) { floorValue = com.arsniper.ml.FloorPaint.FLOOR }
+                    FloorButton("NOT FLOOR", floorValue == com.arsniper.ml.FloorPaint.NOT_FLOOR) { floorValue = com.arsniper.ml.FloorPaint.NOT_FLOOR }
+                    FloorButton("ERASE", floorValue == com.arsniper.ml.FloorPaint.NONE) { floorValue = com.arsniper.ml.FloorPaint.NONE }
+                    ActionButton("BRUSH ${listOf("S", "M", "L")[floorBrush]}", true) { floorBrush = (floorBrush + 1) % 3 }
+                    ActionButton("CLEAR", floorPaint?.isEmpty() == false) {
+                        floorPaint?.clear()
+                        saveFloor(current)
+                        renderFloor(current)
+                        floorStatus = "Cleared: back to the floor the model found"
+                    }
+                    ActionButton("COPY", floorPaint?.isEmpty() == false) {
+                        val paint = floorPaint
+                        if (paint != null) {
+                            val name = PhotoRepository.currentFile(context)?.nameWithoutExtension ?: "photo"
+                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(com.arsniper.ml.FloorPaint.exportText(name, paint)))
+                            floorStatus = "Copied ($name). Paste it to Claude to add it to the stage"
+                        }
+                    }
+                }
+            }
             if (current != null && viewMode == ViewMode.Tundra) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ActionButton(if (tundraExtras) "3-5 ON" else "3-5 OFF", !tundraBusy) {
@@ -709,7 +830,10 @@ fun SceneScreen(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())
+            ) {
                 ModeButton("SEG", ViewMode.Segmentation, viewMode, current != null) { viewMode = it }
                 ModeButton("DEPTH", ViewMode.Depth, viewMode, current != null) { viewMode = it }
                 ModeButton("SPOTS", ViewMode.Spots, viewMode, current != null) { viewMode = it }
@@ -723,10 +847,22 @@ fun SceneScreen(
                     viewMode = it
                     if (current != null) startSam(current)
                 }
+                ModeButton("FLOOR", ViewMode.Floor, viewMode, current != null) {
+                    viewMode = it
+                    if (current != null) startFloor(current)
+                }
                 Button(onClick = onContinue) { Text("CONTINUE") }
             }
         }
     }
+}
+
+@Composable
+private fun FloorButton(label: String, selected: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Color(0xFF2E7D32) else Color(0xFF616161))
+    ) { Text(label) }
 }
 
 @Composable
@@ -788,6 +924,8 @@ private fun analyzeScene(
 
     // שומרים את הניתוח (ומוצאים מחבואים ומלטשים את הקצוות שלהם) בשביל מסך המשחק
     SceneSession.set(analysis, buildGuide(photo, analysis.width, analysis.height))
+    // רצפה שסומנה ביד לתמונה הזו (מסך הסצנה, מצב FLOOR)
+    SceneSession.floorPaint = cacheKey?.let { com.arsniper.ml.FloorPaint.load(context.filesDir, it) }
 
     // עצמים שסומנו ידנית בעבר על אותה תמונה
     val objects = if (cacheKey != null) UserObjects.load(context.filesDir, cacheKey) else emptyList()
