@@ -562,7 +562,9 @@ class GameEngine(
             spawnCover(existing)?.let { return it }
         }
         // דמות הולכת: נכנסת מקצה העולם או יוצאת מאחורי עצם. אף פעם לא מופיעה סתם באמצע
+        // תמונה של חזית בניין (כמעט בלי רצפה, הרבה חלונות): אם אין מקום אחר, מפלצת מציצה מחלון, גם גבוה
         return spawnEntrant(existing) ?: spawnCover(existing)
+            ?: if (ctx.spots.any { it.kind == SpotKind.WINDOW }) spawnCover(existing, windowsOnly = true, sniper = true) else null
     }
 
     /** כמה פעמים כל מחבוא שימש בארנה הזו (כדי לגוון: מחבוא שכבר שימש מקבל פחות סיכוי) */
