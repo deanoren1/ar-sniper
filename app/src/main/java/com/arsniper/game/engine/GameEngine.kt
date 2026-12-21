@@ -757,6 +757,8 @@ class GameEngine(
             // חלון שרואים דרכו אור יום בחוץ (שמיים, עצים: למשל חלון עליון במחסן או בסלון) הוא לא חדר:
             // מפלצת "מאחוריו" נראית מרחפת באוויר מחוץ לבניין. חלון טוב לצליפה כהה מבפנים (חדר מאחוריו)
             if (looksOutside(ctx, wLeft, wRight, wTop, sill)) return null
+            // חלון/דלת מרפסת עם מעקה: המפלצת צצה מעל המעקה ונראית תלויה באוויר
+            if (hasRailing(ctx, wLeft, wRight, wTop, sill)) return null
 
             var r = radiusForDepth(spot.depth)
             if (sniper) {
@@ -839,6 +841,25 @@ class GameEngine(
     }
 
     /** האם הראש/החזה של דמות בחלון (headY..sillY, במרכז x) נופלים מתחת לכפתורים ולוחות הממשק */
+    private val railingLabels: IntArray by lazy {
+        listOf("railing", "bannister", "fence").map { com.arsniper.ml.Ade20kClasses.NAMES.indexOf(it) }.filter { it >= 0 }.toIntArray()
+    }
+
+    /** יש מעקה בחצי התחתון של החלון או ממש מתחתיו (מרפסת) */
+    private fun hasRailing(ctx: SceneContext, left: Float, right: Float, top: Float, bottom: Float): Boolean {
+        val h = bottom - top
+        var hits = 0
+        var n = 0
+        for (fy in floatArrayOf(0.55f, 0.7f, 0.85f, 1.0f, 1.15f, 1.3f)) for (fx in floatArrayOf(0.15f, 0.3f, 0.5f, 0.7f, 0.85f)) {
+            val wx = left + (right - left) * fx
+            val wy = top + h * fy
+            val label = ctx.analysis.labelAt(ctx.mapper.photoX(wx), ctx.mapper.photoY(wy)).toInt() and 0xFF
+            if (label in railingLabels) hits++
+            n++
+        }
+        return hits >= n * 0.15f
+    }
+
     /** החלון בהיר בהרבה מהתמונה (אור יום מבחוץ נראה דרכו) */
     private fun looksOutside(ctx: SceneContext, left: Float, right: Float, top: Float, bottom: Float): Boolean {
         if (!ctx.hasLuma) return false
