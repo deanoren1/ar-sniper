@@ -241,8 +241,18 @@ fun EnemyLayer(
                 // יוצא מחלון: הדמות נחתכת באדן החלון, כך שנראה שהיא עומדת מאחוריו
                 val sillY = (enemy.hidePos.y - WINDOW_HIDE_OFFSET * enemy.radius) * size.height
                 val draw = figure(false)
-                clipRect(0f, 0f, size.width, sillY) {
-                    draw()
+                // ונחתכת גם בצדדים ולמעלה לפי פתח החלון: היא בתוך החדר, לא מצוירת על הקיר שמסביב
+                val rect = enemy.spot?.let { com.arsniper.game.engine.WindowRects.of(it) }
+                val mapper = scene?.mapper
+                if (rect != null && mapper != null) {
+                    clipRect(
+                        mapper.worldX(rect.minX) * size.width,
+                        mapper.worldY(rect.minY) * size.height,
+                        mapper.worldX(rect.maxX) * size.width,
+                        sillY
+                    ) { draw() }
+                } else {
+                    clipRect(0f, 0f, size.width, sillY) { draw() }
                 }
                 // מד חיים מעל הראש: הרגליים מוסתרות, אז לא מתחתן
                 if (!item.dead && sprites != null && enemy.maxHp > 1 && enemy.exposure >= PEEK_BAR_EXPOSURE) {
