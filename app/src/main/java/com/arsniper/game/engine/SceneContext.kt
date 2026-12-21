@@ -85,6 +85,8 @@ class SceneContext(
     fun depthAt(worldX: Float, worldY: Float): Float =
         analysis.depthAt(mapper.photoX(worldX), mapper.photoY(worldY))
 
+    val hasLuma: Boolean get() = luma != null
+
     /** בהירות התמונה סביב נקודה (0..1): ממוצע על חלון קטן, או 0.7 אם אין נתונים */
     fun lumaAt(worldX: Float, worldY: Float): Float {
         val data = luma ?: return 0.7f

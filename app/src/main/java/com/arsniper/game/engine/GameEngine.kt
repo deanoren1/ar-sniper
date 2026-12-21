@@ -754,6 +754,9 @@ class GameEngine(
             // אדם עומד מאחורי חלון רק אם אדן החלון בגובה סביר (לא חלון גבוה ליד התקרה).
             // בצליפה בחלונות: גם חלונות בקומות גבוהות (המפלצת בחדר שמאחורי החלון)
             if (sill < (if (sniper) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
+            // חלון שרואים דרכו אור יום בחוץ (שמיים, עצים: למשל חלון עליון במחסן או בסלון) הוא לא חדר:
+            // מפלצת "מאחוריו" נראית מרחפת באוויר מחוץ לבניין. חלון טוב לצליפה כהה מבפנים (חדר מאחוריו)
+            if (looksOutside(ctx, wLeft, wRight, wTop, sill)) return null
 
             var r = radiusForDepth(spot.depth)
             if (sniper) {
@@ -836,6 +839,31 @@ class GameEngine(
     }
 
     /** האם הראש/החזה של דמות בחלון (headY..sillY, במרכז x) נופלים מתחת לכפתורים ולוחות הממשק */
+    /** החלון בהיר בהרבה מהתמונה (אור יום מבחוץ נראה דרכו) */
+    private fun looksOutside(ctx: SceneContext, left: Float, right: Float, top: Float, bottom: Float): Boolean {
+        if (!ctx.hasLuma) return false
+        var sum = 0f
+        var n = 0
+        for (fy in floatArrayOf(0.25f, 0.5f, 0.75f)) for (fx in floatArrayOf(0.2f, 0.4f, 0.6f, 0.8f)) {
+            sum += ctx.lumaAt(left + (right - left) * fx, top + (bottom - top) * fy); n++
+        }
+        val inside = sum / n
+        return inside > WINDOW_OUTSIDE_LUMA && inside > sceneLuma(ctx) + 0.12f
+    }
+
+    private var sceneLumaCache: Pair<SceneContext, Float>? = null
+
+    /** בהירות ממוצעת של כל התמונה (דגימה) */
+    private fun sceneLuma(ctx: SceneContext): Float {
+        sceneLumaCache?.let { if (it.first === ctx) return it.second }
+        var sum = 0f
+        var n = 0
+        for (iy in 1..9) for (ix in 1..15) { sum += ctx.lumaAt(ix / 16f, iy / 10f); n++ }
+        val v = sum / n
+        sceneLumaCache = ctx to v
+        return v
+    }
+
     private fun underHud(x: Float, headY: Float, sillY: Float): Boolean {
         // פס הלוחות העליון (מטבעות, לבבות, גל, זום) לכל הרוחב
         if (headY < HUD_TOP) return true
@@ -1486,6 +1514,9 @@ class GameEngine(
 
         /** צליפה בחלונות: גם חלונות גבוהים, ומפלצות קטנות יותר (רחוקות) */
         private const val SNIPER_MIN_SILL = 0.08f
+
+        /** חלון בהיר מזה (וגם בהיר מהתמונה) = רואים דרכו את החוץ, לא חדר */
+        private const val WINDOW_OUTSIDE_LUMA = 0.6f
         private const val SNIPER_MIN_HEIGHT = 0.04f
 
         /** אזורי הממשק במסך (עולם 0..1): פס עליון, ופינות תחתונות עם הג'ויסטיק וכפתור הירי */
