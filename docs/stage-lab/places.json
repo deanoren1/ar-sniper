@@ -1686,5 +1686,25 @@
   "id": 411,
   "title": "Beach house living room",
   "zones": "living room with open sides (enter left, right and front)"
+ },
+ {
+  "id": 412,
+  "title": "Old city street with shuttered windows (user photo)",
+  "zones": "many windows"
+ },
+ {
+  "id": 413,
+  "title": "Italian village square (user photo)",
+  "zones": "many windows"
+ },
+ {
+  "id": 414,
+  "title": "Colorful favela street (user photo)",
+  "zones": "many windows"
+ },
+ {
+  "id": 415,
+  "title": "Colorful La Boca style facades (user photo)",
+  "zones": "many windows"
  }
 ]
