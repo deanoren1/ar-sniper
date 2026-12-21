@@ -1,0 +1,40 @@
+name: Creator edits sync
+
+# מוריד מהשרת את עריכות היוצר (רצפה ביד, מחבואים שכובו, עצמים וחלונות שסומנו) ושומר אותן בענף creator-edits
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download edits
+        env:
+          ADMIN_KEY: ${{ secrets.SNAPBOO_ADMIN }}
+        run: |
+          curl -fsS -H "x-admin: $ADMIN_KEY" https://snapboo-front.pages.dev/creator/dump -o dump.json
+          python3 - <<'PY'
+          import json, base64, os
+          d = json.load(open("dump.json"))
+          os.makedirs("out", exist_ok=True)
+          meta = []
+          for e in d:
+              folder = os.path.join("out", e["name"])
+              os.makedirs(folder, exist_ok=True)
+              open(os.path.join(folder, e["kind"] + ".bin"), "wb").write(base64.b64decode(e["data"]))
+              meta.append({k: e[k] for k in ("name", "kind", "key", "at")})
+          json.dump(meta, open("out/index.json", "w"), indent=1)
+          print(len(d), "edits")
+          PY
+      - name: Commit to creator-edits
+        run: |
+          cd out
+          git init -q -b creator-edits
+          git config user.name "creator-sync"
+          git config user.email "noreply@github.com"
+          git add -A
+          git commit -qm "Creator edits $(date -u +%F' '%T)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" creator-edits

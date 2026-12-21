@@ -805,6 +805,42 @@ function newCode(): string {
   return out;
 }
 
+const CREATOR_KINDS = new Set(["floor", "spotsoff", "objects", "windows"]);
+
+async function creatorPut(request: Request, env: Env, url: URL): Promise<Response> {
+  if (!env.WORLDS) return new Response("Not found", { status: 404 });
+  const name = (url.searchParams.get("name") ?? "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80);
+  const kind = url.searchParams.get("kind") ?? "";
+  const key = (url.searchParams.get("key") ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+  if (!name || !CREATOR_KINDS.has(kind)) return new Response("bad request", { status: 400 });
+  const body = await request.arrayBuffer();
+  if (body.byteLength > 400_000) return new Response("too big", { status: 413 });
+  const k = `creator/${name}/${kind}`;
+  if (body.byteLength === 0) await env.WORLDS.delete(k);
+  else await env.WORLDS.put(k, body, { customMetadata: { key, at: new Date().toISOString() } });
+  return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+}
+
+async function creatorDump(request: Request, env: Env): Promise<Response> {
+  if (!env.WORLDS || !env.ADMIN_KEY || request.headers.get("x-admin") !== env.ADMIN_KEY) return new Response("Not found", { status: 404 });
+  const out: { name: string; kind: string; key: string; at: string; data: string }[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await env.WORLDS.list({ prefix: "creator/", cursor, include: ["customMetadata"] });
+    for (const o of page.objects) {
+      const [, name, kind] = o.key.split("/");
+      const obj = await env.WORLDS.get(o.key);
+      if (!obj) continue;
+      const bytes = new Uint8Array(await obj.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      out.push({ name, kind, key: o.customMetadata?.key ?? "", at: o.customMetadata?.at ?? "", data: btoa(bin) });
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return Response.json(out, { headers: { "cache-control": "no-store" } });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -863,6 +899,9 @@ export default {
       return Response.json({ limit, left: Math.max(0, limit - used) }, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/privacy") return CONTACT_EMAIL.startsWith("__") ? new Response("Not found", { status: 404 }) : new Response(PRIVACY_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    // עריכות יוצר מהמשחק (רצפה ביד, מחבואים שכובו, עצמים שנוספו): נשמרות כאן כדי להכניס אותן לשלבים רשמיים
+    if (url.pathname === "/creator/put" && request.method === "POST") return creatorPut(request, env, url);
+    if (url.pathname === "/creator/dump") return creatorDump(request, env);
     if (url.pathname === "/lab") return new Response(LAB_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
     const match = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,8})$/);

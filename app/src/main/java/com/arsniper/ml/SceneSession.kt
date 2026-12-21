@@ -33,6 +33,16 @@ object SceneSession {
     var userObjects: List<FloatArray> = emptyList()
         private set
 
+    /** חלונות שהיוצר סימן ביד (מצב OBJ, ADD WINDOW): מפלצות מציצות מהם כמו מחלון שזוהה */
+    var userWindows: List<FloatArray> = emptyList()
+        private set
+
+    fun setUserWindows(windows: List<FloatArray>) {
+        if (analysis == null) return
+        userWindows = windows
+        rebuild()
+    }
+
     /** העצמים ש-SAM מצא לבד (זיהוי אוטומטי). אם יש: מחליפים את המחבואים האוטומטיים (חוץ מחלונות) */
     var samMasks: List<FloatArray> = emptyList()
         private set
@@ -77,6 +87,7 @@ object SceneSession {
             found
         }
         this.userObjects = emptyList()
+        this.userWindows = emptyList()
         this.samMasks = emptyList()
         this.extraSpots = emptyList()
         this.prunedIds = emptySet()
@@ -139,6 +150,13 @@ object SceneSession {
             val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
             raw.add(spot)
             extra.add(if (g != null) SpotRefiner.refine(spot, g) else spot)
+            nextId++
+        }
+        for (logits in userWindows) {
+            val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
+            val win = spot.copy(kind = com.arsniper.game.spots.SpotKind.WINDOW)
+            raw.add(win)
+            extra.add(win)
             nextId++
         }
         val kept = base.filter { b -> raw.none { user -> mostlyInside(b, user) } }

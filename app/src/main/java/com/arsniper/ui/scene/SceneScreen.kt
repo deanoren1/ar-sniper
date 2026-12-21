@@ -393,6 +393,7 @@ fun SceneScreen(
         val paint = floorPaint ?: return
         val key = view.cacheKey ?: return
         com.arsniper.ml.FloorPaint.save(context.filesDir, key, paint)
+        com.arsniper.ml.CreatorSync.push(context, "floor", key, com.arsniper.ml.FloorPaint.file(context.filesDir, key))
         SceneSession.floorPaint = if (paint.isEmpty()) null else paint
     }
 
@@ -406,6 +407,7 @@ fun SceneScreen(
         val next = if (wasOff) off.filterNot { com.arsniper.ml.SpotsOff.contains(hit, it.first, it.second) } else off + (nx to ny)
         SceneSession.spotsOff = next
         com.arsniper.ml.SpotsOff.save(context.filesDir, key, next)
+        com.arsniper.ml.CreatorSync.push(context, "spotsoff", key, com.arsniper.ml.SpotsOff.file(context.filesDir, key))
         val on = SceneSession.spots.filterNot { com.arsniper.ml.SpotsOff.isOff(it, next) }
         spotsImage = buildSpotsOverlay(view.analysis, on).asImageBitmap()
         spotsLines = listOf(
@@ -445,11 +447,46 @@ fun SceneScreen(
         }
     }
 
+    /** חלונות שסומנו ביד (ADD WINDOW): נשמרים ונשלחים לשרת כמו העצמים */
+    fun applyWindows(view: SceneView, list: List<FloatArray>, message: String) {
+        scope.launch {
+            samBusy = true
+            val update = withContext(Dispatchers.Default) {
+                val k = view.cacheKey ?: "none"
+                UserObjects.save(context.filesDir, k, list, "windows")
+                view.cacheKey?.let { com.arsniper.ml.CreatorSync.push(context, "windows", it, UserObjects.file(context.filesDir, it, "windows")) }
+                SceneSession.setUserWindows(list)
+                SpotsUpdate(
+                    buildSpotsOverlay(view.analysis, SceneSession.spots).asImageBitmap(),
+                    buildSpotsLegend(SceneSession.spots)
+                )
+            }
+            spotsImage = update.overlay
+            spotsLines = update.legend
+            masks = null
+            previewImage = null
+            samStatus = message
+            samBusy = false
+        }
+    }
+
+    fun addWindow(view: SceneView) {
+        val all = masks ?: return
+        val logits = all[maskIndex]
+        if (UserObjects.toSpot(view.analysis, logits, 0) == null) {
+            samStatus = "That mask is too small or too big. Try MASK or tap elsewhere"
+            return
+        }
+        val list = (SceneSession.userWindows + listOf(logits)).takeLast(UserObjects.MAX_OBJECTS)
+        applyWindows(view, list, "Window added. Windows marked: ${list.size}")
+    }
+
     fun applyObjects(view: SceneView, list: List<FloatArray>, message: String) {
         scope.launch {
             samBusy = true
             val update = withContext(Dispatchers.Default) {
                 UserObjects.save(context.filesDir, view.cacheKey ?: "none", list)
+                view.cacheKey?.let { k -> com.arsniper.ml.CreatorSync.push(context, "objects", k, UserObjects.file(context.filesDir, k, "objects")) }
                 SceneSession.setUserObjects(list)
                 SpotsUpdate(
                     buildSpotsOverlay(view.analysis, SceneSession.spots).asImageBitmap(),
@@ -760,7 +797,7 @@ fun SceneScreen(
                 .padding(bottom = 24.dp)
         ) {
             if (current != null && viewMode == ViewMode.Objects && samState == 2) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
                     ActionButton("ADD", masks != null && !samBusy) { addCurrent(current) }
                     ActionButton("MASK ${maskIndex + 1}/3", masks != null && !samBusy) {
                         val all = masks
@@ -769,6 +806,10 @@ fun SceneScreen(
                             showMask(current, all, maskIndex)
                             samStatus = "Mask ${maskIndex + 1}/3. ADD to keep it"
                         }
+                    }
+                    ActionButton("ADD WINDOW", masks != null && !samBusy) { addWindow(current) }
+                    ActionButton("CLR WIN", SceneSession.userWindows.isNotEmpty() && !samBusy) {
+                        applyWindows(current, emptyList(), "Marked windows cleared")
                     }
                     ActionButton("UNDO", userObjects.isNotEmpty() && !samBusy) {
                         applyObjects(current, userObjects.dropLast(1), "Removed last. Objects marked: ${userObjects.size - 1}")
@@ -786,7 +827,7 @@ fun SceneScreen(
                 }
             }
             if (current != null && viewMode == ViewMode.Floor) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
                     FloorButton("FLOOR", floorValue == com.arsniper.ml.FloorPaint.FLOOR) { floorValue = com.arsniper.ml.FloorPaint.FLOOR }
                     FloorButton("NOT FLOOR", floorValue == com.arsniper.ml.FloorPaint.NOT_FLOOR) { floorValue = com.arsniper.ml.FloorPaint.NOT_FLOOR }
                     FloorButton("ERASE", floorValue == com.arsniper.ml.FloorPaint.NONE) { floorValue = com.arsniper.ml.FloorPaint.NONE }
@@ -808,7 +849,7 @@ fun SceneScreen(
                 }
             }
             if (current != null && viewMode == ViewMode.Tundra) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
                     ActionButton(if (tundraExtras) "3-5 ON" else "3-5 OFF", !tundraBusy) {
                         tundraExtras = !tundraExtras
                         com.arsniper.ml.ThemeBake.setExtras(context, tundraExtras)
@@ -958,6 +999,9 @@ private fun analyzeScene(
     // עצמים שסומנו ידנית בעבר על אותה תמונה
     val objects = if (cacheKey != null) UserObjects.load(context.filesDir, cacheKey) else emptyList()
     if (objects.isNotEmpty()) SceneSession.setUserObjects(objects)
+    // חלונות שסומנו ידנית בעבר
+    val windows = if (cacheKey != null) UserObjects.load(context.filesDir, cacheKey, "windows") else emptyList()
+    if (windows.isNotEmpty()) SceneSession.setUserWindows(windows)
 
     // עצמים ש-SAM מצא לבד באותה תמונה (אם הופעל זיהוי אוטומטי בעבר)
     val samMasks = if (cacheKey != null) UserObjects.load(context.filesDir, cacheKey, SamAuto.CACHE_PREFIX) else emptyList()
