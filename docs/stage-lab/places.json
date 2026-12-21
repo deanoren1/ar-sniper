@@ -1688,23 +1688,23 @@
   "zones": "living room with open sides (enter left, right and front)"
  },
  {
-  "id": 412,
-  "title": "Old city street with shuttered windows (user photo)",
-  "zones": "many windows"
- },
- {
-  "id": 413,
-  "title": "Italian village square (user photo)",
-  "zones": "many windows"
- },
- {
   "id": 414,
   "title": "Colorful favela street (user photo)",
   "zones": "many windows"
  },
  {
-  "id": 415,
-  "title": "Colorful La Boca style facades (user photo)",
+  "id": 416,
+  "title": "Colorful facades, no railings (user photo, replaces 415)",
+  "zones": "many windows"
+ },
+ {
+  "id": 417,
+  "title": "Italian village square, no railing (user photo, replaces 413)",
+  "zones": "many windows"
+ },
+ {
+  "id": 418,
+  "title": "Old city street, widened (user photo, replaces 412)",
   "zones": "many windows"
  }
 ]
