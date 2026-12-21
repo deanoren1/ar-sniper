@@ -758,9 +758,10 @@ class GameEngine(
             if (sill < (if (sniper) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
             // חלון שרואים דרכו אור יום בחוץ (שמיים, עצים: למשל חלון עליון במחסן או בסלון) הוא לא חדר:
             // מפלצת "מאחוריו" נראית מרחפת באוויר מחוץ לבניין. חלון טוב לצליפה כהה מבפנים (חדר מאחוריו)
-            if (looksOutside(ctx, wLeft, wRight, wTop, sill)) return null
+            // (חלון שהיוצר סימן ביד עוקף את שתי הבדיקות האלה: הוא בחר אותו בכוונה)
+            if (!spot.manual && looksOutside(ctx, wLeft, wRight, wTop, sill)) return null
             // חלון/דלת מרפסת עם מעקה: המפלצת צצה מעל המעקה ונראית תלויה באוויר
-            if (hasRailing(ctx, wLeft, wRight, wTop, sill)) return null
+            if (!spot.manual && hasRailing(ctx, wLeft, wRight, wTop, sill)) return null
 
             var r = radiusForDepth(spot.depth)
             if (sniper) {
@@ -888,8 +889,11 @@ class GameEngine(
     }
 
     private fun underHud(x: Float, headY: Float, sillY: Float): Boolean {
-        // פס הלוחות העליון (מטבעות, לבבות, גל, זום) לכל הרוחב
-        if (headY < HUD_TOP) return true
+        // הלוחות העליונים: לבבות ומטבעות בשורה העליונה, פס הגל באמצע, זום והשהיה מימין.
+        // (קודם: פס מלא לכל הרוחב עד 25% מהגובה, שפסל כמעט כל חלון בקומה העליונה גם במקומות שאין בהם כלום)
+        if (headY < HUD_TOP_ROW) return true
+        if (headY < HUD_TOP && x > HUD_BANNER_LEFT && x < HUD_BANNER_RIGHT) return true
+        if (headY < HUD_RIGHT_BOTTOM && x > HUD_RIGHT_COLUMN) return true
         // ג'ויסטיק משמאל למטה, כפתור ירי ומד מימין למטה
         if (sillY > HUD_BOTTOM && (x < HUD_LEFT || x > HUD_RIGHT)) return true
         // הרובה בתחתית המרכז
@@ -1544,6 +1548,11 @@ class GameEngine(
 
         /** אזורי הממשק במסך (עולם 0..1): פס עליון, ופינות תחתונות עם הג'ויסטיק וכפתור הירי */
         private const val HUD_TOP = 0.25f
+        private const val HUD_TOP_ROW = 0.11f
+        private const val HUD_BANNER_LEFT = 0.35f
+        private const val HUD_BANNER_RIGHT = 0.65f
+        private const val HUD_RIGHT_COLUMN = 0.84f
+        private const val HUD_RIGHT_BOTTOM = 0.45f
         private const val HUD_BOTTOM = 0.56f
         private const val HUD_LEFT = 0.29f
         private const val HUD_RIGHT = 0.76f

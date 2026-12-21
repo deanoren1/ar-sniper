@@ -11,8 +11,14 @@ import java.net.URLEncoder
  * כדי שאפשר יהיה להכניס אותן לשלבים רשמיים בלי להעתיק טקסט. נשמרות לפי שם התמונה ומפתח הניתוח.
  */
 object CreatorSync {
+    /** שם השלב שהותקן אחרון (lab344, classic_s3...): קובץ התמונה עצמו תמיד נקרא arena_photo */
+    fun setLabel(context: Context, label: String) {
+        context.getSharedPreferences("creator", Context.MODE_PRIVATE).edit().putString("label", label).apply()
+    }
+
     fun push(context: Context, kind: String, key: String, file: File) {
-        val name = com.arsniper.data.PhotoRepository.currentFile(context)?.nameWithoutExtension ?: return
+        val name = context.getSharedPreferences("creator", Context.MODE_PRIVATE).getString("label", null)
+            ?: com.arsniper.data.PhotoRepository.currentFile(context)?.nameWithoutExtension ?: return
         val host = com.arsniper.coop.CoopClient.savedServer(context).removePrefix("https://").trimEnd('/')
         val bytes = if (file.exists()) file.readBytes() else ByteArray(0)
         Thread {

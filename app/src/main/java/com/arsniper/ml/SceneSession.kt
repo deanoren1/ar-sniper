@@ -154,7 +154,7 @@ object SceneSession {
         }
         for (logits in userWindows) {
             val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
-            val win = spot.copy(kind = com.arsniper.game.spots.SpotKind.WINDOW)
+            val win = spot.copy(kind = com.arsniper.game.spots.SpotKind.WINDOW, manual = true)
             raw.add(win)
             extra.add(win)
             nextId++

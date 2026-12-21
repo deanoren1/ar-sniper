@@ -137,6 +137,7 @@ object StageAssets {
 
     /** מכין שלב מעבדה למשחק (כמו install, בלי עולם AI) */
     fun installLab(context: Context, n: Int): File? = try {
+        com.arsniper.ml.CreatorSync.setLabel(context, "lab$n")
         val folder = File(context.filesDir, "journey").apply { mkdirs() }
         val photo = File(folder, "lab_s$n.jpg")
         val bytes = context.assets.open("$LAB/s${n}_photo.jpg").use { it.readBytes() }
@@ -166,6 +167,7 @@ object StageAssets {
 
     /** מכין את השלב למשחק ומחזיר את קובץ התמונה, או null אם חסרים קבצים */
     fun install(context: Context, style: ArenaStyle, stage: Int): File? = try {
+        com.arsniper.ml.CreatorSync.setLabel(context, "${style.stageKey}_s$stage")
         val folder = File(context.filesDir, "journey").apply { mkdirs() }
         val photo = File(folder, "${style.stageKey}_s$stage.jpg")
         // תמיד בדיוק התמונה שבאפליקציה: תמונה ישנה מגרסה קודמת נתנה מפתח אחר, ולכן ניתוח מלא במכשיר

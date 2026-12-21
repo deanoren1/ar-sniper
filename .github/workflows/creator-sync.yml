@@ -22,7 +22,7 @@ jobs:
           os.makedirs("out", exist_ok=True)
           meta = []
           for e in d:
-              folder = os.path.join("out", e["name"])
+              folder = os.path.join("out", e["name"] + "_" + e["key"][-10:])
               os.makedirs(folder, exist_ok=True)
               open(os.path.join(folder, e["kind"] + ".bin"), "wb").write(base64.b64decode(e["data"]))
               meta.append({k: e[k] for k in ("name", "kind", "key", "at")})

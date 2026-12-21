@@ -815,9 +815,11 @@ async function creatorPut(request: Request, env: Env, url: URL): Promise<Respons
   if (!name || !CREATOR_KINDS.has(kind)) return new Response("bad request", { status: 400 });
   const body = await request.arrayBuffer();
   if (body.byteLength > 400_000) return new Response("too big", { status: 413 });
-  const k = `creator/${name}/${kind}`;
+  if (!key) return new Response("bad request", { status: 400 });
+  // לפי מפתח התמונה (שם השלב במטא-דאטה): תמונות שונות לא דורסות זו את זו
+  const k = `creator/${key}/${kind}`;
   if (body.byteLength === 0) await env.WORLDS.delete(k);
-  else await env.WORLDS.put(k, body, { customMetadata: { key, at: new Date().toISOString() } });
+  else await env.WORLDS.put(k, body, { customMetadata: { key, name, at: new Date().toISOString() } });
   return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
 }
 
@@ -828,13 +830,13 @@ async function creatorDump(request: Request, env: Env): Promise<Response> {
   do {
     const page = await env.WORLDS.list({ prefix: "creator/", cursor, include: ["customMetadata"] });
     for (const o of page.objects) {
-      const [, name, kind] = o.key.split("/");
+      const [, folder, kind] = o.key.split("/");
       const obj = await env.WORLDS.get(o.key);
       if (!obj) continue;
       const bytes = new Uint8Array(await obj.arrayBuffer());
       let bin = "";
       for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      out.push({ name, kind, key: o.customMetadata?.key ?? "", at: o.customMetadata?.at ?? "", data: btoa(bin) });
+      out.push({ name: o.customMetadata?.name ?? folder, kind, key: o.customMetadata?.key ?? folder, at: o.customMetadata?.at ?? "", data: btoa(bin) });
     }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
