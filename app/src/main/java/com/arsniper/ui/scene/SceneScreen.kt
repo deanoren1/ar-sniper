@@ -396,6 +396,24 @@ fun SceneScreen(
         SceneSession.floorPaint = if (paint.isEmpty()) null else paint
     }
 
+    /** מצב SPOTS: לחיצה על מחבוא מכבה אותו (לא ישמש מפלצות), לחיצה נוספת מדליקה */
+    fun toggleSpot(view: SceneView, x: Float, y: Float) {
+        val (nx, ny) = screenToPhoto(view, x, y) ?: return
+        val key = view.cacheKey ?: return
+        val hit = SceneSession.spots.filter { com.arsniper.ml.SpotsOff.contains(it, nx, ny) }.minByOrNull { it.cellCount } ?: return
+        val off = SceneSession.spotsOff
+        val wasOff = com.arsniper.ml.SpotsOff.isOff(hit, off)
+        val next = if (wasOff) off.filterNot { com.arsniper.ml.SpotsOff.contains(hit, it.first, it.second) } else off + (nx to ny)
+        SceneSession.spotsOff = next
+        com.arsniper.ml.SpotsOff.save(context.filesDir, key, next)
+        val on = SceneSession.spots.filterNot { com.arsniper.ml.SpotsOff.isOff(it, next) }
+        spotsImage = buildSpotsOverlay(view.analysis, on).asImageBitmap()
+        spotsLines = listOf(
+            (if (wasOff) "Turned ON: " else "Turned OFF: ") + "${hit.kind.name.lowercase()} (tap again to undo)",
+            "spots off in this photo: ${SceneSession.spots.count { com.arsniper.ml.SpotsOff.isOff(it, next) }}"
+        ) + buildSpotsLegend(on)
+    }
+
     fun onTap(view: SceneView, x: Float, y: Float) {
         val sam = samHolder[0] ?: return
         if (samState != 2 || samBusy) return
@@ -587,6 +605,7 @@ fun SceneScreen(
                     if (view != null && viewMode == ViewMode.Objects) {
                         onTap(view, offset.x, offset.y)
                     }
+                    if (view != null && viewMode == ViewMode.Spots) toggleSpot(view, offset.x, offset.y)
                 }
             }
     ) {
@@ -836,7 +855,15 @@ fun SceneScreen(
             ) {
                 ModeButton("SEG", ViewMode.Segmentation, viewMode, current != null) { viewMode = it }
                 ModeButton("DEPTH", ViewMode.Depth, viewMode, current != null) { viewMode = it }
-                ModeButton("SPOTS", ViewMode.Spots, viewMode, current != null) { viewMode = it }
+                ModeButton("SPOTS", ViewMode.Spots, viewMode, current != null) {
+                    viewMode = it
+                    // מחבואים שכובו ביד לא מוצגים; לחיצה על מחבוא מכבה/מדליקה אותו
+                    if (current != null && SceneSession.spotsOff.isNotEmpty()) {
+                        val on = SceneSession.spots.filterNot { s -> com.arsniper.ml.SpotsOff.isOff(s, SceneSession.spotsOff) }
+                        spotsImage = buildSpotsOverlay(current.analysis, on).asImageBitmap()
+                        spotsLines = listOf("tap a spot to turn it off/on") + buildSpotsLegend(on)
+                    }
+                }
                 ModeButton("PHOTO", ViewMode.Photo, viewMode, current != null) { viewMode = it }
                 ModeButton("TUNDRA", ViewMode.Tundra, viewMode, current != null) {
                     viewMode = it
@@ -926,6 +953,7 @@ private fun analyzeScene(
     SceneSession.set(analysis, buildGuide(photo, analysis.width, analysis.height))
     // רצפה שסומנה ביד לתמונה הזו (מסך הסצנה, מצב FLOOR)
     SceneSession.floorPaint = cacheKey?.let { com.arsniper.ml.FloorPaint.load(context.filesDir, it) }
+    SceneSession.spotsOff = cacheKey?.let { com.arsniper.ml.SpotsOff.load(context.filesDir, it) } ?: emptyList()
 
     // עצמים שסומנו ידנית בעבר על אותה תמונה
     val objects = if (cacheKey != null) UserObjects.load(context.filesDir, cacheKey) else emptyList()

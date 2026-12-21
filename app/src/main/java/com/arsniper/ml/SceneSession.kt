@@ -23,6 +23,9 @@ object SceneSession {
     var luma: ByteArray? = null
         private set
 
+    /** מחבואים שכובו ביד לתמונה הזו (נקודות בתמונה) */
+    var spotsOff: List<Pair<Float, Float>> = emptyList()
+
     /** רצפה שסומנה ביד לתמונה הזו (כלי יוצר), או null */
     var floorPaint: FloorPaint? = null
 
@@ -57,6 +60,7 @@ object SceneSession {
         this.analysis = analysis
         this.guide = guide
         floorPaint = null
+        spotsOff = emptyList()
         // חצאית מתחת לכל מחבוא (גם דלת מהזיהוי הרגיל), כדי שכף רגל של דמות לא תציץ מתחתיו
         val byClass = HidingSpotFinder.find(analysis).map { UserObjects.addSkirt(it) }
         // חלונות שהמודל לא זיהה (זכוכית כהה שסווגה כ"בניין", במיוחד בלילה): לפי ניגודיות מול הקיר שסביבם

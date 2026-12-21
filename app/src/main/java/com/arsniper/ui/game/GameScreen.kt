@@ -582,7 +582,9 @@ fun GameScreen(
     fun buildSceneContext(analysis: com.arsniper.ml.SceneAnalysis): SceneContext = SceneContext(
         analysis = analysis,
         // 360: ההרחבות בקצוות הן רק המשך ציור. מפלצות ומחבואים נשארים באמצע (המעגל האמיתי)
-        spots = if (wraps) SceneSession.spots.filter { (it.minX + it.maxX) / 2f in (ext + 0.01f)..(1f - ext - 0.01f) } else SceneSession.spots,
+        // מחבואים שהיוצר כיבה ביד (למשל חלון עם מעקה) לא משמשים מפלצות
+        spots = SceneSession.spots.filterNot { com.arsniper.ml.SpotsOff.isOff(it, SceneSession.spotsOff) }
+            .let { all -> if (wraps) all.filter { (it.minX + it.maxX) / 2f in (ext + 0.01f)..(1f - ext - 0.01f) } else all },
         mapper = WorldMapper(analysis.width.toFloat() / analysis.height, aspect, extended = wideArena),
         luma = SceneSession.luma,
         // בתמונה צרה מהמסך: הולכים רק על התמונה עצמה, לא על הצדדים המטושטשים
