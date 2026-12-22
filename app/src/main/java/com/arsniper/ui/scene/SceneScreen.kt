@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -203,6 +204,7 @@ fun SceneScreen(
     var samStatus by remember { mutableStateOf("") }
     var samBusy by remember { mutableStateOf(false) }
     var boxSize by remember { mutableStateOf(IntSize(1, 1)) }
+    var legendOpen by remember { mutableStateOf(false) }
 
     // מצב FLOOR (כלי יוצר): צביעה ביד של איפה כן רצפה ואיפה לא, גוברת על הזיהוי
     var floorPaint by remember { mutableStateOf<com.arsniper.ml.FloorPaint?>(null) }
@@ -746,15 +748,24 @@ fun SceneScreen(
                 else -> emptyList()
             }
             if (legendLines.isNotEmpty()) {
+                // רשימה נפתחת: סגורה כברירת מחדל (היא הסתירה חלק מהתמונה בזמן סימון), לחיצה פותחת/סוגרת
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp)
                         .background(Color.Black.copy(alpha = 0.6f))
+                        .clickable { legendOpen = !legendOpen }
                         .padding(8.dp)
                 ) {
-                    for (line in legendLines) {
-                        Text(text = line, color = Color.White, fontSize = 12.sp)
+                    Text(
+                        text = if (legendOpen) "LIST ▲" else "LIST ▼ (${legendLines.size})",
+                        color = Color(0xFFFFD54F),
+                        fontSize = 12.sp
+                    )
+                    if (legendOpen) {
+                        for (line in legendLines) {
+                            Text(text = line, color = Color.White, fontSize = 12.sp)
+                        }
                     }
                 }
             }
