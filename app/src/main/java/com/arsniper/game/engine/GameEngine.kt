@@ -766,7 +766,8 @@ class GameEngine(
             var r = radiusForDepth(spot.depth)
             // המפלצת תמיד נכנסת בחלון עם מרווח (גם בגלים רגילים): קודם בגלים רגילים הגודל היה לפי העומק בלבד,
             // ובחלון צר היא מילאה את כל הפתח ונחתכה בריבוע, כמו מדבקה
-            r = min(r, min((wRight - wLeft) * aspect / (3.2f * FIGURE_HALF_WIDTH), (sill - wTop) / 1.7f))
+            // (המפלצות רחבות מהדמות הבסיסית: אוזניים, עיניים על גבעולים, מיכלים בצדדים, ולכן מרווח גדול)
+            r = min(r, min((wRight - wLeft) * aspect / (4.6f * FIGURE_HALF_WIDTH), (sill - wTop) / 2.1f))
             if (sniper) {
                 // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
                 val h = r * FIGURE_HEIGHT_RADII
@@ -779,7 +780,8 @@ class GameEngine(
             if (wRight - wLeft < 2.2f * halfW) return null
             if (sill - wTop < 1.3f * r) return null
 
-            val centerX = wLeft + halfW + (wRight - wLeft - 2f * halfW) * random.nextFloat()
+            // קרוב לאמצע החלון (לא נצמדת למסגרת בצד, שם היא נחתכת בקו ישר)
+            val centerX = (wLeft + wRight) / 2f + (wRight - wLeft - 2f * halfW) * 0.25f * (random.nextFloat() * 2f - 1f)
             if (centerX < 0.05f || centerX > 0.95f) return null
             // צליפה בחלונות: לא בחלון שמוסתר מאחורי הממשק (לבבות, מטבעות, זום למעלה; ג'ויסטיק וכפתור ירי למטה)
             if (sniper && underHud(centerX, sill - 1.2f * r, sill)) return null
