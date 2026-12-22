@@ -1126,18 +1126,21 @@ private fun DrawScope.drawFigureInside(
         canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
         // בלי קו אדן ישר: החלון בפרספקטיבה (מעוין), והאדן שלו באלכסון. המסכה של החלון חותכת את כל הקצוות,
         // גם את האדן, לפי הקו האמיתי שלו
-        clipRect(left, top, right, bottom) {
+        // החיתוך בדיוק בגבולות שבהם המסכה מצוירת (מספרים שלמים): אחרת נשארה שורת פיקסלים בין סוף המסכה
+        // המעוגל לבין גבול החיתוך, וזה נראה כקו דק מתחת למפלצת
+        val dl = left.roundToInt()
+        val dt = top.roundToInt()
+        val dw = (right - left).roundToInt().coerceAtLeast(1)
+        val dh = (bottom - top).roundToInt().coerceAtLeast(1)
+        clipRect(dl.toFloat(), dt.toFloat(), (dl + dw).toFloat(), (dt + dh - 1).toFloat()) {
             drawFigure()
         }
         drawImage(
             image = mask,
             srcOffset = IntOffset.Zero,
             srcSize = IntSize(mask.width, mask.height),
-            dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
-            dstSize = IntSize(
-                (right - left).roundToInt().coerceAtLeast(1),
-                (bottom - top).roundToInt().coerceAtLeast(1)
-            ),
+            dstOffset = IntOffset(dl, dt),
+            dstSize = IntSize(dw, dh),
             blendMode = BlendMode.DstIn
         )
         canvas.restore()
