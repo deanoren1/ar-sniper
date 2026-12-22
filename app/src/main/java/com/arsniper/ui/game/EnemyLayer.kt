@@ -1124,7 +1124,9 @@ private fun DrawScope.drawFigureInside(
     val bottom = mapper.worldY(spot.drawMaxY) * size.height
     drawIntoCanvas { canvas ->
         canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
-        clipRect(left, top, right, minOf(bottom, sillY)) {
+        // בלי קו אדן ישר: החלון בפרספקטיבה (מעוין), והאדן שלו באלכסון. המסכה של החלון חותכת את כל הקצוות,
+        // גם את האדן, לפי הקו האמיתי שלו
+        clipRect(left, top, right, bottom) {
             drawFigure()
         }
         drawImage(
