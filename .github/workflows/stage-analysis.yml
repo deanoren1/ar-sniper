@@ -22,7 +22,7 @@ jobs:
       - name: Analyze
         run: |
           pip install -q ai-edge-litert pillow numpy
-          python3 docs/gen/analyze.py ~/tips/m.tflite 2>&1 | tee analyze.log
+          ONLY=tundra python3 docs/gen/analyze.py ~/tips/m.tflite 2>&1 | tee analyze.log
       - name: Publish
         run: |
           B="sg-out-${GITHUB_REF_NAME//\//-}"
