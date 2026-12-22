@@ -275,10 +275,12 @@ fun GameScreen(
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
+    // תמונה עם 5 חלונות ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
+    var windowStage by remember { mutableStateOf(false) }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
     remember(style) { BalloonShot.color = BalloonShot.forWorld(style.stageKey); BalloonShot.load(context, style.stageKey); 0 }
-    LaunchedEffect(style, director.waveIndex) { engine.windowSniper = style.windowSniper || director.isWindowWave }
+    LaunchedEffect(style, director.waveIndex, windowStage) { engine.windowSniper = style.windowSniper || windowStage || director.isWindowWave }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
     // שיידר שאיבת הארנה לפני הבוס (Android 13+; בישנים רק שכבת האנרגיה)
@@ -749,6 +751,17 @@ fun GameScreen(
                 // האורח לא יוצר מפלצות: הוא מציג את מה שהמארח שולח
                 CoopSync.sendGuestReady()
                 return@LaunchedEffect
+            }
+            // הרבה חלונות (5+): השלב כולו צליפה בחלונות, גם אם אין בתמונה רצפה
+            if (sceneContext != null && !style.windowSniper && !windowStage) {
+                engine.windowSniper = true
+                val wins = engine.usableWindowCountOrNull() ?: 0
+                if (wins >= WINDOW_STAGE_MIN) {
+                    windowStage = true
+                    director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES))
+                } else {
+                    engine.windowSniper = director.isWindowWave
+                }
             }
             // תמונה בלי רצפה או מחבואים (למשל אמבטיה מלאה במשטחים): אין איפה לשים מפלצות. לא מתחילים משחק ריק.
             if (sceneContext != null) {
@@ -2408,8 +2421,8 @@ fun GameScreen(
         val bannerAge = (frameNanos - bannerStart) / 1e9f
         if (director.phase == ArenaPhase.Intro) {
             ArenaBanner(
-                title = if (director.isBossWave) "BOSS!" else if (director.isWindowWave && !style.windowSniper) "WINDOW SNIPERS!" else "WAVE ${director.waveIndex + 1}",
-                subtitle = if (director.isWindowWave && !style.windowSniper) "Zoom in on the windows" else null,
+                title = if (director.isBossWave) "BOSS!" else if (director.isWindowWave && !style.windowSniper) "WINDOW SNIPERS!" else if (windowStage && director.waveIndex == 0) "WINDOW STAGE" else "WAVE ${director.waveIndex + 1}",
+                subtitle = if (director.isWindowWave && !style.windowSniper) "Zoom in on the windows" else if (windowStage && director.waveIndex == 0) "Zoom in on the windows" else null,
                 age = bannerAge,
                 modifier = Modifier.align(Alignment.Center)
             )
@@ -2557,3 +2570,6 @@ private const val WEAPON_SEE_THROUGH_ALPHA = 0.3f
 
 /** גודל הלבבות, המטבעות והיהלומים במשחק (70% מהגודל המקורי) */
 private const val HUD_SCALE = 0.7f
+
+/** מכמה חלונות שמישים תמונה הופכת לשלב חלונות שלם */
+private const val WINDOW_STAGE_MIN = 5

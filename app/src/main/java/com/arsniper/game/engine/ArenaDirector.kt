@@ -163,7 +163,14 @@ enum class ArenaPhase {
  * שהמנוע יצר מקבלת סוג מהתור, ומספר האויב שלה משתנה כך ש-id % 5 הוא שורת הספרייט שלה
  * (כך הספרייט והחיים נקבעים לפי הסוג בלי לשנות את שכבת הציור).
  */
-class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
+class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
+
+    private var waves: List<WaveSpec> = initialWaves
+
+    /** מחליפים את רשימת הגלים לפני תחילת הריצה (למשל תמונה עם הרבה חלונות שהופכת לשלב צליפה שלם) */
+    fun useWaves(list: List<WaveSpec>) {
+        if (list.isNotEmpty()) { waves = list; windowsCached = null }
+    }
 
     var phase: ArenaPhase = ArenaPhase.Intro
         private set
