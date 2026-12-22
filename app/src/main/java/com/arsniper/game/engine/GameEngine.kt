@@ -764,9 +764,11 @@ class GameEngine(
             if (!spot.manual && hasRailing(ctx, wLeft, wRight, wTop, sill)) return null
 
             var r = radiusForDepth(spot.depth)
+            // המפלצת תמיד נכנסת בחלון עם מרווח (גם בגלים רגילים): קודם בגלים רגילים הגודל היה לפי העומק בלבד,
+            // ובחלון צר היא מילאה את כל הפתח ונחתכה בריבוע, כמו מדבקה
+            r = min(r, min((wRight - wLeft) * aspect / (3.2f * FIGURE_HALF_WIDTH), (sill - wTop) / 1.7f))
             if (sniper) {
                 // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
-                r = min(r, min((wRight - wLeft) * aspect / (2.3f * FIGURE_HALF_WIDTH), (sill - wTop) / 1.35f))
                 val h = r * FIGURE_HEIGHT_RADII
                 if (h < SNIPER_MIN_HEIGHT || h > SPOT_MAX_HEIGHT) return null
             } else if (!sizeOk(r)) {
