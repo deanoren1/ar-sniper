@@ -1,403 +1,111 @@
 [
  {
-  "id": 1,
-  "title": "European residential street",
-  "zones": "Near: parked car bumpers and trash bins. Middle: scooters, parked cars and street planters. Far: building entrances, doorways, balconies and recessed shop fronts."
- },
- {
   "id": 2,
   "title": "Tokyo backstreet",
-  "zones": "Near: vending machines and bicycles. Middle: utility poles, delivery boxes and parked scooters. Far: narrow shop entrances, signs without readable text and recessed doorways."
- },
- {
-  "id": 3,
-  "title": "Mediterranean neighborhood",
-  "zones": "Near: large terracotta planters and parked cars. Middle: stone benches, trees and utility cabinets. Far: arched entrances, shutters and balconies."
+  "zones": "Near: vending machines and bicycles. Middle: utility poles, delivery boxes and parked scooters. Far: narrow shop entrances, signs without readable text and recessed doorways.",
+  "rating": 3
  },
  {
   "id": 4,
   "title": "New York service alley",
-  "zones": "Near: dumpsters and delivery boxes. Middle: metal barrels, parked service vehicles and fire escape supports. Far: loading doors, brick corners and stairwells."
+  "zones": "Near: dumpsters and delivery boxes. Middle: metal barrels, parked service vehicles and fire escape supports. Far: loading doors, brick corners and stairwells.",
+  "rating": 3
  },
  {
   "id": 5,
   "title": "Modern shopping street",
-  "zones": "Near: benches and large planters. Middle: outdoor cafe furniture, kiosks and bollards. Far: shop entrances, columns, glass doorways and covered walkways."
- },
- {
-  "id": 6,
-  "title": "Open-air street market",
-  "zones": "Near: produce crates and baskets. Middle: market stalls, counters and stacked boxes. Far: awnings, stall entrances and building doorways."
+  "zones": "Near: benches and large planters. Middle: outdoor cafe furniture, kiosks and bollards. Far: shop entrances, columns, glass doorways and covered walkways.",
+  "rating": 4
  },
  {
   "id": 7,
   "title": "City bus terminal",
-  "zones": "Near: benches and waste bins. Middle: ticket kiosks, shelter pillars and parked buses. Far: bus bays, station entrances and overhead structures."
+  "zones": "Near: benches and waste bins. Middle: ticket kiosks, shelter pillars and parked buses. Far: bus bays, station entrances and overhead structures.",
+  "rating": 5
  },
  {
   "id": 8,
   "title": "Multi-level parking garage",
-  "zones": "Near: concrete barriers and car corners. Middle: parked cars and thick pillars. Far: ramps, columns and partially visible vehicles on the next level."
+  "zones": "Near: concrete barriers and car corners. Middle: parked cars and thick pillars. Far: ramps, columns and partially visible vehicles on the next level.",
+  "rating": 3
  },
  {
   "id": 9,
   "title": "Apartment courtyard",
-  "zones": "Near: benches and planters. Middle: bicycles, trees and low walls. Far: stairwell entrances, balconies, building corners and open doorways."
- },
- {
-  "id": 10,
-  "title": "Pedestrian underpass",
-  "zones": "Near: utility cabinets and concrete barriers. Middle: thick pillars and benches. Far: staircases, side corridors and illuminated exit openings."
+  "zones": "Near: benches and planters. Middle: bicycles, trees and low walls. Far: stairwell entrances, balconies, building corners and open doorways.",
+  "rating": 3
  },
  {
   "id": 11,
   "title": "Food truck courtyard",
-  "zones": "Near: picnic tables and barrels. Middle: food trucks, serving counters and umbrellas. Far: service doors, kiosks and large planters."
- },
- {
-  "id": 12,
-  "title": "Neighborhood playground",
-  "zones": "Near: benches and play equipment. Middle: slides, climbing frames and low safety walls. Far: trees, small shelters, gates and park structures."
+  "zones": "Near: picnic tables and barrels. Middle: food trucks, serving counters and umbrellas. Far: service doors, kiosks and large planters.",
+  "rating": 4
  },
  {
   "id": 13,
   "title": "Railway platform",
-  "zones": "Near: benches and luggage carts. Middle: platform pillars, vending machines and equipment cabinets. Far: train doors, station entrances and structural columns."
- },
- {
-  "id": 14,
-  "title": "Gas station",
-  "zones": "Near: fuel pump islands and bins. Middle: parked cars, air pump station and protective bollards. Far: convenience store windows, service doors and canopy columns."
+  "zones": "Near: benches and luggage carts. Middle: platform pillars, vending machines and equipment cabinets. Far: train doors, station entrances and structural columns.",
+  "rating": 3
  },
  {
   "id": 15,
   "title": "Waterfront promenade",
-  "zones": "Near: bollards, benches and planters. Middle: kiosks, bicycle racks and lamp posts. Far: marina equipment, covered seating, staircases and waterfront buildings."
+  "zones": "Near: bollards, benches and planters. Middle: kiosks, bicycle racks and lamp posts. Far: marina equipment, covered seating, staircases and waterfront buildings.",
+  "rating": 3
  },
  {
   "id": 16,
   "title": "Supermarket aisle",
-  "zones": "Near: shopping carts and stacked baskets. Middle: tall product shelves, promotional islands and refrigerated cabinets. Far: checkout counters, end-cap shelves and storage doors."
+  "zones": "Near: shopping carts and stacked baskets. Middle: tall product shelves, promotional islands and refrigerated cabinets. Far: checkout counters, end-cap shelves and storage doors.",
+  "rating": 3
  },
  {
   "id": 17,
   "title": "Shopping mall interior",
-  "zones": "Near: benches and planters. Middle: kiosks, display stands and seating clusters. Far: shop entrances, escalators, columns and upper-floor railings."
+  "zones": "Near: benches and planters. Middle: kiosks, display stands and seating clusters. Far: shop entrances, escalators, columns and upper-floor railings.",
+  "rating": 3
  },
  {
   "id": 18,
   "title": "Hardware store",
-  "zones": "Near: buckets, toolboxes and ladders. Middle: shelving units, timber stacks and workbenches. Far: storage racks, counter areas and warehouse doors."
- },
- {
-  "id": 19,
-  "title": "Furniture showroom",
-  "zones": "Near: sofas and armchairs. Middle: dining tables, wardrobes and display partitions. Far: bedroom displays, door frames and shelving."
- },
- {
-  "id": 20,
-  "title": "Electronics store",
-  "zones": "Near: display counters and equipment stands. Middle: shelving islands, demonstration tables and cabinets. Far: service desks, glass partitions and storage doors."
- },
- {
-  "id": 21,
-  "title": "Restaurant dining room",
-  "zones": "Near: chairs, tables and decorative plants. Middle: booths, serving stations and partitions. Far: kitchen pass, columns, bar counters and doorways."
- },
- {
-  "id": 22,
-  "title": "Commercial kitchen",
-  "zones": "Near: preparation tables and large bins. Middle: stainless steel counters, refrigerators and rolling carts. Far: ovens, shelving, service windows and storage entrances."
- },
- {
-  "id": 23,
-  "title": "Hotel lobby",
-  "zones": "Near: lounge chairs and luggage carts. Middle: reception desk, sofas and planters. Far: elevators, entrance doors, pillars and corridor openings."
+  "zones": "Near: buckets, toolboxes and ladders. Middle: shelving units, timber stacks and workbenches. Far: storage racks, counter areas and warehouse doors.",
+  "rating": 3
  },
  {
   "id": 24,
   "title": "Office reception",
-  "zones": "Near: visitor chairs and side tables. Middle: reception counter, plants and low partitions. Far: glass meeting rooms, elevators and corridor doorways."
- },
- {
-  "id": 25,
-  "title": "Modern office floor",
-  "zones": "Near: desks and office chairs. Middle: cubicles, filing cabinets and meeting tables. Far: glass conference rooms, columns and office entrances."
- },
- {
-  "id": 26,
-  "title": "Library interior",
-  "zones": "Near: reading tables and chairs. Middle: tall bookshelves, rolling ladders and study booths. Far: shelving rows, circulation desk and doorway openings."
- },
- {
-  "id": 27,
-  "title": "School hallway",
-  "zones": "Near: lockers and benches. Middle: classroom doors, storage cabinets and drinking fountains. Far: intersecting corridors, stairwells and classroom windows."
- },
- {
-  "id": 28,
-  "title": "University lecture building",
-  "zones": "Near: waiting benches and display boards. Middle: reception desks, columns and furniture. Far: classroom entrances, staircases and glass doors."
- },
- {
-  "id": 29,
-  "title": "Hospital corridor",
-  "zones": "Near: medical carts and waste bins. Middle: waiting chairs, equipment cabinets and privacy screens. Far: patient room doorways, nurse station counters and corridor intersections."
- },
- {
-  "id": 30,
-  "title": "Pharmacy interior",
-  "zones": "Near: shopping baskets and display stands. Middle: medicine shelves, consultation counters and cabinets. Far: checkout desk, storage doors and glass partitions."
- },
- {
-  "id": 31,
-  "title": "Shipping container port",
-  "zones": "Near: concrete barriers and pallet stacks. Middle: forklifts, container corners and cargo trailers. Far: stacked containers, crane legs and loading vehicles."
- },
- {
-  "id": 32,
-  "title": "Warehouse loading dock",
-  "zones": "Near: pallet jacks and cardboard boxes. Middle: pallets, forklifts and loading equipment. Far: truck trailers, dock doors and shelving racks."
- },
- {
-  "id": 33,
-  "title": "Automotive repair garage",
-  "zones": "Near: tires and toolboxes. Middle: hydraulic lifts, parked cars and workbenches. Far: garage doors, storage cabinets and vehicle bays."
- },
- {
-  "id": 34,
-  "title": "Car dealership service center",
-  "zones": "Near: wheels and equipment carts. Middle: vehicles, service lifts and diagnostic stations. Far: glass partitions, service counters and workshop entrances."
- },
- {
-  "id": 35,
-  "title": "Car wash facility",
-  "zones": "Near: cleaning carts and hose reels. Middle: washing machines, equipment pillars and vacuum stations. Far: vehicle bays, service doors and tunnel openings."
- },
- {
-  "id": 36,
-  "title": "Woodworking workshop",
-  "zones": "Near: timber pieces and sawhorses. Middle: workbenches, cutting machines and storage racks. Far: tool cabinets, shelves and workshop doorways."
- },
- {
-  "id": 37,
-  "title": "Metal fabrication workshop",
-  "zones": "Near: metal drums and equipment carts. Middle: welding tables, machinery and metal racks. Far: industrial presses, pillars and loading doors."
- },
- {
-  "id": 38,
-  "title": "Recycling center",
-  "zones": "Near: recycling bins and compacted materials. Middle: sorting conveyors, large containers and forklifts. Far: industrial equipment, loading bays and stacked waste containers."
- },
- {
-  "id": 39,
-  "title": "Factory production floor",
-  "zones": "Near: tool carts and safety barriers. Middle: machinery, conveyor belts and workstations. Far: industrial presses, columns and equipment access doors."
- },
- {
-  "id": 40,
-  "title": "Cold storage warehouse",
-  "zones": "Near: insulated crates and pallet jacks. Middle: refrigeration units, shelving and stacked containers. Far: cold-room doors, loading corridors and industrial racks."
- },
- {
-  "id": 41,
-  "title": "Airport baggage handling area",
-  "zones": "Near: luggage carts and equipment boxes. Middle: conveyor belts, sorting machines and support pillars. Far: baggage doors, rolling equipment and service corridors."
- },
- {
-  "id": 42,
-  "title": "Airport service hangar",
-  "zones": "Near: tool carts and service vehicles. Middle: maintenance platforms, equipment stands and aircraft wheels. Far: hangar doors, ladders and machinery."
- },
- {
-  "id": 43,
-  "title": "Fire station garage",
-  "zones": "Near: equipment cabinets and hose carts. Middle: fire engines, storage racks and tool stations. Far: garage doors, vehicle bays and stairway entrances."
- },
- {
-  "id": 44,
-  "title": "Carpentry supply yard",
-  "zones": "Near: timber bundles and wooden pallets. Middle: stacked lumber, cutting stations and delivery carts. Far: storage sheds, forklifts and warehouse entrances."
- },
- {
-  "id": 45,
-  "title": "Farm machinery workshop",
-  "zones": "Near: tractor tires and toolboxes. Middle: tractors, agricultural equipment and workbenches. Far: machinery sheds, storage racks and wide workshop doors."
- },
- {
-  "id": 46,
-  "title": "Modern living room",
-  "zones": "Near: sofa corners, coffee tables and armchairs. Middle: bookshelves, TV cabinet and dining table. Far: hallway entrance, kitchen opening and large windows."
- },
- {
-  "id": 47,
-  "title": "Apartment kitchen",
-  "zones": "Near: kitchen island and stools. Middle: counters, refrigerator and cabinets. Far: pantry doorway, dining table and hallway entrance."
- },
- {
-  "id": 48,
-  "title": "Residential garage",
-  "zones": "Near: storage bins and bicycles. Middle: parked car, workbench and shelving. Far: garage door, tool cabinets and internal house entrance."
- },
- {
-  "id": 49,
-  "title": "Laundry room",
-  "zones": "Near: laundry baskets and rolling hampers. Middle: washing machines, dryers and storage shelves. Far: utility cabinets, doors and folding counter."
- },
- {
-  "id": 50,
-  "title": "Home basement",
-  "zones": "Near: storage boxes and old furniture. Middle: shelving, washing machines and workbench. Far: support pillars, stairway and utility room doorway."
- },
- {
-  "id": 51,
-  "title": "Residential hallway",
-  "zones": "Near: shoe cabinets and benches. Middle: coat racks, side tables and storage cupboards. Far: multiple bedroom doorways, stairs and hallway corners."
- },
- {
-  "id": 52,
-  "title": "Home office",
-  "zones": "Near: desk chair and side tables. Middle: desks, filing cabinets and bookshelves. Far: storage cupboards, windows and office door."
- },
- {
-  "id": 53,
-  "title": "Hotel bedroom",
-  "zones": "Near: armchairs and luggage. Middle: bed, bedside tables and wardrobe. Far: bathroom doorway, desk and balcony entrance."
- },
- {
-  "id": 54,
-  "title": "Apartment building lobby",
-  "zones": "Near: parcel boxes and seating. Middle: reception desk, mailboxes and planters. Far: elevators, stairwell entrance and glass doors."
- },
- {
-  "id": 55,
-  "title": "House courtyard",
-  "zones": "Near: garden furniture and large pots. Middle: outdoor kitchen, storage boxes and trees. Far: garden shed, house entrance, pergola and boundary walls."
- },
- {
-  "id": 56,
-  "title": "Covered residential patio",
-  "zones": "Near: chairs and plant pots. Middle: outdoor table, barbecue and storage bench. Far: sliding doors, pillars and garden entrances."
- },
- {
-  "id": 57,
-  "title": "Home attic",
-  "zones": "Near: stacked suitcases and storage boxes. Middle: old furniture, shelves and support beams. Far: sloped windows, chimney structure and attic door."
- },
- {
-  "id": 58,
-  "title": "Children's playroom",
-  "zones": "Near: toy boxes and small furniture. Middle: shelves, play structures and tables. Far: cupboards, doorway and window seating."
- },
- {
-  "id": 59,
-  "title": "Community recreation room",
-  "zones": "Near: chairs and side tables. Middle: pool table, sofas and vending machine. Far: storage cabinets, counter and entrance doors."
- },
- {
-  "id": 60,
-  "title": "Indoor swimming pool facility",
-  "zones": "Near: benches and equipment carts. Middle: lane dividers, lifeguard chairs and pillars. Far: changing room entrances, windows and poolside storage."
- },
- {
-  "id": 61,
-  "title": "Tennis club",
-  "zones": "Near: benches and ball carts. Middle: net posts, court equipment and umpire chairs. Far: fencing, maintenance sheds and spectator seating."
- },
- {
-  "id": 62,
-  "title": "Basketball court",
-  "zones": "Near: benches and ball racks. Middle: basketball posts, equipment carts and low barriers. Far: bleachers, fencing and covered entrance."
- },
- {
-  "id": 63,
-  "title": "Football stadium service area",
-  "zones": "Near: equipment crates and benches. Middle: dugouts, advertising-free barriers and maintenance carts. Far: stadium entrances, tunnel openings and seating structures."
+  "zones": "Near: visitor chairs and side tables. Middle: reception counter, plants and low partitions. Far: glass meeting rooms, elevators and corridor doorways.",
+  "rating": 4
  },
  {
   "id": 64,
   "title": "Golf club maintenance yard",
-  "zones": "Near: grass-cutting equipment and bins. Middle: golf carts, machinery and storage sheds. Far: maintenance doors, tree lines and equipment shelters."
- },
- {
-  "id": 65,
-  "title": "Outdoor skatepark",
-  "zones": "Near: low ramps and benches. Middle: half-pipes, rails and concrete obstacles. Far: staircases, covered seating and park structures."
- },
- {
-  "id": 66,
-  "title": "Camping ground",
-  "zones": "Near: coolers and camping chairs. Middle: tents, picnic tables and storage boxes. Far: trees, wooden shelters and campsite facilities."
- },
- {
-  "id": 67,
-  "title": "Botanical garden",
-  "zones": "Near: large plant pots and benches. Middle: dense shrubs, garden sculptures and planter walls. Far: greenhouse doors, garden arches and tree trunks."
+  "zones": "Near: grass-cutting equipment and bins. Middle: golf carts, machinery and storage sheds. Far: maintenance doors, tree lines and equipment shelters.",
+  "rating": 3
  },
  {
   "id": 68,
   "title": "Public park maintenance area",
-  "zones": "Near: wheelbarrows and bins. Middle: gardening equipment, storage carts and hedges. Far: tool sheds, park shelters and tree trunks."
- },
- {
-  "id": 69,
-  "title": "Marina boatyard",
-  "zones": "Near: boat trailers and equipment boxes. Middle: small boats, support stands and dock equipment. Far: boat sheds, cranes and stacked marine supplies."
+  "zones": "Near: wheelbarrows and bins. Middle: gardening equipment, storage carts and hedges. Far: tool sheds, park shelters and tree trunks.",
+  "rating": 4
  },
  {
   "id": 70,
   "title": "Beach equipment rental area",
-  "zones": "Near: stacked sun loungers and umbrellas. Middle: surfboards, rental kiosks and beach carts. Far: changing cabins, lifeguard tower and wooden shelters."
- },
- {
-  "id": 71,
-  "title": "Outdoor swimming pool complex",
-  "zones": "Near: loungers and parasols. Middle: lifeguard chairs, pool equipment and planters. Far: changing cabins, diving platforms and poolside buildings."
- },
- {
-  "id": 72,
-  "title": "Mountain cable car station",
-  "zones": "Near: benches and equipment boxes. Middle: ticket kiosks, support columns and cable car cabins. Far: boarding gates, station entrances and maintenance doors."
- },
- {
-  "id": 73,
-  "title": "Zoo service courtyard",
-  "zones": "Near: large bins and maintenance carts. Middle: equipment sheds, barriers and feeding storage. Far: animal enclosure gates, keeper entrances and covered structures."
- },
- {
-  "id": 74,
-  "title": "Outdoor festival grounds",
-  "zones": "Near: road cases and equipment boxes. Middle: temporary stalls, barriers and tent supports. Far: stage structures, backstage entrances and storage tents."
- },
- {
-  "id": 75,
-  "title": "Amusement park service area",
-  "zones": "Near: ride equipment crates and benches. Middle: ticket kiosks, maintenance carts and ride supports. Far: ride entrances, control booths and service gates."
+  "zones": "Near: stacked sun loungers and umbrellas. Middle: surfboards, rental kiosks and beach carts. Far: changing cabins, lifeguard tower and wooden shelters.",
+  "rating": 4
  },
  {
   "id": 76,
   "title": "Train depot",
-  "zones": "Near: maintenance carts and toolboxes. Middle: parked rail cars, platform pillars and equipment cabinets. Far: train entrances, tracks and workshop doors."
- },
- {
-  "id": 77,
-  "title": "Bus depot",
-  "zones": "Near: tire stacks and maintenance equipment. Middle: parked buses, inspection platforms and tool carts. Far: service bays, depot doors and structural columns."
- },
- {
-  "id": 78,
-  "title": "Ferry terminal",
-  "zones": "Near: luggage carts and benches. Middle: ticket kiosks, structural pillars and queue barriers. Far: boarding gates, ferry access corridors and service doors."
- },
- {
-  "id": 79,
-  "title": "Airport check-in hall",
-  "zones": "Near: luggage carts and benches. Middle: check-in counters, queue dividers and columns. Far: security entrances, shop fronts and escalators."
+  "zones": "Near: maintenance carts and toolboxes. Middle: parked rail cars, platform pillars and equipment cabinets. Far: train entrances, tracks and workshop doors.",
+  "rating": 4
  },
  {
   "id": 80,
   "title": "Underground metro station",
-  "zones": "Near: ticket machines and bins. Middle: support pillars, benches and vending machines. Far: platform entrances, stairways and tunnel openings."
+  "zones": "Near: ticket machines and bins. Middle: support pillars, benches and vending machines. Far: platform entrances, stairways and tunnel openings.",
+  "rating": 4
  },
  {
   "id": 81,
@@ -482,12 +190,8 @@
  {
   "id": 97,
   "title": "Community sports changing room",
-  "zones": "Near: benches and laundry baskets. Middle: lockers, shower partitions and equipment shelves. Far: doorway openings, utility cupboards and corridor entrance."
- },
- {
-  "id": 98,
-  "title": "Mountain lodge common room",
-  "zones": "Near: armchairs and firewood baskets. Middle: large fireplace, dining tables and wooden pillars. Far: staircase, corridor entrance and windows overlooking the mountains."
+  "zones": "Near: benches and laundry baskets. Middle: lockers, shower partitions and equipment shelves. Far: doorway openings, utility cupboards and corridor entrance.",
+  "rating": 4
  },
  {
   "id": 99,
@@ -502,12 +206,14 @@
  {
   "id": 101,
   "title": "Teen bedroom",
-  "zones": "Near: bed corner, desk chair and laundry basket. Middle: desk with monitor, wardrobe and bookshelf. Far: door to the hallway, window with curtains and a closet door."
+  "zones": "Near: bed corner, desk chair and laundry basket. Middle: desk with monitor, wardrobe and bookshelf. Far: door to the hallway, window with curtains and a closet door.",
+  "rating": 3
  },
  {
   "id": 102,
   "title": "Kids bedroom",
-  "zones": "Near: toy chest and bean bag. Middle: bunk bed, small desk and dresser. Far: open closet, window seat and doorway."
+  "zones": "Near: toy chest and bean bag. Middle: bunk bed, small desk and dresser. Far: open closet, window seat and doorway.",
+  "rating": 5
  },
  {
   "id": 103,
@@ -518,11 +224,6 @@
   "id": 104,
   "title": "Family dining area",
   "zones": "Near: dining chairs and a sideboard. Middle: dining table, buffet cabinet and tall plant. Far: kitchen counter, doorway and window."
- },
- {
-  "id": 105,
-  "title": "Apartment balcony",
-  "zones": "Near: potted plants and a folding chair. Middle: small table, storage cabinet and drying rack. Far: balcony railing, neighbouring building windows and balconies."
  },
  {
   "id": 106,
@@ -597,12 +298,14 @@
  {
   "id": 120,
   "title": "Garden at the side of the house",
-  "zones": "Near: firewood stack and garden hose reel. Middle: bushes, water tank and bicycles. Far: side gate, house windows and back door."
+  "zones": "Near: firewood stack and garden hose reel. Middle: bushes, water tank and bicycles. Far: side gate, house windows and back door.",
+  "rating": 4
  },
  {
   "id": 121,
   "title": "School classroom",
-  "zones": "Near: student desks and chairs, a backpack on the floor. Middle: rows of desks, teacher's desk, bookshelf and a cabinet. Far: whiteboard wall, classroom door and large windows."
+  "zones": "Near: student desks and chairs, a backpack on the floor. Middle: rows of desks, teacher's desk, bookshelf and a cabinet. Far: whiteboard wall, classroom door and large windows.",
+  "rating": 4
  },
  {
   "id": 122,
@@ -622,7 +325,8 @@
  {
   "id": 125,
   "title": "Amusement park plaza",
-  "zones": "Near: trash bins and benches. Middle: food stalls, carousel, ticket booth and ride fences. Far: ride entrances, roller coaster supports and gates."
+  "zones": "Near: trash bins and benches. Middle: food stalls, carousel, ticket booth and ride fences. Far: ride entrances, roller coaster supports and gates.",
+  "rating": 4
  },
  {
   "id": 126,
@@ -637,7 +341,8 @@
  {
   "id": 128,
   "title": "Snowy forest with cabins",
-  "zones": "Near: snow piles and a woodpile. Middle: pine trees, a sled and boulders. Far: two log cabins with doors and windows."
+  "zones": "Near: snow piles and a woodpile. Middle: pine trees, a sled and boulders. Far: two log cabins with doors and windows.",
+  "rating": 5
  },
  {
   "id": 129,
@@ -647,17 +352,14 @@
  {
   "id": 130,
   "title": "Waterfall in the forest",
-  "zones": "Near: mossy rocks and ferns. Middle: wooden footbridge, pools and tree trunks. Far: waterfall, cliff ledges and a small stone shelter with a doorway."
+  "zones": "Near: mossy rocks and ferns. Middle: wooden footbridge, pools and tree trunks. Far: waterfall, cliff ledges and a small stone shelter with a doorway.",
+  "rating": 3
  },
  {
   "id": 131,
   "title": "Rocky canyon trail",
-  "zones": "Near: boulders and dry bushes. Middle: rock pillars, a wooden fence and a parked jeep. Far: cliff walls with cave openings and a ranger station."
- },
- {
-  "id": 132,
-  "title": "Farm with a red barn",
-  "zones": "Near: hay bales and barrels. Middle: tractor, wooden fence and a water trough. Far: red barn with big doors, silo and farmhouse windows."
+  "zones": "Near: boulders and dry bushes. Middle: rock pillars, a wooden fence and a parked jeep. Far: cliff walls with cave openings and a ranger station.",
+  "rating": 5
  },
  {
   "id": 133,
@@ -670,11 +372,6 @@
   "zones": "Near: electrical cabinets and cable reels. Middle: pipes along the walls, pillars and a maintenance cart. Far: side doors, a ladder shaft and tunnel openings."
  },
  {
-  "id": 135,
-  "title": "Military base yard",
-  "zones": "Near: sandbags and ammo crates. Middle: army trucks, jeeps and a watchtower. Far: hangar doors, barracks windows and a fence gate."
- },
- {
   "id": 136,
   "title": "Power station yard",
   "zones": "Near: cable drums and safety barriers. Middle: transformers, big pipes and electrical cabinets. Far: turbine hall doors, windows and cooling tower."
@@ -683,11 +380,6 @@
   "id": 137,
   "title": "Old abandoned village",
   "zones": "Near: old cart and stone well. Middle: crooked wooden houses, broken fence and trees. Far: house doors, shuttered windows and a church tower."
- },
- {
-  "id": 138,
-  "title": "Tropical fishing harbor",
-  "zones": "Near: rope coils and wooden crates. Middle: small boats on the sand, palm trees and fishing nets. Far: wooden huts with doors, a pier and a lighthouse."
  },
  {
   "id": 139,
@@ -735,11 +427,6 @@
   "zones": "Near: a fallen mossy log and ferns. Middle: big tree trunks, a second fallen tree and boulders. Far: dense trees, a wooden footbridge and a small hunting hut with a door."
  },
  {
-  "id": 148,
-  "title": "Rocky beach",
-  "zones": "Near: large wet boulders and driftwood. Middle: rock outcrops, an overturned rowing boat and a wooden pier post. Far: sea cliffs with small cave openings and a lifeguard hut."
- },
- {
   "id": 149,
   "title": "Mountain trail",
   "zones": "Near: trail rocks and a wooden trail sign post. Middle: pine trees, big boulders and a stone wall. Far: a mountain hut with a door and windows, rocky slopes."
@@ -752,7 +439,8 @@
  {
   "id": 151,
   "title": "Cave entrance",
-  "zones": "Near: scattered rocks and dry bushes. Middle: rock pillars, a wooden cart and stacked stones. Far: large cave mouth, smaller rock openings and a ledge."
+  "zones": "Near: scattered rocks and dry bushes. Middle: rock pillars, a wooden cart and stacked stones. Far: large cave mouth, smaller rock openings and a ledge.",
+  "rating": 4
  },
  {
   "id": 153,
@@ -762,7 +450,8 @@
  {
   "id": 154,
   "title": "Sand dunes with rocks",
-  "zones": "Near: sandstone rocks and dry shrubs. Middle: rock formations, dune ridges and a half-buried old fence. Far: rocky mesa with cave openings."
+  "zones": "Near: sandstone rocks and dry shrubs. Middle: rock formations, dune ridges and a half-buried old fence. Far: rocky mesa with cave openings.",
+  "rating": 3
  },
  {
   "id": 155,
@@ -914,793 +603,378 @@
   "regenerated_from": 27
  },
  {
-  "id": 228,
-  "title": "University lecture building",
-  "zones": "Near: waiting benches and display boards. Middle: reception desks, columns and furniture. Far: classroom entrances, staircases and glass doors.",
-  "regenerated_from": 28
- },
- {
   "id": 229,
   "title": "Hospital corridor",
   "zones": "Near: medical carts and waste bins. Middle: waiting chairs, equipment cabinets and privacy screens. Far: patient room doorways, nurse station counters and corridor intersections.",
-  "regenerated_from": 29
- },
- {
-  "id": 230,
-  "title": "Pharmacy interior",
-  "zones": "Near: shopping baskets and display stands. Middle: medicine shelves, consultation counters and cabinets. Far: checkout desk, storage doors and glass partitions.",
-  "regenerated_from": 30
- },
- {
-  "id": 231,
-  "title": "Shipping container port",
-  "zones": "Near: concrete barriers and pallet stacks. Middle: forklifts, container corners and cargo trailers. Far: stacked containers, crane legs and loading vehicles.",
-  "regenerated_from": 31
+  "regenerated_from": 29,
+  "rating": 3
  },
  {
   "id": 232,
   "title": "Warehouse loading dock",
   "zones": "Near: pallet jacks and cardboard boxes. Middle: pallets, forklifts and loading equipment. Far: truck trailers, dock doors and shelving racks.",
-  "regenerated_from": 32
- },
- {
-  "id": 233,
-  "title": "Automotive repair garage",
-  "zones": "Near: tires and toolboxes. Middle: hydraulic lifts, parked cars and workbenches. Far: garage doors, storage cabinets and vehicle bays.",
-  "regenerated_from": 33
- },
- {
-  "id": 234,
-  "title": "Car dealership service center",
-  "zones": "Near: wheels and equipment carts. Middle: vehicles, service lifts and diagnostic stations. Far: glass partitions, service counters and workshop entrances.",
-  "regenerated_from": 34
- },
- {
-  "id": 235,
-  "title": "Car wash facility",
-  "zones": "Near: cleaning carts and hose reels. Middle: washing machines, equipment pillars and vacuum stations. Far: vehicle bays, service doors and tunnel openings.",
-  "regenerated_from": 35
- },
- {
-  "id": 236,
-  "title": "Woodworking workshop",
-  "zones": "Near: timber pieces and sawhorses. Middle: workbenches, cutting machines and storage racks. Far: tool cabinets, shelves and workshop doorways.",
-  "regenerated_from": 36
- },
- {
-  "id": 237,
-  "title": "Metal fabrication workshop",
-  "zones": "Near: metal drums and equipment carts. Middle: welding tables, machinery and metal racks. Far: industrial presses, pillars and loading doors.",
-  "regenerated_from": 37
- },
- {
-  "id": 238,
-  "title": "Recycling center",
-  "zones": "Near: recycling bins and compacted materials. Middle: sorting conveyors, large containers and forklifts. Far: industrial equipment, loading bays and stacked waste containers.",
-  "regenerated_from": 38
- },
- {
-  "id": 239,
-  "title": "Factory production floor",
-  "zones": "Near: tool carts and safety barriers. Middle: machinery, conveyor belts and workstations. Far: industrial presses, columns and equipment access doors.",
-  "regenerated_from": 39
+  "regenerated_from": 32,
+  "rating": 4
  },
  {
   "id": 240,
   "title": "Cold storage warehouse",
   "zones": "Near: insulated crates and pallet jacks. Middle: refrigeration units, shelving and stacked containers. Far: cold-room doors, loading corridors and industrial racks.",
-  "regenerated_from": 40
- },
- {
-  "id": 241,
-  "title": "Airport baggage handling area",
-  "zones": "Near: luggage carts and equipment boxes. Middle: conveyor belts, sorting machines and support pillars. Far: baggage doors, rolling equipment and service corridors.",
-  "regenerated_from": 41
+  "regenerated_from": 40,
+  "rating": 4
  },
  {
   "id": 242,
   "title": "Airport service hangar",
   "zones": "Near: tool carts and service vehicles. Middle: maintenance platforms, equipment stands and aircraft wheels. Far: hangar doors, ladders and machinery.",
-  "regenerated_from": 42
- },
- {
-  "id": 243,
-  "title": "Fire station garage",
-  "zones": "Near: equipment cabinets and hose carts. Middle: fire engines, storage racks and tool stations. Far: garage doors, vehicle bays and stairway entrances.",
-  "regenerated_from": 43
+  "regenerated_from": 42,
+  "rating": 4
  },
  {
   "id": 244,
   "title": "Carpentry supply yard",
   "zones": "Near: timber bundles and wooden pallets. Middle: stacked lumber, cutting stations and delivery carts. Far: storage sheds, forklifts and warehouse entrances.",
-  "regenerated_from": 44
- },
- {
-  "id": 245,
-  "title": "Farm machinery workshop",
-  "zones": "Near: tractor tires and toolboxes. Middle: tractors, agricultural equipment and workbenches. Far: machinery sheds, storage racks and wide workshop doors.",
-  "regenerated_from": 45
- },
- {
-  "id": 246,
-  "title": "Modern living room",
-  "zones": "Near: sofa corners, coffee tables and armchairs. Middle: bookshelves, TV cabinet and dining table. Far: hallway entrance, kitchen opening and large windows.",
-  "regenerated_from": 46
- },
- {
-  "id": 247,
-  "title": "Apartment kitchen",
-  "zones": "Near: kitchen island and stools. Middle: counters, refrigerator and cabinets. Far: pantry doorway, dining table and hallway entrance.",
-  "regenerated_from": 47
+  "regenerated_from": 44,
+  "rating": 3
  },
  {
   "id": 248,
   "title": "Residential garage",
   "zones": "Near: storage bins and bicycles. Middle: parked car, workbench and shelving. Far: garage door, tool cabinets and internal house entrance.",
-  "regenerated_from": 48
+  "regenerated_from": 48,
+  "rating": 3
  },
  {
   "id": 249,
   "title": "Laundry room",
   "zones": "Near: laundry baskets and rolling hampers. Middle: washing machines, dryers and storage shelves. Far: utility cabinets, doors and folding counter.",
-  "regenerated_from": 49
- },
- {
-  "id": 250,
-  "title": "Home basement",
-  "zones": "Near: storage boxes and old furniture. Middle: shelving, washing machines and workbench. Far: support pillars, stairway and utility room doorway.",
-  "regenerated_from": 50
- },
- {
-  "id": 251,
-  "title": "Residential hallway",
-  "zones": "Near: shoe cabinets and benches. Middle: coat racks, side tables and storage cupboards. Far: multiple bedroom doorways, stairs and hallway corners.",
-  "regenerated_from": 51
- },
- {
-  "id": 252,
-  "title": "Home office",
-  "zones": "Near: desk chair and side tables. Middle: desks, filing cabinets and bookshelves. Far: storage cupboards, windows and office door.",
-  "regenerated_from": 52
+  "regenerated_from": 49,
+  "rating": 3
  },
  {
   "id": 253,
   "title": "Hotel bedroom",
   "zones": "Near: armchairs and luggage. Middle: bed, bedside tables and wardrobe. Far: bathroom doorway, desk and balcony entrance.",
-  "regenerated_from": 53
- },
- {
-  "id": 254,
-  "title": "Apartment building lobby",
-  "zones": "Near: parcel boxes and seating. Middle: reception desk, mailboxes and planters. Far: elevators, stairwell entrance and glass doors.",
-  "regenerated_from": 54
- },
- {
-  "id": 255,
-  "title": "House courtyard",
-  "zones": "Near: garden furniture and large pots. Middle: outdoor kitchen, storage boxes and trees. Far: garden shed, house entrance, pergola and boundary walls.",
-  "regenerated_from": 55
- },
- {
-  "id": 256,
-  "title": "Covered residential patio",
-  "zones": "Near: chairs and plant pots. Middle: outdoor table, barbecue and storage bench. Far: sliding doors, pillars and garden entrances.",
-  "regenerated_from": 56
- },
- {
-  "id": 257,
-  "title": "Home attic",
-  "zones": "Near: stacked suitcases and storage boxes. Middle: old furniture, shelves and support beams. Far: sloped windows, chimney structure and attic door.",
-  "regenerated_from": 57
+  "regenerated_from": 53,
+  "rating": 3
  },
  {
   "id": 258,
   "title": "Children's playroom",
   "zones": "Near: toy boxes and small furniture. Middle: shelves, play structures and tables. Far: cupboards, doorway and window seating.",
-  "regenerated_from": 58
- },
- {
-  "id": 259,
-  "title": "Community recreation room",
-  "zones": "Near: chairs and side tables. Middle: pool table, sofas and vending machine. Far: storage cabinets, counter and entrance doors.",
-  "regenerated_from": 59
- },
- {
-  "id": 260,
-  "title": "Indoor swimming pool facility",
-  "zones": "Near: benches and equipment carts. Middle: lane dividers, lifeguard chairs and pillars. Far: changing room entrances, windows and poolside storage.",
-  "regenerated_from": 60
- },
- {
-  "id": 261,
-  "title": "Tennis club",
-  "zones": "Near: benches and ball carts. Middle: net posts, court equipment and umpire chairs. Far: fencing, maintenance sheds and spectator seating.",
-  "regenerated_from": 61
- },
- {
-  "id": 262,
-  "title": "Basketball court",
-  "zones": "Near: benches and ball racks. Middle: basketball posts, equipment carts and low barriers. Far: bleachers, fencing and covered entrance.",
-  "regenerated_from": 62
- },
- {
-  "id": 263,
-  "title": "Football stadium service area",
-  "zones": "Near: equipment crates and benches. Middle: dugouts, advertising-free barriers and maintenance carts. Far: stadium entrances, tunnel openings and seating structures.",
-  "regenerated_from": 63
- },
- {
-  "id": 264,
-  "title": "Golf club maintenance yard",
-  "zones": "Near: grass-cutting equipment and bins. Middle: golf carts, machinery and storage sheds. Far: maintenance doors, tree lines and equipment shelters.",
-  "regenerated_from": 64
+  "regenerated_from": 58,
+  "rating": 4
  },
  {
   "id": 266,
   "title": "Camping ground",
   "zones": "Near: coolers and camping chairs. Middle: tents, picnic tables and storage boxes. Far: trees, wooden shelters and campsite facilities.",
-  "regenerated_from": 66
+  "regenerated_from": 66,
+  "rating": 4
  },
  {
   "id": 267,
   "title": "Botanical garden",
   "zones": "Near: large plant pots and benches. Middle: dense shrubs, garden sculptures and planter walls. Far: greenhouse doors, garden arches and tree trunks.",
-  "regenerated_from": 67
+  "regenerated_from": 67,
+  "rating": 4
  },
  {
   "id": 268,
   "title": "Public park maintenance area",
   "zones": "Near: wheelbarrows and bins. Middle: gardening equipment, storage carts and hedges. Far: tool sheds, park shelters and tree trunks.",
-  "regenerated_from": 68
- },
- {
-  "id": 271,
-  "title": "Outdoor swimming pool complex",
-  "zones": "Near: loungers and parasols. Middle: lifeguard chairs, pool equipment and planters. Far: changing cabins, diving platforms and poolside buildings.",
-  "regenerated_from": 71
- },
- {
-  "id": 272,
-  "title": "Mountain cable car station",
-  "zones": "Near: benches and equipment boxes. Middle: ticket kiosks, support columns and cable car cabins. Far: boarding gates, station entrances and maintenance doors.",
-  "regenerated_from": 72
+  "regenerated_from": 68,
+  "rating": 3
  },
  {
   "id": 273,
   "title": "Zoo service courtyard",
   "zones": "Near: large bins and maintenance carts. Middle: equipment sheds, barriers and feeding storage. Far: animal enclosure gates, keeper entrances and covered structures.",
-  "regenerated_from": 73
- },
- {
-  "id": 274,
-  "title": "Outdoor festival grounds",
-  "zones": "Near: road cases and equipment boxes. Middle: temporary stalls, barriers and tent supports. Far: stage structures, backstage entrances and storage tents.",
-  "regenerated_from": 74
- },
- {
-  "id": 275,
-  "title": "Amusement park service area",
-  "zones": "Near: ride equipment crates and benches. Middle: ticket kiosks, maintenance carts and ride supports. Far: ride entrances, control booths and service gates.",
-  "regenerated_from": 75
- },
- {
-  "id": 276,
-  "title": "Train depot",
-  "zones": "Near: maintenance carts and toolboxes. Middle: parked rail cars, platform pillars and equipment cabinets. Far: train entrances, tracks and workshop doors.",
-  "regenerated_from": 76
- },
- {
-  "id": 277,
-  "title": "Bus depot",
-  "zones": "Near: tire stacks and maintenance equipment. Middle: parked buses, inspection platforms and tool carts. Far: service bays, depot doors and structural columns.",
-  "regenerated_from": 77
- },
- {
-  "id": 278,
-  "title": "Ferry terminal",
-  "zones": "Near: luggage carts and benches. Middle: ticket kiosks, structural pillars and queue barriers. Far: boarding gates, ferry access corridors and service doors.",
-  "regenerated_from": 78
- },
- {
-  "id": 279,
-  "title": "Airport check-in hall",
-  "zones": "Near: luggage carts and benches. Middle: check-in counters, queue dividers and columns. Far: security entrances, shop fronts and escalators.",
-  "regenerated_from": 79
+  "regenerated_from": 73,
+  "rating": 4
  },
  {
   "id": 280,
   "title": "Underground metro station",
   "zones": "Near: ticket machines and bins. Middle: support pillars, benches and vending machines. Far: platform entrances, stairways and tunnel openings.",
-  "regenerated_from": 80
+  "regenerated_from": 80,
+  "rating": 4
  },
  {
   "id": 281,
   "title": "Roadside truck stop",
   "zones": "Near: parked trailers and bins. Middle: fuel stations, trucks and picnic tables. Far: convenience store entrances, truck parking and service buildings.",
-  "regenerated_from": 81
- },
- {
-  "id": 282,
-  "title": "Bicycle parking facility",
-  "zones": "Near: parked bicycles and storage lockers. Middle: bicycle racks, maintenance stands and benches. Far: shelter pillars, access gates and building entrances.",
-  "regenerated_from": 82
- },
- {
-  "id": 283,
-  "title": "Vehicle inspection center",
-  "zones": "Near: inspection equipment and tool carts. Middle: vehicle inspection lanes, hydraulic platforms and cars. Far: garage doors, control booths and service counters.",
-  "regenerated_from": 83
- },
- {
-  "id": 284,
-  "title": "Highway toll plaza",
-  "zones": "Near: protective barriers and traffic cones. Middle: toll booths, overhead support columns and utility cabinets. Far: road signs without readable text, additional booths and canopy structures.",
-  "regenerated_from": 84
- },
- {
-  "id": 285,
-  "title": "Multi-storey bus interchange",
-  "zones": "Near: benches and waste bins. Middle: buses, columns and ticket kiosks. Far: ramps, pedestrian bridges and elevated platform entrances.",
-  "regenerated_from": 85
+  "regenerated_from": 81,
+  "rating": 3
  },
  {
   "id": 286,
   "title": "Museum exhibition hall",
   "zones": "Near: display plinths and benches. Middle: exhibition partitions, display cases and sculptures. Far: gallery doorways, columns and upper balconies.",
-  "regenerated_from": 86
+  "regenerated_from": 86,
+  "rating": 3
  },
  {
   "id": 287,
   "title": "Art gallery storage room",
   "zones": "Near: framed artwork and crates. Middle: storage racks, packing tables and display panels. Far: double doors, shelving and service entrances.",
-  "regenerated_from": 87
+  "regenerated_from": 87,
+  "rating": 4
  },
  {
   "id": 288,
   "title": "Aquarium visitor tunnel entrance",
   "zones": "Near: information stands and benches. Middle: structural columns, display equipment and decorative rock structures. Far: large aquarium windows, tunnel entrances and side doorways.",
-  "regenerated_from": 88
+  "regenerated_from": 88,
+  "rating": 3
  },
  {
   "id": 289,
   "title": "Indoor farmers market",
   "zones": "Near: baskets and wooden crates. Middle: market counters, shelving and produce displays. Far: stall entrances, support columns and storage doors.",
-  "regenerated_from": 89
- },
- {
-  "id": 290,
-  "title": "Bakery production room",
-  "zones": "Near: flour sacks and rolling carts. Middle: preparation tables, ovens and racks. Far: refrigerated cabinets, service windows and kitchen entrances.",
-  "regenerated_from": 90
- },
- {
-  "id": 291,
-  "title": "Caravan and RV storage yard",
-  "zones": "Near: trailer wheels and storage boxes. Middle: parked caravans, tow vehicles and equipment sheds. Far: container storage, fences and garage entrances.",
-  "regenerated_from": 91
- },
- {
-  "id": 292,
-  "title": "Self-storage facility",
-  "zones": "Near: moving boxes and carts. Middle: storage unit doors, shelving and stacked furniture. Far: long corridor intersections, stairways and open storage units.",
-  "regenerated_from": 92
- },
- {
-  "id": 293,
-  "title": "Construction supply showroom",
-  "zones": "Near: tile pallets and display samples. Middle: kitchen and bathroom displays, shelving and sample counters. Far: showroom partitions, material racks and service doors.",
-  "regenerated_from": 93
- },
- {
-  "id": 294,
-  "title": "Garden center nursery",
-  "zones": "Near: plant pots and watering equipment. Middle: dense plant benches, shelving and wheelbarrows. Far: greenhouse structures, storage sheds and covered growing areas.",
-  "regenerated_from": 94
+  "regenerated_from": 89,
+  "rating": 3
  },
  {
   "id": 295,
   "title": "Indoor farmers' cold market",
   "zones": "Near: insulated crates and hand trucks. Middle: refrigerated display counters and produce boxes. Far: cold-room entrances, shelving and loading doors.",
-  "regenerated_from": 95
- },
- {
-  "id": 296,
-  "title": "University research laboratory",
-  "zones": "Near: laboratory stools and storage carts. Middle: lab benches, cabinets and microscopes. Far: chemical storage cabinets, classroom doors and windows.",
-  "regenerated_from": 96
- },
- {
-  "id": 297,
-  "title": "Sports club changing room",
-  "zones": "Near: benches and laundry baskets. Middle: lockers, shower partitions and equipment shelves. Far: doorway openings, utility cupboards and corridor entrance.",
-  "regenerated_from": 97
+  "regenerated_from": 95,
+  "rating": 3
  },
  {
   "id": 299,
   "title": "Traditional Japanese courtyard",
   "zones": "Near: stone lanterns and wooden benches. Middle: ornamental shrubs, wooden screens and stepping stones. Far: sliding doors, wooden pillars and covered verandas.",
-  "regenerated_from": 99
- },
- {
-  "id": 303,
-  "title": "Small apartment living room",
-  "zones": "Near: armchair back and side table. Middle: sofa, coffee table, TV stand and floor lamp. Far: balcony door, kitchen opening and hallway door.",
-  "regenerated_from": 103
- },
- {
-  "id": 304,
-  "title": "Family dining area",
-  "zones": "Near: dining chairs and a sideboard. Middle: dining table, buffet cabinet and tall plant. Far: kitchen counter, doorway and window.",
-  "regenerated_from": 104
- },
- {
-  "id": 305,
-  "title": "Apartment balcony",
-  "zones": "Near: potted plants and a folding chair. Middle: small table, storage cabinet and drying rack. Far: balcony railing, neighbouring building windows and balconies.",
-  "regenerated_from": 105
- },
- {
-  "id": 306,
-  "title": "Apartment building stairwell",
-  "zones": "Near: stroller and bicycle by the wall. Middle: stair railing, landing and mailboxes. Far: apartment doors on two floors and a window.",
-  "regenerated_from": 106
+  "regenerated_from": 99,
+  "rating": 3
  },
  {
   "id": 307,
   "title": "Backyard garden with shed",
   "zones": "Near: wheelbarrow and big flower pots. Middle: garden shed, fruit trees and a wooden bench. Far: fence with a gate, house back door and windows.",
-  "regenerated_from": 107
+  "regenerated_from": 107,
+  "rating": 4
  },
  {
   "id": 308,
   "title": "Backyard with kids pool",
   "zones": "Near: garden chairs and toys. Middle: inflatable pool, trampoline and barbecue grill. Far: hedge, garden shed and house windows.",
-  "regenerated_from": 108
- },
- {
-  "id": 309,
-  "title": "House driveway",
-  "zones": "Near: trash bins and a bicycle. Middle: parked car, garage door and hedge. Far: front door, porch, windows and neighbour house.",
-  "regenerated_from": 109
- },
- {
-  "id": 310,
-  "title": "Rooftop with water heaters",
-  "zones": "Near: solar water heater tanks and pipes. Middle: satellite dish, AC units and drying lines. Far: rooftop door, parapet walls and neighbouring rooftops.",
-  "regenerated_from": 110
- },
- {
-  "id": 311,
-  "title": "Front porch",
-  "zones": "Near: rocking chair and potted plants. Middle: porch pillars, bench and doormat. Far: front door, windows and steps to the street.",
-  "regenerated_from": 111
+  "regenerated_from": 108,
+  "rating": 3
  },
  {
   "id": 312,
   "title": "Home entrance hall",
   "zones": "Near: shoe rack and umbrella stand. Middle: coat stand, console table and mirror. Far: stairs, living room opening and kitchen door.",
-  "regenerated_from": 112
- },
- {
-  "id": 313,
-  "title": "Bathroom and laundry corner",
-  "zones": "Near: laundry basket and stool. Middle: washing machine, sink cabinet and towel rack. Far: shower door, small window and doorway.",
-  "regenerated_from": 113
- },
- {
-  "id": 314,
-  "title": "Messy storage room",
-  "zones": "Near: cardboard boxes and a vacuum cleaner. Middle: shelves with bins, folded chairs and suitcases. Far: door, small window and stacked furniture.",
-  "regenerated_from": 114
+  "regenerated_from": 112,
+  "rating": 4
  },
  {
   "id": 315,
   "title": "Garden patio with pergola",
   "zones": "Near: lounge chair and plant pots. Middle: outdoor dining set, pergola posts and grill. Far: sliding glass doors, windows and garden wall.",
-  "regenerated_from": 115
- },
- {
-  "id": 316,
-  "title": "Vegetable garden",
-  "zones": "Near: raised beds and a watering can. Middle: tomato cages, compost bin and tool shed. Far: fence, greenhouse door and house windows.",
-  "regenerated_from": 116
+  "regenerated_from": 115,
+  "rating": 3
  },
  {
   "id": 317,
   "title": "Shared apartment courtyard",
   "zones": "Near: bicycles and planters. Middle: benches, small trees and trash enclosure. Far: building entrances, ground-floor windows and balconies.",
-  "regenerated_from": 117
- },
- {
-  "id": 318,
-  "title": "Open kitchen with island",
-  "zones": "Near: bar stools and a kitchen island. Middle: fridge, oven and tall cabinets. Far: pantry door, dining area and window.",
-  "regenerated_from": 118
- },
- {
-  "id": 319,
-  "title": "Home gym room",
-  "zones": "Near: exercise ball and weights rack. Middle: treadmill, bench and mirror wall. Far: door, window and storage shelves.",
-  "regenerated_from": 119
- },
- {
-  "id": 320,
-  "title": "Garden at the side of the house",
-  "zones": "Near: firewood stack and garden hose reel. Middle: bushes, water tank and bicycles. Far: side gate, house windows and back door.",
-  "regenerated_from": 120
- },
- {
-  "id": 323,
-  "title": "City square with fountain",
-  "zones": "Near: benches and big planters. Middle: stone fountain, cafe tables, statue and lamp posts. Far: cafe entrances, arcades, windows and balconies.",
-  "regenerated_from": 123
+  "regenerated_from": 117,
+  "rating": 4
  },
  {
   "id": 324,
   "title": "Neighborhood park playground",
   "zones": "Near: benches and a drinking fountain. Middle: slide, climbing frame, picnic tables and trees. Far: school building doors, windows and a covered walkway.",
-  "regenerated_from": 124
+  "regenerated_from": 124,
+  "rating": 4
  },
  {
   "id": 325,
   "title": "Amusement park plaza",
   "zones": "Near: trash bins and benches. Middle: food stalls, carousel, ticket booth and ride fences. Far: ride entrances, roller coaster supports and gates.",
-  "regenerated_from": 125
+  "regenerated_from": 125,
+  "rating": 3
  },
  {
   "id": 326,
   "title": "Tropical jungle trail",
   "zones": "Near: large ferns and fallen logs. Middle: thick tree trunks, big roots and boulders. Far: hanging vines, a wooden footbridge and a small ranger hut with a doorway.",
-  "regenerated_from": 126
- },
- {
-  "id": 327,
-  "title": "Desert oasis",
-  "zones": "Near: rocks and palm trunks. Middle: small pond, palm trees and clay walls. Far: old mud-brick ruins with doorways and windows, sand dunes.",
-  "regenerated_from": 127
- },
- {
-  "id": 328,
-  "title": "Snowy forest with cabins",
-  "zones": "Near: snow piles and a woodpile. Middle: pine trees, a sled and boulders. Far: two log cabins with doors and windows.",
-  "regenerated_from": 128
+  "regenerated_from": 126,
+  "rating": 3
  },
  {
   "id": 329,
   "title": "Beach with an old wrecked boat",
   "zones": "Near: driftwood and rocks. Middle: a wrecked wooden fishing boat, crates and a beach hut. Far: lifeguard tower, rocky cliffs and a pier.",
-  "regenerated_from": 129
- },
- {
-  "id": 330,
-  "title": "Waterfall in the forest",
-  "zones": "Near: mossy rocks and ferns. Middle: wooden footbridge, pools and tree trunks. Far: waterfall, cliff ledges and a small stone shelter with a doorway.",
-  "regenerated_from": 130
- },
- {
-  "id": 331,
-  "title": "Rocky canyon trail",
-  "zones": "Near: boulders and dry bushes. Middle: rock pillars, a wooden fence and a parked jeep. Far: cliff walls with cave openings and a ranger station.",
-  "regenerated_from": 131
+  "regenerated_from": 129,
+  "rating": 3
  },
  {
   "id": 332,
   "title": "Farm with a red barn",
   "zones": "Near: hay bales and barrels. Middle: tractor, wooden fence and a water trough. Far: red barn with big doors, silo and farmhouse windows.",
-  "regenerated_from": 132
+  "regenerated_from": 132,
+  "rating": 4
  },
  {
   "id": 333,
   "title": "Abandoned factory hall",
   "zones": "Near: rusty barrels and broken crates. Middle: old machines, pipes and steel pillars. Far: catwalks, broken windows and loading doors.",
-  "regenerated_from": 133
- },
- {
-  "id": 334,
-  "title": "Underground service tunnel",
-  "zones": "Near: electrical cabinets and cable reels. Middle: pipes along the walls, pillars and a maintenance cart. Far: side doors, a ladder shaft and tunnel openings.",
-  "regenerated_from": 134
+  "regenerated_from": 133,
+  "rating": 3
  },
  {
   "id": 335,
   "title": "Military base yard",
   "zones": "Near: sandbags and ammo crates. Middle: army trucks, jeeps and a watchtower. Far: hangar doors, barracks windows and a fence gate.",
-  "regenerated_from": 135
- },
- {
-  "id": 336,
-  "title": "Power station yard",
-  "zones": "Near: cable drums and safety barriers. Middle: transformers, big pipes and electrical cabinets. Far: turbine hall doors, windows and cooling tower.",
-  "regenerated_from": 136
+  "regenerated_from": 135,
+  "rating": 4
  },
  {
   "id": 337,
   "title": "Old abandoned village",
   "zones": "Near: old cart and stone well. Middle: crooked wooden houses, broken fence and trees. Far: house doors, shuttered windows and a church tower.",
-  "regenerated_from": 137
+  "regenerated_from": 137,
+  "rating": 3
  },
  {
   "id": 338,
   "title": "Tropical fishing harbor",
   "zones": "Near: rope coils and wooden crates. Middle: small boats on the sand, palm trees and fishing nets. Far: wooden huts with doors, a pier and a lighthouse.",
-  "regenerated_from": 138
+  "regenerated_from": 138,
+  "rating": 4
  },
  {
   "id": 339,
   "title": "Construction site",
   "zones": "Near: concrete barriers and pipe stacks. Middle: excavator, scaffolding and cement mixer. Far: half-built building with window openings, crane and site office container.",
-  "regenerated_from": 139
+  "regenerated_from": 139,
+  "rating": 4
  },
  {
   "id": 340,
   "title": "Zoo visitor path",
   "zones": "Near: benches and info stands. Middle: enclosure fences, rocks, trees and a kiosk. Far: animal house doors, viewing windows and a gate.",
-  "regenerated_from": 140
+  "regenerated_from": 140,
+  "rating": 3
  },
  {
   "id": 341,
   "title": "Wild west movie town",
   "zones": "Near: barrels and a water trough. Middle: wooden wagon, hitching posts and porches. Far: saloon doors, sheriff office windows and a barn.",
-  "regenerated_from": 141
- },
- {
-  "id": 342,
-  "title": "Old castle courtyard",
-  "zones": "Near: stone well and barrels. Middle: stone stairs, wooden carts and arches. Far: tower doors, castle windows and battlements.",
-  "regenerated_from": 142
+  "regenerated_from": 141,
+  "rating": 3
  },
  {
   "id": 343,
   "title": "Circus grounds",
   "zones": "Near: equipment boxes and benches. Middle: circus wagons, ticket booth and tent poles. Far: big top entrance, caravan doors and windows.",
-  "regenerated_from": 143
+  "regenerated_from": 143,
+  "rating": 3
  },
  {
   "id": 344,
   "title": "Skyscraper rooftop",
   "zones": "Near: AC units and pipes. Middle: antenna masts, water tanks and a helipad edge. Far: stairwell door, elevator room and neighbouring towers with windows.",
-  "regenerated_from": 144
+  "regenerated_from": 144,
+  "rating": 4
  },
  {
   "id": 345,
   "title": "Natural history museum hall",
   "zones": "Near: display benches and info stands. Middle: dinosaur skeletons, glass cases and pillars. Far: gallery doorways, balconies and big windows.",
-  "regenerated_from": 145
- },
- {
-  "id": 346,
-  "title": "Model railway town park",
-  "zones": "Near: low hedges and benches. Middle: miniature houses, small train tracks and bridges. Far: miniature castle, park pavilion doors and trees.",
-  "regenerated_from": 146
- },
- {
-  "id": 349,
-  "title": "Mountain trail",
-  "zones": "Near: trail rocks and a wooden trail sign post. Middle: pine trees, big boulders and a stone wall. Far: a mountain hut with a door and windows, rocky slopes.",
-  "regenerated_from": 149
- },
- {
-  "id": 350,
-  "title": "Stream with stones",
-  "zones": "Near: mossy stones at the water edge and reeds. Middle: large rocks in the stream, fallen branches and a small wooden bridge. Far: thick trees and an old stone mill with a door.",
-  "regenerated_from": 150
+  "regenerated_from": 145,
+  "rating": 4
  },
  {
   "id": 353,
   "title": "Olive grove",
   "zones": "Near: low stone wall and baskets. Middle: twisted old olive trunks, wooden crates and a ladder. Far: stone farmhouse with doors and windows, more olive trees.",
-  "regenerated_from": 153
+  "regenerated_from": 153,
+  "rating": 4
  },
  {
   "id": 355,
   "title": "Autumn forest",
   "zones": "Near: fallen leaves, a stump and a log. Middle: thick colourful trees, boulders and a wooden fence. Far: a small cabin with a door and window, more trees.",
-  "regenerated_from": 155
- },
- {
-  "id": 356,
-  "title": "Swamp with trees",
-  "zones": "Near: cypress knees and reeds. Middle: big swamp trees with hanging moss, a wooden boardwalk and an old boat. Far: a stilt shack with a door and windows.",
-  "regenerated_from": 156
- },
- {
-  "id": 358,
-  "title": "Dry river canyon",
-  "zones": "Near: boulders and dead branches. Middle: rock walls, big stones and a dry waterfall ledge. Far: narrow canyon passage and rock overhangs.",
-  "regenerated_from": 158
- },
- {
-  "id": 359,
-  "title": "Pine forest",
-  "zones": "Near: pine stumps and a woodpile. Middle: tall pine trunks, rocks and a picnic table. Far: forest ranger tower and a log cabin.",
-  "regenerated_from": 159
+  "regenerated_from": 155,
+  "rating": 3
  },
  {
   "id": 360,
   "title": "Field with hay bales",
   "zones": "Near: round hay bales and a wooden fence. Middle: more hay bales, a scarecrow and an old trailer. Far: barn with big doors, a windmill and trees.",
-  "regenerated_from": 160
- },
- {
-  "id": 361,
-  "title": "Palm grove",
-  "zones": "Near: palm trunks and coconuts. Middle: many palm trees, rocks and a thatched shelter. Far: a small hut with a door, an irrigation channel and more palms.",
-  "regenerated_from": 161
+  "regenerated_from": 160,
+  "rating": 3
  },
  {
   "id": 400,
   "title": "Bright modern living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 3
  },
  {
   "id": 401,
   "title": "Scandinavian family living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 4
  },
  {
   "id": 402,
   "title": "Mediterranean villa lounge",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 4
  },
  {
   "id": 403,
   "title": "Cozy apartment living room with kids play corner",
-  "zones": "living room with open sides (enter left, right and front)"
- },
- {
-  "id": 404,
-  "title": "Rustic cabin living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 4
  },
  {
   "id": 405,
   "title": "Industrial loft living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 4
  },
  {
   "id": 406,
   "title": "Mid-century modern living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 3
  },
  {
   "id": 407,
   "title": "Boho apartment living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 4
  },
  {
   "id": 408,
   "title": "Luxury penthouse living room",
-  "zones": "living room with open sides (enter left, right and front)"
- },
- {
-  "id": 409,
-  "title": "Japanese style living room",
-  "zones": "living room with open sides (enter left, right and front)"
- },
- {
-  "id": 410,
-  "title": "Classic family living room",
-  "zones": "living room with open sides (enter left, right and front)"
- },
- {
-  "id": 411,
-  "title": "Beach house living room",
-  "zones": "living room with open sides (enter left, right and front)"
+  "zones": "living room with open sides (enter left, right and front)",
+  "rating": 4
  },
  {
   "id": 414,
   "title": "Colorful favela street (user photo)",
-  "zones": "many windows"
+  "zones": "many windows",
+  "rating": 4
  },
  {
   "id": 416,
   "title": "Colorful facades, no railings (user photo, replaces 415)",
-  "zones": "many windows"
+  "zones": "many windows",
+  "rating": 4
  },
  {
   "id": 417,
   "title": "Italian village square, no railing (user photo, replaces 413)",
-  "zones": "many windows"
+  "zones": "many windows",
+  "rating": 3
  },
  {
   "id": 418,
