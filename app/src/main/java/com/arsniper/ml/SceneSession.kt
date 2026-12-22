@@ -154,7 +154,14 @@ object SceneSession {
         }
         for (logits in userWindows) {
             val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
-            val win = spot.copy(kind = com.arsniper.game.spots.SpotKind.WINDOW, manual = true)
+            // בלי "חצאית": לעצם מוסיפים פס מתחתיו (כדי להסתיר רגליים), אבל לחלון זה הוריד את האדן אל הקיר,
+            // והמפלצת הופיעה מתחת לחלון ונחתכה בקו ישר בתחתית החצאית
+            val h = spot.maskHeight - spot.skirtCells.coerceIn(0, spot.maskHeight - 1)
+            val m = spot.mask.copyOf(h * spot.maskWidth)
+            val win = spot.copy(
+                kind = com.arsniper.game.spots.SpotKind.WINDOW, manual = true,
+                maskHeight = h, mask = m, cellCount = m.count { it }, skirtCells = 0
+            )
             raw.add(win)
             extra.add(win)
             nextId++
