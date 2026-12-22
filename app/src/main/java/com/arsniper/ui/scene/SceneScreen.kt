@@ -468,8 +468,9 @@ fun SceneScreen(
                 view.cacheKey?.let { com.arsniper.ml.CreatorSync.push(context, "windows", it, UserObjects.file(context.filesDir, it, "windows")) }
                 SceneSession.setUserWindows(list)
                 SpotsUpdate(
-                    buildSpotsOverlay(view.analysis, SceneSession.spots).asImageBitmap(),
-                    buildSpotsLegend(SceneSession.spots)
+                    // מחבואים שכובו ב-SPOTS נשארים מוסתרים גם אחרי סימון ב-OBJ (קודם כולם חזרו לתצוגה)
+                    buildSpotsOverlay(view.analysis, SceneSession.spots.filterNot { SceneSession.isOff(it) }).asImageBitmap(),
+                    buildSpotsLegend(SceneSession.spots.filterNot { SceneSession.isOff(it) })
                 )
             }
             spotsImage = update.overlay
@@ -500,8 +501,9 @@ fun SceneScreen(
                 view.cacheKey?.let { k -> com.arsniper.ml.CreatorSync.push(context, "objects", k, UserObjects.file(context.filesDir, k, "objects")) }
                 SceneSession.setUserObjects(list)
                 SpotsUpdate(
-                    buildSpotsOverlay(view.analysis, SceneSession.spots).asImageBitmap(),
-                    buildSpotsLegend(SceneSession.spots)
+                    // מחבואים שכובו ב-SPOTS נשארים מוסתרים גם אחרי סימון ב-OBJ (קודם כולם חזרו לתצוגה)
+                    buildSpotsOverlay(view.analysis, SceneSession.spots.filterNot { SceneSession.isOff(it) }).asImageBitmap(),
+                    buildSpotsLegend(SceneSession.spots.filterNot { SceneSession.isOff(it) })
                 )
             }
             userObjects = list
@@ -522,8 +524,9 @@ fun SceneScreen(
                 UserObjects.save(context.filesDir, view.cacheKey ?: "none", list, SamAuto.CACHE_PREFIX, SamAuto.MAX_MASKS)
                 SceneSession.setSamMasks(list)
                 SpotsUpdate(
-                    buildSpotsOverlay(view.analysis, SceneSession.spots).asImageBitmap(),
-                    buildSpotsLegend(SceneSession.spots)
+                    // מחבואים שכובו ב-SPOTS נשארים מוסתרים גם אחרי סימון ב-OBJ (קודם כולם חזרו לתצוגה)
+                    buildSpotsOverlay(view.analysis, SceneSession.spots.filterNot { SceneSession.isOff(it) }).asImageBitmap(),
+                    buildSpotsLegend(SceneSession.spots.filterNot { SceneSession.isOff(it) })
                 )
             }
             autoMasks = list
@@ -1027,7 +1030,7 @@ private fun analyzeScene(
     val samMasks = if (cacheKey != null) UserObjects.load(context.filesDir, cacheKey, SamAuto.CACHE_PREFIX) else emptyList()
     if (samMasks.isNotEmpty()) SceneSession.setSamMasks(samMasks)
 
-    val spots = SceneSession.spots
+    val spots = SceneSession.spots.filterNot { SceneSession.isOff(it) }
     val seconds = (System.nanoTime() - startNanos) / 1_000_000_000f
 
     return SceneView(

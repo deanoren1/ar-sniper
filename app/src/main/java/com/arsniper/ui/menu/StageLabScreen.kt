@@ -63,6 +63,17 @@ fun StageLabScreen(
     val prefs = remember { context.getSharedPreferences("stage_lab", Context.MODE_PRIVATE) }
     val ids = remember { StageAssets.labIds(context) }
     val count = ids.size
+    val grouped = remember(ids) {
+        val map = try {
+            context.assets.open("journey/lab_worlds.txt").bufferedReader().readLines().mapNotNull { line ->
+                val sp = line.indexOf(' ')
+                if (sp <= 0) null else line.substring(0, sp).toIntOrNull()?.let { it to line.substring(sp + 1).trim() }
+            }.toMap()
+        } catch (_: Exception) { emptyMap() }
+        val groups = ids.groupBy { map[it] ?: "OTHER" }
+        val order = LAB_WORLD_ORDER + (groups.keys - LAB_WORLD_ORDER.toSet()).sorted()
+        order.mapNotNull { w -> groups[w]?.let { w.uppercase() to it } }
+    }
     // דירוג 1-5 לכל שלב. סימון ישן (כוכב אחד = שלב טוב) הופך פעם אחת ל-5
     var ratings by remember {
         mutableStateOf(ids.associateWith { n ->
@@ -137,10 +148,12 @@ fun StageLabScreen(
                         }
                     }
                 }
+                // תמונות המעבדה מסודרות לפי העולם שהוצע לכל שלב, בסדר העולמות במסע
+                for ((name, list) in grouped) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    OutlinedText("LAB PHOTOS", fontSize = (ui.factor * 18f).sp, color = GameColors.Yellow)
+                    OutlinedText("LAB · $name", fontSize = (ui.factor * 18f).sp, color = GameColors.Yellow)
                 }
-                items(ids) { n ->
+                items(list) { n ->
                     val thumb = remember(n) { StageAssets.labThumb(context, n)?.asImageBitmap() }
                     val rating = ratings[n] ?: 0
                     val on = rating > 0
@@ -179,6 +192,7 @@ fun StageLabScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }
@@ -221,3 +235,10 @@ fun StageLabScreen(
         }
     }
 }
+
+/** סדר העולמות במסע, לסידור תמונות המעבדה */
+private val LAB_WORLD_ORDER = listOf(
+    "Classic", "Frozen Tundra", "Jungle", "Cyberpunk", "Military Base", "Volcano", "Industrial Warehouse", "Ruins",
+    "Underwater", "Space", "Urban Bazaar", "Rocky Forest", "Candy World", "Desert", "Haunted World", "Crystal Cave",
+    "Pirate", "Cloud World"
+)
