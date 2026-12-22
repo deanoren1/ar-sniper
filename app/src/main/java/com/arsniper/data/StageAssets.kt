@@ -60,6 +60,27 @@ object StageAssets {
     }
 
     /** רצפה שסומנה ביד לשלב רשמי (אם יש): נכנסת למשחק כמו סימון שנעשה במכשיר */
+    /**
+     * מעתיק תיקון שנאפה לשלב אל הקובץ המקומי, בלי לדרוס תיקון שהיוצר עשה במכשיר אחרי הגרסה האפויה האחרונה
+     * (בקובץ .asset נשמרת הגרסה האפויה שנכתבה, כדי לדעת אם הקובץ המקומי שונה ממנה)
+     */
+    private fun copyEdit(context: Context, asset: String, target: File) {
+        val bytes = try { context.assets.open(asset).use { it.readBytes() } } catch (_: Exception) { return }
+        try {
+            val mark = File(target.path + ".asset")
+            if (target.exists()) {
+                val cur = target.readBytes()
+                if (cur.contentEquals(bytes)) { mark.writeBytes(bytes); return }
+                val last = if (mark.exists()) mark.readBytes() else null
+                if (last == null || !cur.contentEquals(last)) return
+            }
+            target.parentFile?.mkdirs()
+            target.writeBytes(bytes)
+            mark.writeBytes(bytes)
+        } catch (_: Exception) {
+        }
+    }
+
     private fun copyFloor(context: Context, asset: String, key: String) {
         try {
             val bytes = context.assets.open(asset).use { it.readBytes() }
@@ -182,7 +203,11 @@ object StageAssets {
         // הניתוח של התמונה מוכן מראש (נבנה מחוץ למכשיר באותו מודל ובאותה חלוקה): השלב נפתח בלי לחכות לניתוח
         copyAnalysis(context, "${dir(style)}/s${stage}_photo.bin.gz", key)
         copySam(context, "${dir(style)}/s${stage}_photo.sam2.bin", key)
-        copyFloor(context, "${dir(style)}/s${stage}_floor.bin", key)
+        // תיקונים של היוצר שנאפו לשלב (רצפה, מחבואים כבויים, עצמים וחלונות מסומנים): לכל השחקנים
+        copyEdit(context, "${dir(style)}/s${stage}_floor.bin", com.arsniper.ml.FloorPaint.file(context.filesDir, key))
+        copyEdit(context, "${dir(style)}/s${stage}_spotsoff.txt", com.arsniper.ml.SpotsOff.file(context.filesDir, key))
+        copyEdit(context, "${dir(style)}/s${stage}_objects.bin", com.arsniper.ml.UserObjects.file(context.filesDir, key))
+        copyEdit(context, "${dir(style)}/s${stage}_windows.bin", com.arsniper.ml.UserObjects.file(context.filesDir, key, "windows"))
         val server = AiWorld.serverStyle(style)
         if (server != null) {
             val world = AiWorld.worldFile(context, key, server)

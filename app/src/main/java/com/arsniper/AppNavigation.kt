@@ -57,6 +57,8 @@ fun AppNavigation() {
     var journeyStage by rememberSaveable { mutableStateOf(0) }
     /** שלב מעבדה (כלי יוצר) שמשוחק עכשיו, 0 = לא */
     var labStage by rememberSaveable { mutableStateOf(0) }
+    // עורך הסצנה נפתח מכפתור EDIT במעבדת השלבים: בסיום חוזרים למעבדה
+    var editFromLab by rememberSaveable { mutableStateOf(false) }
     fun currentStyle() = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
     fun journeyWorld() = mapFromStart && com.arsniper.game.progress.JourneyStages.hasStages(currentStyle())
     fun goScene() {
@@ -103,6 +105,7 @@ fun AppNavigation() {
             Screen.Play -> if (chosenMode == "classic") Screen.ChooseGame else Screen.Start
             Screen.ChooseGame -> { chosenMode = ""; Screen.Start }
             Screen.WorldPlay -> Screen.ChooseGame
+            Screen.SceneDebug -> if (editFromLab) { editFromLab = false; Screen.StageLab } else Screen.Settings
             Screen.Arena -> if (mapFromStart) (if (chosenMode == "journey") Screen.ChooseGame else Screen.Start) else Screen.Play
             Screen.Coop -> if (coopFromMulti) Screen.Multiplayer else Screen.Settings
             Screen.Multiplayer -> if (fromMain == "multi") Screen.Start else Screen.Arena
@@ -213,7 +216,7 @@ fun AppNavigation() {
             // שלב רשמי במסע: הניתוח מוכן מראש, ומדלגים על חיפוש העצמים (נפתח מיד)
             stage = journeyStage > 0 || labStage > 0
         )
-        Screen.SceneDebug -> SceneScreen(onContinue = { screen = Screen.Settings })
+        Screen.SceneDebug -> SceneScreen(onContinue = { screen = if (editFromLab) { editFromLab = false; Screen.StageLab } else Screen.Settings })
         Screen.Arena -> ArenaSelectScreen(
             onPick = {
                 arenaIndex = it.ordinal
@@ -342,6 +345,30 @@ fun AppNavigation() {
         Screen.Settings -> SettingsScreen(onBack = { screen = Screen.Start }, onArtLab = { screen = Screen.ArtLab }, onScanLab = { screen = Screen.ScanLab }, onSceneDebug = { screen = Screen.SceneDebug }, onCoop = { coopFromMulti = false; screen = Screen.Coop }, onStageLab = { screen = Screen.StageLab })
         Screen.StageLab -> com.arsniper.ui.menu.StageLabScreen(
             onBack = { labStage = 0; screen = Screen.Settings },
+            onPlayStage = { style, st ->
+                val file = com.arsniper.data.StageAssets.install(context, style, st)
+                if (file != null) {
+                    // שלב רשמי מתוך המעבדה: משחק בעולם שלו, ובסוף חוזרים למעבדה
+                    journeyStage = st
+                    labStage = 1000 + st
+                    arenaIndex = style.ordinal
+                    PhotoLibrary.select(context, file)
+                    PhotoLibrary.clearPending(context)
+                    com.arsniper.pano.PanoramaStore.clearPendingGame(context)
+                    quick = false
+                    modeArena = true
+                    goScene()
+                }
+            },
+            onEditStage = { style, st ->
+                val file = com.arsniper.data.StageAssets.install(context, style, st)
+                if (file != null) {
+                    PhotoLibrary.select(context, file)
+                    PhotoLibrary.clearPending(context)
+                    editFromLab = true
+                    screen = Screen.SceneDebug
+                }
+            },
             onPlay = { n ->
                 val file = com.arsniper.data.StageAssets.installLab(context, n)
                 if (file != null) {

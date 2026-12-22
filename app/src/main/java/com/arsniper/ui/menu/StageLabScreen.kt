@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
@@ -51,7 +52,13 @@ import com.arsniper.ui.theme.ResponsiveBox
  * לחיצה על הכוכב = דירוג השלב מ-1 עד 5 (5 = הכי טוב). COPY מעתיק את הדירוגים מקובצים לפי ציון.
  */
 @Composable
-fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun StageLabScreen(
+    onBack: () -> Unit,
+    onPlay: (Int) -> Unit,
+    onPlayStage: (com.arsniper.game.progress.ArenaStyle, Int) -> Unit = { _, _ -> },
+    onEditStage: (com.arsniper.game.progress.ArenaStyle, Int) -> Unit = { _, _ -> },
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("stage_lab", Context.MODE_PRIVATE) }
     val ids = remember { StageAssets.labIds(context) }
@@ -108,6 +115,31 @@ fun StageLabScreen(onBack: () -> Unit, onPlay: (Int) -> Unit, modifier: Modifier
                 verticalArrangement = Arrangement.spacedBy(ui.dp(8f)),
                 modifier = Modifier.fillMaxSize()
             ) {
+                // השלבים הרשמיים של המסע (למשל הטונדרה): משחק בעולם עצמו, ו-EDIT פותח את עורך הסצנה (רצפה, SPOTS, OBJ)
+                for (world in com.arsniper.game.progress.ArenaStyle.values().filter { com.arsniper.game.progress.JourneyStages.hasStages(it) }) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        OutlinedText(world.title.uppercase() + "  ·  OFFICIAL STAGES", fontSize = (ui.factor * 18f).sp, color = GameColors.Yellow)
+                    }
+                    items((1..com.arsniper.game.progress.JourneyStages.COUNT).toList()) { st ->
+                        val thumb = remember(world, st) { StageAssets.thumb(context, world, st, ai = true)?.asImageBitmap() }
+                        Box(
+                            Modifier.fillMaxWidth().aspectRatio(400f / 299f).clip(RoundedCornerShape(ui.dp(10f)))
+                                .border(ui.dp(3f), Color(0xFF7FD8FF), RoundedCornerShape(ui.dp(10f)))
+                                .clickable(enabled = loading == null) { onPlayStage(world, st) }
+                        ) {
+                            if (thumb != null) Image(thumb, "${world.title} $st", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            OutlinedText("$st", fontSize = (ui.factor * 16f).sp, modifier = Modifier.align(Alignment.TopStart).padding(ui.dp(6f)))
+                            Box(
+                                Modifier.align(Alignment.BottomEnd).padding(ui.dp(4f)).clip(RoundedCornerShape(ui.dp(8f)))
+                                    .background(Color(0xFF2E7DFF)).clickable { onEditStage(world, st) }
+                                    .padding(horizontal = ui.dp(10f), vertical = ui.dp(4f))
+                            ) { OutlinedText("EDIT", fontSize = (ui.factor * 13f).sp) }
+                        }
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    OutlinedText("LAB PHOTOS", fontSize = (ui.factor * 18f).sp, color = GameColors.Yellow)
+                }
                 items(ids) { n ->
                     val thumb = remember(n) { StageAssets.labThumb(context, n)?.asImageBitmap() }
                     val rating = ratings[n] ?: 0
