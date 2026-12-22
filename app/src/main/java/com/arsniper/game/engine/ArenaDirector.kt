@@ -286,6 +286,9 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
     val isBossWave: Boolean get() = currentWave.foes.contains(Foe.Dragon)
 
     private val queue = ArrayDeque<Foe>()
+
+    /** כמה פעמים ברצף מקום במחבוא/חלון סורב כי רק מעופפים נשארו (אחרי MAX מוותרים, כדי שהגל לא ייתקע) */
+    private var hidingRefusals = 0
     private val foeById = HashMap<Int, Foe>()
     private val counted = HashSet<Int>()
 
@@ -679,7 +682,11 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
         val out = ArrayList<Enemy>(list.size)
         for (e in list) {
             if (e.isAlive && e.id < ID_BASE) {
-                val moving = teleportQueue.removeFirstOrNull()
+                val hidingSpawn = e.kind == EnemyKind.Peek || e.kind == EnemyKind.Window
+                // מפלצת שעוברת מקום: מעופפת או מפלצת בלונים לא נכנסת לחלון או מאחורי עצם
+                val moving = teleportQueue.firstOrNull()?.takeIf { m ->
+                    !(hidingSpawn && (Hover.isFlyer(m) || Hover.isBalloonMonster(m)))
+                }?.also { teleportQueue.removeFirst() }
                 if (moving != null) {
                     // אותה מפלצת (אותו מספר וחיים) במקום החדש
                     val foe = foeOfRow(moving)
@@ -694,7 +701,10 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                     out.any { it.isAlive && foeById[it.id] == Foe.Balloon }
                 // מפלצת הבלונים לעולם לא מציצה מאחורי עצם או מחלון: היא תמיד מרחפת בחוץ
                 val hiding = e.kind == EnemyKind.Peek || e.kind == EnemyKind.Window
-                val pick = if (balloonAlive || hiding) queue.indexOfFirst { it != Foe.Balloon } else 0
+                // למחבוא/חלון: גם לא סוג שכל המראות שלו מעופפים (אלא אם המשחק כבר נתקע הרבה פעמים בלי מקום אחר)
+                val pick = if (balloonAlive || hiding) queue.indexOfFirst {
+                    it != Foe.Balloon && !(hiding && hidingRefusals < MAX_HIDING_REFUSALS && Hover.allFly(it.row))
+                } else 0
                 val queued = if (pick >= 0 && pick < queue.size) queue.removeAt(pick) else null
                 if (queued == null) continue
                 // לעולם אין מפלצת משלו לסוג הזה (למשל אין מפלצת בלונים מתחת למים): מחליפים בסוג שיש לו, ולא מפלצת קלאסית
@@ -727,7 +737,15 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
                         nextSeq++
                         tries++
                     }
+                    // לסוג הזה יש רק מראה מעופף (למשל תמנון עם מיכלי סילון): לא בחלון ולא מאחורי עצם.
+                    // מחזירים אותו לתור; המקום הזה יקבל מפלצת אחרת, והוא ייכנס אחר כך בחוץ
+                    if ((Hover.isFlyer(e.copy(id = id)) || Hover.isBalloonMonster(e.copy(id = id))) && hidingRefusals < MAX_HIDING_REFUSALS) {
+                        queue.add(0, queued)
+                        hidingRefusals++
+                        continue
+                    }
                 }
+                hidingRefusals = 0
                 foeById[id] = foe
                 out.add(e.copy(id = id, maxHp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE), hp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE)))
                 assigned = true
@@ -752,6 +770,7 @@ class ArenaDirector(private val waves: List<WaveSpec> = DEFAULT_WAVES) {
 
         /** מרווח מינימלי בין יצירת מפלצות, כדי שלא ייכנסו כולן בבת אחת */
         const val SPAWN_GAP_SECONDS = 0.8f
+        private const val MAX_HIDING_REFUSALS = 40
         private const val RETRY_SECONDS = 0.3f
         const val INVULNERABLE_SECONDS = 1.5f
 

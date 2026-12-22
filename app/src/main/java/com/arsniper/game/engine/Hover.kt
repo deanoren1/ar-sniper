@@ -41,6 +41,12 @@ object Hover {
         return pool[(((enemy.id / 5) % pool.size) + pool.size) % pool.size]
     }
 
+    /** לשורה הזו יש רק מראות מעופפים (אין מראה שיכול לעמוד בחלון או מאחורי עצם) */
+    fun allFly(row: Int): Boolean {
+        val pool = flyers.getOrNull(row) ?: return false
+        return pool.isNotEmpty() && pool.all { it }
+    }
+
     /** מפלצת הבלונים היא שורה 3 בגיליון: מספר האויב מודולו 5 */
     fun isBalloonMonster(enemy: Enemy): Boolean = ((enemy.id % 5) + 5) % 5 == 3
 
