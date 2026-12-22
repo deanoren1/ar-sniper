@@ -148,6 +148,15 @@ object SceneSession {
         val extra = ArrayList<HidingSpot>()
         for (logits in userObjects) {
             val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
+            // עצם שסומן ב-OBJ והוא בעצם חלון (רובו חלון בניתוח, ולא עומד על הרצפה): נשאר חלון.
+            // קודם הוא הפך למחסה, החלון האוטומטי שמתחתיו נמחק, ומפלצות "עמדו" לידו באוויר
+            val win = asWindow(current, spot, base)
+            if (win != null) {
+                raw.add(win)
+                extra.add(win)
+                nextId++
+                continue
+            }
             raw.add(spot)
             extra.add(if (g != null) SpotRefiner.refine(spot, g) else spot)
             nextId++
@@ -166,7 +175,13 @@ object SceneSession {
             extra.add(win)
             nextId++
         }
-        val kept = base.filter { b -> raw.none { user -> mostlyInside(b, user) } }
+        // חלון אוטומטי שאותו חלון סומן עליו ביד (OBJ): נשאר רק המסומן, כדי שלא יהיו שני חלונות באותו מקום
+        val kept = base.filter { b ->
+            raw.none { user ->
+                mostlyInside(b, user) || (b.kind == com.arsniper.game.spots.SpotKind.WINDOW && user.kind == com.arsniper.game.spots.SpotKind.WINDOW &&
+                    (overlap(user, b) > 0.5f || overlap(b, user) > 0.5f))
+            }
+        }
         spots = (kept + extra + extraSpots).filter { it.id !in prunedIds }
     }
 
@@ -246,6 +261,40 @@ object SceneSession {
     }
 
     /** איזה חלק מתאי המחבוא מסווג כקרקע בסגמנטציה */
+    private val windowLabel: Int by lazy { Ade20kClasses.NAMES.indexOf("windowpane") }
+
+    /**
+     * עצם מסומן שהוא חלון ושלא עומד על הרצפה: מחזיר אותו כחלון (בלי החצאית שמתחתיו), אחרת null.
+     * חלון = חופף לחלון שהמערכת מצאה (הניתוח לרוב מסמן את פנים החלון כ"בניין"), או שרובו מסומן חלון בניתוח
+     */
+    private fun asWindow(a: SceneAnalysis, spot: HidingSpot, found: List<HidingSpot>): HidingSpot? {
+        if (windowLabel < 0) return null
+        val h = spot.maskHeight - spot.skirtCells.coerceIn(0, spot.maskHeight - 1)
+        var total = 0
+        var win = 0
+        for (ly in 0 until h) {
+            for (lx in 0 until spot.maskWidth) {
+                if (!spot.mask[ly * spot.maskWidth + lx]) continue
+                total++
+                val nx = (spot.cellX + lx + 0.5f) / spot.gridWidth
+                val ny = (spot.cellY + ly + 0.5f) / spot.gridHeight
+                val ax = (nx * a.width).toInt().coerceIn(0, a.width - 1)
+                val ay = (ny * a.height).toInt().coerceIn(0, a.height - 1)
+                if (a.labelIndex(ay * a.width + ax) == windowLabel) win++
+            }
+        }
+        val onWindow = found.any { w ->
+            w.kind == com.arsniper.game.spots.SpotKind.WINDOW && (overlap(w, spot) > 0.5f || overlap(spot, w) > 0.5f)
+        }
+        if (total == 0 || (!onWindow && win < total * OBJECT_WINDOW_SHARE)) return null
+        if (HidingSpotFinder.standsOnFloor(a, spot)) return null
+        val m = spot.mask.copyOf(h * spot.maskWidth)
+        return spot.copy(
+            kind = com.arsniper.game.spots.SpotKind.WINDOW, classIndex = windowLabel,
+            maskHeight = h, mask = m, cellCount = m.count { it }, skirtCells = 0
+        )
+    }
+
     private fun groundShare(a: SceneAnalysis, spot: HidingSpot): Float {
         var total = 0
         var ground = 0
@@ -358,4 +407,7 @@ object SceneSession {
 
     /** כמה (חלק מגובה התמונה) מתחת לתחתית "חלון" מחפשים רצפה כדי לקבוע שזו דלת */
     private const val DOOR_FLOOR_GAP = 0.06f
+
+    /** מאיזה חלק של עצם מסומן שמסומן כחלון בניתוח הוא נחשב חלון */
+    private const val OBJECT_WINDOW_SHARE = 0.5f
 }
