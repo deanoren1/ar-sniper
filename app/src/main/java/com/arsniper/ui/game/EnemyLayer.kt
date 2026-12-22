@@ -241,16 +241,12 @@ fun EnemyLayer(
                 // יוצא מחלון: הדמות נחתכת באדן החלון, כך שנראה שהיא עומדת מאחוריו
                 val sillY = (enemy.hidePos.y - WINDOW_HIDE_OFFSET * enemy.radius) * size.height
                 val draw = figure(false)
-                // ונחתכת גם בצדדים ולמעלה לפי פתח החלון: היא בתוך החדר, לא מצוירת על הקיר שמסביב
-                val rect = enemy.spot?.let { com.arsniper.game.engine.WindowRects.of(it) }
-                val mapper = scene?.mapper
-                if (rect != null && mapper != null) {
-                    clipRect(
-                        mapper.worldX(rect.minX) * size.width,
-                        mapper.worldY(rect.minY) * size.height,
-                        mapper.worldX(rect.maxX) * size.width,
-                        sillY
-                    ) { draw() }
+                // ונחתכת לפי הצורה של החלון עצמו (מסכת החלון: קשת, מסגרת, מוטות): נראית רק בתוך הפתח,
+                // לא על הקיר שמסביב, ולא בריבוע ישר
+                val winSpot = enemy.spot
+                if (winSpot != null && scene != null) {
+                    val mask = maskCache.getOrPut(winSpot.id) { buildMask(winSpot) }
+                    drawFigureInside(draw, winSpot, mask, scene, sillY)
                 } else {
                     clipRect(0f, 0f, size.width, sillY) { draw() }
                 }
@@ -1108,6 +1104,39 @@ private fun DrawScope.drawFigureBehind(
                 (bottom - top).roundToInt().coerceAtLeast(1)
             ),
             blendMode = BlendMode.DstOut
+        )
+        canvas.restore()
+    }
+}
+
+/** מצייר דמות בתוך פתח (חלון): נשאר רק מה שבתוך המסכה של הפתח ומעל האדן */
+private fun DrawScope.drawFigureInside(
+    drawFigure: DrawScope.() -> Unit,
+    spot: HidingSpot,
+    mask: ImageBitmap,
+    scene: SceneContext,
+    sillY: Float
+) {
+    val mapper = scene.mapper
+    val left = mapper.worldX(spot.drawMinX) * size.width
+    val top = mapper.worldY(spot.drawMinY) * size.height
+    val right = mapper.worldX(spot.drawMaxX) * size.width
+    val bottom = mapper.worldY(spot.drawMaxY) * size.height
+    drawIntoCanvas { canvas ->
+        canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+        clipRect(left, top, right, minOf(bottom, sillY)) {
+            drawFigure()
+        }
+        drawImage(
+            image = mask,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(mask.width, mask.height),
+            dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+            dstSize = IntSize(
+                (right - left).roundToInt().coerceAtLeast(1),
+                (bottom - top).roundToInt().coerceAtLeast(1)
+            ),
+            blendMode = BlendMode.DstIn
         )
         canvas.restore()
     }
