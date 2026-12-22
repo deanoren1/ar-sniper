@@ -183,6 +183,25 @@ object SceneSession {
             }
         }
         spots = (kept + extra + extraSpots).filter { it.id !in prunedIds }
+        userSpotIds = raw.map { it.id }.toSet()
+    }
+
+    /** מחבואים שהשחקן סימן בעצמו (OBJ / ADD WINDOW): לא מכובים ב-SPOTS (מוחקים אותם ב-OBJ) */
+    var userSpotIds: Set<Int> = emptySet()
+        private set
+
+    fun isUserSpot(spot: HidingSpot): Boolean = spot.id in userSpotIds
+
+    /**
+     * האם מחבוא כבוי. נקודת כיבוי שייכת רק למחבוא האוטומטי הקטן ביותר שמכיל אותה (כמו בלחיצה),
+     * ולא לכל מחבוא שחופף לה: קודם כיבוי חלון אוטומטי כיבה גם את החלון שסומן מעליו ב-OBJ
+     */
+    fun isOff(spot: HidingSpot, off: List<Pair<Float, Float>> = spotsOff): Boolean {
+        if (spot.id in userSpotIds || off.isEmpty()) return false
+        val autos = spots.filter { it.id !in userSpotIds }
+        return off.any { (x, y) ->
+            SpotsOff.contains(spot, x, y) && autos.filter { SpotsOff.contains(it, x, y) }.minByOrNull { it.cellCount }?.id == spot.id
+        }
     }
 
     /**

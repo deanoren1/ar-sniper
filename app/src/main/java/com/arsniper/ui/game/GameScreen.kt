@@ -275,7 +275,7 @@ fun GameScreen(
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
-    // תמונה עם 5 חלונות ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
+    // תמונה עם 4 חלונות שמישים ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
     var windowStage by remember { mutableStateOf(false) }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
@@ -585,7 +585,7 @@ fun GameScreen(
         analysis = analysis,
         // 360: ההרחבות בקצוות הן רק המשך ציור. מפלצות ומחבואים נשארים באמצע (המעגל האמיתי)
         // מחבואים שהיוצר כיבה ביד (למשל חלון עם מעקה) לא משמשים מפלצות
-        spots = SceneSession.spots.filterNot { com.arsniper.ml.SpotsOff.isOff(it, SceneSession.spotsOff) }
+        spots = SceneSession.spots.filterNot { SceneSession.isOff(it) }
             .let { all -> if (wraps) all.filter { (it.minX + it.maxX) / 2f in (ext + 0.01f)..(1f - ext - 0.01f) } else all },
         mapper = WorldMapper(analysis.width.toFloat() / analysis.height, aspect, extended = wideArena),
         luma = SceneSession.luma,
@@ -752,7 +752,7 @@ fun GameScreen(
                 CoopSync.sendGuestReady()
                 return@LaunchedEffect
             }
-            // הרבה חלונות (5+): השלב כולו צליפה בחלונות, גם אם אין בתמונה רצפה
+            // הרבה חלונות (4+ שמישים): השלב כולו צליפה בחלונות, גם אם אין בתמונה רצפה
             if (sceneContext != null && !style.windowSniper && !windowStage) {
                 engine.windowSniper = true
                 val wins = engine.usableWindowCountOrNull() ?: 0
@@ -2571,5 +2571,5 @@ private const val WEAPON_SEE_THROUGH_ALPHA = 0.3f
 /** גודל הלבבות, המטבעות והיהלומים במשחק (70% מהגודל המקורי) */
 private const val HUD_SCALE = 0.7f
 
-/** מכמה חלונות שמישים תמונה הופכת לשלב חלונות שלם */
-private const val WINDOW_STAGE_MIN = 5
+/** מכמה חלונות שמישים תמונה הופכת לשלב חלונות שלם (חלונות מתחת לממשק לא נספרים, לכן 4) */
+private const val WINDOW_STAGE_MIN = 4

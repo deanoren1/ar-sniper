@@ -403,18 +403,27 @@ fun SceneScreen(
     fun toggleSpot(view: SceneView, x: Float, y: Float) {
         val (nx, ny) = screenToPhoto(view, x, y) ?: return
         val key = view.cacheKey ?: return
-        val hit = SceneSession.spots.filter { com.arsniper.ml.SpotsOff.contains(it, nx, ny) }.minByOrNull { it.cellCount } ?: return
+        val inside = SceneSession.spots.filter { com.arsniper.ml.SpotsOff.contains(it, nx, ny) }
+        // מה שסומן ב-OBJ לא מכבים כאן: מוחקים אותו ב-OBJ (CLR / CLR WIN)
+        val user = inside.filter { SceneSession.isUserSpot(it) }.minByOrNull { it.cellCount }
+        val hit = inside.filterNot { SceneSession.isUserSpot(it) }.minByOrNull { it.cellCount }
+        if (user != null && (hit == null || user.cellCount <= hit.cellCount)) {
+            spotsLines = listOf("Marked by you in OBJ: always on. To remove it use CLR / CLR WIN in OBJ") +
+                buildSpotsLegend(SceneSession.spots.filterNot { SceneSession.isOff(it) })
+            return
+        }
+        if (hit == null) return
         val off = SceneSession.spotsOff
-        val wasOff = com.arsniper.ml.SpotsOff.isOff(hit, off)
+        val wasOff = SceneSession.isOff(hit, off)
         val next = if (wasOff) off.filterNot { com.arsniper.ml.SpotsOff.contains(hit, it.first, it.second) } else off + (nx to ny)
         SceneSession.spotsOff = next
         com.arsniper.ml.SpotsOff.save(context.filesDir, key, next)
         com.arsniper.ml.CreatorSync.push(context, "spotsoff", key, com.arsniper.ml.SpotsOff.file(context.filesDir, key))
-        val on = SceneSession.spots.filterNot { com.arsniper.ml.SpotsOff.isOff(it, next) }
+        val on = SceneSession.spots.filterNot { SceneSession.isOff(it, next) }
         spotsImage = buildSpotsOverlay(view.analysis, on).asImageBitmap()
         spotsLines = listOf(
             (if (wasOff) "Turned ON: " else "Turned OFF: ") + "${hit.kind.name.lowercase()} (tap again to undo)",
-            "spots off in this photo: ${SceneSession.spots.count { com.arsniper.ml.SpotsOff.isOff(it, next) }}"
+            "spots off in this photo: ${SceneSession.spots.count { SceneSession.isOff(it, next) }}"
         ) + buildSpotsLegend(on)
     }
 
@@ -911,7 +920,7 @@ fun SceneScreen(
                     viewMode = it
                     // מחבואים שכובו ביד לא מוצגים; לחיצה על מחבוא מכבה/מדליקה אותו
                     if (current != null && SceneSession.spotsOff.isNotEmpty()) {
-                        val on = SceneSession.spots.filterNot { s -> com.arsniper.ml.SpotsOff.isOff(s, SceneSession.spotsOff) }
+                        val on = SceneSession.spots.filterNot { s -> SceneSession.isOff(s) }
                         spotsImage = buildSpotsOverlay(current.analysis, on).asImageBitmap()
                         spotsLines = listOf("tap a spot to turn it off/on") + buildSpotsLegend(on)
                     }
