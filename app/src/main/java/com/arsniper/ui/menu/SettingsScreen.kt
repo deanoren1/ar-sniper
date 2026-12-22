@@ -57,24 +57,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                             fontSize = 12.sp, color = GameColors.Ice, outline = null
                         )
                         SettingRow("FPS METER (DEBUG)", PlayerProfile.fpsMeter) { PlayerProfile.fpsMeter = it }
-                        SoundTest()
                         OwnerKeyField()
-                        GameButton(
-                            text = "CO-OP (BETA)",
-                            onClick = onCoop,
-                            style = GameButtonStyle.Success,
-                            height = 44.dp,
-                            fontSize = 16.sp,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        GameButton(
-                            text = "ART LAB (TEST)",
-                            onClick = onArtLab,
-                            style = GameButtonStyle.Secondary,
-                            height = 44.dp,
-                            fontSize = 16.sp,
-                            modifier = Modifier.fillMaxWidth()
-                        )
                         GameButton(
                             text = "SCENE ANALYSIS (DEBUG)",
                             onClick = onSceneDebug,
