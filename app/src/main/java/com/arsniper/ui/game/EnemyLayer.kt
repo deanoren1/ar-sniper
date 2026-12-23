@@ -263,11 +263,12 @@ fun EnemyLayer(
                 // זה היה קו המושב: הדמות נחתכה בקו ישר באוויר, גם מעבר לקצה הספסל
                 val clipBottom = if (rising) (enemy.peekPos.y + enemy.radius) * size.height else null
                 // מציץ מהצד: עצם אחר שקרוב יותר (ספה לפני דלת שהדמות מציצה ממנה) מכסה אותה גם כן
-                val sideBlockers = if (!rising && !item.dead) Occlusion.nearerSpots(scene, enemy) else emptyList()
+                // גם כשהוא עולה מאחורי עצם: עצמים מסומנים שעומדים לפניו (קרטונים ליד הפח) מכסים אותו
+                val sideBlockers = if (!item.dead) Occlusion.nearerSpots(scene, enemy) else emptyList()
                 if (sideBlockers.isNotEmpty()) {
                     val limit = Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy))
                     val masks = blockerMasks(sideBlockers, scene, limit, maskCache, depthMaskCache)
-                    drawFigureBehindAll(figure(true), listOf(spot) + sideBlockers, listOf(mask) + masks, scene)
+                    drawFigureBehindAll(figure(!rising), listOf(spot) + sideBlockers, listOf(mask) + masks, scene, clipBottom)
                 } else {
                     drawFigureBehind(figure(!rising), spot, mask, scene, clipBottom)
                 }
@@ -1152,12 +1153,13 @@ private fun DrawScope.drawFigureBehindAll(
     drawFigure: DrawScope.() -> Unit,
     spots: List<HidingSpot>,
     masks: List<ImageBitmap>,
-    scene: SceneContext
+    scene: SceneContext,
+    clipBottom: Float? = null
 ) {
     val mapper = scene.mapper
     drawIntoCanvas { canvas ->
         canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
-        drawFigure()
+        if (clipBottom != null) clipRect(0f, 0f, size.width, clipBottom) { drawFigure() } else drawFigure()
         for (i in spots.indices) {
             val spot = spots[i]
             val mask = masks[i]

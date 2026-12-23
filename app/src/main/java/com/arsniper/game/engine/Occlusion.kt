@@ -24,17 +24,17 @@ object Occlusion {
     /** נקודות דגימה לרוחב הדמות (כחלק מחצי הרוחב) */
     private val SAMPLES = floatArrayOf(-0.6f, -0.3f, 0f, 0.3f, 0.6f)
 
-    /** העצמים שמכסים את הדמות (קרובים אליה יותר וחופפים לה). ריק לדמויות שיוצאות מחלון או עולות מאחורי עצם נמוך. */
+    /** העצמים שמכסים את הדמות (קרובים אליה יותר וחופפים לה). ריק לדמויות שיוצאות מחלון. */
     fun nearerSpots(scene: SceneContext, enemy: Enemy): List<HidingSpot> {
         // הבוס (Static) גדול ומרחף: אין לו "רגליים על הרצפה", ולכן עצמים בחדר לא חותכים אותו
         if (enemy.kind == EnemyKind.Window || enemy.kind == EnemyKind.Static) return emptyList()
-        // מציץ שעולה מאחורי עצם נמוך: הרגליים שלו מוסתרות ממילא, והעצם שלו קובע את החיתוך.
-        // מציץ מהצד עומד על הרצפה ליד העצם שלו, ועצם אחר שקרוב יותר יכול לכסות אותו
-        if (enemy.kind == EnemyKind.Peek && enemy.hidePos.y != enemy.peekPos.y) return emptyList()
+        // מציץ שעולה מאחורי עצם (פח, ספה): העצם שלו חותך אותו מלמטה, ועצם אחר שעומד לפניו (קרטונים ליד הפח)
+        // מכסה אותו גם כן. הרגליים נמדדות בנקודת ההצצה (מאחורי העצם), לא במיקום הנוכחי שעולה ויורד
+        val rising = enemy.kind == EnemyKind.Peek && enemy.hidePos.y != enemy.peekPos.y
         val mapper = scene.mapper
         val aspect = mapper.screenAspect
         val x = enemy.position.x
-        val feetY = enemy.position.y + enemy.radius
+        val feetY = (if (rising) enemy.peekPos.y else enemy.position.y) + enemy.radius
         val halfWidth = HALF_WIDTH_RADII * enemy.radius / aspect
         val headY = feetY - HEIGHT_RADII * enemy.radius
 
@@ -76,7 +76,8 @@ object Occlusion {
      * היה גורם לעצם "לא להיות קרוב יותר" ממנה (מפלצת צוירה מעל מלגזה שעמדה לפניה).
      */
     fun feetDepth(scene: SceneContext, enemy: Enemy): Float {
-        val feetY = enemy.position.y + enemy.radius
+        val rising = enemy.kind == EnemyKind.Peek && enemy.hidePos.y != enemy.peekPos.y
+        val feetY = (if (rising) enemy.peekPos.y else enemy.position.y) + enemy.radius
         val values = ArrayList<Float>()
         var i = -FLOOR_SCAN_STEPS
         while (i <= FLOOR_SCAN_STEPS) {
