@@ -1,0 +1,3 @@
+# usage: run.sh world stage
+cd /home/claude/ar-sniper; H=/home/claude/work/h; J=app/src/main/assets/journey/$1; D=$H/r_$1_$2; mkdir -p $D/analysis_cache; gunzip -c $J/s$2_photo.bin.gz > $D/analysis_cache/k.bin; cp $J/s$2_photo.sam2.bin $D/sam2_k.bin 2>/dev/null; cp $J/s$2_photo_spotsoff.txt $D/spotsoff_k.txt 2>/dev/null; cp $J/s$2_photo_floor.bin $D/floorpaint_k.bin 2>/dev/null
+cp $J/s$2_objects.bin $D/objects_k.bin 2>/dev/null; cp $J/s$2_windows.bin $D/windows_k.bin 2>/dev/null; cp $J/s$2_spotsoff.txt $D/spotsoff_k.txt 2>/dev/null; echo "=== $1 $2"; java -cp ${JAR:-$H/sim.jar} ${CLS:-SimKt} $D $J/s$2_photo.jpg 2>&1 | grep -v Picked

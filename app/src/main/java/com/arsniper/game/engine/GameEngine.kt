@@ -1648,7 +1648,7 @@ class GameEngine(
         }
 
         /** רוחב עצם נמוך (ברדיוסים) שדמות עולה מאחוריו צריכה */
-        private const val RISE_WIDTH_RADII = 1.35f
+        private const val RISE_WIDTH_RADII = 2.0f
 
         /** כמה (ביחידות תמונה) מתחת לעצם בודקים אם יש קרקע */
         private const val GROUND_PROBE = 0.012f

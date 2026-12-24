@@ -1,0 +1,2 @@
+cd /home/claude/ar-sniper; H=/home/claude/work/h; export SECS=120 CLS=Sim2Kt JAR=/home/claude/work/h/sim2.jar
+for w in $(ls app/src/main/assets/journey | grep -v lab); do for s in 1 2 3 4 5; do [ -f app/src/main/assets/journey/$w/s${s}_photo.bin.gz ] || continue; grep -qs "CUT" $H/cut_${w}_$s.txt || echo "$w $s"; done; done | xargs -r -P2 -L1 bash -c 'bash /home/claude/work/h/run.sh $0 $1 > /home/claude/work/h/cut_$0_$1.txt 2>&1'

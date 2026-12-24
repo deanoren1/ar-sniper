@@ -1,0 +1,2 @@
+cd /home/claude/ar-sniper; H=/home/claude/work/h; S=app/src/main/java/com/arsniper
+/tmp/kotlinc/bin/kotlinc $H/sim/Sim2.kt $H/sim/St.kt $H/FloorPaint.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects; do echo $S/ml/$f.kt; done) -include-runtime -d $H/sim2.jar 2>&1 | grep error: | head
