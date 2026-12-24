@@ -14,7 +14,8 @@ object JourneyStages {
 
     private val WITH_STAGES = setOf(
         ArenaStyle.Classic, ArenaStyle.Tundra, ArenaStyle.Jungle, ArenaStyle.Cyber, ArenaStyle.Military,
-        ArenaStyle.Volcano, ArenaStyle.Industrial, ArenaStyle.Ruins, ArenaStyle.Underwater, ArenaStyle.Space
+        ArenaStyle.Volcano, ArenaStyle.Industrial, ArenaStyle.Ruins, ArenaStyle.Underwater, ArenaStyle.Space,
+        ArenaStyle.Market, ArenaStyle.Forest, ArenaStyle.Candy, ArenaStyle.Desert, ArenaStyle.Haunted, ArenaStyle.Crystal, ArenaStyle.Pirate, ArenaStyle.Cloud
     )
 
     fun isUnlocked(stage: Int, stars: (Int) -> Int): Boolean = stage == 1 || (stage in 2..COUNT && stars(stage - 1) > 0)

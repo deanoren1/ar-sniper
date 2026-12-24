@@ -115,6 +115,11 @@ private val PAINTED_HAUNTED = paintedLikeCyber(R.drawable.jw_pn_haunted_1, R.dra
 private val PAINTED_INDUSTRIAL = paintedLikeCyber(R.drawable.jw_pn_industrial_1, R.drawable.jw_pn_industrial_2, R.drawable.jw_pn_industrial_3, R.drawable.jw_pn_industrial_4, R.drawable.jw_pn_industrial_5)
 private val PAINTED_PIRATE = paintedLikeCyber(R.drawable.jw_pn_pirate_1, R.drawable.jw_pn_pirate_2, R.drawable.jw_pn_pirate_3, R.drawable.jw_pn_pirate_4, R.drawable.jw_pn_pirate_5)
 
+private val PAINTED_RUINS = paintedLikeCyber(R.drawable.jw_pn_ruins_1, R.drawable.jw_pn_ruins_2, R.drawable.jw_pn_ruins_3, R.drawable.jw_pn_ruins_4, R.drawable.jw_pn_ruins_5)
+private val PAINTED_SPACE = paintedLikeCyber(R.drawable.jw_pn_space_1, R.drawable.jw_pn_space_2, R.drawable.jw_pn_space_3, R.drawable.jw_pn_space_4, R.drawable.jw_pn_space_5)
+private val PAINTED_UNDERWATER = paintedLikeCyber(R.drawable.jw_pn_underwater_1, R.drawable.jw_pn_underwater_2, R.drawable.jw_pn_underwater_3, R.drawable.jw_pn_underwater_4, R.drawable.jw_pn_underwater_5)
+private val PAINTED_VOLCANO = paintedLikeCyber(R.drawable.jw_pn_volcano_1, R.drawable.jw_pn_volcano_2, R.drawable.jw_pn_volcano_3, R.drawable.jw_pn_volcano_4, R.drawable.jw_pn_volcano_5)
+
 /** גודל העיגולים המצוירים ביחס לרקע המפה (רוחב עיגול רגיל כ-260 פיקסלים של הרקע) */
 private const val PAINTED_SCALE = 0.74f
 
@@ -177,15 +182,18 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     )
     ArenaStyle.Space -> JourneyArt(
         R.drawable.jw_bg_space, R.drawable.jw_title_space, 882f / 354f, Color(0xFF120A3A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_SPACE
     )
     ArenaStyle.Underwater -> JourneyArt(
         R.drawable.jw_bg_underwater, R.drawable.jw_title_underwater, 864f / 336f, Color(0xFF0A3A6A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_UNDERWATER
     )
     ArenaStyle.Ruins -> JourneyArt(
         R.drawable.jw_bg_ruins, R.drawable.jw_title_ruins, 854f / 370f, Color(0xFF8A6AA0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_RUINS
     )
     ArenaStyle.Industrial -> JourneyArt(
         R.drawable.jw_bg_industrial, R.drawable.jw_title_industrial, 882f / 362f, Color(0xFF2A2A3A),
@@ -194,7 +202,8 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     )
     ArenaStyle.Volcano -> JourneyArt(
         R.drawable.jw_bg_volcano, R.drawable.jw_title_volcano, 834f / 377f, Color(0xFF5A1A0A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_VOLCANO
     )
     ArenaStyle.Desert -> JourneyArt(
         R.drawable.jw_bg_desert, R.drawable.jw_title_desert, 867f / 358f, Color(0xFF3A9BE0),
