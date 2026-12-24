@@ -147,7 +147,7 @@ object SceneSession {
         val raw = ArrayList<HidingSpot>()
         val extra = ArrayList<HidingSpot>()
         for (logits in userObjects) {
-            val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
+            val spot = (UserObjects.toSpot(current, logits, nextId) ?: continue).copy(userMarked = true)
             // עצם שסומן ב-OBJ והוא בעצם חלון (רובו חלון בניתוח, ולא עומד על הרצפה): נשאר חלון.
             // קודם הוא הפך למחסה, החלון האוטומטי שמתחתיו נמחק, ומפלצות "עמדו" לידו באוויר
             val win = asWindow(current, spot, base)

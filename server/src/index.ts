@@ -814,7 +814,8 @@ async function creatorPut(request: Request, env: Env, url: URL): Promise<Respons
   const key = (url.searchParams.get("key") ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
   if (!name || !CREATOR_KINDS.has(kind)) return new Response("bad request", { status: 400 });
   const body = await request.arrayBuffer();
-  if (body.byteLength > 400_000) return new Response("too big", { status: 413 });
+  // עד 20 עצמים מסומנים, 64KB לעצם (קודם 400KB: מ-7 עצמים ומעלה הסימון נדחה בשקט)
+  if (body.byteLength > 1_500_000) return new Response("too big", { status: 413 });
   if (!key) return new Response("bad request", { status: 400 });
   // לפי מפתח התמונה (שם השלב במטא-דאטה): תמונות שונות לא דורסות זו את זו
   const k = `creator/${key}/${kind}`;

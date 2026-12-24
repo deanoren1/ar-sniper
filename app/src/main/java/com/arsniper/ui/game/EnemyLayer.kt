@@ -246,7 +246,16 @@ fun EnemyLayer(
                 val winSpot = enemy.spot
                 if (winSpot != null && scene != null) {
                     val mask = maskCache.getOrPut(winSpot.id) { buildMask(winSpot) }
-                    drawFigureInside(draw, winSpot, mask, scene, sillY)
+                    // צמחים וחפצים שסומנו ביד לפני החלון מכסים את המפלצת שבתוכו
+                    val front = if (item.dead) emptyList() else Occlusion.nearerSpots(scene, enemy)
+                    if (front.isEmpty()) {
+                        drawFigureInside(draw, winSpot, mask, scene, sillY)
+                    } else {
+                        drawFigureBehindAll(
+                            { drawFigureInside(draw, winSpot, mask, scene, sillY) }, front,
+                            front.map { f -> maskCache.getOrPut(f.id) { buildMask(f) } }, scene
+                        )
+                    }
                 } else {
                     clipRect(0f, 0f, size.width, sillY) { draw() }
                 }
@@ -267,7 +276,9 @@ fun EnemyLayer(
                 val sideBlockers = if (!item.dead) Occlusion.nearerSpots(scene, enemy) else emptyList()
                 if (sideBlockers.isNotEmpty()) {
                     val limit = Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy))
-                    val masks = blockerMasks(sideBlockers, scene, limit, maskCache, depthMaskCache)
+                    val masks = sideBlockers.map { b ->
+                        blockerMasks(listOf(b), scene, Occlusion.limitFor(scene, enemy, b, limit), maskCache, depthMaskCache)[0]
+                    }
                     drawFigureBehindAll(figure(!rising), listOf(spot) + sideBlockers, listOf(mask) + masks, scene, clipBottom)
                 } else {
                     drawFigureBehind(figure(!rising), spot, mask, scene, clipBottom)
@@ -290,7 +301,7 @@ fun EnemyLayer(
                 val blockLimit = if (depthBucket != null) kotlin.math.exp(depthBucket * DEPTH_BUCKET_STEP) else Float.NaN
                 if (scene != null && blockers.isNotEmpty()) {
                     val masks = blockers.map { spot ->
-                        if (depthBucket == null) {
+                        if (depthBucket == null || !scene.touchesFloor(spot)) {
                             maskCache.getOrPut(spot.id) { buildMask(spot) }
                         } else {
                             val key = (spot.id.toLong() shl 32) or (depthBucket.toLong() and 0xFFFFFFFFL)
@@ -313,7 +324,7 @@ fun EnemyLayer(
                 // נקודת תורפה שמוסתרת מאחורי עצם לא מצוירת ולא ניתנת לפגיעה
                 fun covered(px: Float, py: Float): Boolean =
                     scene != null && blockers.isNotEmpty() &&
-                        Occlusion.covered(scene, blockers, px / size.width, py / size.height, blockLimit)
+                        Occlusion.coveredBy(scene, enemy, blockers, px / size.width, py / size.height, blockLimit)
                 // נקודות תורפה: מפלצת הבלונים (הבלונים), ולשאר לפי "חידת הירי" שלהן (WeakZones).
                 // רק כשהמפלצת חופשית ומוצגת מלפנים (עומדת, מתכוננת לירות, או מתקרבת אל המצלמה)
                 val free = (enemy.kind == EnemyKind.Open && enemy.spot == null) || enemy.kind == EnemyKind.Static

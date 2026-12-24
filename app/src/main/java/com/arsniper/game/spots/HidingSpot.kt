@@ -39,7 +39,9 @@ data class HidingSpot(
     /** כמה תאי "חצאית" נוספו למסכה מתחת לעצם (מסתירה רגליים וצל, אבל אינה חלק מהעצם עצמו) */
     val skirtCells: Int = 0,
     /** סומן ביד ביצירה (ADD WINDOW): עוקף את הבדיקות האוטומטיות (חלון בהיר, מעקה) */
-    val manual: Boolean = false
+    val manual: Boolean = false,
+    /** היוצר סימן את העצם ביד (OBJ): מפלצות משתמשות בו גם אם הוא לא עומד על הרצפה (צמח על אדן, כרית, אהיל) */
+    val userMarked: Boolean = false
 ) {
     val minX: Float get() = cellX.toFloat() / gridWidth
     val maxX: Float get() = (cellX + maskWidth).toFloat() / gridWidth

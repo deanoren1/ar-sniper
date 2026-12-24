@@ -27,7 +27,8 @@ object Occlusion {
     /** העצמים שמכסים את הדמות (קרובים אליה יותר וחופפים לה). ריק לדמויות שיוצאות מחלון. */
     fun nearerSpots(scene: SceneContext, enemy: Enemy): List<HidingSpot> {
         // הבוס (Static) גדול ומרחף: אין לו "רגליים על הרצפה", ולכן עצמים בחדר לא חותכים אותו
-        if (enemy.kind == EnemyKind.Window || enemy.kind == EnemyKind.Static) return emptyList()
+        if (enemy.kind == EnemyKind.Static) return emptyList()
+        if (enemy.kind == EnemyKind.Window) return inFrontOfWindow(scene, enemy)
         // מציץ שעולה מאחורי עצם (פח, ספה): העצם שלו חותך אותו מלמטה, ועצם אחר שעומד לפניו (קרטונים ליד הפח)
         // מכסה אותו גם כן. הרגליים נמדדות בנקודת ההצצה (מאחורי העצם), לא במיקום הנוכחי שעולה ויורד
         val rising = enemy.kind == EnemyKind.Peek && enemy.hidePos.y != enemy.peekPos.y
@@ -59,8 +60,50 @@ object Occlusion {
             }
             if (nearer) result.add(spot)
         }
+        // מה שמונח על עצם שמסתיר את הדמות (צמח על שולחן, כרית על ספה) מסתיר אותה גם כן, למרות שהוא לא מגיע לרצפה.
+        // קודם המפלצת צוירה מעל הצמח שעל השולחן שמאחוריו היא עומדת
+        val bases = ArrayList<HidingSpot>(result)
+        if (rising) enemy.spot?.let { bases.add(it) }
+        var i = 0
+        while (i < bases.size) {
+            val base = bases[i++]
+            for (spot in scene.spots) {
+                if (spot === enemy.spot || spot.kind == SpotKind.WINDOW || spot in bases) continue
+                if (mapper.worldX(spot.maxX) < x - halfWidth || mapper.worldX(spot.minX) > x + halfWidth) continue
+                if (!scene.restsOn(spot, base)) continue
+                bases.add(spot)
+                result.add(spot)
+            }
+        }
         return result
     }
+
+    /**
+     * מפלצת בחלון: רק עצמים שהיוצר סימן ביד וחופפים לה (צמחים על האדן, שידה מול החלון) מכסים אותה.
+     * החלון נמצא בקיר, ולכן כל מה שסומן לפניו קרוב יותר מהמפלצת שמאחוריו
+     */
+    private fun inFrontOfWindow(scene: SceneContext, enemy: Enemy): List<HidingSpot> {
+        val mapper = scene.mapper
+        val half = HALF_WIDTH_RADII * enemy.radius / mapper.screenAspect
+        val feetY = enemy.position.y + enemy.radius
+        val headY = feetY - HEIGHT_RADII * enemy.radius
+        return scene.spots.filter {
+            it.userMarked && it.kind != SpotKind.WINDOW && it !== enemy.spot &&
+                mapper.worldX(it.maxX) >= enemy.position.x - half && mapper.worldX(it.minX) <= enemy.position.x + half &&
+                mapper.worldY(it.maxY) >= headY && mapper.worldY(it.minY) <= feetY
+        }
+    }
+
+    /**
+     * הסף לכיסוי של הדמות על ידי העצם הזה. NaN = כל המסכה מכסה: בחלון, ובעצם שלא עומד על הרצפה בעצמו
+     * (צמח על שולחן: העומק שלו לא אומר איפה הרגליים)
+     */
+    fun limitFor(scene: SceneContext, enemy: Enemy, spot: HidingSpot, feetLimit: Float): Float =
+        if (enemy.kind == EnemyKind.Window || !scene.touchesFloor(spot)) Float.NaN else feetLimit
+
+    /** האם הנקודה מכוסה על ידי אחד מהעצמים, כל אחד לפי הסף שלו */
+    fun coveredBy(scene: SceneContext, enemy: Enemy, spots: List<HidingSpot>, worldX: Float, worldY: Float, feetLimit: Float): Boolean =
+        spots.any { covered(scene, listOf(it), worldX, worldY, limitFor(scene, enemy, it, feetLimit)) }
 
     /**
      * פיקסל של עצם מכסה את הדמות רק אם הוא עצמו קרוב יותר למצלמה מהרגליים שלה.

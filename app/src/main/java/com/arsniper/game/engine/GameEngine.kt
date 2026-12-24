@@ -585,7 +585,8 @@ class GameEngine(
             // עצם גדול שסומן "קיר" הוא בדרך כלל פתח או חדר ברקע (למשל מבט דרך דלת), לא עצם להסתתר מאחוריו
             .filter { !(it.kind == SpotKind.COVER && it.classIndex == 0 && it.cellCount.toFloat() / (it.gridWidth * it.gridHeight) >= 0.04f) }
             // עדיפות למחבואים גדולים, עם מעט אקראיות; מחבוא שכבר שימש מקבל פחות סיכוי (גיוון)
-            .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) / (1f + 1.5f * (spotUses[it.id] ?: 0)) }
+            // עצם שהיוצר סימן ביד ועומד על הרצפה מקבל עדיפות, גם אם הוא קטן
+            .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) * (if (it.userMarked && ctx.touchesFloor(it)) 2.5f else 1f) / (1f + 1.5f * (spotUses[it.id] ?: 0)) }
             .sortedByDescending { it.second }
             .map { it.first }
         for (spot in candidates.take(12)) {
@@ -806,7 +807,13 @@ class GameEngine(
             )
         } else {
             // האויב עומד על הקרקע ליד העצם: עצמים שלא נוגעים בקרקע (צמרות, תקרה...) לא מתאימים
-            val footY = groundLevel(spot) ?: return rej(1)
+            // עצם שהיוצר סימן ביד ולא נוגע ברצפה (צמח על אדן, כרית על ספה, אהיל): המפלצת עולה מאחוריו.
+            // היא נחתכת בתוך העצם (spawnRise בודק שהוא גבוה מספיק), ולכן לא נראה חלק תלוי מתחתיו
+            val footY = groundLevel(spot) ?: return if (spot.userMarked) {
+                val byDepth = if (spot.depth.isFinite() && spot.depth > 0f) radiusForDepth(spot.depth) else SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII
+                val rr = min(min(byDepth, SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII), min(widthInHeights / RISE_WIDTH_RADII, heightInHeights / 1.5f))
+                if (rr * FIGURE_HEIGHT_RADII < SPOT_MIN_HEIGHT) rej(2) else spawnRise(spot, ctx, rr, widthInHeights)
+            } else rej(1)
 
             val goLeft = random.nextBoolean()
             val outward = if (goLeft) -1f else 1f
@@ -1002,12 +1009,12 @@ class GameEngine(
         if (coverage(ctx, spot, cx - half, cx + half, objTop - 1.15f * r, objTop - 0.08f * r) > 0.15f) return rej(7)
         // מתחת לקצה: העצם מכסה
         val coverBottom = min(objTop + 1.0f * r, objBottom - 0.05f * r)
-        if (coverage(ctx, spot, cx - half, cx + half, objTop + 0.08f * r, coverBottom) < 0.85f) return rej(8)
+        if (coverage(ctx, spot, cx - half, cx + half, objTop + 0.08f * r, coverBottom) < (if (spot.userMarked) 0.7f else 0.85f)) return rej(8)
 
         // צריך מקום לעמוד מאחורי העצם. מה שרואים מעל הקצה העליון (במקום הראש) הוא מה שמאחוריו:
         // (1) צמח שגדל מתוך העצם (עץ זית בעציץ, פרחים בעדנית): הדמות נראתה כאילו היא יושבת בתוך העציץ
         // (2) קיר צמוד לעצם (עציץ ליד קיר): אין שם רצפה, אז אין לה איפה לעמוד
-        if (strictSpots) {
+        if (strictSpots && !spot.userMarked) {
             var samples = 0
             var plants = 0
             val depths = ArrayList<Float>()

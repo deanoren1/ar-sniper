@@ -83,3 +83,4 @@
 416 Pirate
 417 Cloud World
 418 Cloud World
+500 Classic

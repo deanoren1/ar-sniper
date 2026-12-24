@@ -34,7 +34,7 @@ object HitDetector {
         if (scene != null) {
             val blockers = Occlusion.nearerSpots(scene, enemy)
             if (blockers.isNotEmpty() &&
-                Occlusion.covered(scene, blockers, crosshair.x, crosshair.y, Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy)))
+                Occlusion.coveredBy(scene, enemy, blockers, crosshair.x, crosshair.y, Occlusion.depthLimit(Occlusion.feetDepth(scene, enemy)))
             ) return false
         }
 

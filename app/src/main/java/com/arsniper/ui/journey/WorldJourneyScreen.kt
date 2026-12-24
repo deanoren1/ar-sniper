@@ -101,6 +101,13 @@ private val PAINTED_CYBER = listOf(
     PaintedNode(R.drawable.jw_pn_cyber_5, 433f, 482f, floatArrayOf(152.8f, 422.9f, 215.0f, 423.0f, 276.5f, 421.6f), 67.1f)
 )
 
+/** עיגולים שנבנו עם docs/tools/map_nodes.py: אותה מסגרת ואותם מקומות לכוכבים כמו בסייבר, ובפנים ציור השלב */
+private fun paintedLikeCyber(vararg res: Int): List<PaintedNode> =
+    PAINTED_CYBER.mapIndexed { i, n -> PaintedNode(res[i], n.w, n.h, n.stars, n.starSize) }
+
+private val PAINTED_CLASSIC = paintedLikeCyber(R.drawable.jw_pn_classic_1, R.drawable.jw_pn_classic_2, R.drawable.jw_pn_classic_3, R.drawable.jw_pn_classic_4, R.drawable.jw_pn_classic_5)
+private val PAINTED_MILITARY = paintedLikeCyber(R.drawable.jw_pn_military_1, R.drawable.jw_pn_military_2, R.drawable.jw_pn_military_3, R.drawable.jw_pn_military_4, R.drawable.jw_pn_military_5)
+
 /** גודל העיגולים המצוירים ביחס לרקע המפה (רוחב עיגול רגיל כ-260 פיקסלים של הרקע) */
 private const val PAINTED_SCALE = 0.74f
 
@@ -118,12 +125,14 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     // קלאסי: פארק עירוני שטוף שמש (אותה פריסת במות כמו בסייבר)
     ArenaStyle.Classic -> JourneyArt(
         R.drawable.jw_bg_classic, R.drawable.jw_title_classic, 974f / 223f, Color(0xFF3A9BE0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_CLASSIC
     )
     // בסיס צבאי: אותה פריסת במות כמו בסייבר ובקלאסי
     ArenaStyle.Military -> JourneyArt(
         R.drawable.jw_bg_military, R.drawable.jw_title_military, 974f / 247f, Color(0xFF4C8FD0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_MILITARY
     )
     // רקעי המפה של Dean לעולמות הבאים (אותה פריסת במות כמו בקלאסי). הכותרת בטקסט עד שתגיע כותרת מצוירת
     ArenaStyle.Cloud -> JourneyArt(

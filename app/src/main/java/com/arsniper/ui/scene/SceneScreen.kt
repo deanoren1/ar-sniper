@@ -275,6 +275,11 @@ fun SceneScreen(
                     autoMasks = it.samMasks
                     spotsImage = it.spotsOverlay
                     spotsLines = it.spotsLegend
+                    // סימונים גדולים (7 עצמים ומעלה) נדחו בעבר בשרת: נשלחים שוב כשפותחים את העורך
+                    if (!stage) it.cacheKey?.let { k ->
+                        val f = UserObjects.file(context.filesDir, k, "objects")
+                        if (f.length() > 400_000L) com.arsniper.ml.CreatorSync.push(context, "objects", k, f)
+                    }
                 }
                 .onFailure { errorText = it.message ?: it.toString() }
         } catch (e: CancellationException) {

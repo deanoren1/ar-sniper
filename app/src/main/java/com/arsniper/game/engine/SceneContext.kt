@@ -109,6 +109,34 @@ class SceneContext(
     fun spotContains(spot: HidingSpot, worldX: Float, worldY: Float): Boolean =
         spot.contains(mapper.photoX(worldX), mapper.photoY(worldY))
 
+    private val floorTouch = HashMap<Int, Boolean>()
+
+    /** האם העצם עומד בעצמו על הרצפה (ולא מונח על רהיט, אדן או קיר) */
+    fun touchesFloor(spot: HidingSpot): Boolean = floorTouch.getOrPut(spot.id) {
+        com.arsniper.game.spots.HidingSpotFinder.standsOnFloor(analysis, spot)
+    }
+
+    private val resting = HashMap<Long, Boolean>()
+
+    /**
+     * האם העצם מונח על base (צמח על שולחן, כרית על ספה): לא עומד על הרצפה, ומתחת לתחתית שלו (או בתוכה)
+     * נמצא base ברוב העמודות
+     */
+    fun restsOn(spot: HidingSpot, base: HidingSpot): Boolean {
+        if (spot === base || touchesFloor(spot)) return false
+        return resting.getOrPut((spot.id.toLong() shl 32) or (base.id.toLong() and 0xFFFFFFFFL)) {
+            var samples = 0
+            var on = 0
+            for (i in 0 until 7) {
+                val nx = spot.minX + (spot.maxX - spot.minX) * (0.2f + 0.1f * i)
+                val bottom = spot.columnBottom(nx) ?: continue
+                samples++
+                if (base.contains(nx, bottom + 0.01f) || base.contains(nx, bottom + 0.03f) || base.contains(nx, bottom - 0.02f)) on++
+            }
+            samples > 0 && on * 2 >= samples
+        }
+    }
+
     companion object {
         val WALKABLE_NAMES = listOf(
             "road", "sidewalk", "floor", "earth", "path", "grass", "field",
