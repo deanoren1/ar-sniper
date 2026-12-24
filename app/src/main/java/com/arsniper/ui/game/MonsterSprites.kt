@@ -304,7 +304,19 @@ class MonsterSprites private constructor(
         }
 
         /** כמה מפלצות rig2 לפחות צריך לארנה כדי שתהיה לה "צוות מלא" משלה (בלי המפלצות הקלאסיות) */
-        private const val ROSTER_MIN = 5
+        private const val ROSTER_MIN = 4
+
+        /**
+         * השורות שאין לעולם מפלצת משלו עבורן, לפי שמות הקבצים בלבד (מיידי, עוד לפני שהציורים נטענו).
+         * בלי זה, מפלצות שיצאו לפני סוף הטעינה היו מפלצות של Classic (למשל מפלצת בלונים מתחת למים)
+         */
+        fun missingRowsOf(context: Context, arena: String?): Set<Int> {
+            if (arena == null) return emptySet()
+            val res = context.resources
+            fun has(name: String) = res.getIdentifier(name, "drawable", context.packageName) != 0
+            val counts = IntArray(5) { foe -> (0 until 12).count { n -> has("rig2_${arena}_${foe}_$n") || has("rig2f_${arena}_${foe}_$n") } }
+            return if (counts.sum() < ROSTER_MIN) emptySet() else (0 until 5).filter { counts[it] == 0 }.toSet()
+        }
 
         /**
          * ארנה עם צוות מפלצות מלא משלה: rig2_<ארנה>_<סוג>_<n> (הולכות) ו-rig2f_<ארנה>_<סוג>_<n> (עפות).

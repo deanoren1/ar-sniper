@@ -60,10 +60,12 @@ class StageSamActivity : ComponentActivity() {
                     }
                 }
                 // שלבי המעבדה (כלי יוצר)
-                val labIds = StageAssets.labIds(this).let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
+                val from = intent.getStringExtra("from")?.toIntOrNull() ?: 0
+                val labIds = StageAssets.labIds(this).filter { it >= from }.let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
                 for (n in labIds) {
                     val name = "lab_s$n"
                     val t0 = System.currentTimeMillis()
+                    StageAssets.prefetchLab(this, n)
                     val photo = StageAssets.installLab(this, n) ?: continue
                     val key = AnalysisCache.keyFor(photo)
                     val analysis = AnalysisCache.load(filesDir, key)

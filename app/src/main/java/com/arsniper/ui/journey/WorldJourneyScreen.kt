@@ -108,6 +108,23 @@ private fun paintedLikeCyber(vararg res: Int): List<PaintedNode> =
 private val PAINTED_CLASSIC = paintedLikeCyber(R.drawable.jw_pn_classic_1, R.drawable.jw_pn_classic_2, R.drawable.jw_pn_classic_3, R.drawable.jw_pn_classic_4, R.drawable.jw_pn_classic_5)
 private val PAINTED_MILITARY = paintedLikeCyber(R.drawable.jw_pn_military_1, R.drawable.jw_pn_military_2, R.drawable.jw_pn_military_3, R.drawable.jw_pn_military_4, R.drawable.jw_pn_military_5)
 
+private val PAINTED_CANDY = paintedLikeCyber(R.drawable.jw_pn_candy_1, R.drawable.jw_pn_candy_2, R.drawable.jw_pn_candy_3, R.drawable.jw_pn_candy_4, R.drawable.jw_pn_candy_5)
+private val PAINTED_CRYSTAL = paintedLikeCyber(R.drawable.jw_pn_crystal_1, R.drawable.jw_pn_crystal_2, R.drawable.jw_pn_crystal_3, R.drawable.jw_pn_crystal_4, R.drawable.jw_pn_crystal_5)
+private val PAINTED_FOREST = paintedLikeCyber(R.drawable.jw_pn_forest_1, R.drawable.jw_pn_forest_2, R.drawable.jw_pn_forest_3, R.drawable.jw_pn_forest_4, R.drawable.jw_pn_forest_5)
+private val PAINTED_HAUNTED = paintedLikeCyber(R.drawable.jw_pn_haunted_1, R.drawable.jw_pn_haunted_2, R.drawable.jw_pn_haunted_3, R.drawable.jw_pn_haunted_4, R.drawable.jw_pn_haunted_5)
+private val PAINTED_INDUSTRIAL = paintedLikeCyber(R.drawable.jw_pn_industrial_1, R.drawable.jw_pn_industrial_2, R.drawable.jw_pn_industrial_3, R.drawable.jw_pn_industrial_4, R.drawable.jw_pn_industrial_5)
+private val PAINTED_PIRATE = paintedLikeCyber(R.drawable.jw_pn_pirate_1, R.drawable.jw_pn_pirate_2, R.drawable.jw_pn_pirate_3, R.drawable.jw_pn_pirate_4, R.drawable.jw_pn_pirate_5)
+
+private val PAINTED_RUINS = paintedLikeCyber(R.drawable.jw_pn_ruins_1, R.drawable.jw_pn_ruins_2, R.drawable.jw_pn_ruins_3, R.drawable.jw_pn_ruins_4, R.drawable.jw_pn_ruins_5)
+private val PAINTED_SPACE = paintedLikeCyber(R.drawable.jw_pn_space_1, R.drawable.jw_pn_space_2, R.drawable.jw_pn_space_3, R.drawable.jw_pn_space_4, R.drawable.jw_pn_space_5)
+private val PAINTED_UNDERWATER = paintedLikeCyber(R.drawable.jw_pn_underwater_1, R.drawable.jw_pn_underwater_2, R.drawable.jw_pn_underwater_3, R.drawable.jw_pn_underwater_4, R.drawable.jw_pn_underwater_5)
+private val PAINTED_VOLCANO = paintedLikeCyber(R.drawable.jw_pn_volcano_1, R.drawable.jw_pn_volcano_2, R.drawable.jw_pn_volcano_3, R.drawable.jw_pn_volcano_4, R.drawable.jw_pn_volcano_5)
+
+private val PAINTED_DESERT = paintedLikeCyber(R.drawable.jw_pn_desert_1, R.drawable.jw_pn_desert_2, R.drawable.jw_pn_desert_3, R.drawable.jw_pn_desert_4, R.drawable.jw_pn_desert_5)
+private val PAINTED_MARKET = paintedLikeCyber(R.drawable.jw_pn_market_1, R.drawable.jw_pn_market_2, R.drawable.jw_pn_market_3, R.drawable.jw_pn_market_4, R.drawable.jw_pn_market_5)
+
+private val PAINTED_CLOUD = paintedLikeCyber(R.drawable.jw_pn_cloud_1, R.drawable.jw_pn_cloud_2, R.drawable.jw_pn_cloud_3, R.drawable.jw_pn_cloud_4, R.drawable.jw_pn_cloud_5)
+
 /** גודל העיגולים המצוירים ביחס לרקע המפה (רוחב עיגול רגיל כ-260 פיקסלים של הרקע) */
 private const val PAINTED_SCALE = 0.74f
 
@@ -136,52 +153,69 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     )
     // רקעי המפה של Dean לעולמות הבאים (אותה פריסת במות כמו בקלאסי). הכותרת בטקסט עד שתגיע כותרת מצוירת
     ArenaStyle.Cloud -> JourneyArt(
-        R.drawable.jw_bg_cloud, null, 1f, Color(0xFF8FCBFF),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_cloud, R.drawable.jw_title_cloud, 873f / 384f, Color(0xFF8FCBFF),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_CLOUD
     )
     ArenaStyle.Pirate -> JourneyArt(
-        R.drawable.jw_bg_pirate, null, 1f, Color(0xFF2A9AD0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_pirate, R.drawable.jw_title_pirate, 895f / 381f, Color(0xFF2A9AD0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_PIRATE
     )
     ArenaStyle.Crystal -> JourneyArt(
-        R.drawable.jw_bg_crystal, null, 1f, Color(0xFF2A1A5A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_crystal, R.drawable.jw_title_crystal, 847f / 384f, Color(0xFF2A1A5A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_CRYSTAL
     )
     ArenaStyle.Haunted -> JourneyArt(
-        R.drawable.jw_bg_haunted, null, 1f, Color(0xFF1A1A3A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_haunted, R.drawable.jw_title_haunted, 870f / 371f, Color(0xFF1A1A3A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_HAUNTED
     )
     ArenaStyle.Market -> JourneyArt(
-        R.drawable.jw_bg_market, null, 1f, Color(0xFFE09A5A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_market, R.drawable.jw_title_market, 856f / 374f, Color(0xFFE09A5A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_MARKET
     )
     ArenaStyle.Forest -> JourneyArt(
-        R.drawable.jw_bg_forest, null, 1f, Color(0xFF3A8FD0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_forest, R.drawable.jw_title_forest, 860f / 334f, Color(0xFF3A8FD0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_FOREST
     )
     ArenaStyle.Candy -> JourneyArt(
-        R.drawable.jw_bg_candy, null, 1f, Color(0xFFFF9AD0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_candy, R.drawable.jw_title_candy, 858f / 386f, Color(0xFFFF9AD0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_CANDY
     )
     ArenaStyle.Space -> JourneyArt(
-        R.drawable.jw_bg_space, null, 1f, Color(0xFF120A3A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_space, R.drawable.jw_title_space, 882f / 354f, Color(0xFF120A3A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_SPACE
     )
     ArenaStyle.Underwater -> JourneyArt(
-        R.drawable.jw_bg_underwater, null, 1f, Color(0xFF0A3A6A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_underwater, R.drawable.jw_title_underwater, 864f / 336f, Color(0xFF0A3A6A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_UNDERWATER
     )
     ArenaStyle.Ruins -> JourneyArt(
-        R.drawable.jw_bg_ruins, null, 1f, Color(0xFF8A6AA0),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_ruins, R.drawable.jw_title_ruins, 854f / 370f, Color(0xFF8A6AA0),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_RUINS
     )
     ArenaStyle.Industrial -> JourneyArt(
-        R.drawable.jw_bg_industrial, null, 1f, Color(0xFF2A2A3A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_industrial, R.drawable.jw_title_industrial, 882f / 362f, Color(0xFF2A2A3A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_INDUSTRIAL
     )
     ArenaStyle.Volcano -> JourneyArt(
-        R.drawable.jw_bg_volcano, null, 1f, Color(0xFF5A1A0A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        R.drawable.jw_bg_volcano, R.drawable.jw_title_volcano, 834f / 377f, Color(0xFF5A1A0A),
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_VOLCANO
+    )
+    ArenaStyle.Desert -> JourneyArt(
+        R.drawable.jw_bg_desert, R.drawable.jw_title_desert, 867f / 358f, Color(0xFF3A9BE0),
+        listOf(Offset(220f, 583f), Offset(507f, 390f), Offset(834f, 590f), Offset(1141f, 390f), Offset(1585f, 505f)), bossArt = false,
+        painted = PAINTED_DESERT
     )
     ArenaStyle.Toxic -> JourneyArt(
         R.drawable.jw_bg_toxic, R.drawable.jw_title_toxic, 997f / 235f, Color(0xFF1A2A4A),
@@ -326,7 +360,8 @@ fun WorldJourneyScreen(
             GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = 40.dp)
             StarsCounter(total, JourneyStages.COUNT * 3)
         }
-        val titleH = ui * 128f
+        // הכותרות החדשות (קישוטים מעל ומתחת לאותיות) גבוהות יותר ביחס לרוחב: מוגדלות כדי שהאותיות יהיו כמו בכותרות הראשונות
+        val titleH = ui * (if (art.titleAspect < 3f) 176f else 128f)
         val titleRes = art.title
         if (titleRes != null) {
             Image(

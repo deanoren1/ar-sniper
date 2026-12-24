@@ -126,6 +126,14 @@ object PhotoLibrary {
         }
     }
 
+    /** מסמן תמונה שמגיעה מהאפליקציה (שלב מעבדה) כפנורמה, לפני שהיא נבחרת */
+    fun markPanoKey(context: Context, key: String, is360: Boolean, ring: Float, ext: Float, spanH: Float, spanV: Float) {
+        try {
+            File(dir(context), "$key.pano").writeText("${if (is360) "360" else "180"}|$ring|$ext|$spanH|$spanV")
+        } catch (_: Exception) {
+        }
+    }
+
     /** "180" / "360" לפנורמה שצולמה באפליקציה, "PANO" לתמונה רחבה מהגלריה, אחרת null */
     fun panoLabel(file: File): String? {
         try {

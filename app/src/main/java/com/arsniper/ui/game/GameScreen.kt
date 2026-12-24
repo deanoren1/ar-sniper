@@ -360,10 +360,12 @@ fun GameScreen(
     val fire = remember { EnemyFire() }
     // הירי יוצא מקצה הנשק שבציור (רובאים, מסוק), וסוג הירייה מתאים לציור
     LaunchedEffect(style) {
+        val known = MonsterSprites.missingRowsOf(context, style.worldKey)
+        director.missingRows = { row -> row in known }
         val ms = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { MonsterSprites.load(context, style.worldKey) }.getOrNull() }
         fire.kindOverride = { id -> ms?.forEnemy(id)?.shotKind }
         director.groundOnly = { id -> ms?.forEnemy(id)?.groundOnly == true }
-        director.missingRows = { row -> ms?.missingRows?.contains(row) == true }
+        director.missingRows = { row -> row in known || ms?.missingRows?.contains(row) == true }
         // הבוס צועד רק אם יש לו ציורי הליכה, ועוצר כשהוא מתכונן, יורה או נפגע
         director.bossCanWalk = { ms?.forEnemy(ArenaDirector.BOSS_ID)?.bossAnim?.walk?.isNotEmpty() == true }
         director.bossBusy = {

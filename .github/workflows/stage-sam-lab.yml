@@ -52,7 +52,7 @@ jobs:
           emulator-boot-timeout: 400
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics
           disable-animations: true
-          script: SAM_ONLY=lab SAM_SHARD=${{ matrix.shard }}/6 bash .github/scripts/stage_sam.sh app/build/outputs/apk/debug/app-debug.apk
+          script: SAM_ONLY=lab SAM_FROM=501 SAM_SHARD=${{ matrix.shard }}/6 bash .github/scripts/stage_sam.sh app/build/outputs/apk/debug/app-debug.apk
       - name: Publish to sam-out-<branch>
         if: always()
         run: |

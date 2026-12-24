@@ -965,10 +965,13 @@ private fun DrawScope.drawHealthBar(box: MonsterBox, enemy: Enemy, r: Float, abo
     // לבוס יש פס חיים גדול למעלה; לא מציירים לו פס נוסף על הגוף
     if (enemy.id == ArenaDirector.BOSS_ID) return
     val total = enemy.maxHp
-    val segmentWidth = max(r * 0.28f, 6f)
     val gap = max(r * 0.04f, 1.5f)
     val barHeight = max(r * 0.12f, 4f)
-    val width = total * segmentWidth + (total - 1) * gap
+    // בעולמות המתקדמים למפלצות יש הרבה חיים: הפס נשאר ברוחב המפלצת, ולא נמתח לכל רוחב המסך (קטע לכל נקודת חיים)
+    val maxWidth = max(r * 2.4f, 46f)
+    val solid = total * max(r * 0.28f, 6f) + (total - 1) * gap > maxWidth
+    val segmentWidth = max(r * 0.28f, 6f)
+    val width = if (solid) maxWidth else total * segmentWidth + (total - 1) * gap
     val left = box.cx - width / 2f
     val top = if (above) box.headY - barHeight - r * 0.25f else box.feetY + r * 0.2f
 
@@ -985,6 +988,11 @@ private fun DrawScope.drawHealthBar(box: MonsterBox, enemy: Enemy, r: Float, abo
         Color(0xFFFFC107)
     } else {
         Color(0xFFE53935)
+    }
+    if (solid) {
+        drawRoundRect(Color(0xFF3A0E0E).copy(alpha = 0.6f), Offset(left, top), Size(width, barHeight), CornerRadius(barHeight * 0.5f))
+        if (fraction > 0f) drawRoundRect(fill, Offset(left, top), Size(max(width * fraction.coerceAtMost(1f), barHeight), barHeight), CornerRadius(barHeight * 0.5f))
+        return
     }
     for (i in 0 until total) {
         drawRoundRect(
