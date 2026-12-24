@@ -120,6 +120,9 @@ private val PAINTED_SPACE = paintedLikeCyber(R.drawable.jw_pn_space_1, R.drawabl
 private val PAINTED_UNDERWATER = paintedLikeCyber(R.drawable.jw_pn_underwater_1, R.drawable.jw_pn_underwater_2, R.drawable.jw_pn_underwater_3, R.drawable.jw_pn_underwater_4, R.drawable.jw_pn_underwater_5)
 private val PAINTED_VOLCANO = paintedLikeCyber(R.drawable.jw_pn_volcano_1, R.drawable.jw_pn_volcano_2, R.drawable.jw_pn_volcano_3, R.drawable.jw_pn_volcano_4, R.drawable.jw_pn_volcano_5)
 
+private val PAINTED_DESERT = paintedLikeCyber(R.drawable.jw_pn_desert_1, R.drawable.jw_pn_desert_2, R.drawable.jw_pn_desert_3, R.drawable.jw_pn_desert_4, R.drawable.jw_pn_desert_5)
+private val PAINTED_MARKET = paintedLikeCyber(R.drawable.jw_pn_market_1, R.drawable.jw_pn_market_2, R.drawable.jw_pn_market_3, R.drawable.jw_pn_market_4, R.drawable.jw_pn_market_5)
+
 /** גודל העיגולים המצוירים ביחס לרקע המפה (רוחב עיגול רגיל כ-260 פיקסלים של הרקע) */
 private const val PAINTED_SCALE = 0.74f
 
@@ -168,7 +171,8 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     )
     ArenaStyle.Market -> JourneyArt(
         R.drawable.jw_bg_market, R.drawable.jw_title_market, 856f / 374f, Color(0xFFE09A5A),
-        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 425f), Offset(834f, 590f), Offset(1141f, 425f), Offset(1581f, 494f)), bossArt = false,
+        painted = PAINTED_MARKET
     )
     ArenaStyle.Forest -> JourneyArt(
         R.drawable.jw_bg_forest, R.drawable.jw_title_forest, 860f / 334f, Color(0xFF3A8FD0),
@@ -207,7 +211,8 @@ private fun artFor(style: ArenaStyle): JourneyArt = when (style) {
     )
     ArenaStyle.Desert -> JourneyArt(
         R.drawable.jw_bg_desert, R.drawable.jw_title_desert, 867f / 358f, Color(0xFF3A9BE0),
-        listOf(Offset(220f, 583f), Offset(507f, 390f), Offset(834f, 590f), Offset(1141f, 390f), Offset(1585f, 505f)), bossArt = false
+        listOf(Offset(220f, 583f), Offset(507f, 390f), Offset(834f, 590f), Offset(1141f, 390f), Offset(1585f, 505f)), bossArt = false,
+        painted = PAINTED_DESERT
     )
     ArenaStyle.Toxic -> JourneyArt(
         R.drawable.jw_bg_toxic, R.drawable.jw_title_toxic, 997f / 235f, Color(0xFF1A2A4A),
