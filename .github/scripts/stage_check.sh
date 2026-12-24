@@ -4,6 +4,7 @@ set -u
 APK="$1"; SH="$2"; N="$3"; PKG=com.arsniper; OUT=stage-check; mkdir -p "$OUT"
 adb install -r -g "$APK" > /dev/null || { echo "INSTALL FAILED"; exit 1; }
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" 2>&1 & LOG=$!
 WORLDS=(Classic Tundra Jungle Cyber Military Volcano Industrial Ruins Underwater Space Market Forest Candy Desert Haunted Crystal Pirate Cloud)
 snap() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
