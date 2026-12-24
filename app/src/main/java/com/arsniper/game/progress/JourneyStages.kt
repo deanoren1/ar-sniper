@@ -10,7 +10,12 @@ object JourneyStages {
     const val BOSS = COUNT
 
     /** עולמות שכבר יש להם שלבים מוכנים (תמונות ומסך מפה) */
-    fun hasStages(style: ArenaStyle): Boolean = style == ArenaStyle.Classic || style == ArenaStyle.Tundra || style == ArenaStyle.Jungle || style == ArenaStyle.Cyber || style == ArenaStyle.Military
+    fun hasStages(style: ArenaStyle): Boolean = style in WITH_STAGES
+
+    private val WITH_STAGES = setOf(
+        ArenaStyle.Classic, ArenaStyle.Tundra, ArenaStyle.Jungle, ArenaStyle.Cyber, ArenaStyle.Military,
+        ArenaStyle.Volcano, ArenaStyle.Industrial, ArenaStyle.Ruins, ArenaStyle.Underwater, ArenaStyle.Space
+    )
 
     fun isUnlocked(stage: Int, stars: (Int) -> Int): Boolean = stage == 1 || (stage in 2..COUNT && stars(stage - 1) > 0)
 
