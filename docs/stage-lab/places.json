@@ -15,10 +15,10 @@
  },
  {
   "id": 5,
-  "title": "Modern shopping street",
+  "title": "Brick alley with box trucks",
   "zones": "Near: benches and large planters. Middle: outdoor cafe furniture, kiosks and bollards. Far: shop entrances, columns, glass doorways and covered walkways.",
   "rating": 4,
-  "world": "Classic"
+  "world": "Military Base"
  },
  {
   "id": 7,
@@ -32,46 +32,46 @@
   "title": "Multi-level parking garage",
   "zones": "Near: concrete barriers and car corners. Middle: parked cars and thick pillars. Far: ramps, columns and partially visible vehicles on the next level.",
   "rating": 3,
-  "world": "Ruins"
+  "world": "Military Base"
  },
  {
   "id": 9,
-  "title": "Apartment courtyard",
+  "title": "Bus station platform",
   "zones": "Near: benches and planters. Middle: bicycles, trees and low walls. Far: stairwell entrances, balconies, building corners and open doorways.",
   "rating": 3,
   "world": "Volcano"
  },
  {
   "id": 11,
-  "title": "Food truck courtyard",
+  "title": "Parking garage",
   "zones": "Near: picnic tables and barrels. Middle: food trucks, serving counters and umbrellas. Far: service doors, kiosks and large planters.",
   "rating": 4,
-  "world": "Rocky Forest"
+  "world": "Cyberpunk"
  },
  {
   "id": 13,
-  "title": "Railway platform",
+  "title": "Parking garage",
   "zones": "Near: benches and luggage carts. Middle: platform pillars, vending machines and equipment cabinets. Far: train doors, station entrances and structural columns.",
   "rating": 3,
-  "world": "Crystal Cave"
+  "world": "Candy World"
  },
  {
   "id": 15,
-  "title": "Waterfront promenade",
+  "title": "Bus station concourse",
   "zones": "Near: bollards, benches and planters. Middle: kiosks, bicycle racks and lamp posts. Far: marina equipment, covered seating, staircases and waterfront buildings.",
   "rating": 3,
-  "world": "Space"
+  "world": "Underwater"
  },
  {
   "id": 16,
   "title": "Supermarket aisle",
   "zones": "Near: shopping carts and stacked baskets. Middle: tall product shelves, promotional islands and refrigerated cabinets. Far: checkout counters, end-cap shelves and storage doors.",
   "rating": 3,
-  "world": "Crystal Cave"
+  "world": "Classic"
  },
  {
   "id": 17,
-  "title": "Shopping mall interior",
+  "title": "Parking garage",
   "zones": "Near: benches and planters. Middle: kiosks, display stands and seating clusters. Far: shop entrances, escalators, columns and upper-floor railings.",
   "rating": 3,
   "world": "Underwater"
@@ -85,10 +85,10 @@
  },
  {
   "id": 24,
-  "title": "Office reception",
+  "title": "Parking garage",
   "zones": "Near: visitor chairs and side tables. Middle: reception counter, plants and low partitions. Far: glass meeting rooms, elevators and corridor doorways.",
   "rating": 4,
-  "world": "Underwater"
+  "world": "Space"
  },
  {
   "id": 64,
@@ -102,18 +102,18 @@
   "title": "Public park maintenance area",
   "zones": "Near: wheelbarrows and bins. Middle: gardening equipment, storage carts and hedges. Far: tool sheds, park shelters and tree trunks.",
   "rating": 4,
-  "world": "Cloud World"
+  "world": "Crystal Cave"
  },
  {
   "id": 70,
   "title": "Beach equipment rental area",
   "zones": "Near: stacked sun loungers and umbrellas. Middle: surfboards, rental kiosks and beach carts. Far: changing cabins, lifeguard tower and wooden shelters.",
   "rating": 4,
-  "world": "Haunted World"
+  "world": "Space"
  },
  {
   "id": 76,
-  "title": "Train depot",
+  "title": "Skate park",
   "zones": "Near: maintenance carts and toolboxes. Middle: parked rail cars, platform pillars and equipment cabinets. Far: train entrances, tracks and workshop doors.",
   "rating": 4,
   "world": "Space"
@@ -127,10 +127,10 @@
  },
  {
   "id": 97,
-  "title": "Community sports changing room",
+  "title": "Golf cart maintenance yard",
   "zones": "Near: benches and laundry baskets. Middle: lockers, shower partitions and equipment shelves. Far: doorway openings, utility cupboards and corridor entrance.",
   "rating": 4,
-  "world": "Candy World"
+  "world": "Rocky Forest"
  },
  {
   "id": 101,
@@ -148,24 +148,24 @@
  },
  {
   "id": 120,
-  "title": "Garden at the side of the house",
+  "title": "Kindergarten classroom",
   "zones": "Near: firewood stack and garden hose reel. Middle: bushes, water tank and bicycles. Far: side gate, house windows and back door.",
   "rating": 4,
-  "world": "Classic"
+  "world": "Haunted World"
  },
  {
   "id": 121,
-  "title": "School classroom",
+  "title": "Kindergarten classroom",
   "zones": "Near: student desks and chairs, a backpack on the floor. Middle: rows of desks, teacher's desk, bookshelf and a cabinet. Far: whiteboard wall, classroom door and large windows.",
   "rating": 4,
   "world": "Volcano"
  },
  {
   "id": 125,
-  "title": "Amusement park plaza",
+  "title": "Snowy forest with log cabins",
   "zones": "Near: trash bins and benches. Middle: food stalls, carousel, ticket booth and ride fences. Far: ride entrances, roller coaster supports and gates.",
   "rating": 4,
-  "world": "Military Base"
+  "world": "Candy World"
  },
  {
   "id": 128,
@@ -176,14 +176,14 @@
  },
  {
   "id": 130,
-  "title": "Waterfall in the forest",
+  "title": "Abandoned factory interior",
   "zones": "Near: mossy rocks and ferns. Middle: wooden footbridge, pools and tree trunks. Far: waterfall, cliff ledges and a small stone shelter with a doorway.",
   "rating": 3,
-  "world": "Industrial Warehouse"
+  "world": "Urban Bazaar"
  },
  {
   "id": 131,
-  "title": "Rocky canyon trail",
+  "title": "Abandoned factory interior",
   "zones": "Near: boulders and dry bushes. Middle: rock pillars, a wooden fence and a parked jeep. Far: cliff walls with cave openings and a ranger station.",
   "rating": 5,
   "world": "Underwater"
@@ -200,7 +200,7 @@
   "title": "Sand dunes with rocks",
   "zones": "Near: sandstone rocks and dry shrubs. Middle: rock formations, dune ridges and a half-buried old fence. Far: rocky mesa with cave openings.",
   "rating": 3,
-  "world": "Pirate"
+  "world": "Crystal Cave"
  },
  {
   "id": 229,
@@ -224,7 +224,7 @@
   "zones": "Near: insulated crates and pallet jacks. Middle: refrigeration units, shelving and stacked containers. Far: cold-room doors, loading corridors and industrial racks.",
   "regenerated_from": 40,
   "rating": 4,
-  "world": "Urban Bazaar"
+  "world": "Underwater"
  },
  {
   "id": 242,
@@ -232,7 +232,7 @@
   "zones": "Near: tool carts and service vehicles. Middle: maintenance platforms, equipment stands and aircraft wheels. Far: hangar doors, ladders and machinery.",
   "regenerated_from": 42,
   "rating": 4,
-  "world": "Pirate"
+  "world": "Crystal Cave"
  },
  {
   "id": 244,
@@ -248,7 +248,7 @@
   "zones": "Near: storage bins and bicycles. Middle: parked car, workbench and shelving. Far: garage door, tool cabinets and internal house entrance.",
   "regenerated_from": 48,
   "rating": 3,
-  "world": "Volcano"
+  "world": "Military Base"
  },
  {
   "id": 249,
@@ -264,7 +264,7 @@
   "zones": "Near: armchairs and luggage. Middle: bed, bedside tables and wardrobe. Far: bathroom doorway, desk and balcony entrance.",
   "regenerated_from": 53,
   "rating": 3,
-  "world": "Underwater"
+  "world": "Volcano"
  },
  {
   "id": 258,
@@ -272,7 +272,7 @@
   "zones": "Near: toy boxes and small furniture. Middle: shelves, play structures and tables. Far: cupboards, doorway and window seating.",
   "regenerated_from": 58,
   "rating": 4,
-  "world": "Military Base"
+  "world": "Crystal Cave"
  },
  {
   "id": 266,
@@ -288,7 +288,7 @@
   "zones": "Near: large plant pots and benches. Middle: dense shrubs, garden sculptures and planter walls. Far: greenhouse doors, garden arches and tree trunks.",
   "regenerated_from": 67,
   "rating": 4,
-  "world": "Military Base"
+  "world": "Pirate"
  },
  {
   "id": 268,
@@ -320,7 +320,7 @@
   "zones": "Near: parked trailers and bins. Middle: fuel stations, trucks and picnic tables. Far: convenience store entrances, truck parking and service buildings.",
   "regenerated_from": 81,
   "rating": 3,
-  "world": "Rocky Forest"
+  "world": "Military Base"
  },
  {
   "id": 286,
@@ -328,7 +328,7 @@
   "zones": "Near: display plinths and benches. Middle: exhibition partitions, display cases and sculptures. Far: gallery doorways, columns and upper balconies.",
   "regenerated_from": 86,
   "rating": 3,
-  "world": "Military Base"
+  "world": "Rocky Forest"
  },
  {
   "id": 287,
@@ -392,7 +392,7 @@
   "zones": "Near: shoe rack and umbrella stand. Middle: coat stand, console table and mirror. Far: stairs, living room opening and kitchen door.",
   "regenerated_from": 112,
   "rating": 4,
-  "world": "Crystal Cave"
+  "world": "Classic"
  },
  {
   "id": 315,
@@ -400,7 +400,7 @@
   "zones": "Near: lounge chair and plant pots. Middle: outdoor dining set, pergola posts and grill. Far: sliding glass doors, windows and garden wall.",
   "regenerated_from": 115,
   "rating": 3,
-  "world": "Military Base"
+  "world": "Industrial Warehouse"
  },
  {
   "id": 317,
@@ -408,7 +408,7 @@
   "zones": "Near: bicycles and planters. Middle: benches, small trees and trash enclosure. Far: building entrances, ground-floor windows and balconies.",
   "regenerated_from": 117,
   "rating": 4,
-  "world": "Haunted World"
+  "world": "Rocky Forest"
  },
  {
   "id": 324,
@@ -432,7 +432,7 @@
   "zones": "Near: large ferns and fallen logs. Middle: thick tree trunks, big roots and boulders. Far: hanging vines, a wooden footbridge and a small ranger hut with a doorway.",
   "regenerated_from": 126,
   "rating": 3,
-  "world": "Cyberpunk"
+  "world": "Cloud World"
  },
  {
   "id": 329,
@@ -488,7 +488,7 @@
   "zones": "Near: concrete barriers and pipe stacks. Middle: excavator, scaffolding and cement mixer. Far: half-built building with window openings, crane and site office container.",
   "regenerated_from": 139,
   "rating": 4,
-  "world": "Candy World"
+  "world": "Military Base"
  },
  {
   "id": 340,
@@ -504,7 +504,7 @@
   "zones": "Near: barrels and a water trough. Middle: wooden wagon, hitching posts and porches. Far: saloon doors, sheriff office windows and a barn.",
   "regenerated_from": 141,
   "rating": 3,
-  "world": "Cloud World"
+  "world": "Pirate"
  },
  {
   "id": 343,
@@ -559,14 +559,15 @@
   "title": "Bright modern living room",
   "zones": "living room with open sides (enter left, right and front)",
   "rating": 3,
-  "world": "Rocky Forest"
+  "world": "Classic"
  },
  {
   "id": 401,
   "title": "Scandinavian family living room",
   "zones": "living room with open sides (enter left, right and front)",
   "rating": 4,
-  "world": "Classic"
+  "world": "Frozen Tundra",
+  "note": "now Frozen Tundra official stage 1"
  },
  {
   "id": 402,
@@ -580,7 +581,7 @@
   "title": "Cozy apartment living room with kids play corner",
   "zones": "living room with open sides (enter left, right and front)",
   "rating": 4,
-  "world": "Crystal Cave"
+  "world": "Haunted World"
  },
  {
   "id": 405,
@@ -594,7 +595,7 @@
   "title": "Mid-century modern living room",
   "zones": "living room with open sides (enter left, right and front)",
   "rating": 3,
-  "world": "Space"
+  "world": "Ruins"
  },
  {
   "id": 407,
@@ -634,6 +635,7 @@
  {
   "id": 418,
   "title": "Old city street, widened (user photo, replaces 412)",
-  "zones": "many windows"
+  "zones": "many windows",
+  "world": "Cloud World"
  }
 ]

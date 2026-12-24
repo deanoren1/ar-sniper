@@ -1,48 +1,48 @@
 2 Crystal Cave
 4 Underwater
-5 Classic
+5 Military Base
 7 Classic
-8 Ruins
+8 Military Base
 9 Volcano
-11 Rocky Forest
-13 Crystal Cave
-15 Space
-16 Crystal Cave
+11 Cyberpunk
+13 Candy World
+15 Underwater
+16 Classic
 17 Underwater
 18 Jungle
-24 Underwater
+24 Space
 64 Ruins
-68 Cloud World
-70 Haunted World
+68 Crystal Cave
+70 Space
 76 Space
 80 Jungle
-97 Candy World
+97 Rocky Forest
 101 Cyberpunk
 102 Classic
-120 Classic
+120 Haunted World
 121 Volcano
-125 Military Base
+125 Candy World
 128 Volcano
-130 Industrial Warehouse
+130 Urban Bazaar
 131 Underwater
 151 Urban Bazaar
-154 Pirate
+154 Crystal Cave
 229 Jungle
 232 Jungle
-240 Urban Bazaar
-242 Pirate
+240 Underwater
+242 Crystal Cave
 244 Candy World
-248 Volcano
+248 Military Base
 249 Urban Bazaar
-253 Underwater
-258 Military Base
+253 Volcano
+258 Crystal Cave
 266 Industrial Warehouse
-267 Military Base
+267 Pirate
 268 Desert
 273 Haunted World
 280 Ruins
-281 Rocky Forest
-286 Military Base
+281 Military Base
+286 Rocky Forest
 287 Rocky Forest
 288 Industrial Warehouse
 289 Volcano
@@ -50,35 +50,36 @@
 299 Cyberpunk
 307 Space
 308 Desert
-312 Crystal Cave
-315 Military Base
-317 Haunted World
+312 Classic
+315 Industrial Warehouse
+317 Rocky Forest
 324 Urban Bazaar
 325 Pirate
-326 Cyberpunk
+326 Cloud World
 329 Cloud World
 332 Cyberpunk
 333 Candy World
 335 Candy World
 337 Industrial Warehouse
 338 Desert
-339 Candy World
+339 Military Base
 340 Haunted World
-341 Cloud World
+341 Pirate
 343 Ruins
 344 Urban Bazaar
 345 Rocky Forest
 353 Cyberpunk
 355 Pirate
 360 Space
-400 Rocky Forest
-401 Classic
+400 Classic
+401 Frozen Tundra
 402 Industrial Warehouse
-403 Crystal Cave
+403 Haunted World
 405 Jungle
-406 Space
+406 Ruins
 407 Desert
 408 Ruins
 414 Haunted World
 416 Pirate
 417 Cloud World
+418 Cloud World
