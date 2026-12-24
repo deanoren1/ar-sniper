@@ -469,6 +469,7 @@ class GameEngine(
             // צריך קרקע, ולא להיכנס מאחורי עצם שקרוב אלינו יותר, ולא לדחוף דמות אחרת
             groundOrLowCover(ctx, newX, newFeetY, newRadius) &&
                 !hiddenByNearer(ctx, newX, newFeetY, newRadius) &&
+                (!overUnmasked(ctx, newX, newFeetY, newRadius) || overUnmasked(ctx, enemy.position.x, enemy.position.y + enemy.radius, enemy.radius)) &&
                 !blockedByOther(enemy, newX, all, aspect)
         } else {
             newX >= 0.05f && newX <= 0.95f
@@ -482,6 +483,7 @@ class GameEngine(
         } else if (ctx != null && enemy.dirY > 0f && enemy.radius * FIGURE_HEIGHT_RADII < ADVANCE_HEIGHT &&
             groundOrLowCover(ctx, enemy.position.x, newFeetY, newRadius) &&
             !hiddenByNearer(ctx, enemy.position.x, newFeetY, newRadius) &&
+            !overUnmasked(ctx, enemy.position.x, newFeetY, newRadius) &&
             !blockedByOther(enemy, enemy.position.x, all, aspect)
         ) {
             // הצד חסום (משקוף, קיר) אבל קדימה פנוי: ממשיכה ישר אל השחקן, ולא נשארת להסתובב בפתח הדלת
@@ -756,6 +758,52 @@ class GameEngine(
         return false
     }
 
+    /** עומק הרצפה (מטרים) לכל שורה במסך, או NaN. מחושב פעם אחת לכל סצנה */
+    private var rowDepthScene: SceneContext? = null
+    private val rowDepth = FloatArray(ROW_DEPTHS)
+
+    private fun floorDepth(ctx: SceneContext, feetY: Float): Float {
+        if (rowDepthScene !== ctx) {
+            val values = ArrayList<Float>()
+            for (row in 0 until ROW_DEPTHS) {
+                values.clear()
+                val y = (row + 0.5f) / ROW_DEPTHS
+                for (i in 0 until 60) {
+                    val x = (i + 0.5f) / 60f
+                    if (!ctx.isWalkable(x, y)) continue
+                    val d = ctx.depthAt(x, y)
+                    if (d.isFinite() && d > 0f) values.add(d)
+                }
+                values.sort()
+                rowDepth[row] = if (values.size < 3) Float.NaN else values[values.size / 2]
+            }
+            rowDepthScene = ctx
+        }
+        return rowDepth[(feetY * ROW_DEPTHS).toInt().coerceIn(0, ROW_DEPTHS - 1)]
+    }
+
+    /**
+     * הגוף היה מצויר מעל משהו שקרוב יותר לשחקן ולא זוהה כעצם מסתיר (צמח, עמוד, קיר בצד): מפת העומק אומרת
+     * שהוא לפנים, אבל אין לו מסכה שתחתוך את הדמות. הדמות פשוט לא הולכת לשם.
+     */
+    private fun overUnmasked(ctx: SceneContext, x: Float, feetY: Float, r: Float): Boolean {
+        val floor = floorDepth(ctx, feetY)
+        if (!floor.isFinite()) return false
+        val limit = floor * UNMASKED_RATIO
+        val aspect = ctx.mapper.screenAspect
+        var near = 0
+        for (i in -1..1) for (j in 0..3) {
+            val px = x + i * 0.45f * r / aspect
+            val py = feetY - (0.35f + 0.5f * j) * r
+            if (px < 0f || px > 1f || py < 0f) continue
+            val d = ctx.depthAt(px, py)
+            if (!d.isFinite() || d >= limit || ctx.isWalkable(px, py)) continue
+            if (ctx.spots.any { it.kind != SpotKind.WINDOW && ctx.spotContains(it, px, py) }) continue
+            if (++near >= UNMASKED_POINTS) return true
+        }
+        return false
+    }
+
     /** יוצר אויב שמציץ מהצד של עצם, או יוצא מחלון. null אם המקום לא מתאים. */
     private fun spawnAtSpot(spot: HidingSpot, sniper: Boolean = windowSniper): Enemy? {
         val ctx = scene ?: return null
@@ -848,8 +896,14 @@ class GameEngine(
 
             return if (heightInHeights >= TALL_OBJECT_RADII * r) {
                 if (!sizeOk(r)) return rej(2)
-                // עצם גבוה כמו אדם: האדם מציץ מהצד שלו
+                // עצם גבוה כמו אדם: האדם מציץ מהצד שלו. אם הצד הזה לא נקי (מכונית, ארגזים, עצם צמוד) מנסים את הצד השני,
+                // ואם העצם רק קצת גבוה ממנו: עולה מאחוריו (הרצפה שמאחוריו גבוהה יותר במסך, אז רואים אותו מעל הקצה)
                 spawnSidePeek(spot, ctx, r, footY, edgeX, outward, widthInHeights)
+                    ?: spawnSidePeek(spot, ctx, r, footY, if (goLeft) right else left, -outward, widthInHeights)
+                    ?: if (heightInHeights <= RISE_MAX_OBJECT_RADII * r && !openUnderLabels[spot.classIndex and 0xFF]) {
+                        val rr = min(min(r, SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII), widthInHeights / RISE_WIDTH_RADII)
+                        if (sizeOk(rr)) spawnRise(spot, ctx, rr, widthInHeights) else null
+                    } else null
             } else {
                 // עצם נמוך (רכב, פח, שולחן): האדם עולה מאחוריו ורואים רק את החלק העליון שלו.
                 // הרגליים שלו מאחורי העצם (רחוק יותר מהבסיס של העצם), אז עצם קרוב לא פוסל: הדמות פשוט קטנה יותר מהגודל בבסיס
@@ -1213,7 +1267,7 @@ class GameEngine(
             if (!clear) return@repeat
             if (tooClose(Vec2(wx, feetY - r), r, existing, aspect, 0.1f)) return@repeat
             // לא מתחילים מאחורי עצם קרוב יותר (אז רואים רק חלק מהדמות דרך חורים)
-            if (behindNearerObject(ctx, wx, feetY, r, ctx.depthAt(wx, feetY))) return@repeat
+            if (behindNearerObject(ctx, wx, feetY, r, ctx.depthAt(wx, feetY)) || overUnmasked(ctx, wx, feetY, r)) return@repeat
 
             val candidate = Enemy(
                 id = nextEnemyId,
@@ -1287,7 +1341,7 @@ class GameEngine(
             var clear = true
             for (k in 0..EDGE_PATH_STEPS) {
                 val x = gateX + inward * k * EDGE_PATH_STEP
-                if (!groundOrLowCover(ctx, x, feetY, r) || hiddenByNearer(ctx, x, feetY, r)) {
+                if (!groundOrLowCover(ctx, x, feetY, r) || hiddenByNearer(ctx, x, feetY, r) || overUnmasked(ctx, x, feetY, r)) {
                     clear = false
                     break
                 }
@@ -1333,7 +1387,7 @@ class GameEngine(
             val height = r * FIGURE_HEIGHT_RADII
             if (height < LEAP_MIN_HEIGHT || height > RELAXED_MAX_HEIGHT) return@repeat
             val edge = if (fromLeft) ctx.mapper.photoLeft else ctx.mapper.photoRight
-            fun stands(x: Float) = ctx.isWalkable(x, feetY + GROUND_PROBE) && !hiddenByNearer(ctx, x, feetY, r)
+            fun stands(x: Float) = ctx.isWalkable(x, feetY + GROUND_PROBE) && !hiddenByNearer(ctx, x, feetY, r) && !overUnmasked(ctx, x, feetY, r)
             var landX = Float.NaN
             var d = LEAP_MIN_REACH
             while (d <= LEAP_MAX_REACH) {
@@ -1532,6 +1586,14 @@ class GameEngine(
         private const val DEPTH_SPEED = 0.8f
         /** קצב ההתקרבות המינימלי של דמות רחוקה: בפרספקטיבה מדויקת היא כמעט לא זזה, ונשארה בפתח הרחוק */
         private const val MIN_DEPTH_PACE = 0.26f
+
+        /** עצם גבוה עד כך (ברדיוסים של הדמות): אפשר גם לעלות מאחוריו, אם אי אפשר להציץ מהצד */
+        private const val RISE_MAX_OBJECT_RADII = 3.4f
+
+        /** עומק קרוב מזה (יחסית לרצפה שמתחת לרגליים) ובלי מסכה = משהו שעומד לפני הדמות */
+        private const val UNMASKED_RATIO = 0.72f
+        private const val UNMASKED_POINTS = 2
+        private const val ROW_DEPTHS = 100
 
         /** דמות נמוכה מזה (חלק מגובה המסך) נחשבת רחוקה, וממשיכה להתקדם אל השחקן */
         private const val ADVANCE_HEIGHT = 0.26f
