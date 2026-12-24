@@ -99,6 +99,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         val tier = PlayerProfile.tierOf(tr)
                         val title = if (PlayerProfile.hasFlag("title_master")) " · MASTER" else ""
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ui.dp(10f))) {
+                            TierEmblem(tier, ui.dp(64f))
                             LevelBadge(lvl, ui.dp(52f))
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -241,7 +242,7 @@ private fun TrophiesTab(u: Dp) {
             ) {
                 OutlinedText("${i + 1}. ${w.title}", fontSize = (u.value * 16f).sp, maxLines = 1, tight = true, modifier = Modifier.weight(1f))
                 for (s in 1..JourneyStages.COUNT) {
-                    TrophyIcon(PlayerProfile.stageStars(st, s), u * (if (s == JourneyStages.BOSS) 34f else 28f))
+                    TrophyIcon(PlayerProfile.stageStars(st, s).let { n -> if (n == 3 && s == JourneyStages.BOSS) 4 else n }, u * (if (s == JourneyStages.BOSS) 34f else 28f))
                     Spacer(Modifier.width(u * 4f))
                 }
             }
@@ -249,38 +250,32 @@ private fun TrophiesTab(u: Dp) {
     }
 }
 
-/** גביע: 0 = עוד לא (קו מתאר), 1 ארד, 2 כסף, 3 זהב */
+/** גביע מצויר: 0 = עוד לא (כהה ושקוף), 1 ארד, 2 כסף, 3 זהב, 4 = האגדי (שלב בוס ב-3 כוכבים) */
 @Composable
 fun TrophyIcon(stars: Int, size: Dp, modifier: Modifier = Modifier) {
-    val (top, bottom) = when (stars) {
-        3 -> Color(0xFFFFE27A) to Color(0xFFE08A12)
-        2 -> Color(0xFFF2F6FF) to Color(0xFF8C9BB8)
-        1 -> Color(0xFFF0B07A) to Color(0xFF9A5520)
-        else -> Color(0x33FFFFFF) to Color(0x22FFFFFF)
+    val res = when (stars) {
+        4 -> com.arsniper.R.drawable.trophy_legend
+        3 -> com.arsniper.R.drawable.trophy_gold
+        2 -> com.arsniper.R.drawable.trophy_silver
+        1 -> com.arsniper.R.drawable.trophy_bronze
+        else -> com.arsniper.R.drawable.trophy_wood
     }
-    Canvas(modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val brush = Brush.verticalGradient(listOf(top, bottom))
-        val outline = if (stars > 0) Color(0xFF3A1800) else Color(0x66FFFFFF)
-        val sw = w * 0.06f
-        // הכוס
-        val cup = Path().apply {
-            moveTo(w * 0.22f, h * 0.08f); lineTo(w * 0.78f, h * 0.08f)
-            cubicTo(w * 0.78f, h * 0.45f, w * 0.65f, h * 0.58f, w * 0.5f, h * 0.6f)
-            cubicTo(w * 0.35f, h * 0.58f, w * 0.22f, h * 0.45f, w * 0.22f, h * 0.08f); close()
-        }
-        // ידיות
-        drawArc(outline, 90f, 180f, false, Offset(w * 0.06f, h * 0.14f), Size(w * 0.26f, h * 0.28f), style = Stroke(width = sw * 1.4f))
-        drawArc(outline, -90f, 180f, false, Offset(w * 0.68f, h * 0.14f), Size(w * 0.26f, h * 0.28f), style = Stroke(width = sw * 1.4f))
-        drawPath(cup, brush)
-        drawPath(cup, outline, style = Stroke(width = sw))
-        // רגל ובסיס
-        drawRect(brush, Offset(w * 0.44f, h * 0.6f), Size(w * 0.12f, h * 0.16f))
-        drawRoundRect(brush, Offset(w * 0.26f, h * 0.76f), Size(w * 0.48f, h * 0.16f), androidx.compose.ui.geometry.CornerRadius(w * 0.04f))
-        drawRoundRect(outline, Offset(w * 0.26f, h * 0.76f), Size(w * 0.48f, h * 0.16f), androidx.compose.ui.geometry.CornerRadius(w * 0.04f), style = Stroke(width = sw))
-        if (stars > 0) drawCircle(Color.White.copy(alpha = 0.45f), w * 0.06f, Offset(w * 0.36f, h * 0.2f))
-    }
+    androidx.compose.foundation.Image(
+        androidx.compose.ui.res.painterResource(res), "Trophy",
+        modifier = modifier.size(size), alpha = if (stars > 0) 1f else 0.35f,
+        colorFilter = if (stars > 0) null else androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF55608A), androidx.compose.ui.graphics.BlendMode.SrcAtop)
+    )
+}
+
+/** סמל הדרגה (ROOKIE עד CHAMPION) */
+@Composable
+fun TierEmblem(tier: PlayerProfile.Tier, size: Dp, modifier: Modifier = Modifier) {
+    val list = listOf(
+        com.arsniper.R.drawable.tier_1, com.arsniper.R.drawable.tier_2, com.arsniper.R.drawable.tier_3,
+        com.arsniper.R.drawable.tier_4, com.arsniper.R.drawable.tier_5, com.arsniper.R.drawable.tier_6
+    )
+    val i = PlayerProfile.TIERS.indexOfFirst { it.name == tier.name }.coerceIn(0, list.size - 1)
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(list[i]), tier.name, modifier = modifier.size(size))
 }
 
 @Composable
