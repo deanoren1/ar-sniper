@@ -1,0 +1,51 @@
+name: Stage worlds
+
+# Makes the AI world image of official journey stages: each item is "server_style|photo path in the repo|output name".
+# Full resolution results go to the branch stage-worlds-out (one file per output name).
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: "Items separated by spaces: style|path|name"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  worlds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate
+        env:
+          ITEMS: ${{ inputs.items }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q pillow
+          mkdir -p src out
+          n=0
+          for it in $ITEMS; do
+            IFS='|' read -r style path name <<< "$it"
+            gh api "repos/${{ github.repository }}/contents/$path?ref=${{ github.ref_name }}" -H "Accept: application/vnd.github.raw" > "src/$name.jpg"
+            aspect=$(python3 -c "from PIL import Image;i=Image.open('src/$name.jpg');print('%.4f'%(i.width/i.height))")
+            ok=""
+            for attempt in 1 2 3; do
+              dev="stage$(date +%s)$n$attempt"
+              code=$(curl -s -o "out/$name.jpg" -w "%{http_code}" --max-time 300 -X POST \
+                -H "x-device: $dev" -H "content-type: image/jpeg" --data-binary "@src/$name.jpg" \
+                "https://snapboo-front.pages.dev/restyle?style=$style&size=landscape&aspect=$aspect&provider=muapi&model=seedream-5.0-flash-edit")
+              echo "$name $style attempt $attempt -> $code"
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              cat "out/$name.jpg"; echo; rm -f "out/$name.jpg"; sleep 10
+            done
+            [ -z "$ok" ] && echo "::warning::$name failed"
+            n=$((n+1))
+          done
+          ls -la out
+      - name: Publish
+        run: |
+          cd out
+          git init -q && git checkout -q -b stage-worlds-out
+          git config user.name "snapboo-bot" && git config user.email "bot@snapboo"
+          git add -A && git commit -qm "stage worlds"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stage-worlds-out
