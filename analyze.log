@@ -1,0 +1,4 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+ok app/src/main/assets/journey/lab/s523_photo.jpg 640 304 8 top classes [62, 3, 15, 0, 67, 38] depth 0.9099043011665344 9.675528526306152
+ok app/src/main/assets/journey/lab/s527_photo.jpg 640 304 8 top classes [3, 0, 5, 23, 15, 119] depth 1.435271143913269 9.721953392028809
