@@ -401,7 +401,8 @@ class MonsterSprites private constructor(
         /** אורבים שעולים מהקרקע */
         private val GROUND_ONLY = setOf(
             "rig2_market_2_0", "rig2_forest_2_1", "rig2_cloud_2_0", "rig2_crystal_2_0", "rig2_pirate_2_0",
-            "rig2_underwater_2_1", "rig2_space_2_0", "rig2_candy_2_0", "rig2_desert_2_0", "rig2_haunted_2_0", "rig2_volcano_2_0"
+            "rig2_underwater_2_1", "rig2_space_2_0", "rig2_candy_2_0", "rig2_desert_2_0", "rig2_haunted_2_0", "rig2_volcano_2_0",
+            "rig2_industrial_2_1"
         )
 
         /** המסוק יורה צרור מתת-המקלע; החייל הקיפוד (בלי רובה) יורה קוצים */

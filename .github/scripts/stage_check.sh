@@ -13,12 +13,14 @@ if [ "${MODE:-}" = extra ]; then
   T=(Profile:0 Industrial:1 Industrial:2 Ruins:1 Ruins:2 Underwater:1 Underwater:2 Industrial:0 Forest:0)
   for W in "${WORLDS[@]}"; do T+=("$W:5:boss"); done
   for n in 601 602 603 604 605 606 607 608 609 610 651 652 653 654 655 501 509 513 518 526; do T+=("Lab:$n"); done
+  # WORLD=<name> (branch check/extra-<World>-...): only that world, all stages twice and its boss
+  if [ -n "${WORLD:-}" ]; then T=(); for r in 1 2; do for st in 1 2 3 4 5; do T+=("$WORLD:$st"); done; done; T+=("$WORLD:5:boss" "$WORLD:0"); fi
   for i in "${!T[@]}"; do
     [ $((i % N)) -eq "$SH" ] || continue
     t=${T[$i]}; adb shell am force-stop $PKG
     adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
     case $t in *:0) sleep 10;; *) sleep 26;; esac
-    for k in 1 2 3 4; do snap "${t//:/_}_$k"; sleep 5; done
+    for k in 1 2 3 4; do snap "${t//:/_}_r${i}_$k"; sleep 5; done
     adb shell pidof $PKG > /dev/null || echo "$t CRASH" | tee -a "$OUT/crashes.txt"
   done
 else

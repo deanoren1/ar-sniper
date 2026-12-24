@@ -14,6 +14,7 @@
 | עולם | מפלצות |
 |---|---|
 | underwater | deep_diver_octopus, tidal_spiker, treasure_creeper, coral_brute, ink_ooze, anchor_gremlin, depth_torpedo, wreck_crawler |
+| industrial | warehouse_octopus (1_0), crate_balloon (3_0 + b0-b2: balloon_split.py ואז balloon_clean_industrial.py), crate_creeper (2_0), oil_ooze (2_1), forklift_brute (0_0), conveyor_crawler (0_1), spark_gremlin (4_0), steam_drone (4_1, עפה) (כולם על ירוק) |
 | ruins | relic_balloon, urn_creeper, vine_creeper, cursed_idol, rune_spirit, relic_crawler |
 | space | astro_octopus, planet_balloon, crater_lurker, satellite_mimic, crystal_creep, mech_alien_brute, ray_gunner, ufo_eye |
 | bazaar | spice_octopus, lantern_balloon, carpet_mimic, pot_lurker, stall_bandit, merchant_giant, dart_thrower, magic_carpet_imp |
