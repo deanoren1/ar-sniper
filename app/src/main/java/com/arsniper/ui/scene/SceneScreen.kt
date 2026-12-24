@@ -871,6 +871,21 @@ fun SceneScreen(
                     }
                 }
             }
+            if (current != null && viewMode == ViewMode.Spots) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
+                    // מחזיר בבת אחת את כל המחבואים שכובו בתמונה הזו
+                    ActionButton("ALL ON", SceneSession.spotsOff.isNotEmpty()) {
+                        val key = current.cacheKey
+                        if (key != null) {
+                            SceneSession.spotsOff = emptyList()
+                            com.arsniper.ml.SpotsOff.save(context.filesDir, key, emptyList())
+                            com.arsniper.ml.CreatorSync.push(context, "spotsoff", key, com.arsniper.ml.SpotsOff.file(context.filesDir, key))
+                            spotsImage = buildSpotsOverlay(current.analysis, SceneSession.spots).asImageBitmap()
+                            spotsLines = listOf("All spots are ON again") + buildSpotsLegend(SceneSession.spots)
+                        }
+                    }
+                }
+            }
             if (current != null && viewMode == ViewMode.Tundra) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
                     ActionButton(if (tundraExtras) "3-5 ON" else "3-5 OFF", !tundraBusy) {

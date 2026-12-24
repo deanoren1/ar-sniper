@@ -23,7 +23,8 @@ object SpotsOff {
 
     fun save(dir: File, key: String, points: List<Pair<Float, Float>>) {
         val f = file(dir, key)
-        if (points.isEmpty()) f.delete() else f.writeText(points.joinToString("\n") { "${it.first},${it.second}" })
+        // ריק נשמר כקובץ ריק (לא נמחק), כדי שתיקון אפוי של השלב לא יחזור אחרי ש-ALL ON איפס אותו
+        f.writeText(points.joinToString("\n") { "${it.first},${it.second}" })
     }
 
     /** הנקודה (0..1 בתמונה) בתוך המסכה של המחבוא */

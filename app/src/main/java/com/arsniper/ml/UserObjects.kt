@@ -19,7 +19,7 @@ object UserObjects {
     const val MASK_SIZE = 256
 
     /** כמה עצמים אפשר לשמור לתמונה */
-    const val MAX_OBJECTS = 12
+    const val MAX_OBJECTS = 20
 
     /** כמות הקידוד: logit * QUANT + 128 נכנס לבית אחד */
     private const val QUANT = 6f
@@ -322,7 +322,9 @@ object UserObjects {
     fun save(dir: File, key: String, objects: List<FloatArray>, prefix: String = "objects", max: Int = MAX_OBJECTS) {
         val file = file(dir, key, prefix)
         if (objects.isEmpty()) {
-            file.delete()
+            // ריק נשמר כקובץ עם 0 עצמים (לא נמחק), כדי שעצמים אפויים של השלב לא יחזרו אחרי CLEAR
+            file.parentFile?.mkdirs()
+            file.writeBytes(byteArrayOf(0))
             return
         }
         val list = objects.takeLast(max)
