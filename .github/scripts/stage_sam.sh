@@ -7,7 +7,7 @@ adb install -r -g "$APK" > /dev/null
 adb logcat -c
 adb logcat -s StageSam:* > "$OUT/logcat.txt" 2>&1 &
 LOGPID=$!
-adb shell am start -n "$PKG/com.arsniper.ui.scene.StageSamActivity" ${SAM_ONLY:+--es only "$SAM_ONLY"} ${SAM_SHARD:+--es shard "$SAM_SHARD"} > /dev/null
+adb shell am start -n "$PKG/com.arsniper.ui.scene.StageSamActivity" ${SAM_ONLY:+--es only "$SAM_ONLY"} ${SAM_SHARD:+--es shard "$SAM_SHARD"} ${SAM_FROM:+--es from "$SAM_FROM"} > /dev/null
 DIR=/sdcard/Android/data/$PKG/files/stage_sam
 for i in $(seq 1 240); do
   sleep 10
