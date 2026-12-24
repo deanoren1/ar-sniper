@@ -156,6 +156,23 @@ object StageAssets {
         } catch (e: Exception) { android.util.Log.w("SnapBoo", "lab sam copy failed", e) }
     }
 
+    /** שלבי פנורמה במעבדה: 601-649 = 180 מעלות, 651-699 = 360 (התמונה כבר כוללת בכל קצה עותק של 0.2 מהקצה השני) */
+    private const val PANO_EXTEND = 0.2f
+
+    private fun markPano(context: Context, n: Int, photo: File, key: String) {
+        if (n !in 601..699) return
+        val b = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(photo.absolutePath, b)
+        if (b.outWidth <= 0 || b.outHeight <= 0) return
+        val pi = Math.PI.toFloat()
+        if (n < 650) {
+            PhotoLibrary.markPanoKey(context, key, false, 1f, 0f, pi, pi * b.outHeight / b.outWidth)
+        } else {
+            val full = 1f + 2f * PANO_EXTEND
+            PhotoLibrary.markPanoKey(context, key, true, 1f / full, PANO_EXTEND / full, 2f * pi * full, 2f * pi * full * b.outHeight / b.outWidth)
+        }
+    }
+
     /** מכין שלב מעבדה למשחק (כמו install, בלי עולם AI) */
     fun installLab(context: Context, n: Int): File? = try {
         com.arsniper.ml.CreatorSync.setLabel(context, "lab$n")
@@ -171,6 +188,7 @@ object StageAssets {
         copyAnalysis(context, "$LAB/s${n}_photo.bin.gz", key)
         copySam(context, "$LAB/s${n}_photo.sam2.bin", key)
         copyLabData(context, n, key)
+        markPano(context, n, photo, key)
         photo
     } catch (e: Exception) {
         android.util.Log.w("SnapBoo", "lab install failed", e)
