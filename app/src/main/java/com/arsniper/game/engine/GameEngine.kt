@@ -1554,7 +1554,7 @@ class GameEngine(
         private const val FAR_PATH_STEPS = 4
 
         /** גובה מקסימלי (חלק מגובה המסך) של דמות הולכת, כשהיא מתקרבת למצלמה */
-        private const val MAX_WALK_HEIGHT = 0.48f
+        private const val MAX_WALK_HEIGHT = 0.40f
 
         /** עצם שהקצה התחתון שלו (בעולם) לפחות כאן נחשב חתוך על ידי המסך */
         private const val SCREEN_BOTTOM_CUT = 0.96f
