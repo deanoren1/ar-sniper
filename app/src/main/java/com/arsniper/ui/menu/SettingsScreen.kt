@@ -48,6 +48,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                         verticalArrangement = Arrangement.spacedBy(ui.dp(14f)),
                         modifier = Modifier.padding(ui.dp(18f))
                     ) {
+                        SettingRow("UNLOCK ALL WORLDS (TEST)", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
                         SettingRow("SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
                         SettingRow("VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
                         SettingRow("GYRO AIMING", PlayerProfile.gyroAim) { PlayerProfile.gyroAim = it }

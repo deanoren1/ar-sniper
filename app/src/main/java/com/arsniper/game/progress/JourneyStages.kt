@@ -18,7 +18,8 @@ object JourneyStages {
         ArenaStyle.Market, ArenaStyle.Forest, ArenaStyle.Candy, ArenaStyle.Desert, ArenaStyle.Haunted, ArenaStyle.Crystal, ArenaStyle.Pirate, ArenaStyle.Cloud
     )
 
-    fun isUnlocked(stage: Int, stars: (Int) -> Int): Boolean = stage == 1 || (stage in 2..COUNT && stars(stage - 1) > 0)
+    fun isUnlocked(stage: Int, stars: (Int) -> Int): Boolean =
+        stage == 1 || (stage in 2..COUNT && (Journey.openAll || stars(stage - 1) > 0))
 
     /** השלב ש-PLAY מפעיל: הפתוח הראשון שעוד לא עבר, ואם כולם עברו, זה עם הכי מעט כוכבים */
     fun next(stars: (Int) -> Int): Int =

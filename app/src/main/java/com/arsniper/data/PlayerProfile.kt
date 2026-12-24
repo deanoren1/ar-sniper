@@ -25,6 +25,7 @@ object PlayerProfile {
 
     fun init(context: Context) {
         if (prefs == null) prefs = context.applicationContext.getSharedPreferences("profile", Context.MODE_PRIVATE)
+        com.arsniper.game.progress.Journey.openAll = prefs?.getBoolean("open_all_worlds", false) ?: false
         // מעבר חד פעמי לסקאלת מטבעות קטנה פי עשרה
         prefs?.let { p ->
             if (!p.getBoolean("coins_scaled", false)) {
@@ -97,6 +98,15 @@ object PlayerProfile {
     }
 
     // הגדרות
+    /** מתג בדיקה: כל העולמות והשלבים פתוחים. כיבוי מחזיר את הנעילות לפי הכוכבים האמיתיים */
+    var openAllWorlds: Boolean
+        get() = com.arsniper.game.progress.Journey.openAll
+        set(value) {
+            com.arsniper.game.progress.Journey.openAll = value
+            prefs?.edit()?.putBoolean("open_all_worlds", value)?.apply()
+            revision++
+        }
+
     var soundOn: Boolean
         get() = prefs?.getBoolean("sound_on", true) ?: true
         set(value) {

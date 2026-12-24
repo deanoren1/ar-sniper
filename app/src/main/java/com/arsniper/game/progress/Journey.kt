@@ -70,6 +70,10 @@ object Journey {
     /** סך הכוכבים שהשער שלפני העולם הזה דורש (0 = אין שער) */
     fun gateStarsFor(index: Int): Int = gates.filter { index >= it.firstIndex }.maxOfOrNull { it.stars } ?: 0
 
+    /** מתג בדיקה בהגדרות: כל העולמות והשלבים פתוחים (הכוכבים וההתקדמות לא משתנים). נקבע ב-PlayerProfile */
+    @Volatile
+    var openAll: Boolean = false
+
     /**
      * האם העולם פתוח. stars = הכוכבים לכל ארנה, total = סך הכוכבים.
      * עולם שכבר יש בו כוכבים נשאר פתוח תמיד (שחקנים קיימים לא מאבדים ארנות).
@@ -77,6 +81,7 @@ object Journey {
     fun isUnlocked(index: Int, stars: (ArenaStyle) -> Int, total: Int): Boolean {
         val world = worlds.getOrNull(index) ?: return false
         val style = world.style ?: return false
+        if (openAll) return true
         if (index == 0) return true
         // מצב ניסוי (צליפה בחלונות בעולם העננים): פתוח תמיד
         if (style.testMode) return true
