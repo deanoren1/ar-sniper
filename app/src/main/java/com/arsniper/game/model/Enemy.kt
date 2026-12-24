@@ -47,5 +47,7 @@ data class Enemy(
     /** מתי נפגעה לאחרונה (שניות, לפי System.nanoTime), להבהוב ולרעידה */
     val hurtAt: Double = -100.0,
     /** מכפיל גודל קבוע לדמות (למשל מפלצת שנכנסת מצד המסך קטנה ב-10%), נשמר גם כשהיא הולכת לעומק */
-    val sizeScale: Float = 1f
+    val sizeScale: Float = 1f,
+    /** קפיצה פנימה מצד המסך: 1 = יצאה עכשיו, 0 = על הקרקע. peekPos = נקודת הנחיתה */
+    val leap: Float = 0f
 )

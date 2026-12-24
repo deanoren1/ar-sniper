@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 60
     env:
       MODE: ${{ contains(github.ref, 'extra') && 'extra' || 'all' }}
-      WORLD: ${{ contains(github.ref, 'extra-Industrial') && 'Industrial' || '' }}
+      WORLD: ${{ contains(github.ref, 'extra-Industrial') && 'Industrial' || contains(github.ref, 'extra-Classic') && 'Classic' || '' }}
     strategy:
       fail-fast: false
       matrix:

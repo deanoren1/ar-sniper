@@ -273,6 +273,7 @@ class GameEngine(
     private fun stepOpen(enemy: Enemy, dt: Float, all: List<Enemy>): Enemy? {
         val hiding = enemy.spot
         if (hiding != null) return stepEmerging(enemy, hiding, dt)
+        if (enemy.leap > 0f) return stepLeap(enemy, dt)
         // הגנה: דמות שעומדת על משהו שאינו קרקע (קיר, עמוד) מוסרת, ובמקומה תיווצר חדשה במקום תקין.
         // תנועה לא מכניסה דמות לשם (כל צעד נבדק), אז זה רק תופס שגיאות מיקום בהיווצרות.
         scene?.let { ctx ->
@@ -396,6 +397,20 @@ class GameEngine(
      * בוחר לאן הדמות הולכת בעומק: מתקרבת, מתרחקת או לרוחב. מעדיף להישאר בתוך הרצפה הנראית:
      * קרוב מאוד לתחתית המסך (או קרוב לאופק) מכוון בחזרה פנימה.
      */
+    /** באוויר, בדרך מצד המסך אל נקודת הנחיתה: בלי בדיקות קרקע */
+    private fun stepLeap(enemy: Enemy, dt: Float): Enemy {
+        val left = enemy.leap - dt / LEAP_SECONDS
+        val land = enemy.peekPos.x
+        if (left <= 0f) {
+            return enemy.copy(
+                position = enemy.position.copy(x = land), leap = 0f, state = EnemyState.Walking,
+                timer = randomBetween(2.5f, 4.5f), dirY = pickDepthDirection(enemy)
+            )
+        }
+        val x = land + (enemy.hidePos.x - land) * left
+        return enemy.copy(position = enemy.position.copy(x = x), leap = left)
+    }
+
     private fun pickDepthDirection(enemy: Enemy): Float {
         val ctx = scene ?: return 0f
         val feetPhoto = ctx.mapper.photoY(enemy.position.y + enemy.radius)
@@ -403,7 +418,9 @@ class GameEngine(
         if (feetPhoto > 0.85f) return 0f
         if (feetPhoto - ground.horizon < 0.12f) return 1f
         val roll = random.nextFloat()
-        return if (roll < 0.65f) 1f else if (roll < 0.72f) -1f else 0f
+        // רחוקה (קטנה): כמעט תמיד ממשיכה להתקרב לשחקן
+        val far = enemy.radius * FIGURE_HEIGHT_RADII < ADVANCE_HEIGHT
+        return if (roll < (if (far) 0.95f else 0.65f)) 1f else if (roll < 0.72f) -1f else 0f
     }
 
     /**
@@ -429,7 +446,7 @@ class GameEngine(
             val mapper = ctx.mapper
             val feetPhoto = mapper.photoY(newFeetY)
             val above = max(feetPhoto - ground.horizon, 0.02f)
-            val dPhoto = enemy.dirY * DEPTH_SPEED * above * above * (speedInRadii / WALK_SPEED) * dt
+            val dPhoto = enemy.dirY * DEPTH_SPEED * above * max(above, MIN_DEPTH_PACE) * (speedInRadii / WALK_SPEED) * dt
             val newFeetPhoto = feetPhoto + dPhoto
             // יציאה מהמסך בתחתית, ובקצה הרחוק מסתובבים
             if (mapper.worldY(newFeetPhoto) > 0.97f) return null
@@ -462,6 +479,13 @@ class GameEngine(
                 radius = newRadius,
                 phase = phase
             )
+        } else if (ctx != null && enemy.dirY > 0f && enemy.radius * FIGURE_HEIGHT_RADII < ADVANCE_HEIGHT &&
+            groundOrLowCover(ctx, enemy.position.x, newFeetY, newRadius) &&
+            !hiddenByNearer(ctx, enemy.position.x, newFeetY, newRadius) &&
+            !blockedByOther(enemy, enemy.position.x, all, aspect)
+        ) {
+            // הצד חסום (משקוף, קיר) אבל קדימה פנוי: ממשיכה ישר אל השחקן, ולא נשארת להסתובב בפתח הדלת
+            enemy.copy(position = Vec2(enemy.position.x, newFeetY - newRadius), radius = newRadius, phase = phase)
         } else {
             // חסום: מסתובבת לצד השני; מי שהלכה אל המצלמה ממשיכה לרוחב ולא חוזרת עם הגב
             enemy.copy(direction = -enemy.direction, dirY = if (enemy.dirY > 0f) 0f else -enemy.dirY)
@@ -1080,7 +1104,11 @@ class GameEngine(
             if (onPainted <= open / 3 && random.nextFloat() < 0.5f) spawnPainted(existing, painted)?.let { return it }
         }
         // עדיפות לדמות שמגיעה מרחוק, קטנה, וגדלה בדרך אל המצלמה
-        val order = when (random.nextInt(4)) {
+        // כשכבר יש דמות רחוקה, הבאה נכנסת קרוב יותר, מהצדדים: לא כולן מאותו פתח רחוק
+        val farAlive = existing.any { it.isAlive && it.kind == EnemyKind.Open && it.radius * FIGURE_HEIGHT_RADII < ADVANCE_HEIGHT }
+        val order = if (farAlive) {
+            if (random.nextInt(3) == 0) listOf(0, 1, 2) else listOf(1, 0, 2)
+        } else when (random.nextInt(4)) {
             0 -> listOf(0, 2, 1)
             1 -> listOf(1, 2, 0)
             else -> listOf(2, 0, 1)
@@ -1088,7 +1116,7 @@ class GameEngine(
         for (way in order) {
             val enemy = when (way) {
                 0 -> spawnEmerge(existing)
-                1 -> spawnEdge(existing)
+                1 -> spawnEdge(existing) ?: spawnLeap(existing)
                 else -> spawnFar(existing)
             }
             if (enemy != null) return enemy
@@ -1287,6 +1315,56 @@ class GameEngine(
         return null
     }
 
+    /**
+     * הרצפה לא מגיעה לקצה התמונה (ארון, מדרגות, קיר): הדמות קופצת פנימה מצד המסך, מעל מה שעומד שם,
+     * ונוחתת על הרצפה הקרובה ביותר לצד הזה. עצמים שקרובים יותר לשחקן מכסים אותה כרגיל.
+     */
+    private fun spawnLeap(existing: List<Enemy>): Enemy? {
+        val ctx = scene ?: return null
+        val aspect = ctx.mapper.screenAspect
+        repeat(24) {
+            val onLeft = existing.count { it.isAlive && it.position.x < 0.5f }
+            val onRight = existing.count { it.isAlive && it.position.x >= 0.5f }
+            val fromLeft = if (it % 3 != 2 && onLeft != onRight) onLeft < onRight else random.nextBoolean()
+            val inward = if (fromLeft) 1f else -1f
+            val farLimit = (ctx.mapper.worldY(ground.horizon) + 0.05f).coerceIn(0.3f, 0.8f)
+            val feetY = farLimit + (0.93f - farLimit) * random.nextFloat()
+            val r = radiusForFeet(feetY) * EDGE_SIZE_SCALE
+            val height = r * FIGURE_HEIGHT_RADII
+            if (height < LEAP_MIN_HEIGHT || height > RELAXED_MAX_HEIGHT) return@repeat
+            val edge = if (fromLeft) ctx.mapper.photoLeft else ctx.mapper.photoRight
+            fun stands(x: Float) = ctx.isWalkable(x, feetY + GROUND_PROBE) && !hiddenByNearer(ctx, x, feetY, r)
+            var landX = Float.NaN
+            var d = LEAP_MIN_REACH
+            while (d <= LEAP_MAX_REACH) {
+                val x = edge + inward * d
+                // מקום לעמוד וגם להמשיך ממנו פנימה
+                if (stands(x) && stands(x + inward * 0.03f) && stands(x + inward * 0.07f)) { landX = x + inward * 0.02f; break }
+                d += 0.01f
+            }
+            if (landX.isNaN()) return@repeat
+            val land = Vec2(landX, feetY - r)
+            if (tooClose(land, r, existing, aspect, 0.15f)) return@repeat
+            val start = Vec2(edge - inward * (FIGURE_HALF_WIDTH * 1.6f * r / aspect + 0.01f), feetY - r)
+            val candidate = Enemy(
+                id = nextEnemyId,
+                position = land,
+                radius = r,
+                kind = EnemyKind.Open,
+                state = EnemyState.Walking,
+                timer = randomBetween(3f, 5f),
+                direction = inward,
+                hidePos = start,
+                peekPos = land,
+                sizeScale = EDGE_SIZE_SCALE
+            )
+            if (!canRoam(candidate, existing)) return@repeat
+            nextEnemyId++
+            return candidate.copy(position = start, state = EnemyState.Running, leap = 1f)
+        }
+        return null
+    }
+
     /** דמות שמוסתרת לגמרי מאחורי עצם גבוה, ויוצאת ממנו אל הקרקע ומתחילה ללכת */
     private fun spawnEmerge(existing: List<Enemy>): Enemy? {
         val ctx = scene ?: return null
@@ -1452,6 +1530,17 @@ class GameEngine(
 
         /** הליכה לעומק: מהירות (בתמונה, ליחידה של מרחק מהאופק בריבוע), וכמה מהמהירות לרוחב נשארת */
         private const val DEPTH_SPEED = 0.8f
+        /** קצב ההתקרבות המינימלי של דמות רחוקה: בפרספקטיבה מדויקת היא כמעט לא זזה, ונשארה בפתח הרחוק */
+        private const val MIN_DEPTH_PACE = 0.26f
+
+        /** דמות נמוכה מזה (חלק מגובה המסך) נחשבת רחוקה, וממשיכה להתקדם אל השחקן */
+        private const val ADVANCE_HEIGHT = 0.26f
+
+        /** קפיצה פנימה מצד המסך: משך, גובה דמות מינימלי, וטווח הנחיתה מהקצה */
+        private const val LEAP_SECONDS = 0.95f
+        private const val LEAP_MIN_HEIGHT = 0.16f
+        private const val LEAP_MIN_REACH = 0.05f
+        private const val LEAP_MAX_REACH = 0.42f
         private const val DEPTH_WALK_LATERAL = 0.35f
         private const val MIN_ABOVE_HORIZON = 0.03f
         private const val MIN_WALK_RADIUS = 0.05f

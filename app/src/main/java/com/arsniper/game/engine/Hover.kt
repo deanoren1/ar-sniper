@@ -61,7 +61,16 @@ object Hover {
     fun isGrounded(enemy: Enemy): Boolean = isBalloonMonster(enemy) && enemy.maxHp > 0 && balloons(enemy) == 0
 
     /** גובה ההרמה, ביחידות גובה מסך. מציץ שמאחורי עצם לא מרחף */
-    fun lift(enemy: Enemy, nowSeconds: Double): Float {
+    fun lift(enemy: Enemy, nowSeconds: Double): Float = floatLift(enemy, nowSeconds) + leapLift(enemy)
+
+    /** גובה הקפיצה בשיא, ברדיוסים */
+    private const val LEAP_RADII = 1.7f
+
+    /** קשת הקפיצה של מפלצת שקופצת פנימה מצד המסך (מעל רהיטים שבקצה התמונה) */
+    private fun leapLift(enemy: Enemy): Float =
+        if (enemy.leap <= 0f) 0f else enemy.radius * LEAP_RADII * 4f * enemy.leap * (1f - enemy.leap)
+
+    private fun floatLift(enemy: Enemy, nowSeconds: Double): Float {
         val flyer = isFlyer(enemy)
         if (!isBalloonMonster(enemy) && !flyer) return 0f
         val free = (enemy.kind == EnemyKind.Open && enemy.spot == null) || enemy.kind == EnemyKind.Static
