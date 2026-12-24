@@ -99,6 +99,22 @@ fun AppNavigation() {
     // בדיקת שלבים באמולטור: פותח ישר את השלב (או את מפת העולם)
     androidx.compose.runtime.LaunchedEffect(Unit) {
         val name = StageTest.world ?: return@LaunchedEffect
+        if (name == "Profile") { screen = Screen.Profile; return@LaunchedEffect }
+        if (name == "Lab") {
+            val n = StageTest.stage
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.arsniper.data.StageAssets.prefetchLab(context, n) }
+            val file = com.arsniper.data.StageAssets.installLab(context, n) ?: return@LaunchedEffect
+            journeyStage = 0
+            labStage = n
+            arenaIndex = ArenaStyle.Classic.ordinal
+            PhotoLibrary.select(context, file)
+            PhotoLibrary.clearPending(context)
+            com.arsniper.pano.PanoramaStore.clearPendingGame(context)
+            quick = false
+            modeArena = true
+            goScene()
+            return@LaunchedEffect
+        }
         val style = ArenaStyle.values().firstOrNull { it.name == name } ?: return@LaunchedEffect
         arenaIndex = style.ordinal
         if (StageTest.stage == 0) {

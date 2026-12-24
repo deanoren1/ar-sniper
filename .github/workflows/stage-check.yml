@@ -11,6 +11,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      MODE: ${{ contains(github.ref, 'extra') && 'extra' || 'all' }}
     strategy:
       fail-fast: false
       matrix:

@@ -3,16 +3,21 @@ package com.arsniper
 /**
  * פתיחה ישירה של שלב או מפת עולם, לבדיקת השלבים באמולטור (stage_check.sh):
  * am start -n com.arsniper/.MainActivity --es stagetest Tundra:3   (שלב 0 = מפת העולם)
+ * Tundra:5:boss = ישר בגל האחרון;  Lab:601 = שלב מעבדה (גם פנורמות);  Profile:0 = מסך הפרופיל והגביעים
  */
 object StageTest {
     @Volatile var world: String? = null
     @Volatile var stage: Int = 0
 
+    @Volatile var boss: Boolean = false
+
     val on: Boolean get() = world != null
 
     fun read(intent: android.content.Intent?) {
         val v = try { intent?.getStringExtra("stagetest") } catch (_: Exception) { null } ?: return
-        world = v.substringBefore(':')
-        stage = v.substringAfter(':', "0").toIntOrNull() ?: 0
+        val parts = v.split(':')
+        world = parts[0]
+        stage = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        boss = parts.getOrNull(2) == "boss"
     }
 }

@@ -8,6 +8,20 @@ adb shell settings put secure immersive_mode_confirmations confirmed; adb shell 
 adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" 2>&1 & LOG=$!
 WORLDS=(Classic Tundra Jungle Cyber Military Volcano Industrial Ruins Underwater Space Market Forest Candy Desert Haunted Crystal Pirate Cloud)
 snap() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
+# MODE=extra: bosses, panoramas, new lab photos and the profile screen (branch check/extra*)
+if [ "${MODE:-}" = extra ]; then
+  T=(Profile:0 Industrial:1 Industrial:2 Ruins:1 Ruins:2 Underwater:1 Underwater:2 Industrial:0 Forest:0)
+  for W in "${WORLDS[@]}"; do T+=("$W:5:boss"); done
+  for n in 601 602 603 604 605 606 607 608 609 610 651 652 653 654 655 501 509 513 518 526; do T+=("Lab:$n"); done
+  for i in "${!T[@]}"; do
+    [ $((i % N)) -eq "$SH" ] || continue
+    t=${T[$i]}; adb shell am force-stop $PKG
+    adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
+    case $t in *:0) sleep 10;; *) sleep 26;; esac
+    for k in 1 2 3 4; do snap "${t//:/_}_$k"; sleep 5; done
+    adb shell pidof $PKG > /dev/null || echo "$t CRASH" | tee -a "$OUT/crashes.txt"
+  done
+else
 for i in "${!WORLDS[@]}"; do
   [ $((i % N)) -eq "$SH" ] || continue
   W=${WORLDS[$i]}
@@ -19,6 +33,7 @@ for i in "${!WORLDS[@]}"; do
     adb shell pidof $PKG > /dev/null || echo "${W} $st CRASH" | tee -a "$OUT/crashes.txt"
   done
 done
+fi
 kill $LOG 2>/dev/null || true
 grep -E "FATAL EXCEPTION|Fatal signal" -A 25 "$OUT/logcat.txt" > "$OUT/crash_details.txt" || true
 python3 -c "import PIL" 2>/dev/null || pip install -q pillow

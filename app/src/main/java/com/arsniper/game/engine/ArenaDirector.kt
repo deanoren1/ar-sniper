@@ -335,7 +335,8 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         loadWave(playable(wave.coerceIn(0, waves.size - 1)))
     }
 
-    private fun loadWave(index: Int) {
+    private fun loadWave(wanted: Int) {
+        val index = if (com.arsniper.StageTest.boss) waves.size - 1 else wanted
         waveIndex = index
         queue.clear()
         // בוס פורטל: מתחילים רק עם הבוס (בלי בלגן של מפלצות סביבו). מפלצת עזר אחת מגיעה מדי פעם (bossWindow)
