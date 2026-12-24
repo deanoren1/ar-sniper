@@ -96,6 +96,27 @@ fun AppNavigation() {
 
 
 
+    // בדיקת שלבים באמולטור: פותח ישר את השלב (או את מפת העולם)
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val name = StageTest.world ?: return@LaunchedEffect
+        val style = ArenaStyle.values().firstOrNull { it.name == name } ?: return@LaunchedEffect
+        arenaIndex = style.ordinal
+        if (StageTest.stage == 0) {
+            chosenMode = "journey"
+            mapFromStart = true
+            screen = Screen.WorldJourney
+        } else {
+            val file = com.arsniper.data.StageAssets.install(context, style, StageTest.stage) ?: return@LaunchedEffect
+            journeyStage = StageTest.stage
+            PhotoLibrary.select(context, file)
+            PhotoLibrary.clearPending(context)
+            com.arsniper.pano.PanoramaStore.clearPendingGame(context)
+            quick = false
+            modeArena = true
+            goScene()
+        }
+    }
+
     BackHandler(enabled = screen != Screen.Start) {
         screen = when (screen) {
             Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (labStage > 0) Screen.StageLab else if (journeyStage > 0) Screen.WorldJourney else if (quick) Screen.Play else Screen.Arena

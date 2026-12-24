@@ -455,7 +455,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
      * הקליע פגע בשחקן. מחזיר true אם ירד לב (אחרי פגיעה יש זמן חסינות קצר, ובמהלכו לא יורד לב).
      */
     fun hitPlayer(): Boolean {
-        if (phase != ArenaPhase.Fighting) return false
+        if (phase != ArenaPhase.Fighting || com.arsniper.StageTest.on) return false
         if (invulnerableLeft > 0f) return false
         hearts -= 1
         invulnerableLeft = INVULNERABLE_SECONDS

@@ -58,9 +58,10 @@ class MainActivity : ComponentActivity() {
         }
 
         com.arsniper.data.PlayerProfile.init(this)
+        StageTest.read(intent)
 
         // התראה "העולם מוכן" כשהיצירה ברקע מסתיימת (אנדרואיד 13+)
-        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+        if (!StageTest.on && android.os.Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 77)
@@ -92,7 +93,7 @@ class MainActivity : ComponentActivity() {
               ) {
                 AppNavigation()
                 // עדכון מתוך המשחק: גרסה חדשה מ-main
-                com.arsniper.update.UpdateDialog()
+                if (!StageTest.on) com.arsniper.update.UpdateDialog()
                 var crashText by androidx.compose.runtime.remember { mutableStateOf(lastCrash) }
                 if (crashText != null) {
                     AlertDialog(
