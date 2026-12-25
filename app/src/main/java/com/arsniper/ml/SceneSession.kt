@@ -192,7 +192,7 @@ object SceneSession {
         // חלון אוטומטי שאותו חלון סומן עליו ביד (OBJ): נשאר רק המסומן, כדי שלא יהיו שני חלונות באותו מקום
         val kept = base.filter { b ->
             raw.none { user ->
-                mostlyInside(b, user) || (b.kind == com.arsniper.game.spots.SpotKind.WINDOW && user.kind == com.arsniper.game.spots.SpotKind.WINDOW &&
+                mostlyInside(b, user) || partOf(b, user) || (b.kind == com.arsniper.game.spots.SpotKind.WINDOW && user.kind == com.arsniper.game.spots.SpotKind.WINDOW &&
                     (overlap(user, b) > 0.5f || overlap(b, user) > 0.5f))
             }
         }
@@ -216,6 +216,14 @@ object SceneSession {
         return off.any { (x, y) ->
             SpotsOff.contains(spot, x, y) && autos.filter { SpotsOff.contains(it, x, y) }.minByOrNull { it.cellCount }?.id == spot.id
         }
+    }
+
+    /** חלק מעצם שסומן בשלמותו (פאה אחת של ארגז), באותו מרחק: מפלצת שעולה ממנו נחתכת באמצע העצם */
+    private fun partOf(inner: HidingSpot, outer: HidingSpot): Boolean {
+        val cover = com.arsniper.game.spots.SpotKind.COVER
+        if (inner.kind != cover || outer.kind != cover) return false
+        val same = kotlin.math.abs(inner.depth - outer.depth) < 0.12f * outer.depth
+        return same && overlap(inner, outer) > 0.85f
     }
 
     /**
