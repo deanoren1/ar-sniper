@@ -565,6 +565,12 @@ class GameEngine(
     /** כמה חלונות בתמונה מתאימים לצליפה (מפלצת נכנסת בהם, לא מוסתרים בממשק): לפחות 2 = אפשר גל חלונות */
     fun usableWindowCount(): Int = usableWindowCountOrNull() ?: 0
 
+    /** כמה מחבואים בתמונה באמת עובדים (מחסות וחלונות שמפלצת נכנסת בהם ונראית). לטיפ אחרי צילום */
+    fun usableHideoutCount(): Int {
+        val ctx = scene ?: return 0
+        return ctx.spots.count { spot -> !spot.coverOnly && (0 until 8).any { spawnAtSpot(spot, sniper = false) != null } }
+    }
+
     /** כמו usableWindowCount, אבל null כל עוד אין סצנה (עוד לא אפשר לדעת) */
     fun usableWindowCountOrNull(): Int? {
         val ctx = scene ?: return null
@@ -815,6 +821,31 @@ class GameEngine(
             if (++near >= UNMASKED_POINTS) return true
         }
         return false
+    }
+
+    /**
+     * האם הדמות הייתה מצוירת כאן מעל משהו קרוב יותר לשחקן. משתמש באותם כללי הסתרה כמו הציור (Occlusion):
+     * עצם שבאמת חותך את הדמות בסדר, ורק נקודות קרובות שלא חותכות אותה נספרות. לבדיקת קצה התמונה.
+     */
+    private fun drawnOverNearer(ctx: SceneContext, enemy: Enemy, x: Float, feetY: Float, r: Float): Boolean {
+        val body = enemy.copy(position = Vec2(x, feetY - r), radius = r)
+        val floor = Occlusion.feetDepth(ctx, body)
+        if (!floor.isFinite()) return false
+        val near = Occlusion.nearerSpots(ctx, body)
+        val limit = Occlusion.depthLimit(floor)
+        val aspect = ctx.mapper.screenAspect
+        var bad = 0
+        var total = 0
+        for (i in -2..2) for (j in 0..5) {
+            val px = x + i * 0.3f * r / aspect
+            val py = feetY - (0.3f + 0.4f * j) * r
+            if (px < 0.01f || px > 0.99f || py < 0.01f || py > 0.99f) continue
+            total++
+            val d = ctx.depthAt(px, py)
+            if (!d.isFinite() || d >= floor * UNMASKED_RATIO || ctx.isWalkable(px, py)) continue
+            if (!Occlusion.coveredBy(ctx, body, near, px, py, limit)) bad++
+        }
+        return total > 0 && bad >= total * EDGE_OVER_SHARE
     }
 
     /** יוצר אויב במחבוא, רק אם בהצצה באמת רואים אותו (עצם אחר, קרוב יותר, לא מכסה אותו). null אם המקום לא מתאים */
@@ -1138,6 +1169,13 @@ class GameEngine(
         val dIn = ctx.depthAt(edgeX - outward * (0.3f * r) / aspect, centerY)
         val dOut = ctx.depthAt(edgeX + outward * (0.5f * r) / aspect, centerY)
         if (strictSpots && !dIn.isNaN() && !dOut.isNaN() && dOut < dIn * SIDE_PEEK_MIN_DEPTH_GAP) return rej(10)
+        // גם בגובה הראש: מסכה שגולשת מעל שפת העצם (מים מעל עציץ אבן) נראתה גבוהה מספיק, והמפלצת נחתכה בקו ישר באוויר
+        val headY = centerY - HEAD_CHECK_RADII * r
+        val headIn = ctx.depthAt(edgeX - outward * (0.3f * r) / aspect, headY)
+        val headOut = ctx.depthAt(edgeX + outward * (0.5f * r) / aspect, headY)
+        if (strictSpots && !dIn.isNaN() && !headIn.isNaN() && headIn > dIn * HEAD_BEHIND_RATIO &&
+            (headOut.isNaN() || headOut < headIn * SIDE_PEEK_MIN_DEPTH_GAP)
+        ) return rej(10)
 
         val peek = Vec2(peekX, centerY)
         val hide = Vec2(hideX, centerY)
@@ -1172,8 +1210,10 @@ class GameEngine(
         // מיקום אופקי: הדמות כולה צריכה להיכנס ברוחב העצם (אם העצם צר: במרכז)
         val half = (FIGURE_HALF_WIDTH + 0.05f) * r / aspect
         val halfPhoto = mapper.photoX(0.5f + half) - mapper.photoX(0.5f)
-        val lo = spot.minX + halfPhoto
-        val hi = spot.maxX - halfPhoto
+        // בעצם רחב מתרחקים קצת מהקצה: ציורים רחבים בלטו מהצד ונחתכו באוויר
+        val inset = max(halfPhoto, min(halfPhoto * 1.6f, (spot.maxX - spot.minX) * 0.45f))
+        val lo = spot.minX + inset
+        val hi = spot.maxX - inset
         val nx = if (lo < hi) lo + (hi - lo) * random.nextFloat() else (spot.minX + spot.maxX) / 2f
         val topPhoto = spot.columnTop(nx) ?: return rej(4)
         val bottomPhoto = spot.columnBottom(nx) ?: return rej(4)
@@ -1429,7 +1469,7 @@ class GameEngine(
     private fun spawnEdge(existing: List<Enemy>, minHeight: Float, maxHeight: Float): Enemy? {
         val ctx = scene ?: return null
         val aspect = ctx.mapper.screenAspect
-        repeat(30) { attempt ->
+        repeat(EDGE_TRIES) { attempt ->
             // איזון: אם בצד אחד יש יותר דמויות, מעדיפים להכניס את הבאה מהצד השני
             val onLeft = existing.count { it.isAlive && it.position.x < 0.5f }
             val onRight = existing.count { it.isAlive && it.position.x >= 0.5f }
@@ -1473,6 +1513,11 @@ class GameEngine(
                 direction = inward,
                 sizeScale = EDGE_SIZE_SCALE
             )
+            // גם הקטע שבין קצה התמונה לשער: לא נכנסים מעל עצם קרוב יותר שנחתך בקצה (אוטובוס, צמח, שולחן)
+            val edgeX = if (fromLeft) edgeLeft else edgeRight
+            for (k in 0..EDGE_ENTRY_STEPS) {
+                if (drawnOverNearer(ctx, candidate, edgeX + inward * k * EDGE_ENTRY_STEP, feetY, r)) return@repeat
+            }
             if (!canRoam(candidate, existing)) return@repeat
             nextEnemyId++
             return candidate
@@ -1487,7 +1532,7 @@ class GameEngine(
     private fun spawnLeap(existing: List<Enemy>): Enemy? {
         val ctx = scene ?: return null
         val aspect = ctx.mapper.screenAspect
-        repeat(24) {
+        repeat(LEAP_TRIES) {
             val onLeft = existing.count { it.isAlive && it.position.x < 0.5f }
             val onRight = existing.count { it.isAlive && it.position.x >= 0.5f }
             val fromLeft = if (it % 3 != 2 && onLeft != onRight) onLeft < onRight else random.nextBoolean()
@@ -1691,6 +1736,13 @@ class GameEngine(
         private const val EDGE_GATE = 0.07f
         private const val EDGE_PATH_STEPS = 6
         private const val EDGE_PATH_STEP = 0.04f
+        // בדיקת הכניסה עצמה, מקצה התמונה ועד השער; וחלק הגוף (0..1) שמותר לכל היותר מעל משהו קרוב
+        private const val EDGE_ENTRY_STEPS = 4
+        private const val EDGE_ENTRY_STEP = 0.018f
+        private const val EDGE_OVER_SHARE = 0.12f
+        // כמה מקומות מנסים בכל צד: יותר מקודם, כי עכשיו חלק מהכניסות נפסלות
+        private const val EDGE_TRIES = 50
+        private const val LEAP_TRIES = 40
         private const val EMERGE_PATH_STEPS = 5
 
         /** הליכה לעומק: מהירות (בתמונה, ליחידה של מרחק מהאופק בריבוע), וכמה מהמהירות לרוחב נשארת */
@@ -1763,6 +1815,10 @@ class GameEngine(
 
         /** כמה (ביחידות תמונה) מתחת לעצם בודקים אם יש קרקע */
         private const val GROUND_PROBE = 0.012f
+
+        /** הצצה מהצד: הגובה של בדיקת הראש, ומאיזה יחס עומק מה שנראה שם הוא כבר רקע ולא העצם */
+        private const val HEAD_CHECK_RADII = 0.8f
+        private const val HEAD_BEHIND_RATIO = 1.25f
 
         /** כמה (ברדיוסים) דמות שעולה מאחורי עצם יכולה להיות גבוהה מהמקום שבו היא באמת הייתה עומדת */
         private const val RISE_FLOAT_RADII = 1.6f

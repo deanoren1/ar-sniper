@@ -284,7 +284,7 @@ private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, spr
             drawCircle(Color(0xFF3E2723), r * 0.25f, Offset(cx + r * 0.3f, cy + r * 0.25f))
             // סדק אחרי פגיעה ראשונה
             if (s.hp < s.maxHp) {
-                drawLine(Color.White, Offset(cx - r * 0.5f, cy - r * 0.6f), Offset(cx + r * 0.2f, cy + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+                drawCrack(Offset(cx, cy), r)
             }
         }
 
@@ -558,7 +558,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
     if (s.kind == ShotKind.Gas && growSprite != null) {
         drawSlimeFlight(s, growSprite, center, diameter, p, time)
         if (s.hp < s.maxHp) {
-            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+            drawCrack(center, r)
         }
         return
     }
@@ -566,7 +566,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
     if (s.kind == ShotKind.Bomb) {
         drawWaterBalloon(center, diameter, p, time + s.id, BalloonShot.color)
         if (s.hp < s.maxHp) {
-            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+            drawCrack(center, r)
         }
         if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
         return
@@ -634,7 +634,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
     if (s.kind == ShotKind.Orb && fl != null) {
         drawOrbFlight(s, fl, center, diameter, p, time)
         if (s.hp < s.maxHp) {
-            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+            drawCrack(center, r)
         }
         return
     }
@@ -642,7 +642,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
     if ((s.kind == ShotKind.Rock || s.kind == ShotKind.Bomb || s.kind == ShotKind.Fire) && fl != null) {
         drawOrbFlight(s, fl, center, diameter, p, time, fire = true)
         if (s.hp < s.maxHp) {
-            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+            drawCrack(center, r)
         }
         if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
         val ringRock = r * 1.15f * (1f + 0.5f * (1f - p))
@@ -687,7 +687,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
             rotate(spin, center) { drawSprite(pair.big, center, diameter * 1.02f, 1f) }
         }
         if (s.hp < s.maxHp) {
-            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+            drawCrack(center, r)
         }
         return
     }
@@ -696,7 +696,7 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
         drawSprite(pair.big, center, diameter, mix)
         // סדק (פגיעה ראשונה בקליע בעל שני חיים)
         if (s.hp < s.maxHp) {
-            drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+            drawCrack(center, r)
         }
     }
 }

@@ -34,6 +34,24 @@ object BodyRegistry {
         entries[id] = Entry(image, left, top, w, h, flip)
     }
 
+    /** כמה הגוף הגלוי נמשך מאמצע התמונה שמאלה וימינה, כחלק מרוחב התמונה (בלי השוליים השקופים של התא) */
+    fun sideExtents(image: ImageBitmap): FloatArray {
+        val m = maskOf(image)
+        var first = -1
+        var last = -1
+        for (x in 0 until m.gw) {
+            // תא בודד הוא רעש, לא גוף
+            if ((0 until m.gh).count { y -> m.grid[y * m.gw + x] } < 2) continue
+            if (first < 0) first = x
+            last = x
+        }
+        if (first < 0) return floatArrayOf(0.5f, 0.5f)
+        return floatArrayOf(
+            (0.5f - first.toFloat() / m.gw).coerceAtLeast(0f),
+            ((last + 1).toFloat() / m.gw - 0.5f).coerceAtLeast(0f)
+        )
+    }
+
     private fun maskOf(image: ImageBitmap): Mask {
         masks[image]?.let { return it }
         val bmp = image.asAndroidBitmap()

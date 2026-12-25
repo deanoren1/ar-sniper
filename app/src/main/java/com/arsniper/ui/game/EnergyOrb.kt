@@ -84,10 +84,25 @@ internal fun DrawScope.drawEnergyOrb(
 
     // סדק אחרי פגיעה ראשונה בקליע עם שני חיים
     if (s.hp < s.maxHp) {
-        drawLine(Color.White, Offset(center.x - r * 0.5f, center.y - r * 0.6f), Offset(center.x + r * 0.2f, center.y + r * 0.7f), strokeWidth = r * 0.08f + 2f)
+        drawCrack(center, r)
     }
     if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, center)
     // בלי טבעת אזהרה: הכדור עצמו (הילה, שובל וגודל שגדל) מספיק בולט
+}
+
+/** סדק על קליע שנפגע פעם אחת: קו שבור ומסועף, כהה עם שוליים בהירים (קו לבן ישר נראה כמו תקלה בציור) */
+internal fun DrawScope.drawCrack(center: Offset, r: Float) {
+    val path = Path()
+    fun line(vararg p: Float) {
+        path.moveTo(center.x + p[0] * r, center.y + p[1] * r)
+        for (i in 2 until p.size step 2) path.lineTo(center.x + p[i] * r, center.y + p[i + 1] * r)
+    }
+    line(-0.42f, -0.55f, -0.2f, -0.28f, -0.3f, -0.06f, 0.02f, 0.1f, -0.04f, 0.36f, 0.2f, 0.58f)
+    line(-0.2f, -0.28f, 0.1f, -0.36f, 0.26f, -0.5f)
+    line(0.02f, 0.1f, 0.3f, 0.06f, 0.44f, 0.2f)
+    val w = r * 0.05f + 1f
+    drawPath(path, Color.White.copy(alpha = 0.55f), style = Stroke(width = w * 2f, cap = StrokeCap.Round))
+    drawPath(path, Color(0xE6201420), style = Stroke(width = w, cap = StrokeCap.Round))
 }
 
 private const val TRAIL_POINTS = 30
@@ -164,18 +179,20 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
         val from = if (pass == 0) n - 1 else n + 1
         limits[n] = minOf(limits[n], limits[from] + step * 0.6f)
     }
+    // ההתחלה מעוגלת ומתחת לכדור (קצה ישר בלט כפינה חדה מצידו)
+    fun roundHead(f: Float): Float { val k = (1f - f / 0.12f).coerceIn(0f, 1f); return sqrt(1f - k * k) }
     fun ribbon(widthK: Float): Path {
         val path = Path()
         for (i in 0 until TRAIL_POINTS) {
             val f = i / (TRAIL_POINTS - 1f)
-            val w = minOf(limits[i], r * widthK * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id)))
+            val w = minOf(limits[i], r * widthK * roundHead(f) * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id)))
             val x = xs[i] + nxs[i] * w
             val y = ys[i] + nys[i] * w
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         for (i in TRAIL_POINTS - 1 downTo 0) {
             val f = i / (TRAIL_POINTS - 1f)
-            val w = minOf(limits[i], r * widthK * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id + 1.7f)))
+            val w = minOf(limits[i], r * widthK * roundHead(f) * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id + 1.7f)))
             path.lineTo(xs[i] - nxs[i] * w, ys[i] - nys[i] * w)
         }
         path.close()
@@ -183,9 +200,10 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
     }
     val head = Offset(xs[0], ys[0])
     val tail = Offset(xs[TRAIL_POINTS - 1], ys[TRAIL_POINTS - 1])
-    drawPath(
-        ribbon(1.15f),
-        brush = Brush.linearGradient(0f to color.copy(alpha = 0.55f * show), 0.55f to color.copy(alpha = 0.22f * show), 1f to Color.Transparent, start = head, end = tail),
+    // כמה רצועות זו בתוך זו, כל אחת חלשה: השוליים דועכים לרוחב ולא נגמרים בקו חד
+    for (wide in floatArrayOf(1.12f, 0.95f, 0.78f, 0.6f)) drawPath(
+        ribbon(wide),
+        brush = Brush.linearGradient(0f to color.copy(alpha = 0.15f * show), 0.55f to color.copy(alpha = 0.06f * show), 1f to Color.Transparent, start = head, end = tail),
         blendMode = BlendMode.Plus
     )
     drawPath(

@@ -608,6 +608,27 @@ fun SceneScreen(
 
     // מצב שחקן (auto): ניתוח, זיהוי עצמים אוטומטי, וממשיכים למשחק בלי לגעת בכלום
     var autoStage by remember { mutableStateOf(0) }
+    var advice by remember { mutableStateOf<com.arsniper.ml.PhotoAdvice.Result?>(null) }
+    // כוכבים וטיפ קצר לתמונה של שחקן, ואז ממשיכים למשחק
+    suspend fun adviseAndContinue(view: SceneView) {
+        advice = withContext(Dispatchers.Default) {
+            runCatching {
+                val spots = SceneSession.spots.filterNot { SceneSession.isOff(it) }
+                val a = view.analysis
+                val engine = com.arsniper.game.engine.GameEngine()
+                engine.configure(
+                    com.arsniper.game.engine.SceneContext(
+                        a, spots,
+                        com.arsniper.game.model.WorldMapper(a.width.toFloat() / a.height, com.arsniper.ml.PhotoAdvice.DEFAULT_SCREEN_ASPECT),
+                        SceneSession.luma, paint = SceneSession.floorPaint
+                    )
+                )
+                com.arsniper.ml.PhotoAdvice.of(a, spots, engine.usableHideoutCount())
+            }.getOrNull()
+        }
+        if (advice != null) kotlinx.coroutines.delay(2200)
+        onContinue()
+    }
     if (auto) {
         LaunchedEffect(current, samState, samBusy, samStatus) {
             val view = current ?: return@LaunchedEffect
@@ -630,11 +651,11 @@ fun SceneScreen(
                 // מודל העצמים נכשל: ממשיכים עם הזיהוי הרגיל לפי סוגים
                 autoStage == 1 && samState == 0 && samStatus.startsWith("Object model failed") -> {
                     autoStage = 9
-                    onContinue()
+                    adviseAndContinue(view)
                 }
                 autoStage == 2 && !samBusy && samStatus.startsWith("Auto") -> {
                     autoStage = 9
-                    onContinue()
+                    adviseAndContinue(view)
                 }
             }
         }
@@ -642,6 +663,7 @@ fun SceneScreen(
             progress = scanProgress,
             status = when {
                 errorText != null -> "Scan failed: $errorText\nPress back and try another photo."
+                advice != null -> advice!!.let { "★".repeat(it.stars) + "☆".repeat(3 - it.stars) + "  " + it.tip }
                 current == null -> statusText
                 else -> samStatus
             },
@@ -1204,6 +1226,7 @@ private fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
     val startMs = androidx.compose.runtime.remember { System.currentTimeMillis() }
     val stages = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateListOf<String>() }
     androidx.compose.runtime.LaunchedEffect(status) {
+        if (status.startsWith("★")) return@LaunchedEffect
         val name = status.substringBefore(':').substringBefore('\n').take(28)
         val secs = (System.currentTimeMillis() - startMs) / 1000
         val last = stages.lastOrNull()

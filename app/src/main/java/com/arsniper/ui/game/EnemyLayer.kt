@@ -90,6 +90,15 @@ private const val MAX_WIDTH_RADII = 3.0f
 /** כמה פריימי הליכה מתחלפים בכל מחזור של phase (2π) */
 private const val FRAMES_PER_CYCLE = 6f
 
+/** ההקטנה המרבית של מפלצת שעולה מאחורי עצם צר ממנה */
+private const val RISE_FIT_MIN = 0.72f
+
+/** כמה מותר לציור לבלוט מעבר לצד העצם (1 = בדיוק עד הקצה) */
+private const val RISE_FIT_SLACK = 1.04f
+
+/** ההקטנה שחושבה למפלצת במחבוא מסוים (spotId, peek, radius: לזהות שעברה למחבוא אחר) */
+private class RiseFit(val spotId: Int, val peek: Vec2, val radius: Float, val fit: Float)
+
 private class Dying(val since: Double, val enemy: Enemy)
 
 private class DrawItem(val enemy: Enemy, val dead: Boolean, val progress: Float)
@@ -130,6 +139,8 @@ fun EnemyLayer(
     // אויבים שנפגעו: זמן הפגיעה והמצב שלהם, כדי שאנימציית הפגיעה תסתיים גם אם הם כבר הוסרו מהרשימה
     val dying = remember(scene) { HashMap<Int, Dying>() }
     val finished = remember(scene) { HashSet<Int>() }
+    // ההקטנה של כל מפלצת שעולה מאחורי עצם: מחושבת פעם אחת לכל מחבוא, כדי שהגודל לא יקפוץ בין פריימים
+    val riseFits = remember(scene, sprites) { HashMap<Int, RiseFit>() }
 
     Canvas(modifier = modifier.fillMaxSize()) {
         // האביזרים נרשמים מחדש בכל ציור, כדי שהפגיעה תתאים למה שרואים עכשיו
@@ -179,9 +190,26 @@ fun EnemyLayer(
                 if (enemy.kind == EnemyKind.Open && enemy.spot != null && enemy.state == EnemyState.Idle) continue
             }
 
-            val center = Offset(size.width * enemy.position.x, size.height * enemy.position.y)
-            val radius = size.height * enemy.radius
             val spot = enemy.spot
+            // עולה מאחורי עצם נמוך שצר מהציור שלו: מוקטן סביב הקצה העליון של העצם, כדי שהצדדים לא יבלטו וייחתכו באוויר.
+            // הציור, קו החיתוך, מד החיים ומלבן הפגיעה (BodyRegistry) נגזרים כולם מ-center ומ-radius שכאן
+            val fit = if (enemy.kind == EnemyKind.Peek && enemy.hidePos.y != enemy.peekPos.y && spot != null && scene != null && sprites != null) {
+                val known = riseFits[enemy.id]
+                if (known != null && known.spotId == spot.id && known.peek == enemy.peekPos && known.radius == enemy.radius) {
+                    known.fit
+                } else {
+                    riseFit(sprites.sheetFor(enemy, false), enemy, spot, scene)
+                        .also { riseFits[enemy.id] = RiseFit(spot.id, enemy.peekPos, enemy.radius, it) }
+                }
+            } else {
+                1f
+            }
+            val radius = size.height * enemy.radius * fit
+            val center = Offset(
+                size.width * enemy.position.x,
+                if (fit == 1f) size.height * enemy.position.y
+                else size.height * (enemy.peekPos.y + (enemy.position.y - enemy.peekPos.y) * fit)
+            )
 
             // אחרי פגיעה שלא הורגת: הבהוב אדום ורעידה קלה, שדועכים
             val sinceHurt = (nowS - enemy.hurtAt).toFloat()
@@ -270,7 +298,7 @@ fun EnemyLayer(
                 // נחתך בקו הרגליים שלו כשהוא חשוף (הקרקע שמאחורי העצם): כשהוא שוקע כדי להסתתר, החלק שיורד מתחת לקרקע
                 // לא נראה. קודם החיתוך היה בתחתית הגבוהה ביותר של העצם לרוחב הדמות, ובעצם עם רווח מתחת (ספסל)
                 // זה היה קו המושב: הדמות נחתכה בקו ישר באוויר, גם מעבר לקצה הספסל
-                val clipBottom = if (rising) (enemy.peekPos.y + enemy.radius) * size.height else null
+                val clipBottom = if (rising) enemy.peekPos.y * size.height + radius else null
                 // מציץ מהצד: עצם אחר שקרוב יותר (ספה לפני דלת שהדמות מציצה ממנה) מכסה אותה גם כן
                 // גם כשהוא עולה מאחורי עצם: עצמים מסומנים שעומדים לפניו (קרטונים ליד הפח) מכסים אותו
                 val sideBlockers = if (!item.dead) Occlusion.nearerSpots(scene, enemy) else emptyList()
@@ -407,6 +435,47 @@ private fun spriteScale(sheet: MonsterSheet, r: Float): Float {
     // בוס ענק שיוצא מפורטל רחב מאוד (זרועות פרושות): לא מוגבל לרוחב של מפלצת רגילה. מעופפים: כנפיים פרושות, תא רחב יותר
     val kByWidth = r * MAX_WIDTH_RADII * (if (sheet.bossAnim != null && BossEntrance.portal) 1.8f else if (sheet.flies) 1.25f else 1f) / widest
     return min(kByHeight, kByWidth)
+}
+
+/**
+ * כמה להקטין מפלצת שעולה מאחורי עצם נמוך, כדי שהציור שלה לא יהיה רחב מהעצם (RISE_FIT_MIN..1).
+ * נמדד מציור העמידה (קבוע, לא תלוי בפריים המוצג), לכל צד בנפרד: המפלצת לא תמיד באמצע העצם.
+ */
+private fun DrawScope.riseFit(sheet: MonsterSheet, enemy: Enemy, spot: HidingSpot, scene: SceneContext): Float {
+    val r = size.height * enemy.radius
+    if (r <= 0f || size.width <= 0f) return 1f
+    val front = if (sheet.rig == null && sheet.frontPeek) movesFor(sheet, enemy)?.front?.firstOrNull() else null
+    val sprite = sheet.rig?.idleFront ?: front ?: sheet.idle
+    val drawn = sprite.image.width * spriteScale(sheet, r)
+    val sides = BodyRegistry.sideExtents(sprite.image)
+    var fit = 1f
+    for (i in 0..1) {
+        val body = sides[i] * drawn
+        val cover = coverExtent(enemy, spot, scene, if (i == 0) -1f else 1f, r) ?: continue
+        if (body > 0f) fit = min(fit, cover * RISE_FIT_SLACK / body)
+    }
+    return fit.coerceIn(RISE_FIT_MIN, 1f)
+}
+
+/**
+ * עד כמה העצם נמשך לצד אחד מאמצע המפלצת (פיקסלים): חציון של כמה שורות בין הקצה העליון של העצם לקו הרגליים.
+ * רווח קטן (בין קרשים של ספסל) לא עוצר את המדידה. null = אין עצם בשורות האלה.
+ */
+private fun DrawScope.coverExtent(enemy: Enemy, spot: HidingSpot, scene: SceneContext, dir: Float, r: Float): Float? {
+    val found = ArrayList<Float>()
+    for (row in 1..8) {
+        val y = enemy.peekPos.y + enemy.radius * 0.11f * row
+        var last = -1f
+        for (step in 0..50) {
+            val d = step * 0.05f * r
+            if (d - max(last, 0f) > 0.2f * r) break
+            if (scene.spotContains(spot, enemy.peekPos.x + dir * d / size.width, y)) last = d
+        }
+        if (last >= 0f) found.add(last)
+    }
+    if (found.isEmpty()) return null
+    found.sort()
+    return found[found.size / 2]
 }
 
 /** התיבה שהמפלצת תופסת במסך (בלי המסגרת הלבנה), לפי אותו חישוב גודל שמשמש לציור */
