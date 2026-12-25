@@ -1340,7 +1340,8 @@ fun GameScreen(
                         }
                         if (director.phase == ArenaPhase.Fighting && !realm.active && ability.turretShot(dt)) abilityRefs[0]?.invoke()
                         if (com.arsniper.StageTest.play && ability.ready && director.phase == ArenaPhase.Fighting && !realm.active &&
-                            enemies.count { it.isAlive } >= 2
+                            enemies.count { it.isAlive } >= 2 &&
+                            (ability.kind != com.arsniper.game.engine.AbilityRun.Kind.Heal || director.hearts < ArenaDirector.MAX_HEARTS)
                         ) abilityRefs[1]?.invoke()
                     }
                     // ירי רצוף בהחזקת הכפתור (נשק עם autoRate)

@@ -1,3 +1,5 @@
+Space:3
+Market:4
 Forest:1
 Haunted:1
 Volcano:2
