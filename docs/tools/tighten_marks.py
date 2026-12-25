@@ -51,12 +51,14 @@ def main():
     for t in todo:
         w, s = t.split(':'); marks = json.load(open(f'docs/stage-lab/marks_{w}_s{s}.json')); f = f'{A}{w}/s{s}_world.jpg'
         img = cv2.imread(f if os.path.exists(f) else f'{A}{w}/s{s}_photo.jpg'); img = cv2.resize(img, (WIDE, round(WIDE * img.shape[0] / img.shape[1])), interpolation=cv2.INTER_AREA)
-        res = {n: tighten(img, p) for n, p in marks.items()}
+        # a list of polygons = a frame (phone booth, shelter): only its posts cover a monster, it is seen through the glass
+        frame = lambda ps: (np.maximum.reduce([poly_mask(q, img.shape[1], img.shape[0]) for q in ps]), 'ok')
+        res = {n: frame(p) if isinstance(p[0][0], list) else tighten(img, p) for n, p in marks.items()}
         open(f'{A}{w}/s{s}_objects.bin', 'wb').write(bytes([len(res)]) + b''.join(encode(m) for m, _ in res.values()))
         print(t, sum(v[1] == 'ok' for v in res.values()), 'of', len(res), {n: v[1] for n, v in res.items() if v[1] != 'ok'})
         if prev:
             for n, (m, st) in res.items():
-                cv2.polylines(img, [np.int32([[x * img.shape[1], y * img.shape[0]] for x, y in marks[n]])], True, (0, 0, 255), 1)
+                if not isinstance(marks[n][0][0], list): cv2.polylines(img, [np.int32([[x * img.shape[1], y * img.shape[0]] for x, y in marks[n]])], True, (0, 0, 255), 1)
                 cs, _ = cv2.findContours(m, 0, 1); cv2.drawContours(img, cs, -1, (0, 255, 0), 2)
             cv2.imwrite(f'{prev}/{w}_{s}.jpg', img, [1, 88])
 if __name__ == '__main__': main()

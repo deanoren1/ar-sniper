@@ -478,7 +478,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
             // בדיקה: הפגיעה נספרת, אבל ממשיכים כדי לראות את כל הגלים
             invulnerableLeft = INVULNERABLE_SECONDS
             onTestHurt?.invoke()
-            return false
+            return com.arsniper.StageTest.shots
         }
         hearts -= 1
         invulnerableLeft = INVULNERABLE_SECONDS

@@ -213,7 +213,7 @@ internal fun DrawScope.drawMonsterShot(s: Shot, look: ShotLook, art: ShotLookArt
             }
         }
     }
-    if (s.hp < s.maxHp) drawCrack(c, r)
+    if (s.hp < s.maxHp && look != ShotLook.Shadow) drawCrack(c, r)
     if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.15f, c)
 }
 
@@ -222,16 +222,16 @@ private fun DrawScope.slime(s: Shot, art: ShotLookArt, time: Float, t: Float, r:
     // טיפות שנופלות מהריר לאורך הדרך
     val step = 0.055f
     val newest = floor(time / step).toInt()
-    if (drop != null) for (j in 0 until 13) {
+    if (drop != null) for (j in 0 until 17) {
         val n = newest - j
         val tb = n * step
         if (tb < s.born) break
         val age = time - tb
-        val life = 1f - age / 0.7f
+        val life = 1f - age / 0.95f
         if (life <= 0f) continue
         val a = rand(s.id, n) * TAU
         val o = at(s, tb) + Offset(cos(a) * r * 1.1f * age * 2f, sin(a) * r * 0.6f * age + r * 3.2f * age * age)
-        rotate(90f + 40f * (rand(n, 5) - 0.5f), o) { stamp(drop, o, r * (0.3f + 0.4f * rand(n, s.id)) * (0.45f + 0.55f * life), life * 1.6f) }
+        rotate(90f + 40f * (rand(n, 5) - 0.5f), o) { stamp(drop, o, r * (0.5f + 0.6f * rand(n, s.id)) * (0.5f + 0.5f * life), life * 2.6f) }
     }
     halo(c, r * 1.9f, ShotLook.Slime.color, 0.35f)
     // מרחוק: יריקה מתוחה בכיוון הטיסה. מקרוב: גוש מתנדנד שפורש זרועות
@@ -248,14 +248,14 @@ private fun DrawScope.rocket(s: Shot, art: ShotLookArt, time: Float, t: Float, r
     val puff = art["smoke"]
     val step = 0.05f
     val newest = floor(time / step).toInt()
-    if (puff != null) for (j in 15 downTo 0) {
+    if (puff != null) for (j in 21 downTo 0) {
         val n = newest - j
         val tb = n * step
         if (tb < s.born) continue
-        val f = (time - tb) / 0.8f
+        val f = (time - tb) / 1.1f
         if (f >= 1f) continue
-        val o = at(s, tb) + Offset(rand(n, s.id) - 0.5f, rand(s.id, n) - 0.8f) * (r * 1.1f * f)
-        rotate(rand(n, 9) * 360f + f * 60f, o) { stamp(puff, o, r * (0.6f + 1.15f * f), 0.75f * (1f - f)) }
+        val o = at(s, tb) + Offset(rand(n, s.id) - 0.5f, rand(s.id, n) - 0.8f) * (r * 1.6f * f)
+        rotate(rand(n, 9) * 360f + f * 60f, o) { stamp(puff, o, r * (0.9f + 1.7f * f), 0.95f * (1f - f * f)) }
     }
     val rad = deg * PI.toFloat() / 180f
     val back = Offset(-cos(rad), -sin(rad))
@@ -342,8 +342,9 @@ private fun DrawScope.orbit(s: Shot, t: Float, c: Offset, r: Float, behind: Bool
         val d = r * (0.13f + 0.13f * rand(s.id, k)) * (1f + 0.25f * sin(a))
         rotate(t * 160f + k * 50f, o) {
             val rock = Path().apply { moveTo(o.x + d * 1.2f, o.y - d * 0.2f); lineTo(o.x + d * 0.4f, o.y + d); lineTo(o.x - d, o.y + d * 0.5f); lineTo(o.x - d * 0.8f, o.y - d * 0.7f); lineTo(o.x + d * 0.3f, o.y - d); close() }
-            drawPath(rock, Color(0xFF241036))
-            drawPath(rock, Color(0xFFD27BFF), style = Stroke(d * 0.2f + 1f))
+            drawPath(rock, Color(0xFF2C1442))
+            drawPath(Path().apply { moveTo(o.x + d * 1.2f, o.y - d * 0.2f); lineTo(o.x + d * 0.3f, o.y - d); lineTo(o.x - d * 0.8f, o.y - d * 0.7f); lineTo(o.x, o.y); close() }, Color(0xFF8A45C4))
+            drawPath(rock, Color(0xFF0E0418), style = Stroke(d * 0.14f + 1f))
         }
     }
 }

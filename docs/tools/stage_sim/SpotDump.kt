@@ -1,0 +1,33 @@
+import com.arsniper.ml.*
+import com.arsniper.game.model.*
+import com.arsniper.game.engine.*
+import com.arsniper.game.spots.*
+import java.io.File
+import javax.imageio.ImageIO
+/** every working hiding place of a stage: where the monster stands, its size, and the exact mask that cuts it */
+fun main(a: Array<String>) {
+    val dir = File(a[0]); val img = ImageIO.read(File(a[1])); val key = "k"
+    val an = AnalysisCache.load(dir, key)!!
+    val s = 3; val w = an.width * s; val h = an.height * s
+    val g = java.awt.image.BufferedImage(w, h, 1); g.createGraphics().drawImage(img, 0, 0, w, h, null)
+    val px = g.getRGB(0, 0, w, h, null, 0, w)
+    val gray = ByteArray(w * h) { val p = px[it]; ((((p shr 16) and 255) * 299 + ((p shr 8) and 255) * 587 + (p and 255) * 114) / 1000).toByte() }
+    SceneSession.set(an, GuideImage(w, h, gray, s)); SceneSession.spotsOff = SpotsOff.load(dir, key)
+    val o = UserObjects.load(dir, key); if (o.isNotEmpty()) SceneSession.setUserObjects(o); val wn = UserObjects.load(dir, key, "windows"); if (wn.isNotEmpty()) SceneSession.setUserWindows(wn)
+    val sam = UserObjects.load(dir, key, "sam2"); if (sam.isNotEmpty()) SceneSession.setSamMasks(sam)
+    val sc = SceneContext(an, SceneSession.playSpots(), WorldMapper(an.width.toFloat() / an.height, 2.17f), SceneSession.luma, paint = FloorPaint.load(dir, key))
+    val e = GameEngine(); e.configure(sc); e.strictSpots = true
+    val m = e.javaClass.declaredMethods.first { it.name == "spawnAtSpot" }; m.isAccessible = true
+    val sy = sc.mapper.photoY(1f) - sc.mapper.photoY(0f)
+    for (q in sc.spots) if (q.cellCount > 0 && !q.coverOnly) {
+        val seen = HashSet<String>()
+        for (k in 0 until 60) {
+            val x = m.invoke(e, q, q.kind == SpotKind.WINDOW) as Enemy? ?: continue
+            val way = if (q.kind == SpotKind.WINDOW) "window" else if (x.hidePos.y != x.peekPos.y) "rise" else if (x.peekPos.x < x.hidePos.x) "left" else "right"
+            if (!seen.add(way + (x.peekPos.x * 12).toInt())) continue
+            if (seen.size > 4) break
+            println("SPOT ${q.id} $way ${sc.mapper.photoX(x.peekPos.x)} ${sc.mapper.photoY(x.peekPos.y)} ${x.radius * sy} ${if (q.userMarked) "M" else "a"} ${Ade20kClasses.name(q.classIndex).replace(' ', '_')} ${q.cellX} ${q.cellY} ${q.maskWidth} ${q.maskHeight} ${q.gridWidth} ${q.gridHeight}")
+            if (seen.size == 1) { val b = StringBuilder(); for (c in q.mask) b.append(if (c) '1' else '0'); println("MASK ${q.id} $b") }
+        }
+    }
+}
