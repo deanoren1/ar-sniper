@@ -1,0 +1,40 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 0.95, 1.01, 1.14, 0.99, 0.92, 0.98, 1.0]
+ok app/src/main/assets/journey/candy/s1_photo.jpg 800 356 8 top classes [5, 3, 20, 0, 42, 1] depth 0.8692668080329895 10.0131254196167
+tile scales [1.0, 1.06, 1.22, 1.24, 1.01, 1.08, 1.33, 1.37]
+ok app/src/main/assets/journey/classic/s1_photo.jpg 640 300 8 top classes [7, 0, 28, 3, 97, 108] depth 0.8031651973724365 8.604744911193848
+tile scales [1.0, 1.21, 1.16, 1.12, 0.87, 1.1, 1.05, 1.0]
+ok app/src/main/assets/journey/cloud/s3_world.jpg 640 305 8 top classes [4, 17, 3, 25, 34, 2] depth 0.6472725868225098 8.984090805053711
+tile scales [1.0, 1.12, 0.89, 0.83, 0.78, 1.09, 0.84, 0.79]
+ok app/src/main/assets/journey/crystal/s3_world.jpg 640 305 8 top classes [4, 3, 21, 0, 25, 5] depth 0.8751188516616821 11.331408500671387
+tile scales [1.0, 1.13, 1.1, 1.17, 0.97, 1.04, 0.97, 1.09]
+ok app/src/main/assets/journey/cyber/s3_world.jpg 836 356 8 top classes [3, 11, 1, 4, 88, 45] depth 1.2930271625518799 9.977426528930664
+tile scales [1.0, 1.06, 1.16, 1.19, 1.05, 1.18, 1.22, 1.2]
+ok app/src/main/assets/journey/desert/s3_world.jpg 640 304 8 top classes [41, 0, 13, 1, 3, 120] depth 0.7694734930992126 6.900041103363037
+tile scales [1.0, 1.29, 1.44, 1.3, 1.01, 1.24, 1.31, 1.27]
+ok app/src/main/assets/journey/forest/s3_world.jpg 640 305 8 top classes [13, 25, 4, 1, 17, 20] depth 0.9327283501625061 8.502410888671875
+tile scales [1.0, 1.82, 1.82, 1.65, 0.95, 1.61, 1.76, 1.63]
+ok app/src/main/assets/journey/haunted/s3_world.jpg 640 302 8 top classes [1, 25, 6, 2, 149, 16] depth 0.9101597666740417 10.36365032196045
+tile scales [1.0, 1.78, 1.67, 1.3, 0.87, 1.63, 1.56, 1.31]
+ok app/src/main/assets/journey/industrial/s3_world.jpg 640 305 8 top classes [25, 13, 32, 2, 4, 1] depth 0.827930748462677 11.651834487915039
+tile scales [1.0, 1.3, 1.43, 1.36, 0.9, 1.13, 1.26, 1.24]
+ok app/src/main/assets/journey/jungle/s3_world.jpg 833 355 8 top classes [4, 9, 2, 17, 3, 13] depth 0.6677471995353699 9.823107719421387
+tile scales [1.0, 0.94, 0.96, 0.96, 0.98, 0.79, 0.94, 0.99]
+ok app/src/main/assets/journey/market/s3_world.jpg 809 355 8 top classes [34, 4, 17, 13, 0, 16] depth 1.0488711595535278 10.157350540161133
+tile scales [1.0, 0.96, 1.08, 1.1, 0.96, 1.05, 1.16, 1.15]
+ok app/src/main/assets/journey/military/s3_world.jpg 828 355 8 top classes [6, 4, 5, 20, 0, 1] depth 0.8279119729995728 9.165733337402344
+tile scales [1.0, 0.94, 0.82, 0.81, 0.99, 0.86, 0.77, 0.78]
+ok app/src/main/assets/journey/pirate/s3_world.jpg 640 304 8 top classes [4, 72, 52, 25, 2, 34] depth 0.8423777222633362 8.020505905151367
+tile scales [1.0, 1.24, 1.04, 0.99, 1.0, 1.21, 1.0, 0.97]
+ok app/src/main/assets/journey/ruins/s3_world.jpg 640 304 8 top classes [1, 4, 25, 91, 3, 41] depth 0.7834131717681885 9.983086585998535
+tile scales [1.0, 1.3, 1.08, 0.97, 0.92, 1.26, 1.03, 1.0]
+ok app/src/main/assets/journey/space/s3_world.jpg 640 305 8 top classes [3, 90, 4, 19, 2, 8] depth 0.8971665501594543 9.903887748718262
+tile scales [1.0, 1.15, 1.31, 1.09, 0.94, 1.07, 1.17, 1.09]
+ok app/src/main/assets/journey/toxic/s3_world.jpg 833 356 8 top classes [2, 13, 20, 83, 32, 41] depth 1.0727477073669434 9.558626174926758
+tile scales [1.0, 0.79, 0.55, 0.55, 0.84, 0.73, 0.55, 0.55]
+ok app/src/main/assets/journey/tundra/s3_world.jpg 640 302 8 top classes [1, 6, 41, 4, 138, 59] depth 0.8167147040367126 11.223426818847656
+tile scales [1.0, 1.73, 1.82, 1.82, 0.99, 1.58, 1.82, 1.8]
+ok app/src/main/assets/journey/underwater/s3_world.jpg 640 300 8 top classes [1, 3, 41, 83, 17, 6] depth 0.5755044221878052 10.931275367736816
+tile scales [1.0, 0.99, 0.84, 0.78, 1.03, 1.06, 0.89, 0.82]
+ok app/src/main/assets/journey/volcano/s3_world.jpg 640 302 8 top classes [3, 0, 112, 24, 15, 42] depth 0.8301673531532288 10.766803741455078
