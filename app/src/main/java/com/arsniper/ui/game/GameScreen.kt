@@ -1931,7 +1931,7 @@ fun GameScreen(
         }
         blasts = blasts + booms
         // פיצוץ ענק באמצע הזירה, ופיצוץ קטן על כל מפלצת
-        abilityBooms = listOf(AbilityBoom(0.5f, 0.8f, 0.8f, frameNanos)) + enemies.filter { it.id != ArenaDirector.BOSS_ID && booms.any { b -> b.x == it.position.x && b.y == it.position.y } }
+        abilityBooms = listOf(AbilityBoom(0.5f, 0.8f, 0.66f, frameNanos)) + enemies.filter { it.id != ArenaDirector.BOSS_ID && booms.any { b -> b.x == it.position.x && b.y == it.position.y } }
             .map { AbilityBoom(it.position.x, it.position.y + it.radius, it.radius * 2.3f, frameNanos) }
         soundPlayer.play(Sfx.Boom)
         shake = max(shake, 1.1f)

@@ -920,7 +920,7 @@ class GameEngine(
                 // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
                 val h = r * FIGURE_HEIGHT_RADII
                 if (h < SNIPER_MIN_HEIGHT || h > SPOT_MAX_HEIGHT) return null
-            } else if (!sizeOk(r)) {
+            } else if (!sizeOk(r) || r * FIGURE_HEIGHT_RADII < SNIPER_MIN_HEIGHT) {
                 return null
             }
             // האדם צריך להיכנס בחלון: רואים רק את החלק העליון (עד המותניים), כמו מי שמציץ מבפנים
@@ -1986,7 +1986,8 @@ class GameEngine(
 
         /** חלון בהיר מזה (וגם בהיר מהתמונה) = רואים דרכו את החוץ, לא חדר */
         private const val WINDOW_OUTSIDE_LUMA = 0.6f
-        private const val SNIPER_MIN_HEIGHT = 0.04f
+        /** מפלצת בחלון נמוכה מזה (חלק מגובה המסך) קטנה מדי, מתסכלת ולא נראית: החלון לא מחבוא (Dean, ג'ונגל 4) */
+        private const val SNIPER_MIN_HEIGHT = 0.085f
 
         /** אזורי הממשק במסך (עולם 0..1): פס עליון, ופינות תחתונות עם הג'ויסטיק וכפתור הירי */
         private const val HUD_TOP = 0.25f
