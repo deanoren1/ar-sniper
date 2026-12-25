@@ -35,10 +35,14 @@ class StageSamActivity : ComponentActivity() {
             val log = StringBuilder()
             try {
                 val files = kotlinx.coroutines.runBlocking { ModelStore.ensureSamModels(this@StageSamActivity) { _, _, _ -> } }
+                var order = -1
                 for (style in ArenaStyle.values()) {
                     if (only == "lab") break
                     if (!JourneyStages.hasStages(style)) continue
                     for (stage in 1..JourneyStages.COUNT) {
+                        order++
+                        // --es only official --es shard 2/6: רק השלבים הרשמיים, מחולקים בין כמה אמולטורים
+                        if (only == "official" && shard != null && order % shard[1] != shard[0]) continue
                         val name = "${style.stageKey}_s$stage"
                         val t0 = System.currentTimeMillis()
                         val photo = StageAssets.install(this, style, stage)
@@ -61,7 +65,7 @@ class StageSamActivity : ComponentActivity() {
                 }
                 // שלבי המעבדה (כלי יוצר)
                 val from = intent.getStringExtra("from")?.toIntOrNull() ?: 0
-                val labIds = StageAssets.labIds(this).filter { it >= from }.let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
+                val labIds = StageAssets.labIds(this).filter { it >= from && only != "official" }.let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
                 for (n in labIds) {
                     val name = "lab_s$n"
                     val t0 = System.currentTimeMillis()
