@@ -1876,8 +1876,8 @@ fun GameScreen(
         turretTracer.y = target.second.y
         turretTracer.at = System.nanoTime()
         soundPlayer.play(Sfx.Launch)
-        val base = if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(stats.damage) else stats.damage
-        shootAt(target.first, max(1, kotlin.math.round(base * run.turretPower).toInt()))
+        val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
+        shootAt(target.first, if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
     }
 
     // הפצצה: פיצוץ על כל מפלצת גלויה, וכל הקליעים באוויר נמחקים

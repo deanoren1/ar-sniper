@@ -1,4 +1,4 @@
-Classic:4
+Jungle:3
 Tundra:4
 Jungle:1
 Military:1
@@ -7,4 +7,4 @@ Industrial:2
 Classic:2
 Cyber:3
 Desert:4
-Pirate:2
+Cloud:1
