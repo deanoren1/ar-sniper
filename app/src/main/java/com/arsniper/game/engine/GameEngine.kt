@@ -1295,6 +1295,10 @@ class GameEngine(
             }
         }
 
+        // עצם שסומן ביד: סומכים על הסימון, אבל לא כשצמוד אליו מאחור עוד עצם (ספסל מאחורי ספסל, ופח לידו). הדמות
+        // עומדת אז על הספסל השני ומכסה את הפח, ונראה כאילו רואים אותה דרכם
+        if (spot.userMarked && crowdedBehind(ctx, spot, cx, half, objTop, r)) return rej(11)
+
         val peek = Vec2(cx, objTop)
         val hide = Vec2(cx, objTop + WINDOW_HIDE_OFFSET * r)
         return Enemy(
@@ -1309,6 +1313,29 @@ class GameEngine(
             exposure = 0f,
             timer = randomBetween(0.3f, 2.5f)
         )
+    }
+
+    /** רוב מה שמאחורי הדמות (מעל הקצה) הוא עצמים אחרים שנמצאים כמעט באותו מרחק כמו העצם שמסתיר אותה */
+    private fun crowdedBehind(ctx: SceneContext, spot: HidingSpot, cx: Float, half: Float, objTop: Float, r: Float): Boolean {
+        val others = ctx.spots.filter { it !== spot && it.userMarked }
+        if (others.isEmpty()) return false
+        val edge = ctx.depthAt(cx, objTop + 0.12f * r)
+        val own = if (edge.isFinite() && edge > 0f) edge else spot.depth
+        if (!own.isFinite() || own <= 0f) return false
+        var total = 0
+        var crowded = 0
+        for (i in 0 until 7) for (j in 0 until 5) {
+            val x = cx - half + 2f * half * (i + 0.5f) / 7f
+            val y = objTop - (0.1f + 0.22f * j) * r
+            if (y < 0f) continue
+            total++
+            val px = ctx.mapper.photoX(x)
+            val py = ctx.mapper.photoY(y)
+            if (others.none { com.arsniper.ml.SpotsOff.contains(it, px, py) }) continue
+            val d = ctx.depthAt(x, y)
+            if (d.isFinite() && d < own * CROWDED_DEPTH_RATIO) crowded++
+        }
+        return total > 0 && crowded > total * CROWDED_SHARE
     }
 
     /** דמות הולכת חדשה: יוצאת מאחורי עצם גבוה, נכנסת מקצה התמונה, או מגיעה מקצה הרצפה הרחוק */
@@ -1854,6 +1881,10 @@ class GameEngine(
         /** מתחת לאדן של חלון: איפה בודקים (ברדיוסים), ומאיזה יחס עומק מה ששם הוא עצם קרוב ולא הקיר */
         private val SILL_PROBES = floatArrayOf(0.2f, 0.45f)
         private const val SILL_NEARER = 0.78f
+
+        /** עצם אחר מאחורי המחבוא: עד איזה יחס מרחק אין ביניהם מקום לעמוד, ואיזה חלק מהדמות מותר שיהיה מולו */
+        private const val CROWDED_DEPTH_RATIO = 1.45f
+        private const val CROWDED_SHARE = 0.3f
 
         /** הצצה מהצד: הגובה של בדיקת הראש, ומאיזה יחס עומק מה שנראה שם הוא כבר רקע ולא העצם */
         private const val HEAD_CHECK_RADII = 0.8f

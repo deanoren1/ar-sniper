@@ -1036,11 +1036,11 @@ private fun DrawScope.drawHealthBar(box: MonsterBox, enemy: Enemy, r: Float, abo
     val total = enemy.maxHp
     val gap = max(r * 0.04f, 1.5f)
     val barHeight = max(r * 0.12f, 4f)
-    // בעולמות המתקדמים למפלצות יש הרבה חיים: הפס נשאר ברוחב המפלצת, ולא נמתח לכל רוחב המסך (קטע לכל נקודת חיים)
+    // תמיד תאים, אותו מראה לכל המפלצות. למפלצת עם הרבה חיים התאים צרים יותר, ומעל MAX_HP_CELLS כל תא הוא כמה נקודות
+    val cells = min(total, MAX_HP_CELLS)
     val maxWidth = max(r * 2.4f, 46f)
-    val solid = total * max(r * 0.28f, 6f) + (total - 1) * gap > maxWidth
-    val segmentWidth = max(r * 0.28f, 6f)
-    val width = if (solid) maxWidth else total * segmentWidth + (total - 1) * gap
+    val segmentWidth = min(max(r * 0.28f, 6f), (maxWidth - (cells - 1) * gap) / cells)
+    val width = cells * segmentWidth + (cells - 1) * gap
     val left = box.cx - width / 2f
     val top = if (above) box.headY - barHeight - r * 0.25f else box.feetY + r * 0.2f
 
@@ -1058,20 +1058,19 @@ private fun DrawScope.drawHealthBar(box: MonsterBox, enemy: Enemy, r: Float, abo
     } else {
         Color(0xFFE53935)
     }
-    if (solid) {
-        drawRoundRect(Color(0xFF3A0E0E).copy(alpha = 0.6f), Offset(left, top), Size(width, barHeight), CornerRadius(barHeight * 0.5f))
-        if (fraction > 0f) drawRoundRect(fill, Offset(left, top), Size(max(width * fraction.coerceAtMost(1f), barHeight), barHeight), CornerRadius(barHeight * 0.5f))
-        return
-    }
-    for (i in 0 until total) {
-        drawRoundRect(
-            color = if (i < enemy.hp) fill else Color(0xFF3A0E0E).copy(alpha = 0.6f),
-            topLeft = Offset(left + i * (segmentWidth + gap), top),
-            size = Size(segmentWidth, barHeight),
-            cornerRadius = CornerRadius(barHeight * 0.5f)
-        )
+    val lit = fraction * cells
+    val corner = CornerRadius(min(barHeight, segmentWidth) * 0.5f)
+    for (i in 0 until cells) {
+        val at = Offset(left + i * (segmentWidth + gap), top)
+        drawRoundRect(Color(0xFF3A0E0E).copy(alpha = 0.6f), at, Size(segmentWidth, barHeight), corner)
+        // התא האחרון מתרוקן בהדרגה, כך שכל פגיעה נראית גם כשתא הוא כמה נקודות חיים
+        val part = (lit - i).coerceIn(0f, 1f)
+        if (part > 0.02f) drawRoundRect(fill, at, Size(segmentWidth * part, barHeight), corner)
     }
 }
+
+/** הכי הרבה תאים במד החיים שמעל מפלצת */
+private const val MAX_HP_CELLS = 10
 
 /** כמה פיקסלים (ברזולוציית הציור) מצמצמים את מסכת העצם: ערך גבוה = הדמות קרובה יותר לעצם */
 private const val MASK_SHRINK_PX = 2
