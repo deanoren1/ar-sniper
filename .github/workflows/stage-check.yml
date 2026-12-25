@@ -60,7 +60,7 @@ jobs:
       - name: Publish
         if: always()
         run: |
-          B="check-out-${{ matrix.shard }}"
+          B="${{ contains(github.ref, 'playall') && 'check-all' || 'check-out' }}-${{ matrix.shard }}"   # check/playall* publishes apart, so it can run beside check/play*
           mkdir -p stage-check && cd stage-check
           git init -q && git checkout -q -b "$B"
           git config user.name ci && git config user.email ci@users.noreply.github.com
