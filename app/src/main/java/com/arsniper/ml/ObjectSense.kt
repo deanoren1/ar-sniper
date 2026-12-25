@@ -23,21 +23,27 @@ object ObjectSense {
     class Sense(val sides: Float, val bothSides: Boolean, val rows: Int)
 
     /** sides = חלק מקצות הצד של המסכה שמעבר להם העומק קופץ אחורה */
-    fun measure(a: SceneAnalysis, spot: HidingSpot): Sense {
-        val h = spot.maskHeight - spot.skirtCells.coerceIn(0, spot.maskHeight - 1)
+    fun measure(a: SceneAnalysis, spot: HidingSpot): Sense = measure(
+        a, spot.maskWidth, spot.maskHeight - spot.skirtCells.coerceIn(0, spot.maskHeight - 1), spot.cellX, spot.cellY
+    ) { lx, ly -> spot.mask[ly * spot.maskWidth + lx] }
+
+    /** אותה מדידה למסכה בגודל כל רשת הניתוח */
+    fun measure(a: SceneAnalysis, grid: BooleanArray): Sense = measure(a, a.width, a.height, 0, 0) { x, y -> grid[y * a.width + x] }
+
+    private inline fun measure(a: SceneAnalysis, w: Int, h: Int, x0: Int, y0: Int, mask: (Int, Int) -> Boolean): Sense {
         val out = IntArray(2)
         val all = IntArray(2)
         var rows = 0
         for (ly in 0 until h) {
             var first = -1
             var last = -1
-            for (lx in 0 until spot.maskWidth) if (spot.mask[ly * spot.maskWidth + lx]) { if (first < 0) first = lx; last = lx }
+            for (lx in 0 until w) if (mask(lx, ly)) { if (first < 0) first = lx; last = lx }
             if (first < 0) continue
             rows++
-            val y = spot.cellY + ly
+            val y = y0 + ly
             if (y !in 0 until a.height) continue
             for (side in 0..1) {
-                val edge = spot.cellX + (if (side == 0) first else last)
+                val edge = x0 + (if (side == 0) first else last)
                 val dir = if (side == 0) -1 else 1
                 val inX = (edge - dir * minOf(INSIDE, (last - first) / 2)).coerceIn(0, a.width - 1)
                 val outX = edge + dir * OUTSIDE

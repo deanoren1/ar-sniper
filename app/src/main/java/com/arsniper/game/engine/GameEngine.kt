@@ -937,7 +937,7 @@ class GameEngine(
                 spawnSidePeek(spot, ctx, r, footY, edgeX, outward, widthInHeights)
                     ?: spawnSidePeek(spot, ctx, r, footY, if (goLeft) right else left, -outward, widthInHeights)
                     ?: peekFromBehind(spot, ctx, r, footY, left, right, goLeft, widthInHeights)
-                    ?: if (heightInHeights <= RISE_MAX_OBJECT_RADII * r && !openUnderLabels[spot.classIndex and 0xFF]) {
+                    ?: if (heightInHeights <= RISE_MAX_OBJECT_RADII * r && (spot.userMarked || !openUnderLabels[spot.classIndex and 0xFF])) {
                         val rr = min(min(r, SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII), widthInHeights / RISE_WIDTH_RADII)
                         if (sizeOk(rr)) riseFitting(spot, ctx, rr, widthInHeights) else null
                     } else null
@@ -946,7 +946,7 @@ class GameEngine(
                 // הרגליים שלו מאחורי העצם (רחוק יותר מהבסיס של העצם), אז עצם קרוב לא פוסל: הדמות פשוט קטנה יותר מהגודל בבסיס
                 // עצם דק ופתוח (כיסא, אופניים, גדר, עמוד): כמעט לא מסתיר כלום, אז לא עולים מאחוריו
                 // (הוא עדיין מסתיר דמויות שהולכות מאחוריו). ספסל ושולחן כן: רואים את הדמות דרך הרווח מתחת
-                if (openUnderLabels[spot.classIndex and 0xFF]) return rej(11)
+                if (!spot.userMarked && openUnderLabels[spot.classIndex and 0xFF]) return rej(11)
                 val maxR = SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII
                 // עצם קרוב וצר (פח ליד המצלמה): הדמות עומדת רחוק יותר מאחוריו, ולכן קטנה מספיק כדי להיכנס ברוחבו
                 val rr = min(min(r, maxR), widthInHeights / RISE_WIDTH_RADII)
@@ -1157,6 +1157,12 @@ class GameEngine(
         // לעצם צריך להיות מספיק גובה כדי להסתיר את החצי התחתון
         if (objBottom - objTop < 1.1f * r) return rej(6)
 
+        // דמות בגודל הזה עומדת על הרצפה במרחק מסוים, והמותניים שלה שם בגובה מסוים. אם קצה העצם גבוה מזה בהרבה
+        // (גג של ביתן, צמרת), היא הייתה עומדת על כלום ונראית כמו ענק שמרחף מעל העצם
+        var floorY = 0.98f
+        while (floorY > 0.1f && radiusForFeet(floorY) > r) floorY -= 0.005f
+        if (floorY - (objTop + 1.1f * r) > RISE_FLOAT_RADII * r) return rej(12)
+
         // מעל הקצה העליון: פנוי (שם רואים את האדם)
         if (coverage(ctx, spot, cx - half, cx + half, objTop - 1.15f * r, objTop - 0.08f * r) > 0.15f) return rej(7)
         // מתחת לקצה: העצם מכסה
@@ -1215,8 +1221,8 @@ class GameEngine(
      */
     var strictSpots: Boolean = true
 
-    /** מונה סיבות דחייה של מחבואים (לאבחון): 0 מחוץ למסך, 1 אין קרקע, 2 גודל, 3-8 עולה מאחורי עצם נמוך, 9 קרוב מדי, 10 מציץ מהצד, 11 אין מקום מאחורי עצם נמוך (צמח/קיר) */
-    private val coverFail = IntArray(12)
+    /** מונה סיבות דחייה של מחבואים (לאבחון): 0 מחוץ למסך, 1 אין קרקע, 2 גודל, 3-8 עולה מאחורי עצם נמוך, 9 קרוב מדי, 10 מציץ מהצד, 11 אין מקום מאחורי עצם נמוך (צמח/קיר), 12 העצם גבוה מדי: הדמות הייתה מרחפת מעליו */
+    private val coverFail = IntArray(13)
 
     private fun rej(reason: Int): Enemy? {
         coverFail[reason]++
@@ -1726,6 +1732,9 @@ class GameEngine(
 
         /** כמה (ביחידות תמונה) מתחת לעצם בודקים אם יש קרקע */
         private const val GROUND_PROBE = 0.012f
+
+        /** כמה (ברדיוסים) דמות שעולה מאחורי עצם יכולה להיות גבוהה מהמקום שבו היא באמת הייתה עומדת */
+        private const val RISE_FLOAT_RADII = 1.6f
 
         /** חלק הגוף שיצא מהמחבוא שחייב להיראות */
         private const val MIN_SEEN_SHARE = 0.6f

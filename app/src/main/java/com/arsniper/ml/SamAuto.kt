@@ -62,6 +62,10 @@ object SamAuto {
     private const val FOREGROUND_ROWS = 0.8f
     private const val FOREGROUND_FRACTION = 0.5f
 
+    /** חלק הצדדים עם מדרגת עומק שממנו מסכה היא עצם גם אם המודל קרא לה קיר, והשטח המרבי לכלל הזה */
+    private const val STANDING_SIDES = 0.4f
+    private const val STANDING_MAX_AREA = 0.2f
+
     private val WALLISH = listOf("wall", "ceiling", "sky", "building", "house")
     private val FLOORISH = listOf("floor", "rug", "road", "sidewalk", "grass", "earth", "path", "field", "sand")
 
@@ -329,9 +333,11 @@ object SamAuto {
         val total = grid.size
         val fraction = cells.toFloat() / total
         if (fraction < MIN_AREA || fraction > MAX_AREA) return R_AREA
-        if (fraction >= BACKGROUND_MIN_AREA && wall >= BACKGROUND_FRACTION * cells) return R_WALL
+        // השם שהסגמנטציה נותנת טועה הרבה (גדר לוחות = "קיר", ערמת בולים קרובה = "אדמה"): מה שהעומק קופץ אחורה בצדדיו הוא עצם
+        val object3d by lazy(LazyThreadSafetyMode.NONE) { fraction <= STANDING_MAX_AREA && ObjectSense.measure(analysis, grid).sides >= STANDING_SIDES }
+        if (fraction >= BACKGROUND_MIN_AREA && wall >= BACKGROUND_FRACTION * cells && !object3d) return R_WALL
         if (fraction > FLOOR_MAX_AREA && floor >= FLOOR_FRACTION * cells) return R_FLOOR
-        if (cells > 0 && low >= FOREGROUND_FRACTION * cells) return R_FLOOR
+        if (cells > 0 && low >= FOREGROUND_FRACTION * cells && !object3d) return R_FLOOR
         if (fraction >= GROUND_MIN_AREA && cells >= 10) {
             val sorted = depths.copyOf(cells)
             sorted.sort()
