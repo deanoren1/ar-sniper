@@ -1,0 +1,4 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 1.04, 0.92, 0.83, 0.99, 1.15, 0.88, 0.69]
+ok app/src/main/assets/journey/tundra/s4_world.jpg 640 291 8 top classes [13, 1, 41, 4, 32, 83] depth 0.8121927380561829 8.320834159851074
