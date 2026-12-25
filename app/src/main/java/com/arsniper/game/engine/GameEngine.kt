@@ -903,7 +903,8 @@ class GameEngine(
             val sill = mapper.worldY(rect.maxY)
             // אדם עומד מאחורי חלון רק אם אדן החלון בגובה סביר (לא חלון גבוה ליד התקרה).
             // בצליפה בחלונות: גם חלונות בקומות גבוהות (המפלצת בחדר שמאחורי החלון)
-            if (sill < (if (sniper) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
+            // חלון שהיוצר סימן ביד מותר גם גבוה יותר בגלים הרגילים (הלודג' בג'ונגל 4)
+            if (sill < (if (sniper || spot.manual) SNIPER_MIN_SILL else WINDOW_MIN_SILL) || sill > 0.95f) return null
             // חלון שרואים דרכו אור יום בחוץ (שמיים, עצים: למשל חלון עליון במחסן או בסלון) הוא לא חדר:
             // מפלצת "מאחוריו" נראית מרחפת באוויר מחוץ לבניין. חלון טוב לצליפה כהה מבפנים (חדר מאחוריו)
             // (חלון שהיוצר סימן ביד עוקף את שתי הבדיקות האלה: הוא בחר אותו בכוונה)
@@ -920,7 +921,7 @@ class GameEngine(
                 // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
                 val h = r * FIGURE_HEIGHT_RADII
                 if (h < SNIPER_MIN_HEIGHT || h > SPOT_MAX_HEIGHT) return null
-            } else if (!sizeOk(r) || r * FIGURE_HEIGHT_RADII < SNIPER_MIN_HEIGHT) {
+            } else if (!sizeOk(r)) {
                 return null
             }
             // האדם צריך להיכנס בחלון: רואים רק את החלק העליון (עד המותניים), כמו מי שמציץ מבפנים
@@ -932,7 +933,7 @@ class GameEngine(
             val centerX = (wLeft + wRight) / 2f + (wRight - wLeft - 2f * halfW) * 0.25f * (random.nextFloat() * 2f - 1f)
             if (centerX < 0.05f || centerX > 0.95f) return null
             // צליפה בחלונות: לא בחלון שמוסתר מאחורי הממשק (לבבות, מטבעות, זום למעלה; ג'ויסטיק וכפתור ירי למטה)
-            if (sniper && underHud(centerX, sill - 1.2f * r, sill)) return null
+            if ((sniper || spot.manual) && underHud(centerX, sill - 1.2f * r, sill)) return null
             // "חלון" שהתחתית שלו קרובה לרצפה הוא בעצם דלת (דלת זכוכית/סורג): מפלצת שנחתכת שם נראית חתוכה באוויר.
             // אדן של חלון אמיתי גבוה מהרצפה (כמעט חצי גובה אדם). בודקים אם יש רצפה עד DOOR_SILL_RADII רדיוסים
             // מתחת לתחתית, בשלוש נקודות לרוחב (עציצים מול הדלת לא מסתירים את הרצפה בכל הרוחב)
@@ -1986,8 +1987,8 @@ class GameEngine(
 
         /** חלון בהיר מזה (וגם בהיר מהתמונה) = רואים דרכו את החוץ, לא חדר */
         private const val WINDOW_OUTSIDE_LUMA = 0.6f
-        /** מפלצת בחלון נמוכה מזה (חלק מגובה המסך) קטנה מדי, מתסכלת ולא נראית: החלון לא מחבוא (Dean, ג'ונגל 4) */
-        private const val SNIPER_MIN_HEIGHT = 0.085f
+        /** מפלצת בחלון נמוכה מזה (חלק מגובה המסך) קטנה מדי. בחלונות של ג'ונגל 4 הישן היא הייתה 0.043, ודין: \"אם היה גדול ב-20 אחוז הייתי רוצה להשאיר\" */
+        private const val SNIPER_MIN_HEIGHT = 0.052f
 
         /** אזורי הממשק במסך (עולם 0..1): פס עליון, ופינות תחתונות עם הג'ויסטיק וכפתור הירי */
         private const val HUD_TOP = 0.25f
