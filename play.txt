@@ -1,0 +1,35 @@
+=== Cloud:5
+Cloud:5 REFRESH ok
+Cloud:5 t=2 WAVE 1/6 start monsters=4
+Cloud:5 t=16 HURT wave=1 total=1
+Cloud:5 t=27 HURT wave=1 total=2
+Cloud:5 t=34 WAVE 1 done seconds=33 shots=47 hurt=2 fps=7
+Cloud:5 t=38 WAVE 2/6 start monsters=4
+Cloud:5 t=65 WAVE 2 done seconds=27 shots=50 hurt=0 fps=8
+Cloud:5 t=69 WAVE 3/6 start monsters=5
+Cloud:5 t=82 HURT wave=3 total=3
+Cloud:5 t=96 WAVE 3 done seconds=28 shots=51 hurt=1 fps=8
+Cloud:5 t=100 WAVE 4/6 start monsters=4
+Cloud:5 t=114 WAVE 4 done seconds=14 shots=21 hurt=0 fps=8
+Cloud:5 t=118 WAVE 5/6 start monsters=6
+Cloud:5 t=145 WAVE 5 done seconds=27 shots=51 hurt=0 fps=8
+Cloud:5 t=150 WAVE 6/6 start monsters=3 BOSS
+Cloud:5 t=203 HURT wave=6 total=4
+Cloud:5 t=209 WAVE 6 done seconds=59 shots=145 hurt=1 fps=8
+Cloud:5 t=209 END Won hurtTotal=4
+Cloud:5 OK
+=== Military:3
+Military:3 REFRESH ok
+Military:3 t=2 WAVE 1/5 start monsters=3
+Military:3 t=18 WAVE 1 done seconds=16 shots=36 hurt=0 fps=11
+Military:3 t=22 WAVE 2/5 start monsters=4
+Military:3 t=39 WAVE 2 done seconds=17 shots=38 hurt=0 fps=12
+Military:3 t=42 WAVE 3/5 start monsters=4
+Military:3 t=65 HURT wave=3 total=1
+Military:3 t=69 WAVE 3 done seconds=26 shots=40 hurt=1 fps=12
+Military:3 t=72 WAVE 4/5 start monsters=4
+Military:3 t=84 WAVE 4 done seconds=12 shots=24 hurt=0 fps=12
+Military:3 t=88 WAVE 5/5 start monsters=6
+Military:3 t=105 WAVE 5 done seconds=18 shots=30 hurt=0 fps=12
+Military:3 t=105 END Won hurtTotal=1
+Military:3 OK
