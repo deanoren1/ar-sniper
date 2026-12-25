@@ -103,8 +103,24 @@ private const val BLOCK_POINTS = 50
 
 /** שם הבוס בקו החיים, לפי העולם */
 private fun bossNameOf(world: String): String = when (world) {
+    "classic" -> "CLASSIC BEHEMOTH"
+    "tundra" -> "GLACIER TITAN"
     "jungle" -> "TEMPLE COLOSSUS"
-    "classic" -> "DRAGON"
+    "cyber" -> "NEON OVERLORD"
+    "military" -> "WAR TITAN"
+    "volcano" -> "MAGMA KING"
+    "industrial" -> "IRONHAUL TITAN"
+    "ruins" -> "RUIN COLOSSUS"
+    "underwater" -> "REEF TITAN"
+    "space" -> "ASTEROX PRIME"
+    "market" -> "BAZAAR JINN"
+    "forest" -> "FOREST TITAN"
+    "candy" -> "CANDY COLOSSUS"
+    "desert" -> "SAND PHARAOH"
+    "haunted" -> "GRAVE KING"
+    "crystal" -> "CRYSTAL TYRANT"
+    "pirate" -> "KRAKEN CAPTAIN"
+    "cloud" -> "STORM TITAN"
     else -> "BOSS"
 }
 /** פצצת פתיל שפוצצה ליד המפלצות: רדיוס (גובה מסך), נזק לכל מפלצת קרובה, וניקוד */

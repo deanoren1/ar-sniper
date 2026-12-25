@@ -376,51 +376,45 @@ fun EndOverlay(
 
 /** קו החיים של הבוס: פס רחב עם שם, שנהיה אדום ורועד קלות כשהוא כועס. fraction = החיים שנשארו (0..1) */
 @Composable
-fun BossBar(fraction: Float, enraged: Boolean, modifier: Modifier = Modifier, name: String = "DRAGON", big: Boolean = false) {
-    val barW = if (big) 520f else 300f
-    val barH = if (big) 24f else 16f
+fun BossBar(fraction: Float, enraged: Boolean, modifier: Modifier = Modifier, name: String = "BOSS", big: Boolean = false) {
+    val barW = if (big) 480f else 300f
+    val barH = if (big) 26f else 18f
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(
-            text = if (enraged) "$name  -  ENRAGED" else name,
-            color = if (enraged) Color(0xFFFF5252) else Color.White,
-            fontSize = if (big) 18.sp else 14.sp,
-            fontWeight = FontWeight.Bold,
-            style = androidx.compose.ui.text.TextStyle(
-                shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(2f, 2f), 4f)
-            )
+        OutlinedText(
+            text = if (enraged) "$name  \u00B7  ENRAGED" else name,
+            fontSize = if (big) 19.sp else 14.sp,
+            color = if (enraged) Color(0xFFFF6B5E) else Color.White
         )
-        Box(
-            modifier = Modifier
-                .width(barW.dp)
-                .height(barH.dp)
-                .background(Color(0xCC000000), RoundedCornerShape((barH / 2f).dp))
-                .padding(2.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0x33FFFFFF), RoundedCornerShape(6.dp))
-            )
-            val shown = fraction.coerceIn(0f, 1f)
-            if (shown > 0f) {
-                Box(
-                    modifier = Modifier
-                        .width(((barW - 4f) * shown).dp)
-                        .height((barH - 4f).dp)
-                        .background(
-                            if (enraged) Color(0xFFD50000) else Color(0xFFFF9800),
-                            RoundedCornerShape(6.dp)
-                        )
+        // אותה מסגרת כחולה זוהרת של הלבבות ומצב הגל
+        Box(modifier = Modifier.size(width = barW.dp, height = barH.dp)) {
+            GlowPill(Modifier.fillMaxSize())
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 6.dp)) {
+                val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2f, size.height / 2f)
+                val shown = fraction.coerceIn(0f, 1f)
+                if (shown > 0f) {
+                    val fill = androidx.compose.ui.geometry.Size((size.width * shown).coerceAtLeast(size.height), size.height)
+                    drawRoundRect(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            if (enraged) listOf(Color(0xFFFF7A6B), Color(0xFFE3202A), Color(0xFF9E0F1C))
+                            else listOf(Color(0xFFFFD75A), Color(0xFFFF9A1F), Color(0xFFD9650A))
+                        ),
+                        size = fill, cornerRadius = r
+                    )
+                    // ברק עליון
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.35f),
+                        topLeft = androidx.compose.ui.geometry.Offset(size.height * 0.4f, size.height * 0.16f),
+                        size = androidx.compose.ui.geometry.Size((fill.width - size.height * 0.8f).coerceAtLeast(0f), size.height * 0.2f),
+                        cornerRadius = r
+                    )
+                }
+                // סימן בשליש: מתי הוא נהיה כועס
+                drawRect(
+                    color = Color.White.copy(alpha = 0.8f),
+                    topLeft = androidx.compose.ui.geometry.Offset(size.width / 3f, 0f),
+                    size = androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height)
                 )
             }
-            // סימן בשליש: מתי הוא נהיה כועס
-            Box(
-                modifier = Modifier
-                    .padding(start = ((barW - 4f) / 3f).dp)
-                    .width(2.dp)
-                    .height((barH - 4f).dp)
-                    .background(Color(0xCCFFFFFF))
-            )
         }
     }
 }
