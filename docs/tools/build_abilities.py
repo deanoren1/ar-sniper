@@ -38,12 +38,20 @@ def disc(half,n):
 disc(g[:,:768],'abil_heal_ring'); q=g[:,:768]; disc(np.dstack([np.maximum(q[...,1],q[...,0]),(q[...,1]*.72+q[...,2]*.28).astype(np.uint8),q[...,2]]),'abil_shock_ring'); disc(g[:,768:],'abil_time_dial')
 i=cv2.imread('docs/sprites_src/abilities/icons.webp'); 
 s=key(i[:,:768],'m'); save('arm_w_ab_shock',premul_fit(crop(s),170)); p=key(i[:,768:],'m'); save('abil_plus',premul_fit(crop(p),150))
-# turret: both cells cut by the same box, so the recoil stays
-t=key(cv2.imread('docs/sprites_src/abilities/turret.webp'),'g'); 
-f1=np.dstack([np.zeros((1024,60,3)),np.zeros((1024,60))]); f1=np.hstack([f1,t[:,:768]]); f2=t[:,708:].copy(); f1[:,780:,3]=0
-for f in(f1,f2): f[...,:3]=f[...,:3]
-ys,xs=np.where((f1[...,3]>20)|(f2[...,3]>20)); box=(ys.min()-3,ys.max()+4,max(0,xs.min()-3),xs.max()+4); print('turret box',box)
-save('abil_turret',premul_fit(np.vstack([x[box[0]:box[1],box[2]:box[3]] for x in(f1,f2)]),420))
+# turret, seen from behind: four turns of the head (0, 30, 60, 90 degrees to the left), the tripod and the muzzle flash.
+# Every cell is cut so that the pivot sits at the same point (see TurretSprite in AbilityUi.kt).
+t=key(cv2.imread('docs/sprites_src/abilities/turret2.webp'),'g'); CW,CH,PX=600,480,300
+def cell(px,py,x0,x1,y0,y1,PY=350):
+    o=np.zeros((CH,CW,4),np.float32); u=t.copy(); m=np.zeros(t.shape[:2],bool); m[y0:y1,x0:x1]=True; u[~m]=0
+    M=np.float32([[1,0,PX-px],[0,1,PY-py]]); u[...,:3]*=u[...,3:]/255; o=cv2.warpAffine(u,M,(CW,CH)); o[...,:3]/=np.maximum(o[...,3:]/255,1e-3); return o
+C=[cell(264,385,40,510,0,500),cell(787,385,520,1000,0,500),cell(1313,385,1010,1530,0,500),cell(325,850,0,520,540,1000),cell(769,662,530,1010,600,1000,120),cell(1282,762,1060,1500,540,1000,240)]
+C[5][...,2]=np.where(C[5][...,3]<250,np.maximum(C[5][...,2],np.minimum(C[5][...,1]*1.6,255)),C[5][...,2])   # no green rim on the flash
+save('abil_turret',premul_fit(np.vstack([np.hstack(C[:3]),np.hstack(C[3:])]),1440))
+ic=np.zeros((820,CW,4),np.float32)
+for im,dy in((C[4],230),(C[2],0)):
+    im=im[:820-dy]; a=im[...,3:]/255; r=ic[dy:dy+im.shape[0]]; n=a+r[...,3:]/255*(1-a); r[...,:3]=(im[...,:3]*a+r[...,:3]*(r[...,3:]/255)*(1-a))/np.maximum(n,1e-3); r[...,3:]=n*255
+from PIL import Image as _I; W0,H0=_I.open(R+'arm_w_ab_turret.webp').size; ic=crop(ic); print('icon',W0,H0,ic.shape)
+save('arm_w_ab_turret',premul_fit(ic,round(ic.shape[1]*min(W0/ic.shape[1],H0/ic.shape[0]))))
 # ice: back half behind the monster, front half before it
 c=crop(key(cv2.imread('docs/sprites_src/abilities/ice.webp'),'g')); print('ice',c.shape); save('abil_ice',premul_fit(c,480))
 # explosion: 9 frames in one row-major sheet

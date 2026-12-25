@@ -296,8 +296,8 @@ fun GameScreen(
     }
     DisposableEffect(Unit) { onDispose { AbilityArt.clear() } }
     val turretTracer = remember { TurretTracer() }
-    // [0] = ירייה אחת של הצריח, [1] = הפעלת היכולת (מתעדכנים בכל הרכבה, הלולאה קוראת דרכם)
-    val abilityRefs = remember { arrayOfNulls<() -> Unit>(2) }
+    // [0] = ירייה אחת של הצריח, [1] = הפעלת היכולת, [2] = הצריח מכוון (מתעדכנים בכל הרכבה, הלולאה קוראת דרכם)
+    val abilityRefs = remember { arrayOfNulls<() -> Unit>(3) }
     // זמן תחילת הכרזה הנוכחית (גל/בוס/סוף גל) וכרזת הזעם, לאנימציה
     var bannerStart by remember { mutableStateOf(0L) }
     var enragedStart by remember { mutableStateOf(0L) }
@@ -1356,6 +1356,9 @@ fun GameScreen(
                         shieldBlockedAt = now
                     }
                     if (director.phase == ArenaPhase.Fighting && !realm.active && abilities.any { it.turretShot(dt) }) abilityRefs[0]?.invoke()
+                    // בין הירי הראש כבר מסתובב אל המפלצת הבאה
+                    if (abilities.any { it.kind == com.arsniper.game.engine.AbilityRun.Kind.Turret && it.active } &&
+                        System.nanoTime() - turretTracer.lookedAt > 120_000_000L) abilityRefs[2]?.invoke()
                     if (abilityBooms.isNotEmpty() && now - abilityBooms.last().bornNanos > 1_000_000_000L) abilityBooms = emptyList()
                     // הבדיקה האוטומטית מפעילה את כולן בזו אחר זו, רק מהגל הרביעי: לפני כן בודקים את המשחק הרגיל
                     if (com.arsniper.StageTest.play && director.waveIndex >= 3 && director.phase == ArenaPhase.Fighting && !realm.active &&
@@ -1886,15 +1889,26 @@ fun GameScreen(
     fireRef[0] = { fireNow() }
 
     // הצריח: ירייה על המפלצת הגלויה הקרובה ביותר לכוונת, דרך אותה פגיעה כמו של הנשק (ניקוד, פרסים, נקודות תורפה)
-    fun turretShoot() {
-        val run = abilities.firstOrNull { it.kind == com.arsniper.game.engine.AbilityRun.Kind.Turret } ?: return
+    fun turretTarget(): Pair<Vec2, Vec2>? {
         val scene = engine.currentScene
-        val target = Hover.lifted(enemies, nowSeconds()).filter { it.isAlive }.mapNotNull { e ->
+        return Hover.lifted(enemies, nowSeconds()).filter { it.isAlive }.mapNotNull { e ->
             StageBot.openPoint(e, aspect, scene)?.let { p ->
                 val s = latestCamera.worldToScreen(p)
                 if (s.x in 0.02f..0.98f && s.y in 0.02f..0.98f) p to s else null
             }
-        }.minByOrNull { (p, _) -> kotlin.math.hypot((p.x - crosshair.x) * aspect, p.y - crosshair.y) } ?: return
+        }.minByOrNull { (p, _) -> kotlin.math.hypot((p.x - crosshair.x) * aspect, p.y - crosshair.y) }
+    }
+    fun turretAim(target: Pair<Vec2, Vec2>?) {
+        turretTracer.aimX = (target ?: return).second.x
+        turretTracer.aimY = target.second.y
+        turretTracer.aimed = true
+        turretTracer.aimedAt = System.nanoTime()
+    }
+    fun turretShoot() {
+        val run = abilities.firstOrNull { it.kind == com.arsniper.game.engine.AbilityRun.Kind.Turret } ?: return
+        val target = turretTarget() ?: return
+        turretAim(target)
+        turretTracer.shots++
         turretTracer.x = target.second.x
         turretTracer.y = target.second.y
         turretTracer.at = System.nanoTime()
@@ -1968,6 +1982,7 @@ fun GameScreen(
         }
     }
     abilityRefs[0] = { turretShoot() }
+    abilityRefs[2] = { turretTracer.lookedAt = System.nanoTime(); turretAim(turretTarget()) }
     fun switchAbility(step: Int) {
         if (abilities.size < 2) {
             showToast("MORE ABILITIES IN THE ARMORY")

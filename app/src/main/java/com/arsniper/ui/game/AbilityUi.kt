@@ -155,8 +155,31 @@ fun AbilityButton(
     }
 }
 
-/** ירייה אחרונה של הצריח, במסך (0..1) */
-class TurretTracer { var x = 0f; var y = 0f; var at = 0L }
+/** לאן הצריח מכוון ומתי ירה, במסך (0..1). הזווית מתקדמת בציור: 0 שמאלה, 90 אל תוך השלב, 180 ימינה */
+class TurretTracer {
+    var x = 0f; var y = 0f; var at = 0L
+    var aimX = 0f; var aimY = 0f; var aimed = false; var aimedAt = 0L; var lookedAt = 0L
+    var shots = 0
+    internal var angle = 60f
+    internal var drawnAt = 0L
+}
+
+/**
+ * הגיליון abil_turret (docs/tools/build_abilities.py): שלושה טורים ושתי שורות. ארבעה מצבי ראש (0, 30, 60, 90 מעלות שמאלה, במבט מאחור),
+ * רגליים והבזק. כל המידות בפיקסלים של הציור המקורי, ביחס לציר הסיבוב
+ */
+private object TurretSprite {
+    const val CELL_W = 600f; const val CELL_H = 480f
+    const val PIVOT_X = 300f; const val HEAD_Y = 350f; const val LEGS_Y = 120f; const val FLASH_Y = 240f
+    const val FEET = 262f
+    const val TALL = 530f
+    /** כמה הקנים עולים על המסך בכל מצב ראש */
+    val rise = floatArrayOf(90f, 51f, 24f, 0f)
+    val left = arrayOf(Offset(-68f, -265f), Offset(-175f, -235f), Offset(-241f, -215f), Offset(-265f, -140f))
+    val right = arrayOf(Offset(68f, -265f), Offset(-32f, -260f), Offset(-111f, -250f), Offset(-265f, -140f))
+    /** מרכז הגוף: סביבו הראש נוטה */
+    val body = Offset(0f, -120f)
+}
 
 private fun easeOut(t: Float) = 1f - (1f - t) * (1f - t) * (1f - t)
 
@@ -291,48 +314,98 @@ private fun DrawScope.drawShield(image: ImageBitmap, run: AbilityRun, fade: Floa
 }
 
 private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: TurretTracer, nowNanos: Long) {
-    val fh = sheet.height / 2
-    val h = size.height * 0.36f
-    val w = h * sheet.width / fh
-    val cx = size.width * 0.665f
-    val feet = size.height * 0.955f
+    val k = size.height * 0.4f / TurretSprite.TALL
+    val cx = size.width * 0.655f
+    val feet = size.height * 0.965f
     // נוחת מלמעלה עם קפיצה קטנה, ובסוף מתקפל לרצפה
     val enter = (run.sinceUse / 0.45f).coerceIn(0f, 1f)
-    val drop = if (enter < 0.62f) (1f - (enter / 0.62f) * (enter / 0.62f)) * feet else abs(sin((enter - 0.62f) / 0.38f * Math.PI.toFloat())) * h * 0.09f
+    val drop = if (enter < 0.62f) (1f - (enter / 0.62f) * (enter / 0.62f)) * feet else abs(sin((enter - 0.62f) / 0.38f * Math.PI.toFloat())) * size.height * 0.03f
     val leave = (run.left / 0.35f).coerceIn(0f, 1f)
-    val since = (nowNanos - tracer.at) / 1e9f
-    val target = Offset(tracer.x * size.width, tracer.y * size.height)
-    // הציור פונה שמאלה: כשהמפלצת מימין, הצריח מתהפך
-    val flip = tracer.at != 0L && target.x > cx
-    val firing = since in 0f..0.1f && enter >= 1f
     val base = Offset(cx, feet - drop)
+    val pivot = Offset(cx, base.y - TurretSprite.FEET * k * leave)
+    val dt = ((nowNanos - tracer.drawnAt) / 1e9f).coerceIn(0f, 0.1f)
+    if (run.sinceUse < 0.1f) { tracer.angle = 60f; tracer.aimed = false }
+    tracer.drawnAt = nowNanos
+    // הראש מסתובב אל המטרה; כשאין מטרה הוא סורק לאט מצד לצד
+    val center = pivot + TurretSprite.body * k
+    val seen = tracer.aimed && nowNanos - tracer.aimedAt < 900_000_000L
+    val want = if (seen) {
+        val d = Offset(tracer.aimX * size.width, tracer.aimY * size.height) - center
+        Math.toDegrees(kotlin.math.atan2(-d.y.toDouble(), -d.x.toDouble())).toFloat().let { if (it < -90f) it + 360f else it }.coerceIn(-8f, 188f)
+    } else 75f + 35f * sin(run.sinceUse * 1.7f)
+    tracer.angle += (want - tracer.angle) * (1f - kotlin.math.exp(-dt * if (seen) 16f else 5f))
+    val flip = tracer.angle > 90f
+    val rise = if (flip) 180f - tracer.angle else tracer.angle
+    val pose = when { rise > 70f -> 0; rise > 37f -> 1; rise > 12f -> 2; else -> 3 }
+    val tilt = (rise - TurretSprite.rise[pose]).coerceIn(-14f, 14f)
+
+    val since = if (tracer.at == 0L) 99f else (nowNanos - tracer.at) / 1e9f
+    val live = enter >= 1f && since >= 0f
+    val kick = if (live && since < 0.16f) (1f - since / 0.16f).let { it * it } else 0f
+    val side = if (flip) -1f else 1f
+    val rad = Math.toRadians(rise.toDouble())
+    val recoil = Offset(cos(rad).toFloat() * side, sin(rad).toFloat()) * (26f * k * kick)
+
     // צל
+    val w = 210f * k
     drawOval(
-        Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.45f * leave), Color.Transparent), Offset(cx, feet - h * 0.03f), w * 0.42f),
-        topLeft = Offset(cx - w * 0.42f, feet - h * 0.1f), size = androidx.compose.ui.geometry.Size(w * 0.84f, h * 0.14f)
+        Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.5f * leave * enter), Color.Transparent), Offset(cx, feet - 14f * k), w),
+        topLeft = Offset(cx - w, feet - 60f * k), size = androidx.compose.ui.geometry.Size(w * 2f, 92f * k)
     )
-    val muzzle = Offset(cx + (if (flip) 1f else -1f) * w * 0.27f, base.y - h * 0.82f * leave)
-    if (since in 0f..0.14f && enter >= 1f) {
-        val a = 1f - since / 0.14f
-        val fire = Color(0xFFFFA11E)
-        drawLine(fire.copy(alpha = 0.45f * a), muzzle, target, h * 0.1f, StrokeCap.Round)
-        drawLine(Color(0xFFFFE27A).copy(alpha = 0.9f * a), muzzle, target, h * 0.045f, StrokeCap.Round)
-        drawLine(Color.White.copy(alpha = a), muzzle, target, h * 0.018f, StrokeCap.Round)
-        val r = h * 0.32f * (0.6f + 0.6f * since / 0.14f)
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = a), fire.copy(alpha = 0.7f * a), Color.Transparent), target, r), r, target)
-        for (k in 0 until 8) {
-            val ang = k * 0.785f + tracer.at % 7
-            val d = Offset(cos(ang), sin(ang))
-            drawLine(Color(0xFFFFE27A).copy(alpha = a), target + d * (r * 0.4f), target + d * (r * 1.15f), h * 0.018f, StrokeCap.Round)
-        }
-    }
-    withTransform({
-        scale(if (flip) -1f else 1f, leave, Offset(cx, base.y))
-    }) {
+    fun sprite(col: Int, row: Int, at: Offset, pivotY: Float, scale: Float, alpha: Float = 1f) {
+        val sw = sheet.width / 3; val sh = sheet.height / 2
         drawImage(
-            sheet, srcOffset = IntOffset(0, if (firing) fh else 0), srcSize = IntSize(sheet.width, fh),
-            dstOffset = IntOffset((cx - w * 0.64f).toInt(), (base.y - h).toInt()), dstSize = IntSize(w.toInt(), h.toInt())
+            sheet, srcOffset = IntOffset(col * sw, row * sh), srcSize = IntSize(sw, sh),
+            dstOffset = IntOffset((at.x - TurretSprite.PIVOT_X * scale).toInt(), (at.y - pivotY * scale).toInt()),
+            dstSize = IntSize((TurretSprite.CELL_W * scale).toInt(), (TurretSprite.CELL_H * scale).toInt()), alpha = alpha
         )
+    }
+    withTransform({ scale(1f, leave.coerceAtLeast(0.01f), base) }) { sprite(1, 1, Offset(cx, base.y - TurretSprite.FEET * k), TurretSprite.LEGS_Y, k) }
+    val col = if (pose == 3) 0 else pose
+    val row = if (pose == 3) 1 else 0
+    // הטבעת התחתונה נשארת ישרה על החצובה, ורק הגוף נוטה אל המטרה
+    val line = pivot.y - 8f * k
+    withTransform({ scale(side, 1f, pivot); clipRect(-size.width, line, size.width * 2f, size.height * 2f) }) { sprite(col, row, pivot, TurretSprite.HEAD_Y, k) }
+    withTransform({
+        translate(recoil.x, recoil.y)
+        scale(side, 1f, pivot)
+        rotate(tilt, center)
+        clipRect(-size.width, -size.height, size.width * 2f, line + 3f * k)
+    }) { sprite(col, row, pivot, TurretSprite.HEAD_Y, k * (1f + 0.02f * kick)) }
+
+    if (!live || since > 0.5f) return
+    // הירייה: יוצאת מהקנים לסירוגין, נעשית דקה ככל שהיא מתרחקת אל תוך השלב
+    val local = ((if (tracer.shots % 2 == 0) TurretSprite.left else TurretSprite.right)[pose] - TurretSprite.body) * k
+    val t = Math.toRadians(tilt.toDouble())
+    val turned = Offset((local.x * cos(t) - local.y * sin(t)).toFloat(), (local.x * sin(t) + local.y * cos(t)).toFloat())
+    val muzzle = center + Offset(turned.x * side, turned.y)
+    val target = Offset(tracer.x * size.width, tracer.y * size.height)
+    val path = target - muzzle
+    val far = path.getDistance().coerceAtLeast(1f)
+    val across = Offset(-path.y / far, path.x / far)
+    if (since < 0.13f) {
+        val head = (since / 0.09f).coerceAtMost(1f)
+        val tail = ((since - 0.035f) / 0.09f).coerceIn(0f, 1f)
+        fun beam(color: Color, thick: Float) {
+            val a = muzzle + path * tail; val b = muzzle + path * head
+            val wa = across * (thick * (1f - 0.75f * tail)); val wb = across * (thick * (1f - 0.75f * head))
+            drawPath(Path().apply { moveTo(a.x + wa.x, a.y + wa.y); lineTo(b.x + wb.x, b.y + wb.y); lineTo(b.x - wb.x, b.y - wb.y); lineTo(a.x - wa.x, a.y - wa.y); close() }, color)
+            drawCircle(color, thick * (1f - 0.75f * head), b)
+        }
+        beam(Color(0xFFFF8A12).copy(alpha = 0.55f), 24f * k)
+        beam(Color(0xFFFFD34A), 14f * k)
+        beam(Color.White, 6f * k)
+    }
+    if (since < 0.08f) withTransform({ rotate(tracer.shots * 47f, muzzle) }) {
+        sprite(2, 1, muzzle, TurretSprite.FLASH_Y, k * (0.55f + 3f * since), 1f - since / 0.1f)
+    }
+    val hit = since - 0.08f
+    if (hit in 0f..0.16f) withTransform({ rotate(tracer.shots * 71f, target) }) {
+        sprite(2, 1, target, TurretSprite.FLASH_Y, k * (0.22f + 1.5f * hit), 1f - hit / 0.17f)
+    }
+    if (since > 0.05f) for (n in 0..2) {
+        val p = ((since - 0.05f - n * 0.04f) / 0.38f)
+        if (p in 0f..1f) drawCircle(Color(0xFFE8ECF4).copy(alpha = 0.32f * (1f - p)), k * (10f + 26f * p), muzzle + Offset(k * 14f * (n - 1), -k * 70f * p))
     }
 }
 
