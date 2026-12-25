@@ -21,6 +21,7 @@ jobs:
           ls -la ~/tips
       - name: Analyze
         env:
+          ONLY: '[!l]*'
           NEW_ONLY: '1'   # only pictures without data (delete the old .bin.gz of a replaced picture)
         run: |
           pip install -q ai-edge-litert pillow numpy
