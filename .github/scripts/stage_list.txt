@@ -1,5 +1,5 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Jungle:4
+Jungle:4:smg
+Haunted:3
+Cloud:2
+Military:5
