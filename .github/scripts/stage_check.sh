@@ -15,8 +15,20 @@ if [ "${MODE:-}" = play ]; then
   for i in "${!T[@]}"; do
     [ $((i % N)) -eq "$SH" ] || continue
     t=${T[$i]}; n=${t//:/_}; adb shell am force-stop $PKG; echo "=== $t" >> "$OUT/play.txt"
+    # a phone that already played this stage: its saved painting is replaced by another picture, and the game must restore the app's own
+    w=$(echo "${t%%:*}" | tr A-Z a-z); s=$(echo "$t" | cut -d: -f2); art=app/src/main/assets/journey/$w/s${s}_world.jpg
+    if [ -f "$art" ]; then
+      adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1; sleep 15; adb shell am force-stop $PKG
+      stale=$(adb shell run-as $PKG ls -t files/ai_world | tr -d '\r' | grep -E '^[^.]+\.jpg$' | head -1)
+      adb shell "run-as $PKG cp files/journey/${w}_s$s.jpg files/ai_world/$stale"
+      before=$(adb shell run-as $PKG md5sum files/ai_world/$stale | cut -c1-32)
+    fi
     from=$(wc -l < "$OUT/logcat.txt")
     adb shell am start -n $PKG/.MainActivity --es stagetest $t:play > /dev/null 2>&1
+    if [ -f "$art" ]; then
+      sleep 15; after=$(adb shell run-as $PKG md5sum files/ai_world/$stale | cut -c1-32); want=$(md5sum "$art" | cut -c1-32)
+      [ "$after" = "$want" ] && [ "$before" != "$want" ] && echo "$t REFRESH ok" >> "$OUT/play.txt" || echo "$t REFRESH FAILED $stale before=$before after=$after want=$want" >> "$OUT/play.txt"
+    fi
     state=TIMEOUT
     for k in $(seq 1 40); do
       sleep 10

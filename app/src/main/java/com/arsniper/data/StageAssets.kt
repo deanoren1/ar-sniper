@@ -236,9 +236,15 @@ object StageAssets {
         val server = AiWorld.serverStyle(style)
         if (server != null) {
             val world = AiWorld.worldFile(context, key, server)
-            if (!world.exists()) {
+            // תמיד בדיוק הציור שבאפליקציה: קודם עותק קיים לא הוחלף אף פעם, ושלב שצויר מחדש נשאר בטלפון עם הציור הישן
+            val art = context.assets.open("${dir(style)}/s${stage}_world.jpg").use { it.readBytes() }
+            if (!world.exists() || world.length() != art.size.toLong() || !world.readBytes().contentEquals(art)) {
                 world.parentFile?.mkdirs()
-                context.assets.open("${dir(style)}/s${stage}_world.jpg").use { input -> world.outputStream().use { input.copyTo(it) } }
+                val temp = File(world.parentFile, world.name + ".tmp")
+                temp.writeBytes(art)
+                if (!temp.renameTo(world)) world.writeBytes(art)
+                // גרסה מורחבת שנוצרה מהציור הישן
+                AiWorld.wideFile(context, key, server).delete()
             }
             // זמן קבוע לקובץ העולם: מפתח הניתוח שלו (w-key-style-זמן) קבוע, ולכן הניתוח המוכן שלו נמצא
             world.setLastModified(WORLD_STAMP)
