@@ -1,0 +1,14 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 1.16, 0.94, 0.83, 0.82, 1.02, 0.79, 0.69]
+ok app/src/main/assets/journey/cloud/s1_photo.jpg 819 355 8 top classes [11, 4, 1, 2, 0, 17] depth 1.0423901081085205 11.635970115661621
+tile scales [1.0, 1.68, 1.66, 1.51, 0.82, 1.24, 1.28, 1.36]
+ok app/src/main/assets/journey/cloud/s1_world.jpg 819 355 8 top classes [4, 1, 3, 2, 11, 0] depth 0.8331582546234131 9.428459167480469
+tile scales [1.0, 1.19, 1.17, 1.02, 0.88, 1.08, 1.02, 0.96]
+ok app/src/main/assets/journey/haunted/s3_photo.jpg 819 355 8 top classes [1, 11, 6, 2, 4, 0] depth 1.5543186664581299 11.043478012084961
+tile scales [1.0, 1.67, 1.5, 1.32, 0.94, 1.32, 1.26, 1.17]
+ok app/src/main/assets/journey/haunted/s3_world.jpg 819 355 8 top classes [1, 6, 2, 3, 0, 4] depth 1.2400974035263062 12.81286334991455
+tile scales [1.0, 1.19, 1.41, 1.16, 0.9, 1.03, 1.05, 1.04]
+ok app/src/main/assets/journey/pirate/s2_photo.jpg 819 355 8 top classes [25, 2, 6, 11, 1, 13] depth 1.4399995803833008 5.33489465713501
+tile scales [1.0, 1.46, 1.61, 1.21, 0.93, 1.4, 1.41, 1.14]
+ok app/src/main/assets/journey/pirate/s2_world.jpg 819 355 8 top classes [3, 25, 2, 72, 15, 39] depth 0.823863685131073 5.064842700958252
