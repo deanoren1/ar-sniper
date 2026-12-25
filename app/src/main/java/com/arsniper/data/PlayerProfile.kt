@@ -391,12 +391,11 @@ object PlayerProfile {
             revision++
         }
 
-    /** הנשק שמצויר ביד: הצבע של הנשק שנבחר ב-ARMORY (הירי עצמו לפי equipped) */
-    val handLook: WeaponId
+    /** הצבע של הנשק ביד, לפי הנשק שנבחר ב-ARMORY (הירי עצמו לפי equipped) */
+    val handLook: com.arsniper.game.progress.HandLook?
         get() {
-            val id = equipped
-            val item = com.arsniper.game.progress.Armory.item(armoryWeapon) ?: return id
-            return if (item.base == id) item.look ?: id else id
+            val item = com.arsniper.game.progress.Armory.item(armoryWeapon) ?: return null
+            return if (item.base == equipped) item.look ?: com.arsniper.game.progress.HandLook.Orange else null
         }
 
     fun equip(id: WeaponId) {
