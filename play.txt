@@ -1,0 +1,30 @@
+=== Cloud:3
+Cloud:3 REFRESH ok
+Cloud:3 t=2 WAVE 1/5 start monsters=3
+Cloud:3 t=12 HURT wave=1 total=1
+Cloud:3 t=23 WAVE 1 done seconds=21 shots=37 hurt=1 fps=11
+Cloud:3 t=26 WAVE 2/5 start monsters=4
+Cloud:3 t=38 WAVE 2 done seconds=12 shots=28 hurt=0 fps=10
+Cloud:3 t=41 WAVE 3/5 start monsters=4
+Cloud:3 t=66 WAVE 3 done seconds=25 shots=45 hurt=0 fps=10
+Cloud:3 t=70 WAVE 4/5 start monsters=4
+Cloud:3 t=91 WAVE 4 done seconds=22 shots=39 hurt=0 fps=10
+Cloud:3 t=95 WAVE 5/5 start monsters=6
+Cloud:3 t=116 WAVE 5 done seconds=21 shots=39 hurt=0 fps=10
+Cloud:3 t=116 END Won hurtTotal=1
+Cloud:3 OK
+=== Market:2
+Market:2 REFRESH ok
+Market:2 t=2 WAVE 1/5 start monsters=3
+Market:2 t=14 WAVE 1 done seconds=13 shots=26 hurt=0 fps=13
+Market:2 t=18 WAVE 2/5 start monsters=4
+Market:2 t=34 HURT wave=2 total=1
+Market:2 t=46 WAVE 2 done seconds=29 shots=53 hurt=1 fps=12
+Market:2 t=50 WAVE 3/5 start monsters=4
+Market:2 t=67 WAVE 3 done seconds=17 shots=40 hurt=0 fps=13
+Market:2 t=71 WAVE 4/5 start monsters=4
+Market:2 t=85 WAVE 4 done seconds=14 shots=30 hurt=0 fps=13
+Market:2 t=88 WAVE 5/5 start monsters=6
+Market:2 t=115 WAVE 5 done seconds=27 shots=46 hurt=0 fps=13
+Market:2 t=115 END Won hurtTotal=1
+Market:2 OK
