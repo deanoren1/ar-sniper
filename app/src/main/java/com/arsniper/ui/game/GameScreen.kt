@@ -815,7 +815,7 @@ fun GameScreen(
                     showToast("RESUMED  WAVE ${cp.wave + 1}")
                 }
             }
-            if (com.arsniper.StageTest.play) { StageBot.reset(); director.onTestHurt = { StageBot.hurt() } }
+            if (com.arsniper.StageTest.play) { StageBot.reset(); BotCamera.reset(); director.onTestHurt = { StageBot.hurt() } }
             started = true
         }
     }
@@ -841,7 +841,10 @@ fun GameScreen(
                     }
                     if (com.arsniper.StageTest.play && started && dt > 0f) {
                         crosshair = StageBot.step(dt, nowSeconds(), crosshair, aspect, viewAspect, engine.currentScene, enemies, fire, director, realm)
-                        if (StageBot.wantFire) fireRef[0]?.invoke()
+                        val cam = camHolder[0]
+                        val wait = cam != null && !realm.active && director.phase == ArenaPhase.Fighting &&
+                            BotCamera.step(context, enemies, engine.currentScene, { cam.worldToScreen(it) }, cam.zoom)
+                        if (StageBot.wantFire && !wait) fireRef[0]?.invoke()
                     }
                     if (!isGuest && coop == null && bigBoss && started && director.isBossWave &&
                         director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost && !realm.active && !realm.finished

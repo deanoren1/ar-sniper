@@ -57,6 +57,8 @@ for i in "${!WORLDS[@]}"; do
 done
 fi
 kill $LOG 2>/dev/null || true
+# close-ups of every hideout with its monster out (BotCamera), joined into one sheet per robot below
+adb pull /sdcard/Android/data/$PKG/files/botshots "$OUT/botshots" > /dev/null 2>&1 || true
 grep -E "FATAL EXCEPTION|Fatal signal" -A 25 "$OUT/logcat.txt" > "$OUT/crash_details.txt" || true
 python3 -c "import PIL" 2>/dev/null || pip install -q pillow
 python3 - <<'P'
@@ -65,5 +67,16 @@ from PIL import Image
 for f in glob.glob('stage-check/*.png'):
     try: Image.open(f).convert('RGB').resize((1200,540)).save(f[:-4]+'.jpg',quality=82)
     except Exception as e: print('bad',f,e)
+import os,shutil
+from PIL import ImageDraw
+fs=sorted(glob.glob('stage-check/botshots/*.jpg'))
+if fs:
+    S=240; C=8; rows=(len(fs)+C-1)//C; sheet=Image.new('RGB',(S*C,(S+16)*rows)); d=ImageDraw.Draw(sheet)
+    for i,f in enumerate(fs):
+        x=i%C*S; y=i//C*(S+16)
+        try: sheet.paste(Image.open(f).convert('RGB').resize((S,S)),(x,y+16)); d.text((x+3,y+2),os.path.basename(f)[:-4],fill=(255,255,0))
+        except Exception as e: print('bad',f,e)
+    sheet.save('stage-check/closeups.jpg',quality=85)
+shutil.rmtree('stage-check/botshots',ignore_errors=True)
 P
 rm -f "$OUT"/*.png; rm -f "$OUT/logcat.txt"; ls "$OUT" | wc -l; cat "$OUT/crashes.txt" 2>/dev/null; true
