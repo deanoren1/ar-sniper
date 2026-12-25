@@ -44,6 +44,8 @@ class StageSamActivity : ComponentActivity() {
                         // --es only official --es shard 2/6: רק השלבים הרשמיים, מחולקים בין כמה אמולטורים
                         if (only == "official" && shard != null && order % shard[1] != shard[0]) continue
                         val name = "${style.stageKey}_s$stage"
+                        // --es only missing: רק שלבים שהתמונה שלהם הוחלפה ועדיין אין להם סריקה (ה-sam2.bin הישן נמחק)
+                        if (only == "missing" && runCatching { assets.open("journey/${style.stageKey}/s${stage}_photo.sam2.bin").close() }.isSuccess) continue
                         val t0 = System.currentTimeMillis()
                         val photo = StageAssets.install(this, style, stage)
                         if (photo == null) { log.append("$name: no photo\n"); continue }
@@ -65,7 +67,7 @@ class StageSamActivity : ComponentActivity() {
                 }
                 // שלבי המעבדה (כלי יוצר)
                 val from = intent.getStringExtra("from")?.toIntOrNull() ?: 0
-                val labIds = StageAssets.labIds(this).filter { it >= from && only != "official" }.let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
+                val labIds = StageAssets.labIds(this).filter { it >= from && only != "official" && only != "missing" }.let { ids -> if (shard == null) ids else ids.filterIndexed { i, _ -> i % shard[1] == shard[0] } }
                 for (n in labIds) {
                     val name = "lab_s$n"
                     val t0 = System.currentTimeMillis()
