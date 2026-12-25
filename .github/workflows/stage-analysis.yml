@@ -20,6 +20,8 @@ jobs:
           [ -s ~/tips/m.tflite ] || curl -sL -o ~/tips/m.tflite https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/tipsv2_b14_dpt_fp16.tflite
           ls -la ~/tips
       - name: Analyze
+        env:
+          NEW_ONLY: '1'   # only pictures without data (delete the old .bin.gz of a replaced picture)
         run: |
           pip install -q ai-edge-litert pillow numpy
           python3 docs/gen/analyze.py ~/tips/m.tflite 2>&1 | tee analyze.log
