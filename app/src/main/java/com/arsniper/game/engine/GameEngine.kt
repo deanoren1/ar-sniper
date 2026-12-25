@@ -1268,6 +1268,15 @@ class GameEngine(
         val coverBottom = min(objTop + 1.0f * r, objBottom - 0.05f * r)
         if (coverage(ctx, spot, cx - half, cx + half, objTop + 0.08f * r, coverBottom) < (if (spot.userMarked || spot.standsOut) 0.7f else 0.85f)) return rej(8)
 
+        // הרגליים: גם בעצם שסומן ביד אף צד של הגוף התחתון לא מציץ. גב של ספסל שיורד באלכסון כיסה את רוב הדמות,
+        // והרגליים נראו באוויר ליד המושב
+        val feetTop = objTop + 0.15f * r
+        for (side in -1..1 step 2) {
+            val a = cx + side * half * 0.35f
+            val b = cx + side * half * RISE_FEET_WIDTH
+            if (coverage(ctx, spot, min(a, b), max(a, b), feetTop, min(coverBottom, objTop + 0.7f * r)) < RISE_FEET_COVER) return rej(8)
+        }
+
         // צריך מקום לעמוד מאחורי העצם. מה שרואים מעל הקצה העליון (במקום הראש) הוא מה שמאחוריו:
         // (1) צמח שגדל מתוך העצם (עץ זית בעציץ, פרחים בעדנית): הדמות נראתה כאילו היא יושבת בתוך העציץ
         // (2) קיר צמוד לעצם (עציץ ליד קיר): אין שם רצפה, אז אין לה איפה לעמוד
@@ -1885,6 +1894,12 @@ class GameEngine(
         /** עצם אחר מאחורי המחבוא: עד איזה יחס מרחק אין ביניהם מקום לעמוד, ואיזה חלק מהדמות מותר שיהיה מולו */
         private const val CROWDED_DEPTH_RATIO = 1.45f
         private const val CROWDED_SHARE = 0.3f
+
+        /** חלק הגוף התחתון, בכל צד בנפרד, שהעצם חייב להסתיר */
+        private const val RISE_FEET_COVER = 0.6f
+
+        /** הרגליים והזרועות של ציורים רחבים (תמנון) בולטות מעבר לחצי הרוחב הרגיל */
+        private const val RISE_FEET_WIDTH = 1.35f
 
         /** הצצה מהצד: הגובה של בדיקת הראש, ומאיזה יחס עומק מה שנראה שם הוא כבר רקע ולא העצם */
         private const val HEAD_CHECK_RADII = 0.8f

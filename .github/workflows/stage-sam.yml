@@ -27,8 +27,8 @@ jobs:
       - name: Fetch UI fonts (OFL)
         run: |
           mkdir -p app/src/main/res/font
-          curl -fsSL --retry 3 -o app/src/main/res/font/oxanium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/oxanium/Oxanium%5Bwght%5D.ttf"
-          curl -fsSL --retry 3 -o app/src/main/res/font/lilita_one.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf"
+          curl -fsSL --retry 8 --retry-all-errors -o app/src/main/res/font/oxanium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/oxanium/Oxanium%5Bwght%5D.ttf"
+          curl -fsSL --retry 8 --retry-all-errors -o app/src/main/res/font/lilita_one.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf"
       - name: Build emulator APK
         run: gradle assembleDebug -PemulatorAbi --stacktrace
       - name: Enable KVM

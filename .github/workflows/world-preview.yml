@@ -42,7 +42,7 @@ jobs:
           if [ -n "$WIKI" ]; then LIST="$WIKI"; fi
           IFS='|' read -ra FILES <<< "$LIST"
           for f in "${FILES[@]}"; do
-            curl -fsSL --retry 3 -A "SnapBooPreview/1.0 (github actions)" -o "src/p$i.jpg" "https://commons.wikimedia.org/wiki/Special:FilePath/$f?width=1280" || echo "::warning::could not fetch $f"
+            curl -fsSL --retry 8 --retry-all-errors -A "SnapBooPreview/1.0 (github actions)" -o "src/p$i.jpg" "https://commons.wikimedia.org/wiki/Special:FilePath/$f?width=1280" || echo "::warning::could not fetch $f"
             i=$((i+1))
           done
           ls -la src
