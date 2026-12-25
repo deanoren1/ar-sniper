@@ -1,0 +1,41 @@
+=== Crystal:5
+Crystal:5 REFRESH ok
+Crystal:5 t=2 WAVE 1/6 start monsters=4
+Crystal:5 t=10 HURT wave=1 total=1
+Crystal:5 t=15 HURT wave=1 total=2
+Crystal:5 t=32 HURT wave=1 total=3
+Crystal:5 t=34 WAVE 1 done seconds=32 shots=54 hurt=3 fps=7
+Crystal:5 t=38 WAVE 2/6 start monsters=4
+Crystal:5 t=49 HURT wave=2 total=4
+Crystal:5 t=59 WAVE 2 done seconds=21 shots=44 hurt=1 fps=7
+Crystal:5 t=63 WAVE 3/6 start monsters=5
+Crystal:5 t=70 HURT wave=3 total=5
+Crystal:5 t=87 WAVE 3 done seconds=25 shots=48 hurt=1 fps=8
+Crystal:5 t=91 WAVE 4/6 start monsters=4
+Crystal:5 t=112 WAVE 4 done seconds=20 shots=32 hurt=0 fps=8
+Crystal:5 t=115 WAVE 5/6 start monsters=6
+Crystal:5 t=128 HURT wave=5 total=6
+Crystal:5 t=138 WAVE 5 done seconds=23 shots=37 hurt=1 fps=8
+Crystal:5 t=142 WAVE 6/6 start monsters=3 BOSS
+Crystal:5 t=205 WAVE 6 done seconds=63 shots=170 hurt=0 fps=8
+Crystal:5 t=205 END Won hurtTotal=6
+Crystal:5 OK
+=== Military:4
+Military:4 REFRESH ok
+Military:4 t=2 WAVE 1/5 start monsters=4
+Military:4 t=16 HURT wave=1 total=1
+Military:4 t=22 HURT wave=1 total=2
+Military:4 t=27 WAVE 1 done seconds=26 shots=46 hurt=2 fps=10
+Military:4 t=31 WAVE 2/5 start monsters=4
+Military:4 t=40 HURT wave=2 total=3
+Military:4 t=56 WAVE 2 done seconds=25 shots=43 hurt=1 fps=11
+Military:4 t=59 WAVE 3/5 start monsters=5
+Military:4 t=94 WAVE 3 done seconds=35 shots=60 hurt=0 fps=11
+Military:4 t=97 WAVE 4/5 start monsters=4
+Military:4 t=113 HURT wave=4 total=4
+Military:4 t=114 WAVE 4 done seconds=17 shots=31 hurt=1 fps=11
+Military:4 t=118 WAVE 5/5 start monsters=6
+Military:4 t=126 HURT wave=5 total=5
+Military:4 t=139 WAVE 5 done seconds=21 shots=41 hurt=1 fps=11
+Military:4 t=139 END Won hurtTotal=5
+Military:4 OK
