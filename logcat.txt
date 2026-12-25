@@ -1,0 +1,16 @@
+--------- beginning of main
+12-25 08:44:11.326  5068  5134 I StageSam: classic_s1: 43 objects, 23s
+12-25 08:44:31.457  5068  5134 I StageSam: tundra_s2: 34 objects, 20s
+12-25 08:44:49.844  5068  5134 I StageSam: jungle_s3: 29 objects, 18s
+12-25 08:45:12.095  5068  5134 I StageSam: military_s4: 42 objects, 22s
+12-25 08:45:31.374  5068  5134 I StageSam: ruins_s5: 43 objects, 19s
+12-25 08:45:50.699  5068  5134 I StageSam: cyber_s1: 25 objects, 19s
+12-25 08:46:07.647  5068  5134 I StageSam: forest_s2: 38 objects, 16s
+12-25 08:46:24.381  5068  5134 I StageSam: industrial_s3: 42 objects, 16s
+12-25 08:46:43.232  5068  5134 I StageSam: underwater_s4: 45 objects, 18s
+12-25 08:47:00.800  5068  5134 I StageSam: space_s5: 43 objects, 17s
+12-25 08:47:19.110  5068  5134 I StageSam: desert_s1: 44 objects, 18s
+12-25 08:47:36.271  5068  5134 I StageSam: haunted_s2: 41 objects, 17s
+12-25 08:47:54.786  5068  5134 I StageSam: crystal_s3: 41 objects, 18s
+12-25 08:48:14.121  5068  5134 I StageSam: pirate_s4: 43 objects, 19s
+12-25 08:48:30.430  5068  5134 I StageSam: cloud_s5: 34 objects, 16s
