@@ -1,0 +1,36 @@
+=== Haunted:5
+Haunted:5 REFRESH ok
+Haunted:5 t=2 WAVE 1/6 start monsters=4
+Haunted:5 t=8 HURT wave=1 total=1
+Haunted:5 t=28 WAVE 1 done seconds=26 shots=49 hurt=1 fps=8
+Haunted:5 t=31 WAVE 2/6 start monsters=4
+Haunted:5 t=40 HURT wave=2 total=2
+Haunted:5 t=44 HURT wave=2 total=3
+Haunted:5 t=51 WAVE 2 done seconds=20 shots=40 hurt=2 fps=8
+Haunted:5 t=55 WAVE 3/6 start monsters=5
+Haunted:5 t=64 HURT wave=3 total=4
+Haunted:5 t=79 WAVE 3 done seconds=24 shots=40 hurt=1 fps=9
+Haunted:5 t=83 WAVE 4/6 start monsters=4
+Haunted:5 t=94 WAVE 4 done seconds=11 shots=22 hurt=0 fps=9
+Haunted:5 t=98 WAVE 5/6 start monsters=6
+Haunted:5 t=112 WAVE 5 done seconds=14 shots=27 hurt=0 fps=9
+Haunted:5 t=116 WAVE 6/6 start monsters=3 BOSS
+Haunted:5 t=168 HURT wave=6 total=5
+Haunted:5 t=180 WAVE 6 done seconds=64 shots=167 hurt=1 fps=8
+Haunted:5 t=180 END Won hurtTotal=5
+Haunted:5 OK
+=== Underwater:2
+Underwater:2 REFRESH ok
+Underwater:2 t=2 WAVE 1/5 start monsters=3
+Underwater:2 t=9 HURT wave=1 total=1
+Underwater:2 t=32 WAVE 1 done seconds=31 shots=45 hurt=1 fps=12
+Underwater:2 t=36 WAVE 2/5 start monsters=4
+Underwater:2 t=58 WAVE 2 done seconds=22 shots=43 hurt=0 fps=12
+Underwater:2 t=62 WAVE 3/5 start monsters=4
+Underwater:2 t=116 WAVE 3 done seconds=54 shots=73 hurt=0 fps=12
+Underwater:2 t=119 WAVE 4/5 start monsters=4
+Underwater:2 t=140 WAVE 4 done seconds=20 shots=38 hurt=0 fps=12
+Underwater:2 t=143 WAVE 5/5 start monsters=6
+Underwater:2 t=163 WAVE 5 done seconds=20 shots=37 hurt=0 fps=12
+Underwater:2 t=163 END Won hurtTotal=1
+Underwater:2 OK
