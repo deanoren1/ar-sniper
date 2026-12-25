@@ -59,7 +59,7 @@ if SHARD:
     si, sn = map(int, SHARD.split("/")); paths = paths[si::sn]
 for path in paths:
     out = path[:-4] + ".bin.gz"
-    if not os.environ.get("FORCE") and os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(path): continue
+    if not os.environ.get("FORCE") and os.path.exists(out) and (os.environ.get("NEW_ONLY") or os.path.getmtime(out) >= os.path.getmtime(path)): continue
     gw, gh, lab, dep, tiles = analyze(Image.open(path).convert("RGB"))
     blob = struct.pack(">iiii", 0x41524E41, gw, gh, tiles) + lab.tobytes() + dep.astype(">f4").tobytes()
     with gzip.open(out, "wb", 6) as f: f.write(blob)

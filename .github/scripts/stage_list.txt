@@ -1,6 +1,6 @@
-Haunted:3
-Space:5
-Underwater:5
-Jungle:4
-Crystal:4
-Candy:2
+Classic:1
+Classic:4
+Market:3
+Tundra:4
+Desert:4
+Forest:4

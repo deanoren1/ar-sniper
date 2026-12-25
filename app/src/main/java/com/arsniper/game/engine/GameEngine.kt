@@ -1168,12 +1168,13 @@ class GameEngine(
         // נראים כמו חיתוך ישר בדמות ולא כמו הסתתרות מאחורי עצם
         val dIn = ctx.depthAt(edgeX - outward * (0.3f * r) / aspect, centerY)
         val dOut = ctx.depthAt(edgeX + outward * (0.5f * r) / aspect, centerY)
-        if (strictSpots && !dIn.isNaN() && !dOut.isNaN() && dOut < dIn * SIDE_PEEK_MIN_DEPTH_GAP) return rej(10)
+        // גם במצב המקל: מפלצת שיוצאת מצד שיש בו עצם קרוב או קיר צמוד (פח ושולחן ליד שידה) נראית תקועה בתוכו
+        if (!dIn.isNaN() && !dOut.isNaN() && dOut < dIn * (if (anyEdge) 0f else SIDE_PEEK_MIN_DEPTH_GAP)) return rej(10)
         // גם בגובה הראש: מסכה שגולשת מעל שפת העצם (מים מעל עציץ אבן) נראתה גבוהה מספיק, והמפלצת נחתכה בקו ישר באוויר
         val headY = centerY - HEAD_CHECK_RADII * r
         val headIn = ctx.depthAt(edgeX - outward * (0.3f * r) / aspect, headY)
         val headOut = ctx.depthAt(edgeX + outward * (0.5f * r) / aspect, headY)
-        if (strictSpots && !dIn.isNaN() && !headIn.isNaN() && headIn > dIn * HEAD_BEHIND_RATIO &&
+        if (!anyEdge && !dIn.isNaN() && !headIn.isNaN() && headIn > dIn * HEAD_BEHIND_RATIO &&
             (headOut.isNaN() || headOut < headIn * SIDE_PEEK_MIN_DEPTH_GAP)
         ) return rej(10)
 
@@ -1203,6 +1204,8 @@ class GameEngine(
         r: Float,
         widthInHeights: Float
     ): Enemy? {
+        // מיטה, כרית, שמיכה: משטח רך ושטוח שפונה למצלמה. דמות שעולה מתוכו נראית מעוותת, גם אם העצם סומן ביד
+        if (softLabels[spot.classIndex and 0xFF]) return rej(11)
         val mapper = ctx.mapper
         val aspect = mapper.screenAspect
         if (widthInHeights < RISE_WIDTH_RADII * 0.96f * r) return rej(3)
@@ -1291,6 +1294,9 @@ class GameEngine(
      * דמויות בכללים האלה, המסך מכבה אותן (strictSpots = false) במקום להציג "אין מקום למפלצות"
      */
     var strictSpots: Boolean = true
+
+    /** מוצא אחרון, כשבתמונה אין שום מקום אחר: להציץ גם מצד בלי מדרגת עומק */
+    var anyEdge: Boolean = false
 
     /** מונה סיבות דחייה של מחבואים (לאבחון): 0 מחוץ למסך, 1 אין קרקע, 2 גודל, 3-8 עולה מאחורי עצם נמוך, 9 קרוב מדי, 10 מציץ מהצד, 11 אין מקום מאחורי עצם נמוך (צמח/קיר), 12 העצם גבוה מדי: הדמות הייתה מרחפת מעליו */
     private val coverFail = IntArray(13)
@@ -1800,6 +1806,10 @@ class GameEngine(
         }
 
         /** עצמים דקים ופתוחים: לא עולים מאחוריהם */
+        private val softLabels = BooleanArray(256).also { t ->
+            for (n in listOf("bed", "pillow", "cushion", "blanket")) Ade20kClasses.NAMES.indexOf(n).let { if (it >= 0) t[it] = true }
+        }
+
         private val openUnderLabels = BooleanArray(256).also { t ->
             for (n in listOf(
                 "chair", "swivel chair", "stool", "bicycle", "minibike",
