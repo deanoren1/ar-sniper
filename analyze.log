@@ -1,0 +1,38 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 1.23, 1.22, 1.32, 0.93, 1.32, 1.33, 1.4]
+ok app/src/main/assets/journey/candy/s5_photo.jpg 640 305 8 top classes [1, 41, 2, 13, 6, 83] depth 0.8992743492126465 10.086390495300293
+tile scales [1.0, 1.82, 1.7, 1.51, 0.87, 1.48, 1.43, 1.29]
+ok app/src/main/assets/journey/cloud/s2_world.jpg 640 302 8 top classes [1, 11, 4, 19, 2, 15] depth 0.9267142415046692 7.713620662689209
+tile scales [1.0, 1.82, 1.82, 1.58, 1.15, 1.75, 1.73, 1.41]
+ok app/src/main/assets/journey/crystal/s2_world.jpg 640 305 8 top classes [1, 0, 50, 11, 5, 4] depth 0.9193505048751831 11.578737258911133
+tile scales [1.0, 1.1, 0.99, 0.85, 0.98, 1.12, 1.03, 0.93]
+ok app/src/main/assets/journey/cyber/s2_world.jpg 832 356 8 top classes [5, 3, 6, 0, 42, 20] depth 1.2963043451309204 10.86150074005127
+tile scales [1.0, 1.07, 0.9, 0.84, 0.96, 1.03, 0.89, 0.87]
+ok app/src/main/assets/journey/desert/s2_world.jpg 640 297 8 top classes [25, 46, 13, 17, 23, 2] depth 0.8762533068656921 7.315019130706787
+tile scales [1.0, 1.13, 1.05, 0.97, 0.97, 1.03, 0.98, 0.95]
+ok app/src/main/assets/journey/forest/s2_world.jpg 640 304 8 top classes [4, 1, 17, 3, 127, 69] depth 1.0635963678359985 9.144495010375977
+tile scales [1.0, 1.23, 1.2, 1.08, 0.86, 1.05, 1.07, 0.99]
+ok app/src/main/assets/journey/haunted/s2_world.jpg 640 297 8 top classes [2, 4, 32, 25, 13, 69] depth 0.819920003414154 10.975712776184082
+tile scales [1.0, 1.23, 1.17, 1.14, 0.95, 1.14, 1.2, 1.2]
+ok app/src/main/assets/journey/industrial/s2_world.jpg 640 303 8 top classes [17, 3, 0, 5, 125, 19] depth 0.8643478751182556 9.61323070526123
+tile scales [1.0, 1.22, 1.18, 1.07, 0.86, 1.05, 1.02, 0.97]
+ok app/src/main/assets/journey/jungle/s2_world.jpg 833 355 8 top classes [17, 4, 3, 25, 2, 0] depth 0.8832688927650452 5.21127462387085
+tile scales [1.0, 0.97, 0.83, 0.83, 0.97, 0.89, 0.86, 0.82]
+ok app/src/main/assets/journey/market/s2_world.jpg 640 305 8 top classes [4, 11, 1, 17, 69, 47] depth 0.8412216901779175 10.235788345336914
+tile scales [1.0, 1.13, 1.03, 0.99, 0.9, 1.32, 1.16, 0.97]
+ok app/src/main/assets/journey/military/s2_world.jpg 828 355 8 top classes [3, 41, 24, 0, 5, 50] depth 1.2736446857452393 10.586621284484863
+tile scales [1.0, 1.06, 1.08, 1.08, 0.83, 0.91, 0.96, 1.02]
+ok app/src/main/assets/journey/pirate/s2_world.jpg 819 355 8 top classes [1, 2, 72, 11, 3, 19] depth 1.3909302949905396 8.36679744720459
+tile scales [1.0, 1.1, 1.23, 1.29, 0.98, 0.99, 1.19, 1.22]
+ok app/src/main/assets/journey/ruins/s2_world.jpg 640 304 8 top classes [0, 3, 8, 10, 17, 4] depth 1.2765125036239624 6.804523468017578
+tile scales [1.0, 0.99, 1.03, 1.1, 0.89, 1.03, 1.08, 1.07]
+ok app/src/main/assets/journey/space/s2_world.jpg 826 356 8 top classes [3, 20, 5, 42, 0, 14] depth 1.066741704940796 10.447251319885254
+tile scales [1.0, 1.14, 1.19, 1.13, 0.89, 1.12, 1.06, 1.02]
+ok app/src/main/assets/journey/toxic/s2_world.jpg 834 356 8 top classes [2, 13, 4, 6, 0, 61] depth 0.9246214032173157 9.209291458129883
+tile scales [1.0, 1.22, 1.15, 1.09, 1.04, 1.22, 1.14, 1.18]
+ok app/src/main/assets/journey/tundra/s2_world.jpg 784 356 8 top classes [3, 0, 10, 24, 41, 13] depth 0.8633124232292175 9.30420970916748
+tile scales [1.0, 1.3, 1.41, 1.43, 1.03, 1.29, 1.38, 1.48]
+ok app/src/main/assets/journey/underwater/s2_world.jpg 640 297 8 top classes [41, 0, 3, 5, 14, 24] depth 0.8255077600479126 10.611743927001953
+tile scales [1.0, 1.02, 0.96, 0.93, 0.92, 1.03, 0.93, 0.87]
+ok app/src/main/assets/journey/volcano/s2_world.jpg 640 305 8 top classes [3, 0, 24, 19, 8, 15] depth 0.837377667427063 7.7586750984191895
