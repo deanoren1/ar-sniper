@@ -299,7 +299,7 @@ fun GameScreen(
     // זמן תחילת הכרזה הנוכחית (גל/בוס/סוף גל) וכרזת הזעם, לאנימציה
     var bannerStart by remember { mutableStateOf(0L) }
     var enragedStart by remember { mutableStateOf(0L) }
-    val weaponArt = rememberWeaponArt(equippedId)
+    val weaponArt = rememberWeaponArt(if (com.arsniper.StageTest.weapon != null) equippedId else remember { PlayerProfile.handLook })
     var ammoShown by remember { mutableStateOf(weapon.ammo) }
     var reloadingShown by remember { mutableStateOf(false) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }

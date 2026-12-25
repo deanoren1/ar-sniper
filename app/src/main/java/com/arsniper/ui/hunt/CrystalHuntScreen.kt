@@ -173,7 +173,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
     val equippedId = remember { PlayerProfile.equipped }
     val stats = remember { PlayerProfile.equippedStats() }
     val weapon = remember { Weapon(stats.magazine, stats.reloadSeconds) }
-    val weaponArt = rememberWeaponArt(equippedId)
+    val weaponArt = rememberWeaponArt(remember { PlayerProfile.handLook })
     val soundPlayer = remember { SoundPlayer(context) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     /** a press fires one shot right away (like the main game); holding keeps firing only with an automatic weapon */
