@@ -453,6 +453,10 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         return true
     }
 
+    /** המגן פועל: פגיעות לא מורידות לב. shieldBlocks = כמה נבלמו (לצליל) */
+    var shielded = false
+    var shieldBlocks = 0
+
     /** כוכבים בסוף ארנה מנצחת: לפי הלבבות שנשארו */
     val stars: Int get() = hearts.coerceIn(1, 3)
 
@@ -463,6 +467,12 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         if (phase != ArenaPhase.Fighting) return false
         if (com.arsniper.StageTest.on && !com.arsniper.StageTest.play) return false
         if (invulnerableLeft > 0f) return false
+        // היכולת SHIELD: הפגיעה נבלעת במגן
+        if (shielded) {
+            invulnerableLeft = INVULNERABLE_SECONDS
+            shieldBlocks++
+            return false
+        }
         if (com.arsniper.StageTest.play) {
             // בדיקה: הפגיעה נספרת, אבל ממשיכים כדי לראות את כל הגלים
             invulnerableLeft = INVULNERABLE_SECONDS

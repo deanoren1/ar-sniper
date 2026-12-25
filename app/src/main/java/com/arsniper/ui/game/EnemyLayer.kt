@@ -152,7 +152,7 @@ fun EnemyLayer(
         if (spritesAvailable && sprites == null) return@Canvas
 
         val nowS = System.nanoTime() / 1e9
-        val anim = (nowS % 1000.0).toFloat()
+        val anim = ((nowS - com.arsniper.game.engine.WorldClock.lag) % 1000.0).toFloat()
 
         for (e in enemies) {
             if (!e.isAlive && !finished.contains(e.id) && !dying.containsKey(e.id)) {
@@ -787,6 +787,9 @@ private fun DrawScope.drawMonster(
     } else if (hurt > 0f) {
         // פגיעה שלא הורגת: הבהוב אדום שדועך
         ColorFilter.tint(Color(1f, 0.3f, 0.3f, 0.65f * hurt), BlendMode.SrcAtop)
+    } else if (com.arsniper.game.engine.WorldClock.frozen && !dead) {
+        // היכולת FREEZE: המפלצת קפואה
+        ColorFilter.tint(Color(0.45f, 0.85f, 1f, 0.5f), BlendMode.SrcAtop)
     } else {
         ColorFilter.tint(Color(gray * ambient.red, gray * ambient.green, gray * ambient.blue, 1f), BlendMode.Modulate)
     }

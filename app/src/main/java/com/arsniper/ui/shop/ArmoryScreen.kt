@@ -526,7 +526,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     )
                 } else {
                     val l1 = if (item.tab == ArmoryTab.Abilities) item.tagline else "Cosmetic only: no battle advantage."
-                    val l2 = if (item.tab == ArmoryTab.Abilities) "Stronger, faster cooldown every level." else "Custom look for your weapon."
+                    val l2 = if (item.tab == ArmoryTab.Abilities) abilityLine(item.id) else "Custom look for your weapon."
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val tw = maxWidth
                         Column {
@@ -687,4 +687,11 @@ private fun PanelButton(text: String, style: GameButtonStyle, unit: Dp, modifier
         text = text, onClick = onClick, style = style, enabled = enabled,
         height = unit * 87f, fontSize = fitFont(text, unit * 34f, unit * 200f), modifier = modifier
     )
+}
+
+/** שורת ההסבר של יכולת: כל כמה שניות אפשר להפעיל אותה ברמה הנוכחית */
+private fun abilityLine(id: String): String {
+    val kind = com.arsniper.game.engine.AbilityRun.Kind.of(id) ?: return "Stronger, faster cooldown every level."
+    val seconds = com.arsniper.game.engine.AbilityRun.cooldownAt(kind, PlayerProfile.armoryLevel(id)).toInt()
+    return "Recharges in ${seconds}s. Every level: stronger, faster."
 }

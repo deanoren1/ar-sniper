@@ -276,6 +276,18 @@ fun GameScreen(
     val loot = remember { Loot() }
     val shock = remember { Shockwave() }
     var shockStart by remember { mutableStateOf(0L) }
+    // היכולת שנבחרה ב-ARMORY (משחק יחיד). בבדיקה האוטומטית כל שלב מנסה יכולת אחרת
+    val ability = remember {
+        com.arsniper.game.engine.WorldClock.reset()
+        val kinds = com.arsniper.game.engine.AbilityRun.Kind.entries
+        val id = PlayerProfile.armoryAbility
+        val kind = if (com.arsniper.StageTest.play) kinds[(stage + style.ordinal) % kinds.size]
+        else if (coop == null && PlayerProfile.ownsItem(id)) com.arsniper.game.engine.AbilityRun.Kind.of(id) else null
+        kind?.let { com.arsniper.game.engine.AbilityRun(it, PlayerProfile.armoryLevel(it.id)) }
+    }
+    val turretTracer = remember { TurretTracer() }
+    // [0] = ירייה אחת של הצריח, [1] = הפעלת היכולת (מתעדכנים בכל הרכבה, הלולאה קוראת דרכם)
+    val abilityRefs = remember { arrayOfNulls<() -> Unit>(2) }
     // זמן תחילת הכרזה הנוכחית (גל/בוס/סוף גל) וכרזת הזעם, לאנימציה
     var bannerStart by remember { mutableStateOf(0L) }
     var enragedStart by remember { mutableStateOf(0L) }
@@ -884,7 +896,11 @@ fun GameScreen(
                         )
                     }
                     if (!isGuest && started && !realm.active && director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) {
-                        enemies = withHp(engine.update(enemies, dt))
+                        // הקפאה והאטה: המפלצות והקליעים שלהן איטיים, השחקן במהירות מלאה
+                        val worldDt = dt * (ability?.worldSpeed ?: 1f)
+                        com.arsniper.game.engine.WorldClock.lag += (dt - worldDt).toDouble()
+                        com.arsniper.game.engine.WorldClock.frozen = ability?.freezing == true
+                        enemies = withHp(engine.update(enemies, worldDt))
                         // מפלצת שמתה (חוץ מהבוס ומהמפלצות שמתפוצצות איתו): אולי נופל פרס
                         for (e in enemies) {
                             if (!e.isAlive && e.id != ArenaDirector.BOSS_ID && !director.bossDying &&
@@ -926,7 +942,7 @@ fun GameScreen(
                             poofs = poofs + Poof(jump.from.x, jump.from.y, now) + Poof(jump.to.x, jump.to.y, now)
                         }
 
-                        val out = fire.update(dt, Hover.lifted(enemies, nowSeconds()), director)
+                        val out = fire.update(worldDt, Hover.lifted(enemies, nowSeconds()), director)
                         val telegraphing = fire.telegraphViews.map { it.enemyId }.toSet()
                         val newlyTelegraphing = telegraphing - AttackPose.ids
                         if (newlyTelegraphing.isNotEmpty()) {
@@ -1314,6 +1330,19 @@ fun GameScreen(
                     }
                     combo.update(dt)
                     weapon.update(dt)
+                    if (ability != null) {
+                        if (director.phase == ArenaPhase.Fighting) ability.update(dt)
+                        director.shielded = ability.shielding
+                        if (director.shieldBlocks > 0) {
+                            director.shieldBlocks = 0
+                            soundPlayer.play(Sfx.Deflect)
+                            shake = max(shake, 0.2f)
+                        }
+                        if (director.phase == ArenaPhase.Fighting && !realm.active && ability.turretShot(dt)) abilityRefs[0]?.invoke()
+                        if (com.arsniper.StageTest.play && ability.ready && director.phase == ArenaPhase.Fighting && !realm.active &&
+                            enemies.count { it.isAlive } >= 2
+                        ) abilityRefs[1]?.invoke()
+                    }
                     // ירי רצוף בהחזקת הכפתור (נשק עם autoRate)
                     if (sfxMemo.holding && stats.autoRate > 0f && director.phase == ArenaPhase.Fighting) {
                         sfxMemo.autoTimer += dt
@@ -1832,6 +1861,78 @@ fun GameScreen(
         }
     }
     fireRef[0] = { fireNow() }
+
+    // הצריח: ירייה על המפלצת הגלויה הקרובה ביותר לכוונת, דרך אותה פגיעה כמו של הנשק (ניקוד, פרסים, נקודות תורפה)
+    fun turretShoot() {
+        val run = ability ?: return
+        val scene = engine.currentScene
+        val target = Hover.lifted(enemies, nowSeconds()).filter { it.isAlive }.mapNotNull { e ->
+            StageBot.openPoint(e, aspect, scene)?.let { p ->
+                val s = latestCamera.worldToScreen(p)
+                if (s.x in 0.02f..0.98f && s.y in 0.02f..0.98f) p to s else null
+            }
+        }.minByOrNull { (p, _) -> kotlin.math.hypot((p.x - crosshair.x) * aspect, p.y - crosshair.y) } ?: return
+        turretTracer.x = target.second.x
+        turretTracer.y = target.second.y
+        turretTracer.at = System.nanoTime()
+        soundPlayer.play(Sfx.Launch)
+        val base = if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(stats.damage) else stats.damage
+        shootAt(target.first, max(1, kotlin.math.round(base * run.turretPower).toInt()))
+    }
+
+    // הפצצה: פיצוץ על כל מפלצת גלויה, וכל הקליעים באוויר נמחקים
+    fun bombBlast(hits: Float) {
+        val now = nowSeconds()
+        val cut = max(1, kotlin.math.round(com.arsniper.game.progress.Progression.scaledHit(1) * hits).toInt())
+        var kills = 0
+        val booms = ArrayList<Blast>()
+        fire.clearAll()
+        enemies = enemies.map { e ->
+            if (!e.isAlive) return@map e
+            val boss = e.id == ArenaDirector.BOSS_ID
+            if (boss && (director.bossDying || director.bossShielded || com.arsniper.game.engine.BossEntrance.entering)) return@map e
+            booms.add(Blast(x = e.position.x, y = e.position.y, kind = AccessoryKind.Bomb, label = "", radius = e.radius * 1.8f, bornNanos = frameNanos))
+            val full = if (e.maxHp > 0) e.maxHp else hpFor(e.id)
+            val hp = if (e.maxHp > 0) e.hp else full
+            val damage = if (boss) kotlin.math.ceil(full * 0.1f).toInt() else cut
+            if (hp > damage || boss) {
+                e.copy(maxHp = full, hp = (hp - damage).coerceAtLeast(1), hurtAt = now)
+            } else {
+                kills++
+                sfxMemo.lootSeen.add(e.id)
+                e.copy(isAlive = false)
+            }
+        }
+        blasts = blasts + booms
+        soundPlayer.play(Sfx.Boom)
+        shake = max(shake, 1.1f)
+        if (kills > 0) score += scaled(kills * SHOCK_KILL_POINTS)
+        showToast(if (kills > 0) "MEGA BOMB  x$kills" else "MEGA BOMB")
+    }
+
+    fun useAbility() {
+        val run = ability ?: return
+        if (director.phase != ArenaPhase.Fighting || director.bossDying || !run.ready) return
+        // מול הבוס בעולם שלו עובדים רק המגן והלב
+        if (realm.active && run.kind != com.arsniper.game.engine.AbilityRun.Kind.Shield && run.kind != com.arsniper.game.engine.AbilityRun.Kind.Heal) return
+        if (run.kind == com.arsniper.game.engine.AbilityRun.Kind.Heal && director.hearts >= ArenaDirector.MAX_HEARTS) {
+            // לא מבזבזים את הלב כשהחיים מלאים
+            showToast("HEARTS ARE FULL")
+            return
+        }
+        if (!run.trigger()) return
+        if (PlayerProfile.vibrationOn) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        when (run.kind) {
+            com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.Pickup); showToast("SHIELD") }
+            com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombHits)
+            com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.Reload); showToast("AUTO TURRET") }
+            com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Crack); showToast("FREEZE") }
+            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Pickup); showToast("+1 HEART") }
+            com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.Zone); showToast("TIME SLOW") }
+        }
+    }
+    abilityRefs[0] = { turretShoot() }
+    abilityRefs[1] = { useAbility() }
     coopShootRef[0] = { p, d ->
         shooter[0] = 1
         try { shootAt(p, d) } finally { shooter[0] = 0 }
@@ -1925,6 +2026,8 @@ fun GameScreen(
         fire.reset()
         weapon.reset()
         shock.reset()
+        ability?.reset()
+        com.arsniper.game.engine.WorldClock.reset()
         shockStart = 0L
         loot.reset()
         sfxMemo.lootSeen.clear()
@@ -2397,6 +2500,14 @@ fun GameScreen(
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 124.dp, end = 16.dp)
             )
         }
+        // היכולת מה-ARMORY: ליד הכפתור הכחול, בהישג של אותה אצבע
+        if (ability != null) AbilityButton(
+            ability = ability,
+            enabled = director.phase == ArenaPhase.Fighting,
+            nowNanos = frameNanos,
+            onClick = { useAbility() },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 128.dp, bottom = 152.dp)
+        )
         ShockButton(
             fraction = shock.fraction,
             ready = shock.ready && director.phase == ArenaPhase.Fighting,
@@ -2478,6 +2589,7 @@ fun GameScreen(
             )
         }
 
+        if (ability != null) AbilityEffect(ability, turretTracer, frameNanos)
         ShockwaveEffect(startNanos = shockStart, nowNanos = frameNanos)
 
         // כפתור השהיה (רק בזמן קרב)

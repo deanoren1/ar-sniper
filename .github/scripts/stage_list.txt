@@ -1,10 +1,10 @@
-Classic:1
-Classic:3
 Classic:4
+Tundra:4
 Jungle:1
-Tundra:3
-Tundra:5
-Crystal:1
-Crystal:2
 Military:1
-Cloud:1
+Volcano:1
+Industrial:2
+Classic:2
+Cyber:3
+Desert:4
+Pirate:2

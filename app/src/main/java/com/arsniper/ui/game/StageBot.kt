@@ -64,7 +64,7 @@ object StageBot {
     fun hurt() { waveHurt++; totalHurt++; log("HURT wave=${wave + 1} total=$totalHurt") }
 
     /** הנקודה הכי קרובה למרכז הגוף שירייה בה באמת פוגעת, או null */
-    private fun openPoint(e: Enemy, aspect: Float, scene: SceneContext?): Vec2? {
+    fun openPoint(e: Enemy, aspect: Float, scene: SceneContext?): Vec2? {
         if (Hover.isBalloonMonster(e)) {
             ZoneRegistry.snapshot().firstOrNull { it.enemy.id == e.id && it.zone.id == WeakZones.BALLOONS.id }?.let { return it.anchor }
         }
