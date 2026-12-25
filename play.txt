@@ -1,0 +1,34 @@
+=== Forest:2
+Forest:2 REFRESH ok
+Forest:2 t=2 WAVE 1/5 start monsters=3
+Forest:2 t=16 WAVE 1 done seconds=14 shots=37 hurt=0 fps=8
+Forest:2 t=20 WAVE 2/5 start monsters=4
+Forest:2 t=36 WAVE 2 done seconds=17 shots=36 hurt=0 fps=8
+Forest:2 t=40 WAVE 3/5 start monsters=4
+Forest:2 t=58 WAVE 3 done seconds=18 shots=38 hurt=0 fps=9
+Forest:2 t=62 WAVE 4/5 start monsters=4
+Forest:2 t=79 WAVE 4 done seconds=17 shots=21 hurt=0 fps=9
+Forest:2 t=82 WAVE 5/5 start monsters=6
+Forest:2 t=101 WAVE 5 done seconds=19 shots=37 hurt=0 fps=9
+Forest:2 t=101 END Won hurtTotal=0
+Forest:2 OK
+=== Pirate:5
+Pirate:5 REFRESH ok
+Pirate:5 t=2 WAVE 1/6 start monsters=4
+Pirate:5 t=29 WAVE 1 done seconds=27 shots=57 hurt=0 fps=13
+Pirate:5 t=32 WAVE 2/6 start monsters=4
+Pirate:5 t=59 HURT wave=2 total=1
+Pirate:5 t=70 WAVE 2 done seconds=38 shots=58 hurt=1 fps=13
+Pirate:5 t=74 WAVE 3/6 start monsters=5
+Pirate:5 t=91 HURT wave=3 total=2
+Pirate:5 t=107 WAVE 3 done seconds=33 shots=57 hurt=1 fps=13
+Pirate:5 t=111 WAVE 4/6 start monsters=4
+Pirate:5 t=123 WAVE 4 done seconds=12 shots=23 hurt=0 fps=13
+Pirate:5 t=127 WAVE 5/6 start monsters=6
+Pirate:5 t=142 WAVE 5 done seconds=15 shots=27 hurt=0 fps=13
+Pirate:5 t=147 WAVE 6/6 start monsters=3 BOSS
+Pirate:5 t=187 HURT wave=6 total=3
+Pirate:5 t=203 HURT wave=6 total=4
+Pirate:5 t=210 WAVE 6 done seconds=63 shots=167 hurt=2 fps=12
+Pirate:5 t=210 END Won hurtTotal=4
+Pirate:5 OK
