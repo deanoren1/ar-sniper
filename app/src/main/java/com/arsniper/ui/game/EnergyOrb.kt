@@ -149,6 +149,16 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
         xs[i] = q.x * size.width
         ys[i] = q.y * size.height
     }
+    // קליע שהסתובב באוויר: השובל נגמר בחוד לפני הפנייה. שובל מקופל נשאר בהיר בקיפול ונראה כמו מצולע
+    var end = 0
+    var farthest = 0f
+    for (i in 1 until TRAIL_POINTS) {
+        val dx = xs[i] - xs[0]
+        val dy = ys[i] - ys[0]
+        val d = sqrt(dx * dx + dy * dy)
+        if (d > farthest) { farthest = d; end = i } else if (d < farthest - r * 0.15f) break
+    }
+    for (i in end + 1 until TRAIL_POINTS) { xs[i] = xs[end]; ys[i] = ys[end] }
     // נקודות במרחקים שווים לאורך המסלול: כשהקליע כמעט לא זז על המסך הנקודות נערמו, הכיוון שלהן התהפך והשובל הפך למצולע
     val length = evenOut(xs, ys)
     if (length < r * 0.25f) return

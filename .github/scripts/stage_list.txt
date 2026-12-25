@@ -1,12 +1,6 @@
-Cloud:4
-Jungle:4
-Space:4
-Classic:1
-Volcano:5
-Space:5
-Underwater:4
 Haunted:3
-Industrial:5
-Military:4
-Classic:3
-Forest:4
+Space:5
+Underwater:5
+Jungle:4
+Crystal:4
+Candy:2
