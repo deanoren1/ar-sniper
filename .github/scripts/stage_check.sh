@@ -8,8 +8,26 @@ adb shell settings put secure immersive_mode_confirmations confirmed; adb shell 
 adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" 2>&1 & LOG=$!
 WORLDS=(Classic Tundra Jungle Cyber Military Volcano Industrial Ruins Underwater Space Market Forest Candy Desert Haunted Crystal Pirate Cloud)
 snap() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
+# MODE=play (branch check/play*): the auto player plays every target in stage_list.txt ("all" = all 90 stages); its log is play.txt
+if [ "${MODE:-}" = play ]; then
+  mapfile -t T < <(grep -v "^#" .github/scripts/stage_list.txt)
+  if [ "${T[0]}" = all ]; then T=(); for st in 1 2 3 4 5; do for W in "${WORLDS[@]}"; do T+=("$W:$st"); done; done; fi
+  for i in "${!T[@]}"; do
+    [ $((i % N)) -eq "$SH" ] || continue
+    t=${T[$i]}; n=${t//:/_}; adb shell am force-stop $PKG; echo "=== $t" >> "$OUT/play.txt"
+    from=$(wc -l < "$OUT/logcat.txt")
+    adb shell am start -n $PKG/.MainActivity --es stagetest $t:play > /dev/null 2>&1
+    state=TIMEOUT
+    for k in $(seq 1 40); do
+      sleep 10
+      [ $((k % 3)) -eq 0 ] && snap "${n}_$(printf %02d $k)"
+      if tail -n +$from "$OUT/logcat.txt" | grep -q "SNAPBOT.* END "; then state=OK; sleep 4; snap "${n}_end"; break; fi
+      if [ $k -gt 1 ] && ! adb shell pidof $PKG > /dev/null; then state=CRASH; echo "$t CRASH" | tee -a "$OUT/crashes.txt"; break; fi
+    done
+    tail -n +$from "$OUT/logcat.txt" | grep "SNAPBOT" | sed 's/^.*SNAPBOT[^:]*: //' >> "$OUT/play.txt"; echo "$t $state" >> "$OUT/play.txt"
+  done
+elif [ "${MODE:-}" = extra ]; then
 # MODE=extra: bosses, panoramas, new lab photos and the profile screen (branch check/extra*)
-if [ "${MODE:-}" = extra ]; then
   T=(Profile:0 Industrial:1 Industrial:2 Ruins:1 Ruins:2 Underwater:1 Underwater:2 Industrial:0 Forest:0)
   for W in "${WORLDS[@]}"; do T+=("$W:5:boss"); done
   for n in 601 602 603 604 605 606 607 608 609 610 651 652 653 654 655 501 509 513 518 526; do T+=("Lab:$n"); done

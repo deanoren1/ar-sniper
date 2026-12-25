@@ -40,6 +40,9 @@ class GameEngine(
     private val turnScore = HashMap<Int, Float>()
     private var scene: SceneContext? = null
 
+    /** הסצנה הנוכחית (לשחקן האוטומטי של בדיקת השלבים) */
+    val currentScene: SceneContext? get() = scene
+
     /** מחליף רק את הסצנה (מחבואים חדשים) באמצע משחק, בלי לאפס כיול, קרקע ודמויות */
     /**
      * כמה רצפה יש לרוחב בגובה הרגליים של הבוס (feetY): מחזיר [min,max] של x סביב האמצע שבו יש רצפה,

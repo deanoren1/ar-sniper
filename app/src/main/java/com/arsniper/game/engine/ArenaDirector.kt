@@ -237,6 +237,9 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
     /** סוגים (שורות) שאין להם מפלצת בעולם הזה (הגיליון היה נופל לקלאסי) */
     var missingRows: ((Int) -> Boolean)? = null
 
+    /** מצב בדיקה בלבד: השחקן האוטומטי נפגע */
+    var onTestHurt: (() -> Unit)? = null
+
     /** מפלצת שעולה מהקרקע (לפי הציור) ולכן לא מוצבת להציץ מאחורי עצם או מחלון */
     var groundOnly: ((Int) -> Boolean)? = null
 
@@ -456,8 +459,15 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
      * הקליע פגע בשחקן. מחזיר true אם ירד לב (אחרי פגיעה יש זמן חסינות קצר, ובמהלכו לא יורד לב).
      */
     fun hitPlayer(): Boolean {
-        if (phase != ArenaPhase.Fighting || com.arsniper.StageTest.on) return false
+        if (phase != ArenaPhase.Fighting) return false
+        if (com.arsniper.StageTest.on && !com.arsniper.StageTest.play) return false
         if (invulnerableLeft > 0f) return false
+        if (com.arsniper.StageTest.play) {
+            // בדיקה: הפגיעה נספרת, אבל ממשיכים כדי לראות את כל הגלים
+            invulnerableLeft = INVULNERABLE_SECONDS
+            onTestHurt?.invoke()
+            return false
+        }
         hearts -= 1
         invulnerableLeft = INVULNERABLE_SECONDS
         if (hearts <= 0) {

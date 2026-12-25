@@ -3,13 +3,16 @@ package com.arsniper
 /**
  * פתיחה ישירה של שלב או מפת עולם, לבדיקת השלבים באמולטור (stage_check.sh):
  * am start -n com.arsniper/.MainActivity --es stagetest Tundra:3   (שלב 0 = מפת העולם)
- * Tundra:5:boss = ישר בגל האחרון;  Lab:601 = שלב מעבדה (גם פנורמות);  Profile:0 = מסך הפרופיל והגביעים
+ * Tundra:5:boss = ישר בגל האחרון;  Lab:601 = שלב מעבדה (גם פנורמות);  Tundra:3:play / Tundra:5:boss:play = השחקן האוטומטי משחק;  Profile:0 = מסך הפרופיל והגביעים
  */
 object StageTest {
     @Volatile var world: String? = null
     @Volatile var stage: Int = 0
 
     @Volatile var boss: Boolean = false
+
+    /** השחקן האוטומטי (StageBot) משחק את השלב מההתחלה עד הסוף */
+    @Volatile var play: Boolean = false
 
     val on: Boolean get() = world != null
 
@@ -19,5 +22,6 @@ object StageTest {
         world = parts[0]
         stage = parts.getOrNull(1)?.toIntOrNull() ?: 0
         boss = parts.getOrNull(2) == "boss"
+        play = parts.getOrNull(2) == "play" || parts.getOrNull(3) == "play"
     }
 }

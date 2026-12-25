@@ -796,6 +796,7 @@ fun GameScreen(
                     showToast("RESUMED  WAVE ${cp.wave + 1}")
                 }
             }
+            if (com.arsniper.StageTest.play) { StageBot.reset(); director.onTestHurt = { StageBot.hurt() } }
             started = true
         }
     }
@@ -818,6 +819,10 @@ fun GameScreen(
                         var wx = crosshair.x
                         if (wx > 1f - ext) wx -= ring else if (wx < ext) wx += ring
                         if (wx != crosshair.x) crosshair = Vec2(wx, crosshair.y)
+                    }
+                    if (com.arsniper.StageTest.play && started && dt > 0f) {
+                        crosshair = StageBot.step(dt, nowSeconds(), crosshair, aspect, viewAspect, engine.currentScene, enemies, fire, director, realm)
+                        if (StageBot.wantFire) fireRef[0]?.invoke()
                     }
                     if (!isGuest && coop == null && bigBoss && started && director.isBossWave &&
                         director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost && !realm.active && !realm.finished
