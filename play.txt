@@ -1,0 +1,35 @@
+=== Forest:4
+Forest:4 REFRESH ok
+Forest:4 t=2 WAVE 1/5 start monsters=4
+Forest:4 t=12 HURT wave=1 total=1
+Forest:4 t=35 WAVE 1 done seconds=33 shots=53 hurt=1 fps=7
+Forest:4 t=39 WAVE 2/5 start monsters=4
+Forest:4 t=48 HURT wave=2 total=2
+Forest:4 t=62 WAVE 2 done seconds=23 shots=46 hurt=1 fps=7
+Forest:4 t=65 WAVE 3/5 start monsters=5
+Forest:4 t=72 HURT wave=3 total=3
+Forest:4 t=89 HURT wave=3 total=4
+Forest:4 t=101 WAVE 3 done seconds=35 shots=60 hurt=2 fps=8
+Forest:4 t=104 WAVE 4/5 start monsters=4
+Forest:4 t=123 WAVE 4 done seconds=18 shots=35 hurt=0 fps=8
+Forest:4 t=126 WAVE 5/5 start monsters=6
+Forest:4 t=143 WAVE 5 done seconds=17 shots=33 hurt=0 fps=8
+Forest:4 t=143 END Won hurtTotal=4
+Forest:4 OK
+=== Space:3
+Space:3 REFRESH ok
+Space:3 t=2 WAVE 1/5 start monsters=3
+Space:3 t=14 HURT wave=1 total=1
+Space:3 t=21 WAVE 1 done seconds=19 shots=44 hurt=1 fps=10
+Space:3 t=25 WAVE 2/5 start monsters=4
+Space:3 t=38 HURT wave=2 total=2
+Space:3 t=43 WAVE 2 done seconds=18 shots=37 hurt=1 fps=10
+Space:3 t=46 WAVE 3/5 start monsters=4
+Space:3 t=53 HURT wave=3 total=3
+Space:3 t=66 WAVE 3 done seconds=20 shots=40 hurt=1 fps=11
+Space:3 t=69 WAVE 4/5 start monsters=4
+Space:3 t=81 WAVE 4 done seconds=11 shots=27 hurt=0 fps=11
+Space:3 t=85 WAVE 5/5 start monsters=6
+Space:3 t=101 WAVE 5 done seconds=16 shots=31 hurt=0 fps=11
+Space:3 t=101 END Won hurtTotal=3
+Space:3 OK
