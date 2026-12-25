@@ -1,0 +1,37 @@
+=== Desert:5
+Desert:5 REFRESH ok
+Desert:5 t=2 WAVE 1/6 start monsters=4
+Desert:5 t=16 HURT wave=1 total=1
+Desert:5 t=20 HURT wave=1 total=2
+Desert:5 t=24 HURT wave=1 total=3
+Desert:5 t=36 WAVE 1 done seconds=35 shots=54 hurt=3 fps=6
+Desert:5 t=40 WAVE 2/6 start monsters=4
+Desert:5 t=63 WAVE 2 done seconds=22 shots=45 hurt=0 fps=7
+Desert:5 t=66 WAVE 3/6 start monsters=5
+Desert:5 t=76 HURT wave=3 total=4
+Desert:5 t=91 WAVE 3 done seconds=25 shots=40 hurt=1 fps=8
+Desert:5 t=94 WAVE 4/6 start monsters=4
+Desert:5 t=103 WAVE 4 done seconds=9 shots=11 hurt=0 fps=8
+Desert:5 t=107 WAVE 5/6 start monsters=6
+Desert:5 t=130 WAVE 5 done seconds=23 shots=42 hurt=0 fps=8
+Desert:5 t=134 WAVE 6/6 start monsters=3 BOSS
+Desert:5 t=184 WAVE 6 done seconds=49 shots=133 hurt=0 fps=8
+Desert:5 t=184 END Won hurtTotal=4
+Desert:5 OK
+=== Pirate:4
+Pirate:4 REFRESH ok
+Pirate:4 t=2 WAVE 1/5 start monsters=4
+Pirate:4 t=14 HURT wave=1 total=1
+Pirate:4 t=34 WAVE 1 done seconds=33 shots=56 hurt=1 fps=10
+Pirate:4 t=38 WAVE 2/5 start monsters=4
+Pirate:4 t=57 WAVE 2 done seconds=19 shots=39 hurt=0 fps=10
+Pirate:4 t=60 WAVE 3/5 start monsters=5
+Pirate:4 t=71 HURT wave=3 total=2
+Pirate:4 t=88 WAVE 3 done seconds=28 shots=53 hurt=1 fps=10
+Pirate:4 t=92 WAVE 4/5 start monsters=4
+Pirate:4 t=108 WAVE 4 done seconds=16 shots=29 hurt=0 fps=10
+Pirate:4 t=112 WAVE 5/5 start monsters=6
+Pirate:4 t=132 HURT wave=5 total=3
+Pirate:4 t=138 WAVE 5 done seconds=26 shots=38 hurt=1 fps=10
+Pirate:4 t=138 END Won hurtTotal=3
+Pirate:4 OK
