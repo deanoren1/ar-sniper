@@ -1070,13 +1070,29 @@ class GameEngine(
         return null
     }
 
+    /** הקצה הצדדי של העצם (x בעולם) בשורות שבהן נמצא הגוף: החציון, או null אם העצם לא מכסה את רוב הגובה הזה */
+    private fun edgeAtBody(spot: HidingSpot, ctx: SceneContext, y0: Float, y1: Float, outward: Float): Float? {
+        val edges = ArrayList<Int>()
+        val rows = 9
+        for (i in 0 until rows) {
+            val row = (ctx.mapper.photoY(y0 + (y1 - y0) * i / (rows - 1)) * spot.gridHeight).toInt() - spot.cellY
+            if (row !in 0 until spot.maskHeight) continue
+            val line = if (outward < 0f) 0 until spot.maskWidth else spot.maskWidth - 1 downTo 0
+            val x = line.firstOrNull { spot.mask[row * spot.maskWidth + it] } ?: continue
+            edges.add(if (outward < 0f) x else x + 1)
+        }
+        if (edges.size * 3 < rows * 2) return null
+        edges.sort()
+        return ctx.mapper.worldX((spot.cellX + edges[edges.size / 2]).toFloat() / spot.gridWidth)
+    }
+
     /** מציץ מהצד של עצם גבוה, בקצה נקי */
     private fun spawnSidePeek(
         spot: HidingSpot,
         ctx: SceneContext,
         r: Float,
         footY: Float,
-        edgeX: Float,
+        farEdgeX: Float,
         outward: Float,
         widthInHeights: Float
     ): Enemy? {
@@ -1084,6 +1100,8 @@ class GameEngine(
         if (widthInHeights < 1.8f * r) return null
         val centerY = footY - r
         if (centerY < 0.05f || centerY > 0.95f) return null
+        // הקצה נמדד בגובה הגוף, ולא בנקודה הבולטת ביותר של העצם (גג של קיוסק, ענף, ידית): קודם עצם כזה נפסל תמיד
+        val edgeX = edgeAtBody(spot, ctx, centerY - 1.2f * r, centerY + 0.9f * r, outward) ?: farEdgeX
 
         // יוצא מספיק כדי שהעין והחזה יהיו גלויים (ב-0.1 החיתוך עבר באמצע הפנים ונראה כמו חיתוך ולא כמו הצצה)
         val peekX = edgeX + outward * (SIDE_PEEK_OUT * r) / aspect
