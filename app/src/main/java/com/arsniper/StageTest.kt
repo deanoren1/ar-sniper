@@ -14,7 +14,7 @@ object StageTest {
     /** השחקן האוטומטי (StageBot) משחק את השלב מההתחלה עד הסוף */
     @Volatile var play: Boolean = false
 
-    /** Classic:1:Spread:play = לשחק עם נשק מסוים */
+    /** Classic:1:Spread:play או Classic:1:smg:play = לשחק עם נשק מסוים (צורת ירי, או נשק מהחנות) */
     @Volatile var weapon: String? = null
 
     val on: Boolean get() = world != null
@@ -25,7 +25,7 @@ object StageTest {
         world = parts[0]
         stage = parts.getOrNull(1)?.toIntOrNull() ?: 0
         boss = parts.getOrNull(2) == "boss"
-        weapon = parts.getOrNull(2)?.takeIf { p -> com.arsniper.game.progress.WeaponId.entries.any { it.name == p } }
+        weapon = parts.getOrNull(2)?.takeIf { p -> com.arsniper.game.progress.WeaponId.entries.any { it.name == p } || com.arsniper.game.progress.Armory.item(p) != null }
         play = parts.getOrNull(2) == "play" || parts.getOrNull(3) == "play"
     }
 }
