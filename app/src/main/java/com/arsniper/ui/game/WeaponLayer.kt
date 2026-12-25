@@ -174,7 +174,8 @@ fun rememberWeaponArt(weapon: WeaponId): WeaponArt? {
                 if (sheet != null && flash != null) WeaponArt.Angles(sheet, flash, AUTO_MUZZLE_X, AUTO_MUZZLE_Y, AUTO_DIR, AUTO_ORIGIN_X, AUTO_ORIGIN_Y)
                 else still(context, R.drawable.weapon_auto_idle, R.drawable.weapon_auto_fire, 0.21f, 0.31f)
             }
-            WeaponId.Spread -> still(context, R.drawable.weapon_spread_idle, R.drawable.weapon_spread_fire, 0.42f, 0.37f)
+            WeaponId.Spread -> decode(context, R.drawable.weapon_flash_purple)?.takeIf { try { context.assets.list(WeaponMatrixArt.SPREAD_DIR)?.isNotEmpty() == true } catch (e: Exception) { false } }
+                ?.let { WeaponMatrixArt(context, it, WeaponMatrixArt.SPREAD_DIR) } ?: still(context, R.drawable.weapon_spread_idle, R.drawable.weapon_spread_fire, 0.42f, 0.37f)
             WeaponId.Sniper -> still(context, R.drawable.weapon_sniper_idle, R.drawable.weapon_sniper_fire, 0.39f, 0.35f)
         }
     }

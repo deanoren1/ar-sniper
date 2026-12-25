@@ -29,6 +29,22 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     // שני חוטי טעינה: התא הבא מוכן מהר יותר כשהכוונת זזה
     private val loader = Executors.newFixedThreadPool(2)
 
+    /**
+     * התאים שיש להם תמונה. לרובה הראשי יש את כולם. לנשק שנשתל על הזוויות שלו ב-ChatGPT יש רק חלק (כל 10 מעלות, 3 שורות),
+     * והסיבוב הרציף של עד MAX_RESIDUAL משלים את מה שביניהם
+     */
+    private val have: Set<Int> = try {
+        (assets.list(dir) ?: emptyArray()).mapNotNull { n -> CELL_NAME.matchEntire(n)?.let { cellOf(it.groupValues[1].toInt(), it.groupValues[2].toInt()) } }.toHashSet()
+    } catch (_: Exception) { emptySet() }
+
+    fun has(col: Int, row: Int) = cellOf(col, row) in have
+
+    /** שורות שיש בהן מספיק עמודות כדי לעקוב אחרי הכוונת */
+    val usableRows: List<Int> = (0 until ROWS).filter { r -> (0 until COLS).count { has(it, r) } >= 5 }
+
+    /** יש אנימציית טעינה מצוירת? בלעדיה הרובה יורד, נוטה וחוזר */
+    val hasReload: Boolean = try { assets.list(dir)?.any { it.startsWith("reload_") } == true } catch (_: Exception) { false }
+
     /** פריימי הטעינה (13), נטענים ברקע פעם אחת */
     val reload = arrayOfNulls<ImageBitmap>(RELOAD_FRAMES)
 
@@ -40,7 +56,7 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
         // התא הנייטרלי נטען מיד, כדי שתמיד יהיה מה לצייר
         decode(cellName(CENTER_COL, CENTER_ROW))?.let { cache.put(cellOf(CENTER_COL, CENTER_ROW), it); last = it }
         loader.execute {
-            for (i in 0 until RELOAD_FRAMES) reload[i] = decode("reload_" + i.toString().padStart(2, '0') + ".webp")
+            if (hasReload) for (i in 0 until RELOAD_FRAMES) reload[i] = decode("reload_" + i.toString().padStart(2, '0') + ".webp")
         }
     }
 
@@ -59,6 +75,7 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     fun get(col: Int, row: Int): ImageBitmap? {
         val key = cellOf(col, row)
         cache.get(key)?.let { return it }
+        if (key !in have) return null
         synchronized(pending) { if (!pending.add(key)) return null }
         loader.execute {
             val bitmap = decode(cellName(col, row))
@@ -70,6 +87,11 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
 
     /** טוען מראש את השכנים הקרובים של התא (3×3), כדי שתזוזת הכוונת לא תחכה לטעינה ולא ידחוק את התא המוצג מהמטמון */
     fun warm(col: Int, row: Int) {
+        if (have.size < COLS * ROWS) {
+            val i = usableRows.indexOf(row)
+            for (r in listOfNotNull(row, usableRows.getOrNull(i - 1), usableRows.getOrNull(i + 1))) for (dc in -2..2) if (col + dc in 0 until COLS && has(col + dc, r)) get(col + dc, r)
+            return
+        }
         for (dr in -1..1) for (dc in -1..1) {
             val c = col + dc
             val r = row + dr
@@ -79,6 +101,10 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
 
     companion object {
         const val DIR = "weapon_v10"
+
+        /** הנשק הסגול (SHOTGUN ודומיו) */
+        const val SPREAD_DIR = "weapon_spread"
+        private val CELL_NAME = Regex("c(\\d\\d)_r(\\d)\\.webp")
 
         /** תיקיית הסקין של הרובה הראשי (weapon_v10_gold וכו'), או null אם לסקין אין ספרייטים */
         fun skinDir(context: Context, skinId: String): String? {
@@ -210,7 +236,9 @@ internal fun DrawScope.drawWeaponMatrix(
     val equip = weapon.sinceEquip
     val rise = if (equip < 0.3f) (1f - equip / 0.3f) * (1f - equip / 0.3f) else 0f
     val ox = kick * frameH * 0.012f
-    val oy = kick * frameH * 0.03f + rise * size.height * 0.5f
+    // נשק בלי ציורי טעינה: יורד, נוטה הצידה וחוזר
+    val dip = if (weapon.reloading && !art.hasReload) kotlin.math.sin(Math.PI.toFloat() * weapon.reloadProgress.coerceIn(0f, 1f)) else 0f
+    val oy = kick * frameH * 0.03f + rise * size.height * 0.5f + dip * size.height * 0.3f
 
     // טעינה: 13 פריימים מ-Blender (הטיה, שליפת מחסנית, החזרה). מתחילה ונגמרת בתנוחה הנייטרלית
     if (weapon.reloading) {
@@ -261,13 +289,20 @@ internal fun DrawScope.drawWeaponMatrix(
         if (pitch >= pitches[r]) rowPos = r + ((pitch - pitches[r]) / (pitches[r + 1] - pitches[r])).coerceIn(0f, 1f)
     }
     var row = state[4].toInt().coerceIn(0, rows - 1)
-    if (kotlin.math.abs(rowPos - row) > 0.8f) row = Math.round(rowPos).coerceIn(0, rows - 1)
+    val usable = art.usableRows
+    if (usable.size == rows || usable.isEmpty()) {
+        if (kotlin.math.abs(rowPos - row) > 0.8f) row = Math.round(rowPos).coerceIn(0, rows - 1)
+    } else {
+        val best = usable.minByOrNull { kotlin.math.abs(rowPos - it) }!!
+        if (row !in usable || kotlin.math.abs(rowPos - row) > kotlin.math.abs(rowPos - best) + 0.8f) row = best
+    }
 
     // עמודה: זו שצריכה את הסיבוב המשלים הקטן ביותר כדי שהקנה יעבור דרך הכוונת.
     // היסטרזיס: נשארים בעמודה הנוכחית כל עוד היא לא גרועה בהרבה. כך העמודות זזות ברצף, בלי חזרה אחורה
     val needed = arrayOfNulls<Float>(cols)
     var bestCol = -1
     for (c in 0 until cols) {
+        if (!art.has(c, row)) continue
         val r = residualFor(row * cols + c, frameL, frameT, frameW, frameH, pivot, tx, ty, minUp)
         needed[c] = r
         if (r != null && (bestCol < 0 || kotlin.math.abs(r) < kotlin.math.abs(needed[bestCol]!!))) bestCol = c
@@ -280,6 +315,7 @@ internal fun DrawScope.drawWeaponMatrix(
         // אין עמודה שמגיעה בדיוק: העמודה שהקנה שלה הכי קרוב לכיוון הכוונת
         var be = Float.MAX_VALUE
         for (c in 0 until cols) {
+            if (!art.has(c, row)) continue
             val e = kotlin.math.abs(aimError(row * cols + c, 0f, frameL, frameT, frameW, frameH, pivot, tx, ty, minUp))
             if (e < be) { be = e; col = c }
         }
@@ -340,7 +376,7 @@ internal fun DrawScope.drawWeaponMatrix(
         }
     }
     translate(ox + sx, oy + drop + sy) {
-        rotate(residual, pivot) {
+        rotate(residual - dip * 16f, pivot) {
             if (fill > 1f) {
                 // ממלאים את הרווח מתחת לזרוע במתיחה של שורת הפיקסלים התחתונה בלבד (המשך הזרוע/הידיים).
                 // קודם צויר כאן עותק שלם של הספרייט מוזז למטה, וזה נראה כמו רובה כפול

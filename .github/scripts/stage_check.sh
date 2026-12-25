@@ -32,6 +32,7 @@ if [ "${MODE:-}" = play ]; then
     state=TIMEOUT
     for k in $(seq 1 40); do
       sleep 10
+      case $t in *:*:*) snap "${n}_w$(printf %02d $k)";; esac
       [ $((k % 3)) -eq 0 ] && snap "${n}_$(printf %02d $k)"
       if tail -n +$from "$OUT/logcat.txt" | grep -q "SNAPBOT.* END "; then state=OK; sleep 4; snap "${n}_end"; break; fi
       if [ $k -gt 1 ] && ! adb shell pidof $PKG > /dev/null; then state=CRASH; echo "$t CRASH" | tee -a "$OUT/crashes.txt"; break; fi

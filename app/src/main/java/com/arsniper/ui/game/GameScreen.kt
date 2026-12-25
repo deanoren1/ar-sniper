@@ -255,7 +255,7 @@ fun GameScreen(
     // זיכרון קטן לזיהוי אירועי צליל בלולאת המשחק (לא מצב שמצויר, ולכן לא גורם לציור מחדש)
     val sfxMemo = remember { SfxMemo() }
     // הרובה: מחסנית וטעינה. ammoShown/reloadingShown מעדכנים את מד הכדורים רק כשהם משתנים
-    val equippedId = remember { PlayerProfile.equipped }
+    val equippedId = remember { com.arsniper.StageTest.weapon?.let { com.arsniper.game.progress.WeaponId.valueOf(it) } ?: PlayerProfile.equipped }
     val stats = remember { PlayerProfile.equippedStats() }
     val weapon = remember { Weapon(stats.magazine, stats.reloadSeconds) }
     // הפניה לפונקציית הירי, כדי שלולאת המשחק תוכל לירות ברצף כשמחזיקים את הכפתור (Auto Gun)
