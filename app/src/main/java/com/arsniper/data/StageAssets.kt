@@ -20,11 +20,18 @@ object StageAssets {
 
     private const val WORLD_STAMP = 1_765_000_000_000L
 
+    /** משתנה בכל התקנה או עדכון של האפליקציה */
+    private fun appStamp(context: Context): String =
+        try { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString() } catch (_: Exception) { "0" }
+
     private fun copyAnalysis(context: Context, asset: String, key: String) {
         val target = AnalysisCache.fileFor(context.filesDir, key)
         // מפתח של שלב רשמי: המטמון לא מוחק אותו כשהוא מתמלא (קודם ניתוחי שלבים נמחקו כשנפתחו עולמות נוספים)
         AnalysisCache.protect(context.filesDir, key)
-        if (target.exists() && target.length() > 16) return
+        // אחרי עדכון של האפליקציה מעתיקים שוב: קודם קובץ קיים לא הוחלף אף פעם, ומפות עומק משופרות לא הגיעו לטלפון
+        val mark = File(target.path + ".app")
+        val build = appStamp(context)
+        if (target.exists() && target.length() > 16 && (try { mark.readText() } catch (_: Exception) { "" }) == build) return
         try {
             target.parentFile?.mkdirs()
             val temp = File(target.parentFile, target.name + ".tmp")
@@ -38,7 +45,7 @@ object StageAssets {
                     java.util.zip.GZIPInputStream(raw).use { input -> temp.outputStream().use { input.copyTo(it) } }
                 }
             }
-            temp.renameTo(target)
+            if (temp.renameTo(target)) mark.writeText(build)
         } catch (_: Exception) {
             // אין ניתוח מוכן לשלב הזה: ינותח במכשיר כרגיל
         }
@@ -52,7 +59,7 @@ object StageAssets {
         try {
             val bytes = context.assets.open(asset).use { it.readBytes() }
             val target = com.arsniper.ml.UserObjects.file(context.filesDir, key, com.arsniper.ml.SamAuto.CACHE_PREFIX)
-            if (target.exists() && target.length() == bytes.size.toLong()) return
+            if (target.exists() && target.length() == bytes.size.toLong() && target.readBytes().contentEquals(bytes)) return
             target.writeBytes(bytes)
         } catch (_: Exception) {
             // אין עצמים מוכנים לשלב הזה: המחבואים לפי סוגי העצמים, כמו קודם

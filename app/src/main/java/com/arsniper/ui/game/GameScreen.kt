@@ -2401,7 +2401,7 @@ fun GameScreen(
             onClick = { triggerShock() },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 28.dp, bottom = 196.dp)
+                .padding(end = 28.dp, bottom = 172.dp)
         )
 
         if (!tundraHud) AmmoBar(
@@ -2483,7 +2483,7 @@ fun GameScreen(
                 com.arsniper.R.drawable.hud_pause,
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 68.dp, end = 16.dp)
+                    .padding(top = 56.dp, end = 16.dp)
                     .size(width = 52.dp, height = 46.dp)
                     .clickable {
                         sfxMemo.holding = false

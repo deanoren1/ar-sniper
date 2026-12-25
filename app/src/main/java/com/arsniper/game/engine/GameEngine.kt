@@ -937,6 +937,7 @@ class GameEngine(
             // אדן של חלון אמיתי גבוה מהרצפה (כמעט חצי גובה אדם). בודקים אם יש רצפה עד DOOR_SILL_RADII רדיוסים
             // מתחת לתחתית, בשלוש נקודות לרוחב (עציצים מול הדלת לא מסתירים את הרצפה בכל הרוחב)
             if (looksLikeDoor(ctx, wLeft, wRight, sill, r)) return null
+            if (noSill(ctx, spot, wLeft, wRight, sill, r)) return null
             // במצב חשוף המותניים באדן: ראש וחזה בלבד נראים, והחצי התחתון חתוך באדן
             val peek = Vec2(centerX, sill)
             val hide = Vec2(centerX, sill + WINDOW_HIDE_OFFSET * r)
@@ -994,6 +995,30 @@ class GameEngine(
                 riseFitting(spot, ctx, rr, widthInHeights)
             }
         }
+    }
+
+    /**
+     * התחתית של ה"חלון" היא לא אדן: עצם קרוב יותר מסתיר אותה (קיר זכוכית של חנות מאחורי דלפקים ומסכים), או שמתחתיה
+     * מיטה וכריות. מפלצת שם נחתכת בקו משונן ונראית תלויה באוויר. בחלון אמיתי הקיר שמתחת לאדן באותו מרחק כמו החלון
+     */
+    private fun noSill(ctx: SceneContext, spot: HidingSpot, left: Float, right: Float, sill: Float, r: Float): Boolean {
+        var near = 0
+        var soft = 0
+        var total = 0
+        val a = ctx.analysis
+        for (i in 0..4) for (down in SILL_PROBES) {
+            val x = left + (right - left) * (0.1f + 0.2f * i)
+            val y = sill + down * r
+            if (y > 0.99f) continue
+            total++
+            val d = ctx.depthAt(x, y)
+            if (d.isFinite() && spot.depth.isFinite() && d < spot.depth * SILL_NEARER) near++
+            val gx = (ctx.mapper.photoX(x) * a.width).toInt().coerceIn(0, a.width - 1)
+            val gy = (ctx.mapper.photoY(y) * a.height).toInt().coerceIn(0, a.height - 1)
+            if (softLabels[a.labelIndex(gy * a.width + gx)]) soft++
+        }
+        if (total == 0) return false
+        return soft * 2 >= total || (!spot.manual && !spot.userMarked && near * 2 >= total)
     }
 
     private fun looksLikeDoor(ctx: SceneContext, left: Float, right: Float, bottom: Float, r: Float): Boolean {
@@ -1825,6 +1850,10 @@ class GameEngine(
 
         /** כמה (ביחידות תמונה) מתחת לעצם בודקים אם יש קרקע */
         private const val GROUND_PROBE = 0.012f
+
+        /** מתחת לאדן של חלון: איפה בודקים (ברדיוסים), ומאיזה יחס עומק מה ששם הוא עצם קרוב ולא הקיר */
+        private val SILL_PROBES = floatArrayOf(0.2f, 0.45f)
+        private const val SILL_NEARER = 0.78f
 
         /** הצצה מהצד: הגובה של בדיקת הראש, ומאיזה יחס עומק מה שנראה שם הוא כבר רקע ולא העצם */
         private const val HEAD_CHECK_RADII = 0.8f
