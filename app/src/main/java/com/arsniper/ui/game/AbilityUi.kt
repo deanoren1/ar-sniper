@@ -163,7 +163,8 @@ private fun easeOut(t: Float) = 1f - (1f - t) * (1f - t) * (1f - t)
 /** גודל שקופץ מעט מעבר ליעד וחוזר (כניסה של אפקט) */
 private fun pop(t: Float): Float {
     val x = t.coerceIn(0f, 1f) - 1f
-    return 1f + 2.4f * x * x * x + 1.4f * x * x
+    // אף פעם לא אפס: צבע עגול ברדיוס 0 מפיל את המשחק
+    return max(0.02f, 1f + 2.4f * x * x * x + 1.4f * x * x)
 }
 
 /** טבעת שצוירה מלמעלה, מונחת על הרצפה: מסתובבת ואז נמעכת לגובה */

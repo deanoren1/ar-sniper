@@ -283,7 +283,7 @@ fun GameScreen(
             it == com.arsniper.game.engine.AbilityRun.Kind.Shock || (coop == null && (com.arsniper.StageTest.play || PlayerProfile.ownsItem(it.id)))
         }.map { com.arsniper.game.engine.AbilityRun(it, PlayerProfile.armoryLevel(it.id)) }
     }
-    var abilityIndex by remember { mutableStateOf(abilities.indexOfFirst { it.kind.id == PlayerProfile.armoryAbility }.coerceAtLeast(0)) }
+    var abilityIndex by remember { mutableStateOf(if (com.arsniper.StageTest.play) (stage + style.ordinal) % abilities.size else abilities.indexOfFirst { it.kind.id == PlayerProfile.armoryAbility }.coerceAtLeast(0)) }
     var abilitySwitchedAt by remember { mutableStateOf(0L) }
     var shieldBlockedAt by remember { mutableStateOf(0L) }
     var abilityBooms by remember { mutableStateOf(emptyList<AbilityBoom>()) }
