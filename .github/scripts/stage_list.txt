@@ -1,1 +1,6 @@
-all
+Classic:5:boss
+Jungle:5:boss
+Tundra:5:boss
+Cloud:5:boss
+Pirate:5:boss
+Underwater:5:boss
