@@ -1,0 +1,40 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 1.48, 1.48, 1.56, 0.94, 1.22, 1.39, 1.44]
+ok app/src/main/assets/journey/candy/s2_world.jpg 640 305 8 top classes [25, 13, 4, 119, 2, 1] depth 0.55962073802948 10.79993724822998
+tile scales [1.0, 1.13, 1.23, 1.27, 0.95, 1.11, 1.22, 1.31]
+ok app/src/main/assets/journey/classic/s4_photo.jpg 640 302 8 top classes [1, 11, 17, 80, 69, 19] depth 0.6757982969284058 10.276389122009277
+tile scales [1.0, 1.17, 1.34, 1.35, 0.95, 1.07, 1.25, 1.23]
+ok app/src/main/assets/journey/cloud/s5_photo.jpg 640 305 8 top classes [34, 2, 46, 79, 76, 26] depth 0.666548490524292 8.549726486206055
+tile scales [1.0, 1.09, 0.96, 0.96, 1.04, 1.07, 0.96, 0.93]
+ok app/src/main/assets/journey/crystal/s5_photo.jpg 640 304 8 top classes [0, 3, 41, 90, 5, 10] depth 0.7481117844581604 10.64240550994873
+tile scales [1.0, 1.09, 1.09, 1.08, 0.83, 0.96, 0.94, 0.86]
+ok app/src/main/assets/journey/cyber/s5_photo.jpg 834 355 8 top classes [1, 11, 4, 17, 0, 3] depth 1.2820745706558228 10.587566375732422
+tile scales [1.0, 0.98, 0.95, 1.01, 0.88, 0.91, 0.89, 0.9]
+ok app/src/main/assets/journey/desert/s5_photo.jpg 640 305 8 top classes [3, 0, 17, 28, 5, 18] depth 1.1638470888137817 7.668179035186768
+tile scales [1.0, 1.06, 1.1, 1.1, 0.98, 0.99, 1.04, 1.06]
+ok app/src/main/assets/journey/forest/s5_photo.jpg 640 298 8 top classes [0, 3, 40, 8, 55, 132] depth 1.3865128755569458 10.18738079071045
+tile scales [1.0, 1.01, 1.12, 1.13, 0.89, 0.97, 1.08, 1.08]
+ok app/src/main/assets/journey/haunted/s5_photo.jpg 640 304 8 top classes [3, 0, 28, 5, 17, 14] depth 1.696528673171997 9.367180824279785
+tile scales [1.0, 0.97, 0.96, 0.95, 0.97, 0.96, 0.92, 0.93]
+ok app/src/main/assets/journey/industrial/s5_photo.jpg 640 305 8 top classes [4, 13, 19, 41, 15, 34] depth 0.9871112704277039 9.31084156036377
+tile scales [1.0, 0.99, 1.03, 1.05, 0.93, 1.03, 1.05, 1.01]
+ok app/src/main/assets/journey/jungle/s5_photo.jpg 835 355 8 top classes [11, 1, 2, 59, 72, 0] depth 1.337598443031311 8.072125434875488
+tile scales [1.0, 0.97, 0.86, 0.89, 0.87, 0.86, 0.88, 0.87]
+ok app/src/main/assets/journey/market/s5_photo.jpg 640 304 8 top classes [1, 13, 2, 41, 3, 122] depth 0.71749347448349 10.128291130065918
+tile scales [1.0, 1.08, 1.25, 1.2, 0.86, 1.08, 1.25, 1.13]
+ok app/src/main/assets/journey/military/s5_photo.jpg 828 355 8 top classes [13, 2, 6, 41, 83, 32] depth 0.8439320921897888 10.756052017211914
+tile scales [1.0, 1.26, 1.07, 1.06, 1.0, 1.26, 1.01, 1.02]
+ok app/src/main/assets/journey/pirate/s5_photo.jpg 640 304 8 top classes [25, 13, 111, 2, 1, 4] depth 0.9448117613792419 10.963521957397461
+tile scales [1.0, 0.97, 1.0, 1.0, 0.97, 0.96, 1.01, 1.04]
+ok app/src/main/assets/journey/ruins/s5_photo.jpg 640 305 8 top classes [3, 5, 0, 42, 138, 31] depth 1.152146339416504 9.973743438720703
+tile scales [1.0, 1.04, 1.09, 1.09, 1.0, 1.1, 1.16, 1.24]
+ok app/src/main/assets/journey/space/s5_photo.jpg 640 300 8 top classes [11, 4, 1, 0, 69, 17] depth 0.8704016208648682 9.820969581604004
+tile scales [1.0, 1.08, 1.19, 1.24, 0.94, 0.96, 1.07, 1.14]
+ok app/src/main/assets/journey/toxic/s5_photo.jpg 833 355 8 top classes [1, 6, 13, 2, 32, 122] depth 1.3781774044036865 8.715866088867188
+tile scales [1.0, 1.06, 1.08, 1.03, 0.88, 0.97, 0.97, 0.92]
+ok app/src/main/assets/journey/tundra/s5_photo.jpg 829 356 8 top classes [1, 11, 17, 4, 3, 69] depth 0.9427734613418579 8.791435241699219
+tile scales [1.0, 1.15, 1.16, 1.23, 0.98, 1.12, 1.15, 1.21]
+ok app/src/main/assets/journey/underwater/s5_photo.jpg 826 356 8 top classes [5, 3, 20, 42, 0, 8] depth 1.1939777135849 10.662374496459961
+tile scales [1.0, 0.86, 0.91, 0.92, 1.0, 0.9, 0.91, 0.91]
+ok app/src/main/assets/journey/volcano/s5_photo.jpg 640 301 8 top classes [1, 11, 4, 80, 17, 138] depth 1.046470284461975 9.999642372131348
