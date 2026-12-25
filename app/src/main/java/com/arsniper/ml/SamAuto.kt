@@ -39,6 +39,9 @@ object SamAuto {
     /** שתי מסכות עם חפיפה (IoU) כזו נחשבות אותו עצם */
     const val SAME_OBJECT_IOU = 0.6f
 
+    /** מסכת SAM שפחות דומה מזה להצעה ממפת העומק תפסה משהו אחר */
+    private const val DEPTH_MIN_IOU = 0.45f
+
     /** מסכה שרובה קיר, תקרה או שמיים היא רקע, לא עצם */
     private const val BACKGROUND_FRACTION = 0.7f
 
@@ -70,7 +73,8 @@ object SamAuto {
     private val WALLISH = listOf("wall", "ceiling", "sky", "building", "house")
     private val FLOORISH = listOf("floor", "rug", "road", "sidewalk", "grass", "earth", "path", "field", "sand")
 
-    private class Point(val x: Float, val y: Float, val spot: HidingSpot?)
+    /** minIou: כמה המסכה של SAM חייבת להיות דומה להצעה (0 = לא בודקים) */
+    private class Point(val x: Float, val y: Float, val spot: HidingSpot?, val minIou: Float = 0f)
 
     /** סיבות דחייה (לדיבוג) והצבע שלהן בתצוגה: ARGB */
     const val R_WALL = "wall"
@@ -120,6 +124,11 @@ object SamAuto {
         for (spot in autoSpots) {
             val p = innerPoint(spot) ?: continue
             points.add(Point(p.first, p.second, spot))
+        }
+        // עצמים שבולטים במפת העומק ואין להם שם מוכר: ההצעה גסה, ו-SAM נותן לה את הקצוות
+        for (spot in DepthObjects.find(analysis, autoSpots, atSides = true)) {
+            val p = innerPoint(spot) ?: continue
+            points.add(Point(p.first, p.second, spot, DEPTH_MIN_IOU))
         }
         // אחר כך רשת נקודות בכל התמונה, לעצמים שהמערכת פספסה
         // קודם השורות שבהן עצמים עומדים על הרצפה, ורק בסוף הקירות והשמיים. כשסרקו מלמעלה למטה, כמעט בכל תמונה
@@ -176,6 +185,7 @@ object SamAuto {
                         bestGrid = g
                     }
                 }
+                if (bestScore < point.minIou) { count(R_SKIP); continue }
                 logits = best ?: continue
                 grid = bestGrid ?: continue
                 val reason = rejectReason(logits, grid, analysis, wallLabels, floorLabels)
