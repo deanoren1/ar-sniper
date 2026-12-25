@@ -252,7 +252,7 @@ object SceneSession {
             // חלון שהעולם המצויר מחק (מערה, יער): מפלצת "בחלון" נראתה תלויה על הסלע. חלון שצויר אחרת מסווג לרוב
             // כקיר או בניין ועדיין נראה חלון, ולכן בודקים רק מה שבטוח אינו חלון
             val window = spot.kind == com.arsniper.game.spots.SpotKind.WINDOW
-            if (window && spot.manual) continue
+            if (window && (spot.manual || spot.userMarked)) continue
             val gone = if (window) windowGone else background
             if (extraSpots.any { it.id == spot.id }) continue
             var total = 0

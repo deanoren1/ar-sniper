@@ -301,7 +301,7 @@ fun EnemyLayer(
                 val blockLimit = if (depthBucket != null) kotlin.math.exp(depthBucket * DEPTH_BUCKET_STEP) else Float.NaN
                 if (scene != null && blockers.isNotEmpty()) {
                     val masks = blockers.map { spot ->
-                        if (depthBucket == null || !scene.touchesFloor(spot)) {
+                        if (depthBucket == null || (!scene.touchesFloor(spot) && !spot.coverOnly)) {
                             maskCache.getOrPut(spot.id) { buildMask(spot) }
                         } else {
                             val key = (spot.id.toLong() shl 32) or (depthBucket.toLong() and 0xFFFFFFFFL)

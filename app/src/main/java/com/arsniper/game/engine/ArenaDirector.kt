@@ -366,6 +366,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         phase = ArenaPhase.Intro
         phaseTimer = if (isBossWave) BOSS_INTRO_SECONDS else INTRO_SECONDS
         spawnCooldown = 0f
+        openWait = 0f
     }
 
     /**
@@ -680,8 +681,9 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
                 val open = nextNeedsOpen()
                 val grown = engine.replenish(enemies, alive + 1, aspect, openOnly = open)
                 val adopted = adopt(grown)
-                if (open && adopted.count { it.isAlive } <= alive) {
-                    openWait += dt
+                // רק כשהמנוע לא מצא לה מקום (ולא כשהיא מחכה שמפלצת הבלונים הקודמת תיפול). ניסיון אחד בכל RETRY_SECONDS
+                if (open && grown.count { it.isAlive } <= alive) {
+                    openWait += if (engine.windowSniper) OPEN_WAIT_SECONDS else RETRY_SECONDS
                     // בתמונה הזו אין לה איך להיכנס (חזית בניין בלי רצפה): מפלצת אחרת באה במקומה, והגל ממשיך
                     if (openWait >= OPEN_WAIT_SECONDS) {
                         openWait = 0f

@@ -554,6 +554,7 @@ class GameEngine(
      * הצצות קצרות יותר, ובלי מפלצות שהולכות על הרצפה.
      */
     var windowSniper: Boolean = false
+    private var windowMisses = 0
 
     /**
      * בגלים רגילים: איזה חלק מהמפלצות מציץ מחלונות (גם בקומות גבוהות, קטנות ורחוקות, צריך זום).
@@ -578,7 +579,11 @@ class GameEngine(
 
     private fun spawnOne(existing: List<Enemy>, targetCount: Int): Enemy? {
         val ctx = scene ?: return spawnStatic(existing)
-        if (windowSniper) return spawnCover(existing, windowsOnly = true, sniper = true)
+        if (windowSniper) {
+            spawnCover(existing, windowsOnly = true, sniper = true)?.let { windowMisses = 0; return it }
+            // אין אף חלון שמתאים (למשל העולם המצויר מחק אותם אחרי שהשלב התחיל): ממשיכים כרגיל, כדי שהגל לא ייתקע
+            if (existing.any { it.isAlive } || ++windowMisses < WINDOW_MISSES_LIMIT) return null
+        }
         // חלק מהמפלצות מציצות מחלונות (אם יש בתמונה): בעיקר חלונות גבוהים ורחוקים, שצריך זום כדי לפגוע בהם
         if (windowShare > 0f && ctx.spots.any { it.kind == SpotKind.WINDOW }) {
             val inWindows = existing.count { it.isAlive && it.kind == EnemyKind.Window }
@@ -835,12 +840,13 @@ class GameEngine(
         for (i in -2..2) for (j in 0..4) {
             val x = out.position.x + i * 0.25f * out.radius / aspect
             val y = out.position.y + out.radius * (0.6f - 0.4f * j)
-            val behindOwn = spot.kind != SpotKind.WINDOW && ctx.spotContains(spot, x, y)
+            // בחלון: מה שמתחת לאדן ממילא לא נראה, ולא נספר
+            val behindOwn = if (spot.kind == SpotKind.WINDOW) y > out.position.y else ctx.spotContains(spot, x, y)
             if (behindOwn) continue
             free++
             if (!Occlusion.coveredBy(ctx, out, near, x, y, limit)) seen++
         }
-        return free == 0 || seen >= free * MIN_SEEN_SHARE
+        return free == 0 || seen + 0.01f >= free * MIN_SEEN_SHARE
     }
 
     private fun placeAtSpot(spot: HidingSpot, sniper: Boolean): Enemy? {
@@ -1529,7 +1535,7 @@ class GameEngine(
         val ctx = scene ?: return null
         val usedIds = existing.mapNotNull { it.spot?.id }.toSet()
         val candidates = ctx.spots
-            .filter { it.kind != SpotKind.WINDOW && it.id !in usedIds }
+            .filter { it.kind != SpotKind.WINDOW && !it.coverOnly && it.id !in usedIds }
             .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) }
             .sortedByDescending { it.second }
             .map { it.first }
@@ -1770,6 +1776,9 @@ class GameEngine(
 
         /** חלק הגוף שיצא מהמחבוא שחייב להיראות */
         private const val MIN_SEEN_SHARE = 0.6f
+
+        /** כמה ניסיונות כושלים בחלונות (כשאף מפלצת לא חיה) עד שמוותרים על צליפה בחלונות */
+        private const val WINDOW_MISSES_LIMIT = 36
 
         /** גדלים שמנסים למחבוא: צמוד לעצם, ואז רחוק יותר מאחוריו */
         private val FURTHER_BACK = floatArrayOf(1f, 0.82f, 0.67f)

@@ -74,7 +74,9 @@ object Occlusion {
         }
         // מה שמונח על עצם שמסתיר את הדמות (צמח על שולחן, כרית על ספה) מסתיר אותה גם כן, למרות שהוא לא מגיע לרצפה.
         // קודם המפלצת צוירה מעל הצמח שעל השולחן שמאחוריו היא עומדת
-        val bases = ArrayList<HidingSpot>(result)
+        val bases = ArrayList<HidingSpot>()
+        // עצם שרק מסתיר לפי עומק לא אומר כלום על מה שמונח עליו
+        for (spot in result) if (!spot.coverOnly) bases.add(spot)
         if (rising) enemy.spot?.let { bases.add(it) }
         var i = 0
         while (i < bases.size) {
@@ -84,7 +86,7 @@ object Occlusion {
                 if (mapper.worldX(spot.maxX) < x - halfWidth || mapper.worldX(spot.minX) > x + halfWidth) continue
                 if (!scene.restsOn(spot, base)) continue
                 bases.add(spot)
-                result.add(spot)
+                if (spot !in result) result.add(spot)
             }
         }
         return result
