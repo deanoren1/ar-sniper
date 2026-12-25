@@ -61,6 +61,8 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true) {
         val labels = ByteArray(gridWidth * gridHeight)
         val depth = FloatArray(gridWidth * gridHeight)
         val bestWeight = FloatArray(gridWidth * gridHeight)
+        val blendWeight = FloatArray(gridWidth * gridHeight)
+        val scales = ArrayList<Float>()
 
         val shortSide = min(width, height)
         val side = (shortSide * TILE_FRACTION).roundToInt().coerceIn(64, shortSide)
@@ -78,14 +80,15 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true) {
                 val tile = runTile(crop)
                 if (crop !== photo) crop.recycle()
 
-                mergeTile(
-                    tile, left, top, side, width, height,
-                    gridWidth, gridHeight, labels, depth, bestWeight
+                scales += TileMerge.add(
+                    tile.labels, SEG_SIZE, tile.depth, INPUT_SIZE, left, top, side, width, height,
+                    gridWidth, gridHeight, labels, depth, bestWeight, blendWeight
                 )
                 done += 1
                 onProgress(done, total)
             }
         }
+        TileMerge.finish(depth, blendWeight, scales)
         return SceneAnalysis(gridWidth, gridHeight, labels, depth, total)
     }
 
@@ -162,46 +165,6 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true) {
             labels[p] = best.toByte()
         }
         return TileResult(labels, depth)
-    }
-
-    /**
-     * מוסיף תוצאה של חלק לרשת הכללית. כשכמה חלקים חופפים, כל תא מקבל את התוצאה
-     * מהחלק שבו הוא הכי קרוב למרכז (רחוק מהקצוות, שבהם המודל פחות אמין).
-     */
-    private fun mergeTile(
-        tile: TileResult,
-        left: Int,
-        top: Int,
-        side: Int,
-        photoWidth: Int,
-        photoHeight: Int,
-        gridWidth: Int,
-        gridHeight: Int,
-        labels: ByteArray,
-        depth: FloatArray,
-        bestWeight: FloatArray
-    ) {
-        val gxStart = (left * gridWidth / photoWidth).coerceIn(0, gridWidth - 1)
-        val gxEnd = (((left + side) * gridWidth + photoWidth - 1) / photoWidth).coerceIn(1, gridWidth)
-        val gyStart = (top * gridHeight / photoHeight).coerceIn(0, gridHeight - 1)
-        val gyEnd = (((top + side) * gridHeight + photoHeight - 1) / photoHeight).coerceIn(1, gridHeight)
-
-        for (gy in gyStart until gyEnd) {
-            val v = ((gy + 0.5f) * photoHeight / gridHeight - top) / side
-            if (v < 0f || v >= 1f) continue
-            for (gx in gxStart until gxEnd) {
-                val u = ((gx + 0.5f) * photoWidth / gridWidth - left) / side
-                if (u < 0f || u >= 1f) continue
-
-                val weight = min(min(u, 1f - u), min(v, 1f - v)) + 0.001f
-                val index = gy * gridWidth + gx
-                if (weight > bestWeight[index]) {
-                    bestWeight[index] = weight
-                    labels[index] = tile.labels[(v * SEG_SIZE).toInt() * SEG_SIZE + (u * SEG_SIZE).toInt()]
-                    depth[index] = tile.depth[(v * INPUT_SIZE).toInt() * INPUT_SIZE + (u * INPUT_SIZE).toInt()]
-                }
-            }
-        }
     }
 
     companion object {

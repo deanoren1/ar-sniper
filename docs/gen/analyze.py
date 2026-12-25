@@ -34,7 +34,7 @@ def analyze(img):
     w, h = img.size; aspect = w / h
     gw = min(max(round(640 * aspect / 1.8), 640), 1600) if aspect > 2.2 else 640
     gh = max(round(gw * h / w), 1)
-    labels = np.zeros(gw * gh, np.uint8); depth = np.zeros(gw * gh, np.float32); best = np.zeros(gw * gh, np.float32)
+    labels = np.zeros(gw * gh, np.uint8); depth = np.zeros(gw * gh, np.float32); best = np.zeros(gw * gh, np.float32); acc = np.zeros(gw * gh); soft = np.zeros(gw * gh); shifts = []
     side = min(max(round(min(w, h) * 0.75), 64), min(w, h)); stride = max(round(side * 0.8), 1)
     L, T = starts(w, side, stride), starts(h, side, stride)
     for top in T:
@@ -42,17 +42,15 @@ def analyze(img):
             tl, td = run_tile(img.crop((left, top, left + side, top + side)))
             gx0 = min(max(left * gw // w, 0), gw - 1); gx1 = min(max(((left + side) * gw + w - 1) // w, 1), gw)
             gy0 = min(max(top * gh // h, 0), gh - 1); gy1 = min(max(((top + side) * gh + h - 1) // h, 1), gh)
-            for gy in range(gy0, gy1):
-                v = ((gy + 0.5) * h / gh - top) / side
-                if v < 0 or v >= 1: continue
-                gxs = np.arange(gx0, gx1); u = ((gxs + 0.5) * w / gw - left) / side
-                ok = (u >= 0) & (u < 1); gxs, u = gxs[ok], u[ok]
-                wt = np.minimum(np.minimum(u, 1 - u), min(v, 1 - v)) + 0.001
-                idx = gy * gw + gxs; upd = wt > best[idx]
-                idx, uu = idx[upd], u[upd]
-                best[idx] = wt[upd]
-                labels[idx] = tl[int(v * 256) * 256 + (uu * 256).astype(int)]
-                depth[idx] = td[int(v * 448) * 448 + (uu * 448).astype(int)]
+            # same as TileMerge.kt: every tile is scaled to what is already there, then blended by a weight that has no ties
+            v = ((np.arange(gy0, gy1) + 0.5) * h / gh - top) / side; u = ((np.arange(gx0, gx1) + 0.5) * w / gw - left) / side
+            gys = np.arange(gy0, gy1)[(v >= 0) & (v < 1)]; gxs = np.arange(gx0, gx1)[(u >= 0) & (u < 1)]; v = v[(v >= 0) & (v < 1)]; u = u[(u >= 0) & (u < 1)]
+            idx = (gys[:, None] * gw + gxs[None]); wt = 16 * (u * (1 - u))[None] * (v * (1 - v))[:, None] + 0.001
+            lg = np.log(np.maximum(0.05, td[(v * 448).astype(int)[:, None] * 448 + (u * 448).astype(int)[None]])); lb = tl[(v * 256).astype(int)[:, None] * 256 + (u * 256).astype(int)[None]]
+            seen = soft[idx] > 0; shift = float(np.clip(np.median((acc[idx] / np.maximum(soft[idx], 1e-12) - lg)[seen]), -0.6, 0.6)) if seen.sum() > 150 else 0.0
+            shifts.append(shift); upd = wt > best[idx]; best[idx[upd]] = wt[upd]; labels[idx[upd]] = lb[upd]
+            acc[idx] += wt ** 2 * (lg + shift); soft[idx] += wt ** 2
+    depth = np.exp(acc / np.maximum(soft, 1e-12) - np.mean(shifts)).astype(np.float32); print("tile scales", np.round(np.exp(shifts), 2).tolist())
     return gw, gh, labels, depth, len(L) * len(T)
 ONLY = os.environ.get("ONLY", "*")
 SHARD = os.environ.get("SHARD", "")
@@ -61,7 +59,7 @@ if SHARD:
     si, sn = map(int, SHARD.split("/")); paths = paths[si::sn]
 for path in paths:
     out = path[:-4] + ".bin.gz"
-    if os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(path): continue
+    if not os.environ.get("FORCE") and os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(path): continue
     gw, gh, lab, dep, tiles = analyze(Image.open(path).convert("RGB"))
     blob = struct.pack(">iiii", 0x41524E41, gw, gh, tiles) + lab.tobytes() + dep.astype(">f4").tobytes()
     with gzip.open(out, "wb", 6) as f: f.write(blob)

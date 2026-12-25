@@ -23,7 +23,8 @@ jobs:
           [ -s ~/tips/m.tflite ] || curl -sL -o ~/tips/m.tflite https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/tipsv2_b14_dpt_fp16.tflite
       - name: Analyze
         env:
-          ONLY: lab
+          ONLY: ${{ contains(github.ref, 'official') && '[!l]*' || 'lab' }}
+          FORCE: ${{ contains(github.ref, 'official') && '1' || '' }}
           SHARD: ${{ matrix.shard }}/10
         run: |
           pip install -q ai-edge-litert pillow numpy
@@ -31,7 +32,7 @@ jobs:
       - name: Publish
         run: |
           B="lab-out-${{ matrix.shard }}"
-          mkdir pub && cp analyze.log pub/ && cp app/src/main/assets/journey/lab/*.bin.gz pub/
+          mkdir pub && cp analyze.log pub/ && case "$GITHUB_REF_NAME" in *official*) tar cf - app/src/main/assets/journey/[!l]*/*.bin.gz | tar xf - -C pub;; *) cp app/src/main/assets/journey/lab/*.bin.gz pub/;; esac
           cd pub && git init -q && git checkout -q -b "$B"
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -qm "lab analysis $GITHUB_SHA"
