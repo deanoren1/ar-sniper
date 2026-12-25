@@ -18,6 +18,7 @@ if [ "${MODE:-}" = play ]; then
     # a phone that already played this stage: its saved painting is replaced by another picture, and the game must restore the app's own
     w=$(echo "${t%%:*}" | tr A-Z a-z); s=$(echo "$t" | cut -d: -f2); art=app/src/main/assets/journey/$w/s${s}_world.jpg
     if [ -f "$art" ]; then
+      adb shell run-as $PKG rm -rf files/ai_world   # an earlier stage on this phone leaves its own painting there
       adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1; sleep 15; adb shell am force-stop $PKG
       stale=$(adb shell run-as $PKG ls -t files/ai_world | tr -d '\r' | grep -E '^[^.]+\.jpg$' | head -1)
       adb shell "run-as $PKG cp files/journey/${w}_s$s.jpg files/ai_world/$stale"
