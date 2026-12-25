@@ -94,6 +94,28 @@ object BotCamera {
         }
     }
 
+    /** המסך כולו, רגע אחרי שיכולת הופעלה (פעמיים לכל יכולת) */
+    fun wide(context: Context, name: String) {
+        val n = (taken["wide$name"] ?: 0) + 1
+        if (n > 2) return
+        taken["wide$name"] = n
+        val window = activity(context)?.window ?: return
+        Handler(Looper.getMainLooper()).postDelayed({
+            val view = window.decorView
+            if (view.width == 0) return@postDelayed
+            val out = Bitmap.createBitmap(960, 960 * view.height / view.width, Bitmap.Config.ARGB_8888)
+            try {
+                PixelCopy.request(window, null, out, { result ->
+                    if (result == PixelCopy.SUCCESS) Thread {
+                        val dir = File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }
+                        runCatching { File(dir, "${StageTest.world}_${StageTest.stage}_${name}_$n.jpg").outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 88, it) } }
+                    }.start()
+                }, Handler(Looper.getMainLooper()))
+            } catch (_: Exception) {
+            }
+        }, if (n == 1) 350L else 1500L)
+    }
+
     private fun activity(context: Context): Activity? {
         var c: Context? = context
         while (c is ContextWrapper) { if (c is Activity) return c; c = c.baseContext }

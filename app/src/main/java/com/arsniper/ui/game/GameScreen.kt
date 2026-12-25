@@ -1921,6 +1921,7 @@ fun GameScreen(
             return
         }
         if (!run.trigger()) return
+        if (com.arsniper.StageTest.play) BotCamera.wide(context, run.kind.name)
         if (PlayerProfile.vibrationOn) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         when (run.kind) {
             com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.Pickup); showToast("SHIELD") }

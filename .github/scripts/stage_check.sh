@@ -59,6 +59,7 @@ fi
 kill $LOG 2>/dev/null || true
 # close-ups of every hideout with its monster out (BotCamera), joined into one sheet per robot below
 adb pull /sdcard/Android/data/$PKG/files/botshots "$OUT/botshots" > /dev/null 2>&1 || true
+adb pull /sdcard/Android/data/$PKG/files/botwide "$OUT/botwide" > /dev/null 2>&1 && mv "$OUT"/botwide/*.jpg "$OUT/" 2>/dev/null; rm -rf "$OUT/botwide"
 grep -E "FATAL EXCEPTION|Fatal signal" -A 25 "$OUT/logcat.txt" > "$OUT/crash_details.txt" || true
 python3 -c "import PIL" 2>/dev/null || pip install -q pillow
 python3 - <<'P'
