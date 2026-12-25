@@ -1,0 +1,38 @@
+=== Cloud:4
+Cloud:4 REFRESH ok
+Cloud:4 t=2 WAVE 1/5 start monsters=4
+Cloud:4 t=12 HURT wave=1 total=1
+Cloud:4 t=30 WAVE 1 done seconds=29 shots=43 hurt=1 fps=8
+Cloud:4 t=34 WAVE 2/5 start monsters=4
+Cloud:4 t=44 HURT wave=2 total=2
+Cloud:4 t=59 WAVE 2 done seconds=25 shots=49 hurt=1 fps=8
+Cloud:4 t=63 WAVE 3/5 start monsters=5
+Cloud:4 t=71 HURT wave=3 total=3
+Cloud:4 t=97 WAVE 3 done seconds=34 shots=62 hurt=1 fps=9
+Cloud:4 t=100 WAVE 4/5 start monsters=4
+Cloud:4 t=121 WAVE 4 done seconds=21 shots=26 hurt=0 fps=9
+Cloud:4 t=125 WAVE 5/5 start monsters=6
+Cloud:4 t=159 WAVE 5 done seconds=34 shots=54 hurt=0 fps=9
+Cloud:4 t=159 END Won hurtTotal=3
+Cloud:4 OK
+=== Market:4
+Market:4 REFRESH ok
+Market:4 t=2 WAVE 1/5 start monsters=4
+Market:4 t=9 HURT wave=1 total=1
+Market:4 t=19 HURT wave=1 total=2
+Market:4 t=25 HURT wave=1 total=3
+Market:4 t=31 WAVE 1 done seconds=29 shots=56 hurt=3 fps=9
+Market:4 t=35 WAVE 2/5 start monsters=4
+Market:4 t=43 HURT wave=2 total=4
+Market:4 t=62 WAVE 2 done seconds=27 shots=43 hurt=1 fps=10
+Market:4 t=66 WAVE 3/5 start monsters=5
+Market:4 t=74 HURT wave=3 total=5
+Market:4 t=82 HURT wave=3 total=6
+Market:4 t=92 HURT wave=3 total=7
+Market:4 t=105 WAVE 3 done seconds=39 shots=65 hurt=3 fps=10
+Market:4 t=108 WAVE 4/5 start monsters=4
+Market:4 t=118 WAVE 4 done seconds=9 shots=16 hurt=0 fps=10
+Market:4 t=121 WAVE 5/5 start monsters=6
+Market:4 t=154 WAVE 5 done seconds=33 shots=67 hurt=0 fps=10
+Market:4 t=154 END Won hurtTotal=7
+Market:4 OK
