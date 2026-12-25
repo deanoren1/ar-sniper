@@ -1,0 +1,33 @@
+=== Industrial:4
+Industrial:4 REFRESH ok
+Industrial:4 t=2 WAVE 1/5 start monsters=4
+Industrial:4 t=10 HURT wave=1 total=1
+Industrial:4 t=12 HURT wave=1 total=2
+Industrial:4 t=16 HURT wave=1 total=3
+Industrial:4 t=37 WAVE 1 done seconds=35 shots=52 hurt=3 fps=6
+Industrial:4 t=41 WAVE 2/5 start monsters=4
+Industrial:4 t=65 WAVE 2 done seconds=24 shots=39 hurt=0 fps=7
+Industrial:4 t=68 WAVE 3/5 start monsters=5
+Industrial:4 t=95 WAVE 3 done seconds=27 shots=48 hurt=0 fps=8
+Industrial:4 t=99 WAVE 4/5 start monsters=4
+Industrial:4 t=119 WAVE 4 done seconds=20 shots=32 hurt=0 fps=8
+Industrial:4 t=122 WAVE 5/5 start monsters=6
+Industrial:4 t=141 WAVE 5 done seconds=19 shots=33 hurt=0 fps=8
+Industrial:4 t=141 END Won hurtTotal=3
+Industrial:4 OK
+=== Underwater:3
+Underwater:3 REFRESH ok
+Underwater:3 t=2 WAVE 1/5 start monsters=3
+Underwater:3 t=17 WAVE 1 done seconds=15 shots=35 hurt=0 fps=10
+Underwater:3 t=21 WAVE 2/5 start monsters=4
+Underwater:3 t=28 HURT wave=2 total=1
+Underwater:3 t=42 WAVE 2 done seconds=21 shots=39 hurt=1 fps=9
+Underwater:3 t=45 WAVE 3/5 start monsters=4
+Underwater:3 t=56 HURT wave=3 total=2
+Underwater:3 t=71 WAVE 3 done seconds=26 shots=40 hurt=1 fps=10
+Underwater:3 t=74 WAVE 4/5 start monsters=4
+Underwater:3 t=92 WAVE 4 done seconds=17 shots=31 hurt=0 fps=10
+Underwater:3 t=95 WAVE 5/5 start monsters=6
+Underwater:3 t=113 WAVE 5 done seconds=18 shots=27 hurt=0 fps=10
+Underwater:3 t=113 END Won hurtTotal=2
+Underwater:3 OK
