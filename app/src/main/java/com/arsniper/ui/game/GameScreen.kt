@@ -603,7 +603,7 @@ fun GameScreen(
         analysis = analysis,
         // 360: ההרחבות בקצוות הן רק המשך ציור. מפלצות ומחבואים נשארים באמצע (המעגל האמיתי)
         // מחבואים שהיוצר כיבה ביד (למשל חלון עם מעקה) לא משמשים מפלצות
-        spots = SceneSession.spots.filterNot { SceneSession.isOff(it) }
+        spots = SceneSession.playSpots()
             .let { all -> if (wraps) all.filter { (it.minX + it.maxX) / 2f in (ext + 0.01f)..(1f - ext - 0.01f) } else all },
         mapper = WorldMapper(analysis.width.toFloat() / analysis.height, aspect, extended = wideArena),
         luma = SceneSession.luma,

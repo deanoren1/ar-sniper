@@ -200,20 +200,34 @@ object SceneSession {
         userSpotIds = raw.map { it.id }.toSet()
     }
 
-    /** מחבואים שהשחקן סימן בעצמו (OBJ / ADD WINDOW): לא מכובים ב-SPOTS (מוחקים אותם ב-OBJ) */
+    /** מחבואים שסומנו ביד (OBJ / ADD WINDOW, או סימון של השלב). אפשר לכבות גם אותם ב-SPOTS */
     var userSpotIds: Set<Int> = emptySet()
         private set
 
     fun isUserSpot(spot: HidingSpot): Boolean = spot.id in userSpotIds
 
     /**
+     * המחבואים למשחק, בלי מה שכובה ב-SPOTS. עצם שסומן ביד וכובה כבר לא מחבוא, אבל הוא עדיין עצם אמיתי:
+     * הוא ממשיך להסתיר מפלצות שעוברות מאחוריו
+     */
+    fun playSpots(): List<HidingSpot> = spots.mapNotNull {
+        if (!isOff(it)) it
+        else if (isUserSpot(it) && it.kind != com.arsniper.game.spots.SpotKind.WINDOW) it.copy(coverOnly = true)
+        else null
+    }
+
+    /**
      * האם מחבוא כבוי. נקודת כיבוי שייכת רק למחבוא האוטומטי הקטן ביותר שמכיל אותה (כמו בלחיצה),
-     * ולא לכל מחבוא שחופף לה: קודם כיבוי חלון אוטומטי כיבה גם את החלון שסומן מעליו ב-OBJ
+     * ולא לכל מחבוא שחופף לה: קודם כיבוי חלון אוטומטי כיבה גם את החלון שסומן מעליו ב-OBJ.
+     * למחבואים שסומנו ביד יש נקודות משלהם (SpotsOff.MARK_SHIFT)
      */
     fun isOff(spot: HidingSpot, off: List<Pair<Float, Float>> = spotsOff): Boolean {
-        if (spot.id in userSpotIds || off.isEmpty()) return false
-        val autos = spots.filter { it.id !in userSpotIds }
-        return off.any { (x, y) ->
+        if (off.isEmpty()) return false
+        val marked = spot.id in userSpotIds
+        val autos = spots.filter { (it.id in userSpotIds) == marked }
+        return off.any { (sx, y) ->
+            if ((sx >= SpotsOff.MARK_SHIFT) != marked) return@any false
+            val x = if (marked) sx - SpotsOff.MARK_SHIFT else sx
             SpotsOff.contains(spot, x, y) && autos.filter { SpotsOff.contains(it, x, y) }.minByOrNull { it.cellCount }?.id == spot.id
         }
     }

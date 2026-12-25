@@ -408,26 +408,40 @@ fun SceneScreen(
     fun toggleSpot(view: SceneView, x: Float, y: Float) {
         val (nx, ny) = screenToPhoto(view, x, y) ?: return
         val key = view.cacheKey ?: return
-        val inside = SceneSession.spots.filter { com.arsniper.ml.SpotsOff.contains(it, nx, ny) }
-        // מה שסומן ב-OBJ לא מכבים כאן: מוחקים אותו ב-OBJ (CLR / CLR WIN)
-        val user = inside.filter { SceneSession.isUserSpot(it) }.minByOrNull { it.cellCount }
-        val hit = inside.filterNot { SceneSession.isUserSpot(it) }.minByOrNull { it.cellCount }
-        if (user != null && (hit == null || user.cellCount <= hit.cellCount)) {
-            spotsLines = listOf("Marked by you in OBJ: always on. To remove it use CLR / CLR WIN in OBJ") +
-                buildSpotsLegend(SceneSession.spots.filterNot { SceneSession.isOff(it) })
-            return
-        }
-        if (hit == null) return
         val off = SceneSession.spotsOff
-        val wasOff = SceneSession.isOff(hit, off)
-        val next = if (wasOff) off.filterNot { com.arsniper.ml.SpotsOff.contains(hit, it.first, it.second) } else off + (nx to ny)
+        // קודם מכבים את מה שדולק (הקטן ביותר מתחת לאצבע). רק כשאין שם כלום דולק, הלחיצה מחזירה מחבוא שכובה.
+        // קודם לחיצה שנייה על שני מחבואים חופפים הדליקה מחדש את הראשון, ואי אפשר היה להגיע לשני
+        fun at(px: Float, py: Float) = SceneSession.spots.filter { com.arsniper.ml.SpotsOff.contains(it, px, py) }
+        var hit = at(nx, ny).filterNot { SceneSession.isOff(it, off) }.minByOrNull { it.cellCount }
+        var ring = 1
+        while (hit == null && ring <= 4 && at(nx, ny).isEmpty()) {
+            // אצבע רחבה ממחבוא קטן: מחפשים גם קצת מסביב
+            val d = ring * 0.012f
+            val ratio = view.bitmap.height.toFloat() / view.bitmap.width
+            hit = (0 until 8).flatMap { k ->
+                val a = k * Math.PI / 4
+                at(nx + (d * ratio * kotlin.math.cos(a)).toFloat(), ny + (d * kotlin.math.sin(a)).toFloat())
+            }.filterNot { SceneSession.isOff(it, off) }.minByOrNull { it.cellCount }
+            ring++
+        }
+        val wasOff = hit == null
+        val target = hit ?: at(nx, ny).minByOrNull { it.cellCount } ?: return
+        val marked = SceneSession.isUserSpot(target)
+        val shift = if (marked) com.arsniper.ml.SpotsOff.MARK_SHIFT else 0f
+        val next = if (wasOff) {
+            off.filterNot { (it.first >= com.arsniper.ml.SpotsOff.MARK_SHIFT) == marked && com.arsniper.ml.SpotsOff.contains(target, it.first - shift, it.second) }
+        } else {
+            val group = SceneSession.spots.filter { SceneSession.isUserSpot(it) == marked }
+            val point = com.arsniper.ml.SpotsOff.ownPoint(target, group, nx, ny) ?: return
+            off + ((point.first + shift) to point.second)
+        }
         SceneSession.spotsOff = next
         com.arsniper.ml.SpotsOff.save(context.filesDir, key, next)
         com.arsniper.ml.CreatorSync.push(context, "spotsoff", key, com.arsniper.ml.SpotsOff.file(context.filesDir, key))
         val on = SceneSession.spots.filterNot { SceneSession.isOff(it, next) }
         spotsImage = buildSpotsOverlay(view.analysis, on).asImageBitmap()
         spotsLines = listOf(
-            (if (wasOff) "Turned ON: " else "Turned OFF: ") + "${hit.kind.name.lowercase()} (tap again to undo)",
+            (if (wasOff) "Turned ON: " else "Turned OFF: ") + "${target.kind.name.lowercase()}" + (if (wasOff) "" else " (UNDO brings it back)"),
             "spots off in this photo: ${SceneSession.spots.count { SceneSession.isOff(it, next) }}"
         ) + buildSpotsLegend(on)
     }
@@ -900,6 +914,19 @@ fun SceneScreen(
             }
             if (current != null && viewMode == ViewMode.Spots) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
+                    // מחזיר את המחבוא האחרון שכובה
+                    ActionButton("UNDO", SceneSession.spotsOff.isNotEmpty()) {
+                        val key = current.cacheKey
+                        if (key != null && SceneSession.spotsOff.isNotEmpty()) {
+                            val next = SceneSession.spotsOff.dropLast(1)
+                            SceneSession.spotsOff = next
+                            com.arsniper.ml.SpotsOff.save(context.filesDir, key, next)
+                            com.arsniper.ml.CreatorSync.push(context, "spotsoff", key, com.arsniper.ml.SpotsOff.file(context.filesDir, key))
+                            val on = SceneSession.spots.filterNot { SceneSession.isOff(it, next) }
+                            spotsImage = buildSpotsOverlay(current.analysis, on).asImageBitmap()
+                            spotsLines = listOf("Last spot is back ON") + buildSpotsLegend(on)
+                        }
+                    }
                     // מחזיר בבת אחת את כל המחבואים שכובו בתמונה הזו
                     ActionButton("ALL ON", SceneSession.spotsOff.isNotEmpty()) {
                         val key = current.cacheKey
