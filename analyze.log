@@ -1,0 +1,6 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 1.06, 1.07, 1.07, 0.9, 0.89, 0.92, 0.94]
+ok app/src/main/assets/journey/jungle/s4_photo.jpg 832 355 8 top classes [25, 4, 3, 11, 17, 20] depth 1.617680311203003 10.244390487670898
+tile scales [1.0, 0.99, 1.04, 1.03, 0.9, 0.85, 0.89, 0.91]
+ok app/src/main/assets/journey/jungle/s4_world.jpg 832 355 8 top classes [25, 3, 4, 17, 20, 23] depth 0.9022989273071289 9.598189353942871
