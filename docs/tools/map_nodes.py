@@ -1,5 +1,5 @@
 """Stage-map node icons: puts a painted 3x2 icon sheet (cells 1-5 = stages, from ChatGPT) into the gold node frames.
-usage: map_nodes.py <world> <sheet.png> [cells_w cells_h]   (sheet = the 1536x1024 grid, any scale, top-left aligned)
+usage: map_nodes.py <world> <sheet.png> [cells_w cells_h [only these stages ...]]   (sheet = the 1536x1024 grid, any scale, top-left aligned)
 Output: res/drawable-nodpi/jw_pn_<world>_1..5.webp, same size and star slots as the cyber nodes."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -25,10 +25,10 @@ def mask(n,size):
         r(212,776,652,914,46,0)
     return m.resize(size,Image.LANCZOS)
 def main():
-    w,f=sys.argv[1:3]; sh=Image.open(f).convert('RGB')
+    w,f=sys.argv[1:3]; only=[int(v) for v in sys.argv[5:]] or range(1,6); sh=Image.open(f).convert('RGB')
     gw,gh=(float(sys.argv[3]),float(sys.argv[4])) if len(sys.argv)>4 else sh.size
     c=gw/3
-    for n in range(1,6):
+    for n in only:
         base=Image.open(f'{D}jw_pn_cyber_{n}.webp').convert('RGBA'); m=mask(n,base.size)
         x=((n-1)%3)*c; y=((n-1)//3)*c; pad=c*0.016
         cell=sh.crop((int(x+pad),int(y+pad),int(x+c-pad),int(y+c-pad)))
