@@ -164,6 +164,8 @@ object StageBot {
         else Vec2(crosshair.x + (gx - crosshair.x) * reach / dist, crosshair.y + dy * reach / dist)
         if (dist <= reach + 0.015f && clock - lastShot >= SHOT_GAP) {
             lastShot = clock; waveShots++
+            // כל ירייה עם סטייה משלה: אחרת מול מפלצת קטנה הוא פספס לנצח באותו מקום
+            error = Vec2((Random.nextFloat() - 0.5f) * 2f * ERROR / ratio, (Random.nextFloat() - 0.5f) * 2f * ERROR)
             wantFire = true
         }
         return next

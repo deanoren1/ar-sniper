@@ -649,7 +649,9 @@ class GameEngine(
             samples++
             // עצם שנחתך בתחתית המסך (למשל משטח קרוב): הקרקע ממשיכה מתחתיו, גם אם היא לא נראית
             val cutByScreen = mapper.worldY(bottom) >= SCREEN_BOTTOM_CUT
-            if (cutByScreen || ctx.isWalkable(mapper.worldX(nx), mapper.worldY(bottom + GROUND_PROBE))) {
+            if (cutByScreen || ctx.isWalkable(mapper.worldX(nx), mapper.worldY(bottom + GROUND_PROBE)) ||
+                (spot.userMarked && ctx.isWalkable(mapper.worldX(nx), mapper.worldY(bottom + MARK_GROUND_PROBE)))
+            ) {
                 grounded++
                 bottomSum += bottom
             }
@@ -919,7 +921,8 @@ class GameEngine(
             // היא נחתכת בתוך העצם (spawnRise בודק שהוא גבוה מספיק), ולכן לא נראה חלק תלוי מתחתיו
             val footY = groundLevel(spot) ?: return if (spot.userMarked) {
                 val byDepth = if (spot.depth.isFinite() && spot.depth > 0f) radiusForDepth(spot.depth) else SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII
-                val rr = min(min(byDepth, SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII), min(widthInHeights / RISE_WIDTH_RADII, heightInHeights / 1.5f))
+                val walker = radiusForFeet(bottom) * NO_FLOOR_MAX_SCALE
+                val rr = min(min(min(byDepth, walker), SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII), min(widthInHeights / RISE_WIDTH_RADII, heightInHeights / 1.5f))
                 if (rr * FIGURE_HEIGHT_RADII < SPOT_MIN_HEIGHT) rej(2) else spawnRise(spot, ctx, rr, widthInHeights)
             } else rej(1)
 
@@ -1179,7 +1182,11 @@ class GameEngine(
         // (גג של ביתן, צמרת), היא הייתה עומדת על כלום ונראית כמו ענק שמרחף מעל העצם
         var floorY = 0.98f
         while (floorY > 0.1f && radiusForFeet(floorY) > r) floorY -= 0.005f
-        if (floorY - (objTop + 1.1f * r) > RISE_FLOAT_RADII * r) return rej(12)
+        val above = (floorY - (objTop + 1.1f * r)) / r
+        if (above > RISE_FLOAT_RADII) return rej(12)
+        // ולהפך: דמות זעירה מאחורי עצם צר וקרוב (עמודון, סוכרייה על מקל). בגודל כזה היא רחוקה, ושם רואים אותה
+        // הרבה מעל העצם ולא בקצה שלו
+        if (above < -RISE_SINK_RADII) return rej(12)
 
         // מעל הקצה העליון: פנוי (שם רואים את האדם)
         if (coverage(ctx, spot, cx - half, cx + half, objTop - 1.15f * r, objTop - 0.08f * r) > 0.15f) return rej(7)
@@ -1753,6 +1760,13 @@ class GameEngine(
 
         /** כמה (ברדיוסים) דמות שעולה מאחורי עצם יכולה להיות גבוהה מהמקום שבו היא באמת הייתה עומדת */
         private const val RISE_FLOAT_RADII = 1.6f
+        private const val RISE_SINK_RADII = 1.6f
+
+        /** עצם מסומן שלא נמצאה מתחתיו רצפה: הדמות לא גדולה מזה פי מי שהולך בגובה הבסיס שלו */
+        private const val NO_FLOOR_MAX_SCALE = 1.3f
+
+        /** כמה מתחת לעצם מסומן ממשיכים לחפש רצפה (הסימון נגמר קצת לפני הבסיס) */
+        private const val MARK_GROUND_PROBE = 0.05f
 
         /** חלק הגוף שיצא מהמחבוא שחייב להיראות */
         private const val MIN_SEEN_SHARE = 0.6f
