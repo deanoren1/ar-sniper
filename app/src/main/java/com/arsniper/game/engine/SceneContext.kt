@@ -116,6 +116,26 @@ class SceneContext(
         com.arsniper.game.spots.HidingSpotFinder.standsOnFloor(analysis, spot)
     }
 
+    private val compact = HashMap<Int, Float>()
+
+    /** העומק האמצעי של עצם שלא נמשך לעומק, או NaN לעצם ארוך (מעקה, גדר, שורת שיחים) שחלקו קרוב וחלקו רחוק */
+    fun compactDepth(spot: HidingSpot): Float = compact.getOrPut(spot.id) {
+        val values = ArrayList<Float>()
+        val rows = spot.maskHeight - spot.skirtCells.coerceIn(0, spot.maskHeight - 1)
+        for (ly in 0 until rows) for (lx in 0 until spot.maskWidth) {
+            if (!spot.mask[ly * spot.maskWidth + lx]) continue
+            val x = ((spot.cellX + lx + 0.5f) / spot.gridWidth * analysis.width).toInt().coerceIn(0, analysis.width - 1)
+            val y = ((spot.cellY + ly + 0.5f) / spot.gridHeight * analysis.height).toInt().coerceIn(0, analysis.height - 1)
+            val d = analysis.depth[y * analysis.width + x]
+            if (d.isFinite() && d > 0f) values.add(d)
+        }
+        if (values.size < 12) return@getOrPut Float.NaN
+        values.sort()
+        val near = values[values.size * 15 / 100]
+        val far = values[values.size * 85 / 100]
+        if (far > near * COMPACT_DEPTH_RATIO) Float.NaN else values[values.size / 2]
+    }
+
     private val resting = HashMap<Long, Boolean>()
 
     /**
@@ -138,6 +158,9 @@ class SceneContext(
     }
 
     companion object {
+        /** עד איזה יחס בין הקצה הרחוק לקרוב עצם נחשב עומד במקום אחד (מריצה 1.3, מעקה לאורך תעלה מעל 2) */
+        private const val COMPACT_DEPTH_RATIO = 1.55f
+
         val WALKABLE_NAMES = listOf(
             "road", "sidewalk", "floor", "earth", "path", "grass", "field",
             "sand", "dirt track", "land", "runway", "rug"

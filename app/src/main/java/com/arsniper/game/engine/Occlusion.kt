@@ -112,8 +112,15 @@ object Occlusion {
      * הסף לכיסוי של הדמות על ידי העצם הזה. NaN = כל המסכה מכסה: בחלון, ובעצם שלא עומד על הרצפה בעצמו
      * (צמח על שולחן: העומק שלו לא אומר איפה הרגליים)
      */
-    fun limitFor(scene: SceneContext, enemy: Enemy, spot: HidingSpot, feetLimit: Float): Float =
-        if (enemy.kind == EnemyKind.Window || (!scene.touchesFloor(spot) && !spot.coverOnly)) Float.NaN else feetLimit
+    fun limitFor(scene: SceneContext, enemy: Enemy, spot: HidingSpot, feetLimit: Float): Float {
+        if (enemy.kind == EnemyKind.Window || (!scene.touchesFloor(spot) && !spot.coverOnly)) return Float.NaN
+        if (spot.coverOnly || !feetLimit.isFinite()) return feetLimit
+        // עצם שלא נמשך לעומק (מריצה, ארגז) נמצא כולו לפני הדמות או כולו מאחוריה. לפי פיקסלים, הדופן הרחוקה של
+        // המריצה לא כיסתה את מי שעבר מאחוריה, וחצי מהמריצה נעלמה
+        val middle = scene.compactDepth(spot)
+        if (!middle.isFinite()) return feetLimit
+        return if (middle < feetLimit / NEARER_RATIO) Float.NaN else 0f
+    }
 
     /** האם הנקודה מכוסה על ידי אחד מהעצמים, כל אחד לפי הסף שלו */
     fun coveredBy(scene: SceneContext, enemy: Enemy, spots: List<HidingSpot>, worldX: Float, worldY: Float, feetLimit: Float): Boolean =

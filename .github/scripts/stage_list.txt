@@ -1,6 +1,10 @@
-Haunted:3
-Cloud:1
-Pirate:2
+Jungle:1
+Jungle:3
 Classic:4
-Industrial:2
-Candy:4
+Haunted:2
+Forest:5
+Pirate:1
+Market:5
+Cyber:2
+Underwater:4
+Desert:1
