@@ -448,7 +448,8 @@ class EnemyFire(private val random: Random = Random.Default) {
                     kind = kind,
                     born = time + index * 0.05f,
                     flight = foe.flightSeconds * wave.flightScale * (if (index == 0) 1f else 0.9f) * (1f + 0.2f * (weakened[enemy.id] ?: 0)),
-                    baseRadius = baseRadiusOf(kind) * 0.8f,
+                    baseRadius = sizeOf(kind, enemy).first * 0.8f,
+                    growFrom = sizeOf(kind, enemy).second,
                     maxHp = 1, hp = 1,
                     harmless = harmless,
                     dx = spread,
@@ -506,7 +507,8 @@ class EnemyFire(private val random: Random = Random.Default) {
                 born = time,
                 flight = (if (kind == ShotKind.Rocket) ROCKET_FLIGHT else foe.flightSeconds) * patternTime * wave.flightScale * (1f + 0.2f * (weakened[enemy.id] ?: 0)) *
                     (if (enemy.id == ArenaDirector.BOSS_ID && director.bossEnraged) 0.85f else 1f),
-                baseRadius = baseRadiusOf(kind) * (if (triple) 0.75f else 1f),
+                baseRadius = sizeOf(kind, enemy).first * (if (triple) 0.75f else 1f),
+                growFrom = sizeOf(kind, enemy).second,
                 maxHp = if (triple) 1 else if (kind == ShotKind.Rocket) 2 else if (kind == ShotKind.Boulder) 3 else foe.shotHp,
                 hp = if (triple) 1 else if (kind == ShotKind.Rocket) 2 else if (kind == ShotKind.Boulder) 3 else foe.shotHp,
                 harmless = harmless,
@@ -596,6 +598,24 @@ class EnemyFire(private val random: Random = Random.Default) {
         val progress = shot.progressAt(time)
         val backfire = if (destroyed && shot.pattern == ShotPattern.Fuse && progress < Shot.BACKFIRE_UNTIL) shot.posAt(time) else null
         return Intercept(shot, destroyed, progress, backfire)
+    }
+
+    /**
+     * גודל הקליע לפי המפלצת שיורה: (רדיוס סופי, מאיזה חלק ממנו הוא מתחיל). הוא יוצא בגודל של מה שהיא מחזיקה בציור.
+     * קודם כל קליע התחיל באותו גודל קטן, ומפלצת גדולה וקרובה הניפה סלע גדול וזרקה סלע קטן
+     */
+    private fun sizeOf(kind: ShotKind, enemy: Enemy): Pair<Float, Float> {
+        val base = baseRadiusOf(kind)
+        if (enemy.id == ArenaDirector.BOSS_ID || kind == ShotKind.Burst || kind == ShotKind.Rocket || kind == ShotKind.Boulder) return base to 0.35f
+        val held = enemy.radius * (when (kind) {
+            ShotKind.Rock -> 0.6f
+            ShotKind.Gas -> 0.5f
+            ShotKind.Spike -> 0.4f
+            else -> 0.45f
+        })
+        val start = held.coerceIn(base * 0.22f, 0.11f)
+        val end = max(base, start * 1.35f)
+        return end to (start / end)
     }
 
     /** הרדיוס הסופי של קליע לפי סוגו, ביחידות גובה מסך (גדול מספיק ללחיצה עם אצבע) */

@@ -2,7 +2,6 @@ package com.arsniper.ui.game
 
 import androidx.compose.foundation.background
 import kotlin.math.roundToInt
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +26,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -784,7 +784,10 @@ fun GameScreen(
             // תמונה בלי רצפה או מחבואים (למשל אמבטיה מלאה במשטחים): אין איפה לשים מפלצות. לא מתחילים משחק ריק.
             if (sceneContext != null) {
                 engine.strictSpots = true
-                if (engine.replenish(emptyList(), 4, aspect).size < 2) engine.strictSpots = false
+                // כמה ניסיונות: ניסיון אחד שנכשל במקרה כיבה את בדיקות האיכות לכל השלב, ומפלצות יצאו ממקומות גרועים
+                if ((0 until 6).none { engine.replenish(emptyList(), 4, aspect).size >= 2 }) engine.strictSpots = false
+                engine.anyEdge = false
+                if (!engine.strictSpots && (0 until 6).none { engine.replenish(emptyList(), 4, aspect).size >= 2 }) engine.anyEdge = true
             }
             if (sceneContext != null && engine.replenish(emptyList(), 4, aspect).size < 2) {
                 noRoomInfo = try { engine.debugInfo(emptyList()) } catch (_: Throwable) { "" }
@@ -1996,8 +1999,11 @@ fun GameScreen(
                 }
             }
             .pointerInput(Unit) {
-                // לחיצה ישירה על מה שהמפלצת יורה: עוצרת את הקליע
-                detectTapGestures { offset ->
+                // נגיעה ישירה במה שהמפלצת יורה: עוצרת את הקליע. כל אצבע חדשה נבדקת מיד כשהיא יורדת, גם כשאצבע אחרת
+                // מחזיקה את הג'ויסטיק או את כפתור הירי. detectTapGestures חיכה להרמת האצבע והתעלם מנגיעה כשיש עוד אצבע על המסך
+                awaitPointerEventScope { while (true) for (change in awaitPointerEvent().changes) {
+                    if (!change.changedToDown()) continue
+                    val offset = change.position
                     if (director.phase == ArenaPhase.Fighting && size.width > 0 && size.height > 0) {
                         val cam = latestCamera
                         val world = Vec2(
@@ -2016,7 +2022,7 @@ fun GameScreen(
                             }
                         }
                     }
-                }
+                } }
             }
     ) {
         // העולם: רקע ואויבים, מוגדלים ומוזזים יחד לפי המצלמה
