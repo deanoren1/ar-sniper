@@ -1,0 +1,12 @@
+--------- beginning of main
+12-25 08:42:29.753  4864  4955 E StageSam: failed
+12-25 08:42:29.753  4864  4955 E StageSam: java.lang.IllegalStateException: Downloaded file is too small: sam2_decoder.tflite
+12-25 08:42:29.753  4864  4955 E StageSam: 	at com.arsniper.ml.ModelStore$download$2.invokeSuspend(ModelStore.kt:120)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-25 08:42:29.753  4864  4955 E StageSam: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
