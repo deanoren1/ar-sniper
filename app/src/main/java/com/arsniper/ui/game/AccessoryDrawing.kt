@@ -228,7 +228,7 @@ fun EffectsLayer(blasts: List<Blast>, nowNanos: Long, modifier: Modifier = Modif
             val cx = blast.x * size.width
             val cy = blast.y * size.height
             val maxR = max(blast.radius * size.height, size.height * 0.06f)
-            if (blast.orb) {
+            if (blast.orb || blast.tint != null) {
                 if (blast.tint != null) {
                     // כדור בצבע של עולם: פיצוץ אנרגיה בצבע שלו, בלי פריימי הפיצוץ הירוקים
                     drawEnergyBurst(cx, cy, maxR * 2.1f, age, blast.tint)

@@ -17,6 +17,9 @@ object StageTest {
     /** Classic:1:Spread:play או Classic:1:smg:play = לשחק עם נשק מסוים (צורת ירי, או נשק מהחנות) */
     @Volatile var weapon: String? = null
 
+    /** Classic:1:shots:play = הרובוט לא עוצר יריות, אלא מצלם אותן בדרך ובפגיעה */
+    @Volatile var shots: Boolean = false
+
     val on: Boolean get() = world != null
 
     fun read(intent: android.content.Intent?) {
@@ -26,6 +29,7 @@ object StageTest {
         stage = parts.getOrNull(1)?.toIntOrNull() ?: 0
         boss = parts.getOrNull(2) == "boss"
         weapon = parts.getOrNull(2)?.takeIf { p -> com.arsniper.game.progress.WeaponId.entries.any { it.name == p } || com.arsniper.game.progress.Armory.item(p) != null }
+        shots = parts.getOrNull(2) == "shots"
         play = parts.getOrNull(2) == "play" || parts.getOrNull(3) == "play"
     }
 }

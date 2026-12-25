@@ -45,12 +45,13 @@ fun CombatLayer(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val sprites = remember(altShots, arena) { ShotSprites.load(context, altShots, arena) }
+    val looks = remember(arena) { ShotLookArt.load(context, arena) }
     Canvas(modifier = modifier.fillMaxSize()) {
         for (t in telegraphs) drawTelegraph(t, time)
         // בציור בלבד: קליע מתקרב לא גדל מעבר לגודל שמסתיר את כפתורי ה-HUD
         // סימני הדפוסים מתחת לקליעים: איפה הסלע ינחת, ופצצת פתיל שעוד אפשר לפוצץ ליד המפלצות
         for (s in shots) if (!s.harmless && s.launched(time)) drawPatternCue(s, time, shotRadius(s))
-        for (s in shots) drawShot(s, time, shotRadius(s).coerceAtMost(MAX_SHOT_DRAW_RADIUS), sprites)
+        for (s in shots) drawShot(s, time, shotRadius(s).coerceAtMost(MAX_SHOT_DRAW_RADIUS), sprites, looks, arena)
     }
 }
 
@@ -166,9 +167,9 @@ private fun DrawScope.drawTelegraphMarks(cx: Float, cy: Float, r: Float, bodyR: 
 }
 
 /** ירייה מבולבלת (המפלצת הייתה מבולבלת): מתפוגגת באמצע הדרך ולא מגיעה לשחקן. שאר הירי מצויר כרגיל */
-private fun DrawScope.drawShot(s: Shot, time: Float, radiusUnits: Float, sprites: ShotSprites) {
+private fun DrawScope.drawShot(s: Shot, time: Float, radiusUnits: Float, sprites: ShotSprites, looks: ShotLookArt, arena: String?) {
     if (!s.harmless) {
-        drawShotBody(s, time, radiusUnits, sprites)
+        drawShotBody(s, time, radiusUnits, sprites, looks, arena)
         return
     }
     val p = ((time - s.born) / s.flight).coerceIn(0f, 1f)
@@ -179,12 +180,19 @@ private fun DrawScope.drawShot(s: Shot, time: Float, radiusUnits: Float, sprites
         val paint = androidx.compose.ui.graphics.Paint().apply { alpha = fade }
         canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), paint)
     }
-    drawShotBody(s, time, radiusUnits, sprites)
+    drawShotBody(s, time, radiusUnits, sprites, looks, arena)
     drawIntoCanvas { it.restore() }
 }
 
-private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, sprites: ShotSprites) {
+private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, sprites: ShotSprites, looks: ShotLookArt, arena: String?) {
     if (!s.launched(time)) return
+    // היריות החדשות (MonsterShots). לבוס יש קליע מצויר משלו
+    val look = if (s.boss && sprites.bossShot != null) null else ShotLook.of(s.kind, arena)
+    if (look != null) {
+        val q = s.posAt(time)
+        drawMonsterShot(s, look, looks, time, radiusUnits * size.height, s.progressAt(time), Offset(q.x * size.width, q.y * size.height))
+        return
+    }
     if (s.kind == ShotKind.Burst) {
         // הבזק לוע אצל היורה, ברגע שכל כדור יוצא
         val since = time - s.born
@@ -234,6 +242,9 @@ private fun DrawScope.drawShotBody(s: Shot, time: Float, radiusUnits: Float, spr
     val center = Offset(cx, cy)
 
     if (bossArt != null) {
+        // שובל וניצוצות כמו כדור האנרגיה, כדי שגם קליע הבוס לא ייראה כתמונה שגדלה
+        drawOrbTrail(s, time, r * 0.8f, bossArt.glow)
+        drawOrbSparks(s, time, r * 0.8f, bossArt.glow)
         drawShotSprite(s, bossArt, Offset(cx, cy), r, ((time - s.born) / s.flight).coerceIn(0f, 1f), time)
         return
     }

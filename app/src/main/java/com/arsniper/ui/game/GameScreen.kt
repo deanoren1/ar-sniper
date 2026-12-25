@@ -867,6 +867,7 @@ fun GameScreen(
                         val wait = cam != null && !realm.active && director.phase == ArenaPhase.Fighting &&
                             BotCamera.step(context, enemies, engine.currentScene, { cam.worldToScreen(it) }, cam.zoom)
                         if (StageBot.wantFire && !wait) fireRef[0]?.invoke()
+                        if (com.arsniper.StageTest.shots && cam != null) BotCamera.shots(context, fire.shots, fire.time, style.worldKey) { cam.worldToScreen(it) }
                     }
                     if (!isGuest && coop == null && bigBoss && started && director.isBossWave &&
                         director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost && !realm.active && !realm.finished
@@ -1010,13 +1011,17 @@ fun GameScreen(
                                 if (orbHit) orbImpact = OrbFx.IMPACT_SECONDS
                                 // סליים: מריחה אחת (לפעמים שתיים) חצי שקופה על המסך, והבהוב אדום חלש
                                 val hitKind = out.hitKinds.getOrNull(i)
-                                val spikeHit = hitKind == com.arsniper.game.engine.ShotKind.Spike
-                                val boomHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb || hitKind == com.arsniper.game.engine.ShotKind.Rocket
+                                val look = hitKind?.let { ShotLook.of(it, style.worldKey) }
+                                val lookHit = when (look) { ShotLook.Electric -> "electric"; ShotLook.Ice -> "ice"; ShotLook.Poison -> "poison"; ShotLook.Shadow, ShotLook.Void -> "claw"; else -> null }
+                                if (com.arsniper.StageTest.play && hitKind != null) BotCamera.wide(context, "Hit${look?.name ?: hitKind.name}")
+                                if (look == ShotLook.Void) orbImpact = OrbFx.IMPACT_SECONDS
+                                val spikeHit = false
+                                val boomHit = look == ShotLook.Rocket
                                 // עולם הקרח: פצצת הבלון היא כדור שלג, אז על המסך מתפוצץ כדור שלג (לא בלון אדום)
                                 // בלון המים מתפוצץ על המסך בצבע העולם (בקרח: כדור שלג)
-                                val snowHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb
+                                val snowHit = false
                                 val fireHit = hitKind == com.arsniper.game.engine.ShotKind.Fire
-                                if (hitKind == com.arsniper.game.engine.ShotKind.Gas || spikeHit || boomHit || fireHit) {
+                                if (look == ShotLook.Slime || spikeHit || boomHit || fireHit) {
                                     flash = FLASH_START * 0.5f
                                     val rnd = kotlin.random.Random.Default
                                     // המריחה נוחתת איפה שהקליע נגמר, ומכוונת לפי כיוון התעופה שלו (מהמפלצת אל היעד)
@@ -1054,16 +1059,16 @@ fun GameScreen(
                                 }
                                 // סלע שנזרק בקשת או טיל: הזכוכית נסדקת. פצצה או טיל: הבזק אש על העדשה
                                 val hitPattern = out.hitPatterns.getOrNull(i)
-                                val rocketHit = hitKind == com.arsniper.game.engine.ShotKind.Rocket
-                                val glass = hitPattern == com.arsniper.game.engine.ShotPattern.Lob || rocketHit ||
+                                val rocketHit = look == ShotLook.Rocket
+                                val glass = hitPattern == com.arsniper.game.engine.ShotPattern.Lob || rocketHit || look == ShotLook.Bone ||
                                     hitKind == com.arsniper.game.engine.ShotKind.Boulder
-                                val scorch = hitPattern == com.arsniper.game.engine.ShotPattern.Fuse || rocketHit ||
-                                    hitKind == com.arsniper.game.engine.ShotKind.Bomb
-                                if (glass || scorch) {
+                                val scorch = rocketHit
+                                if (glass || scorch || lookHit != null) {
                                     val cam = camHolder[0] ?: com.arsniper.game.model.GameCamera()
                                     val at = out.hitSpots.getOrNull(i)?.let { cam.worldToScreen(it) } ?: Vec2(0.5f, 0.6f)
                                     val rnd = kotlin.random.Random.Default
                                     val fresh = ArrayList<LensImpact>()
+                                    if (lookHit != null) fresh.add(LensImpact(false, at.x.coerceIn(0.2f, 0.8f), at.y.coerceIn(0.3f, 0.7f), frameNanos, if (lookHit == "claw") rnd.nextFloat() * 24f - 12f else rnd.nextFloat() * 360f * (if (lookHit == "poison") 0f else 1f), 1.05f, lookHit))
                                     if (scorch) fresh.add(LensImpact(false, at.x, at.y, frameNanos, rnd.nextFloat() * 360f, 0.75f))
                                     if (glass) fresh.add(LensImpact(true, at.x.coerceIn(0.2f, 0.8f), at.y.coerceIn(0.25f, 0.75f), frameNanos, rnd.nextFloat() * 360f, 0.85f))
                                     lensImpacts = (lensImpacts.filter { (frameNanos - it.bornNanos) / 1e9f < it.seconds } + fresh).takeLast(4)
@@ -1670,7 +1675,7 @@ fun GameScreen(
                 radius = fire.currentRadius(shot) * 1.5f,
                 bornNanos = frameNanos,
                 orb = shot.kind == com.arsniper.game.engine.ShotKind.Orb,
-                tint = if (shot.kind == com.arsniper.game.engine.ShotKind.Orb) orbTint else null
+                tint = if (shot.kind == com.arsniper.game.engine.ShotKind.Orb) orbTint else ShotLook.of(shot.kind, style.worldKey)?.color
             )
         } else {
             award(CRACK_POINTS, shotPos.x, shotPos.y, register = false, showText = false)

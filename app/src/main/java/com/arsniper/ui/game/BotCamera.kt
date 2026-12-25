@@ -70,6 +70,27 @@ object BotCamera {
         return false
     }
 
+    /** ירייה של מפלצת בשלושה מרחקים: רחוק, באמצע וקרוב */
+    fun shots(context: Context, shots: List<com.arsniper.game.engine.Shot>, time: Float, arena: String?, toScreen: (Vec2) -> Vec2) {
+        val window = activity(context)?.window ?: return
+        val w = window.decorView.width
+        val h = window.decorView.height
+        if (w == 0 || busy) return
+        for (s in shots) {
+            if (!s.launched(time) || s.harmless) continue
+            val p = s.progressAt(time)
+            val phase = if (p in 0.15f..0.35f) 1 else if (p in 0.5f..0.65f) 2 else if (p in 0.8f..0.93f) 3 else continue
+            val place = "shot${ShotLook.of(s.kind, arena)?.name ?: s.kind.name}$phase"
+            if ((taken[place] ?: 0) >= PER_PLACE) continue
+            val at = toScreen(s.posAt(time))
+            val half = (h * 0.3f).toInt()
+            val cx = (at.x * w).toInt().coerceIn(half, w - half)
+            val cy = (at.y * h).toInt().coerceIn(half, h - half)
+            shoot(context, window, Rect(cx - half, cy - half, cx + half, cy + half), place)
+            return
+        }
+    }
+
     /** לא מחכים לנצח: מפלצת שלא הצלחנו לצלם לא עוצרת את הבדיקה */
     private fun hold(): Boolean { held++; return held % (HOLD_FRAMES * 3) < HOLD_FRAMES }
 
