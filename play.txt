@@ -1,0 +1,45 @@
+=== Cyber:5
+Cyber:5 REFRESH ok
+Cyber:5 t=2 WAVE 1/6 start monsters=4
+Cyber:5 t=12 HURT wave=1 total=1
+Cyber:5 t=25 WAVE 1 done seconds=23 shots=41 hurt=1 fps=7
+Cyber:5 t=28 WAVE 2/6 start monsters=4
+Cyber:5 t=37 HURT wave=2 total=2
+Cyber:5 t=42 HURT wave=2 total=3
+Cyber:5 t=46 WAVE 2 done seconds=18 shots=37 hurt=2 fps=7
+Cyber:5 t=50 WAVE 3/6 start monsters=5
+Cyber:5 t=68 WAVE 3 done seconds=18 shots=41 hurt=0 fps=8
+Cyber:5 t=72 WAVE 4/6 start monsters=4
+Cyber:5 t=83 WAVE 4 done seconds=11 shots=23 hurt=0 fps=8
+Cyber:5 t=87 WAVE 5/6 start monsters=6
+Cyber:5 t=100 HURT wave=5 total=4
+Cyber:5 t=100 WAVE 5 done seconds=14 shots=26 hurt=1 fps=8
+Cyber:5 t=105 WAVE 6/6 start monsters=3 BOSS
+Cyber:5 t=150 HURT wave=6 total=5
+Cyber:5 t=152 HURT wave=6 total=6
+Cyber:5 t=156 WAVE 6 done seconds=51 shots=117 hurt=2 fps=8
+Cyber:5 t=156 END Won hurtTotal=6
+Cyber:5 OK
+=== Military:5
+Military:5 REFRESH ok
+Military:5 t=2 WAVE 1/6 start monsters=4
+Military:5 t=11 HURT wave=1 total=1
+Military:5 t=24 HURT wave=1 total=2
+Military:5 t=33 WAVE 1 done seconds=32 shots=54 hurt=2 fps=10
+Military:5 t=37 WAVE 2/6 start monsters=4
+Military:5 t=44 HURT wave=2 total=3
+Military:5 t=57 HURT wave=2 total=4
+Military:5 t=58 WAVE 2 done seconds=21 shots=46 hurt=2 fps=11
+Military:5 t=62 WAVE 3/6 start monsters=5
+Military:5 t=69 HURT wave=3 total=5
+Military:5 t=75 HURT wave=3 total=6
+Military:5 t=85 WAVE 3 done seconds=23 shots=46 hurt=2 fps=11
+Military:5 t=89 WAVE 4/6 start monsters=4
+Military:5 t=101 WAVE 4 done seconds=12 shots=21 hurt=0 fps=11
+Military:5 t=105 WAVE 5/6 start monsters=6
+Military:5 t=123 WAVE 5 done seconds=19 shots=40 hurt=0 fps=11
+Military:5 t=128 WAVE 6/6 start monsters=3 BOSS
+Military:5 t=178 HURT wave=6 total=7
+Military:5 t=184 WAVE 6 done seconds=56 shots=155 hurt=1 fps=10
+Military:5 t=184 END Won hurtTotal=7
+Military:5 OK
