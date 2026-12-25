@@ -1,0 +1,4 @@
+--------- beginning of main
+12-25 13:13:25.146  4976  5046 I StageSam: haunted_s3: 36 objects, 38s
+12-25 13:13:52.408  4976  5046 I StageSam: pirate_s2: 34 objects, 27s
+12-25 13:14:17.035  4976  5046 I StageSam: cloud_s1: 36 objects, 24s

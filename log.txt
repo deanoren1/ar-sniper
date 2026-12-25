@@ -1,0 +1,3 @@
+haunted_s3: 36 objects, 38s
+pirate_s2: 34 objects, 27s
+cloud_s1: 36 objects, 24s
