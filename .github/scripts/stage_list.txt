@@ -1,5 +1,5 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:4:shotgun
+Tundra:4:time_freezer
+Classic:3:smg
+Jungle:3:gravity_gun
+Volcano:3:flamethrower
