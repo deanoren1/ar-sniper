@@ -536,12 +536,14 @@ class GameEngine(
     fun replenish(
         current: List<Enemy>,
         targetCount: Int,
-        @Suppress("UNUSED_PARAMETER") aspect: Float
+        @Suppress("UNUSED_PARAMETER") aspect: Float,
+        openOnly: Boolean = false
     ): List<Enemy> {
         val result = current.filter { it.isAlive }.toMutableList()
         var failures = 0
         while (result.size < targetCount && failures < 12) {
-            val enemy = spawnOne(result, targetCount)
+            // openOnly: הבאה בתור מעופפת או מפלצת בלונים, שלא נכנסת למחבוא. בלי זה המנוע הציע לה מחבוא שוב ושוב והגל נתקע
+            val enemy = if (openOnly && scene != null) (if (windowSniper) null else spawnEntrant(result)) else spawnOne(result, targetCount)
             if (enemy != null) result.add(enemy) else failures++
         }
         return result
@@ -611,11 +613,12 @@ class GameEngine(
         val candidates = ctx.spots
             .filter { it.id !in usedIds && it.id != avoidSpot }
             .filter { !windowsOnly || it.kind == SpotKind.WINDOW }
+            .filter { !it.coverOnly }
             // עצם גדול שסומן "קיר" הוא בדרך כלל פתח או חדר ברקע (למשל מבט דרך דלת), לא עצם להסתתר מאחוריו
-            .filter { !(it.kind == SpotKind.COVER && it.classIndex == 0 && it.cellCount.toFloat() / (it.gridWidth * it.gridHeight) >= 0.04f) }
+            .filter { !(it.kind == SpotKind.COVER && it.classIndex == 0 && !it.userMarked && !it.standsOut && it.cellCount.toFloat() / (it.gridWidth * it.gridHeight) >= 0.04f) }
             // עדיפות למחבואים גדולים, עם מעט אקראיות; מחבוא שכבר שימש מקבל פחות סיכוי (גיוון)
             // עצם שהיוצר סימן ביד ועומד על הרצפה מקבל עדיפות, גם אם הוא קטן
-            .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) * (if (it.userMarked && ctx.touchesFloor(it)) 2.5f else 1f) / (1f + 1.5f * (spotUses[it.id] ?: 0)) }
+            .map { it to random.nextFloat() * sqrt(it.cellCount.toFloat()) * (if (it.userMarked && ctx.touchesFloor(it)) 2.5f else if (it.standsOut) 1.6f else 1f) / (1f + 1.5f * (spotUses[it.id] ?: 0)) }
             .sortedByDescending { it.second }
             .map { it.first }
         for (spot in candidates.take(12)) {
@@ -807,8 +810,38 @@ class GameEngine(
         return false
     }
 
-    /** יוצר אויב שמציץ מהצד של עצם, או יוצא מחלון. null אם המקום לא מתאים. */
+    /** יוצר אויב במחבוא, רק אם בהצצה באמת רואים אותו (עצם אחר, קרוב יותר, לא מכסה אותו). null אם המקום לא מתאים */
     private fun spawnAtSpot(spot: HidingSpot, sniper: Boolean = windowSniper): Enemy? {
+        val enemy = placeAtSpot(spot, sniper) ?: return null
+        return if (seenWhenOut(enemy)) enemy else rej(9)
+    }
+
+    /**
+     * איזה חלק מהגוף שיצא מהמחבוא נראה באמת. מפלצת שעצם שלישי מכסה אותה הייתה מזהירה ויורה בלי שרואים אותה,
+     * ואי אפשר היה לפגוע בה
+     */
+    private fun seenWhenOut(enemy: Enemy): Boolean {
+        val ctx = scene ?: return true
+        val spot = enemy.spot ?: return true
+        val out = enemy.copy(position = enemy.peekPos, exposure = 1f)
+        val near = Occlusion.nearerSpots(ctx, out)
+        if (near.isEmpty()) return true
+        val limit = Occlusion.depthLimit(Occlusion.feetDepth(ctx, out))
+        val aspect = ctx.mapper.screenAspect
+        var free = 0
+        var seen = 0
+        for (i in -2..2) for (j in 0..4) {
+            val x = out.position.x + i * 0.25f * out.radius / aspect
+            val y = out.position.y + out.radius * (0.6f - 0.4f * j)
+            val behindOwn = spot.kind != SpotKind.WINDOW && ctx.spotContains(spot, x, y)
+            if (behindOwn) continue
+            free++
+            if (!Occlusion.coveredBy(ctx, out, near, x, y, limit)) seen++
+        }
+        return free == 0 || seen >= free * MIN_SEEN_SHARE
+    }
+
+    private fun placeAtSpot(spot: HidingSpot, sniper: Boolean): Enemy? {
         val ctx = scene ?: return null
         val mapper = ctx.mapper
         val aspect = mapper.screenAspect
@@ -903,9 +936,10 @@ class GameEngine(
                 // ואם העצם רק קצת גבוה ממנו: עולה מאחוריו (הרצפה שמאחוריו גבוהה יותר במסך, אז רואים אותו מעל הקצה)
                 spawnSidePeek(spot, ctx, r, footY, edgeX, outward, widthInHeights)
                     ?: spawnSidePeek(spot, ctx, r, footY, if (goLeft) right else left, -outward, widthInHeights)
+                    ?: peekFromBehind(spot, ctx, r, footY, left, right, goLeft, widthInHeights)
                     ?: if (heightInHeights <= RISE_MAX_OBJECT_RADII * r && !openUnderLabels[spot.classIndex and 0xFF]) {
                         val rr = min(min(r, SPOT_MAX_HEIGHT / FIGURE_HEIGHT_RADII), widthInHeights / RISE_WIDTH_RADII)
-                        if (sizeOk(rr)) spawnRise(spot, ctx, rr, widthInHeights) else null
+                        if (sizeOk(rr)) riseFitting(spot, ctx, rr, widthInHeights) else null
                     } else null
             } else {
                 // עצם נמוך (רכב, פח, שולחן): האדם עולה מאחוריו ורואים רק את החלק העליון שלו.
@@ -917,7 +951,7 @@ class GameEngine(
                 // עצם קרוב וצר (פח ליד המצלמה): הדמות עומדת רחוק יותר מאחוריו, ולכן קטנה מספיק כדי להיכנס ברוחבו
                 val rr = min(min(r, maxR), widthInHeights / RISE_WIDTH_RADII)
                 if (!sizeOk(rr)) return rej(2)
-                spawnRise(spot, ctx, rr, widthInHeights)
+                riseFitting(spot, ctx, rr, widthInHeights)
             }
         }
     }
@@ -997,6 +1031,43 @@ class GameEngine(
     private fun sizeOk(r: Float): Boolean {
         val height = r * FIGURE_HEIGHT_RADII
         return height >= SPOT_MIN_HEIGHT && height <= SPOT_MAX_HEIGHT
+    }
+
+    /**
+     * העצם נמוך או לא מלא מספיק בשביל דמות בגודל הזה: אותה דמות עומדת רחוק יותר מאחוריו, ולכן קטנה יותר.
+     * (קודם עציץ, ספסל וסלע נמוכים נפסלו לגמרי)
+     */
+    private fun riseFitting(spot: HidingSpot, ctx: SceneContext, r: Float, widthInHeights: Float): Enemy? {
+        for (k in FURTHER_BACK) {
+            val rr = r * k
+            if (k < 1f && rr * FIGURE_HEIGHT_RADII < FURTHER_MIN_HEIGHT) break
+            spawnRise(spot, ctx, rr, widthInHeights)?.let { return it }
+        }
+        return null
+    }
+
+    /**
+     * אין מקום להציץ בגודל של בסיס העצם (העצם צר, או שהקצה שלו לא ישר לכל הגובה): הדמות עומדת כמה צעדים מאחוריו.
+     * רחוק יותר = קטנה יותר, והרגליים גבוה יותר במסך, לפי מודל הרצפה
+     */
+    private fun peekFromBehind(
+        spot: HidingSpot, ctx: SceneContext, r: Float, footY: Float, left: Float, right: Float, goLeft: Boolean, widthInHeights: Float
+    ): Enemy? {
+        for (k in FURTHER_BACK) {
+            if (k >= 1f) continue
+            val want = r * k
+            if (want * FIGURE_HEIGHT_RADII < FURTHER_MIN_HEIGHT) break
+            var y = footY
+            while (y > 0.1f && radiusForFeet(y) > want) y -= 0.005f
+            if (y <= 0.1f || footY - y > FURTHER_MAX_RISE) break
+            val rr = radiusForFeet(y)
+            val first = if (goLeft) left else right
+            val second = if (goLeft) right else left
+            val out = if (goLeft) -1f else 1f
+            (spawnSidePeek(spot, ctx, rr, y, first, out, widthInHeights)
+                ?: spawnSidePeek(spot, ctx, rr, y, second, -out, widthInHeights))?.let { return it }
+        }
+        return null
     }
 
     /** מציץ מהצד של עצם גבוה, בקצה נקי */
@@ -1090,7 +1161,7 @@ class GameEngine(
         if (coverage(ctx, spot, cx - half, cx + half, objTop - 1.15f * r, objTop - 0.08f * r) > 0.15f) return rej(7)
         // מתחת לקצה: העצם מכסה
         val coverBottom = min(objTop + 1.0f * r, objBottom - 0.05f * r)
-        if (coverage(ctx, spot, cx - half, cx + half, objTop + 0.08f * r, coverBottom) < (if (spot.userMarked) 0.7f else 0.85f)) return rej(8)
+        if (coverage(ctx, spot, cx - half, cx + half, objTop + 0.08f * r, coverBottom) < (if (spot.userMarked || spot.standsOut) 0.7f else 0.85f)) return rej(8)
 
         // צריך מקום לעמוד מאחורי העצם. מה שרואים מעל הקצה העליון (במקום הראש) הוא מה שמאחוריו:
         // (1) צמח שגדל מתוך העצם (עץ זית בעציץ, פרחים בעדנית): הדמות נראתה כאילו היא יושבת בתוך העציץ
@@ -1655,6 +1726,16 @@ class GameEngine(
 
         /** כמה (ביחידות תמונה) מתחת לעצם בודקים אם יש קרקע */
         private const val GROUND_PROBE = 0.012f
+
+        /** חלק הגוף שיצא מהמחבוא שחייב להיראות */
+        private const val MIN_SEEN_SHARE = 0.6f
+
+        /** גדלים שמנסים למחבוא: צמוד לעצם, ואז רחוק יותר מאחוריו */
+        private val FURTHER_BACK = floatArrayOf(1f, 0.82f, 0.67f)
+
+        /** דמות שהורחקה לא קטנה מזה (חלק מגובה המסך), והרגליים שלה לא עולות יותר מזה */
+        private const val FURTHER_MIN_HEIGHT = 0.11f
+        private const val FURTHER_MAX_RISE = 0.2f
         private const val OFF_GROUND_FRAMES = 20
 
 

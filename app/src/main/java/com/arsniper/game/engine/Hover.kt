@@ -70,7 +70,26 @@ object Hover {
     private fun leapLift(enemy: Enemy): Float =
         if (enemy.leap <= 0f) 0f else enemy.radius * LEAP_RADII * 4f * enemy.leap * (1f - enemy.leap)
 
-    private fun floatLift(enemy: Enemy, nowSeconds: Double): Float {
+    /** גובה הדמות עם הבלונים, ברדיוסים, והגובה במסך שמעליו הלבבות (בצדדים) ולוח הגל (באמצע) מסתירים אותה */
+    private const val DRAWN_RADII = 2.6f
+    private const val TOP_SIDES = 0.12f
+    private const val TOP_MIDDLE = 0.2f
+
+    /** לא מרימים את הדמות אל מתחת לפסים העליונים: הבלונים, שבהם צריך לפגוע, היו מוסתרים */
+    private fun underTopBar(enemy: Enemy, lift: Float): Float {
+        if (enemy.kind == EnemyKind.Static) return lift
+        val middle = (1f - (kotlin.math.abs(enemy.position.x - 0.5f) - 0.15f) / 0.1f).coerceIn(0f, 1f)
+        val top = TOP_SIDES + (TOP_MIDDLE - TOP_SIDES) * middle
+        val room = enemy.position.y + enemy.radius - DRAWN_RADII * enemy.radius - top
+        return minOf(lift, maxOf(room, MIN_LIFT_RADII * enemy.radius))
+    }
+
+    /** גם כשאין מקום מעליה היא מרחפת קצת */
+    private const val MIN_LIFT_RADII = 0.2f
+
+    private fun floatLift(enemy: Enemy, nowSeconds: Double): Float = underTopBar(enemy, freeLift(enemy, nowSeconds))
+
+    private fun freeLift(enemy: Enemy, nowSeconds: Double): Float {
         val flyer = isFlyer(enemy)
         if (!isBalloonMonster(enemy) && !flyer) return 0f
         val free = (enemy.kind == EnemyKind.Open && enemy.spot == null) || enemy.kind == EnemyKind.Static

@@ -1,0 +1,3 @@
+# nomarks.sh <jar> <prefix> : every stage as if it were a player's photo (no hand marks, no switched-off spots)
+cd /home/claude/ar-sniper; H=/home/claude/work/h; export H JAR=$1 PRE=$2
+for w in $(ls app/src/main/assets/journey | grep -v lab); do for s in 1 2 3 4 5; do [ -f app/src/main/assets/journey/$w/s${s}_photo.sam2.bin ] && [ ! -s $H/${2}_${w}_$s.txt ] && echo "$w $s"; done; done | xargs -r -P${P:-2} -L1 bash -c 'D=$H/n_$0_$1; mkdir -p $D/analysis_cache; J=app/src/main/assets/journey/$0; [ -f $D/analysis_cache/k.bin ] || { gunzip -c $J/s$1_photo.bin.gz > $D/analysis_cache/k.bin; cp $J/s$1_photo.sam2.bin $D/sam2_k.bin; }; SECS=${SECS:-60} java -XX:+UseSerialGC -cp $JAR Sim2Kt $D $J/s$1_photo.jpg > $H/${PRE}_$0_$1.txt 2>/dev/null'

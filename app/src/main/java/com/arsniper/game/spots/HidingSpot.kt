@@ -41,7 +41,11 @@ data class HidingSpot(
     /** סומן ביד ביצירה (ADD WINDOW): עוקף את הבדיקות האוטומטיות (חלון בהיר, מעקה) */
     val manual: Boolean = false,
     /** היוצר סימן את העצם ביד (OBJ): מפלצות משתמשות בו גם אם הוא לא עומד על הרצפה (צמח על אדן, כרית, אהיל) */
-    val userMarked: Boolean = false
+    val userMarked: Boolean = false,
+    /** עצם בולט שלא נוגע ברצפה (עמוד שהבסיס שלו בצמחים): לא מחבוא, רק מסתיר לפי העומק את מי שעובר מאחוריו */
+    val coverOnly: Boolean = false,
+    /** העומק מאשר שהעצם עומד לפני מה שסביבו (ObjectSense): אפשר לסמוך עליו כמעט כמו על סימון ידני */
+    val standsOut: Boolean = false
 ) {
     val minX: Float get() = cellX.toFloat() / gridWidth
     val maxX: Float get() = (cellX + maskWidth).toFloat() / gridWidth

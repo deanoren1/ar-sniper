@@ -1815,7 +1815,9 @@ fun GameScreen(
         }
         val offsets = if (stats.pellets > 1) floatArrayOf(-SPREAD_OFFSET, 0f, SPREAD_OFFSET) else floatArrayOf(0f)
         for (offset in offsets) {
-            val dmg = Catalog.rollDamage(stats.damage, kotlin.random.Random.nextFloat())
+            val rolled = Catalog.rollDamage(stats.damage, kotlin.random.Random.nextFloat())
+            // השחקן האוטומטי משחק עם נשק התחלתי: בעולם מתקדם נותנים לו נזק של שחקן שכבר שדרג, אחרת הגלים לא נגמרים
+            val dmg = if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
             if (isGuest) {
                 CoopSync.sendFire(crosshair.x + offset, crosshair.y, dmg)
             } else {

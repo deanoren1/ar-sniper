@@ -93,6 +93,34 @@ internal fun DrawScope.drawEnergyOrb(
 private const val TRAIL_POINTS = 30
 private const val TRAIL_SECONDS = 1.1f
 
+/** מכמה נקודות לכל צד מחשבים את כיוון השובל */
+private const val NORMAL_SPAN = 2
+
+/** מפזר מחדש את הנקודות במרחקים שווים לאורך הקו, ומחזיר את אורכו */
+private fun evenOut(xs: FloatArray, ys: FloatArray): Float {
+    val n = xs.size
+    val at = FloatArray(n)
+    for (i in 1 until n) {
+        val dx = xs[i] - xs[i - 1]
+        val dy = ys[i] - ys[i - 1]
+        at[i] = at[i - 1] + sqrt(dx * dx + dy * dy)
+    }
+    val total = at[n - 1]
+    if (total < 0.5f) return total
+    val ox = xs.copyOf()
+    val oy = ys.copyOf()
+    var seg = 0
+    for (i in 1 until n - 1) {
+        val want = total * i / (n - 1)
+        while (seg < n - 2 && at[seg + 1] < want) seg++
+        val gap = at[seg + 1] - at[seg]
+        val f = if (gap > 0.0001f) (want - at[seg]) / gap else 0f
+        xs[i] = ox[seg] + (ox[seg + 1] - ox[seg]) * f
+        ys[i] = oy[seg] + (oy[seg + 1] - oy[seg]) * f
+    }
+    return total
+}
+
 /** השובל: נקודות לאורך מסלול הטיסה בעבר. רוחב יורד לאורך השובל, ושני סיבים מתפתלים סביב הציר */
 private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color) {
     val since = time - s.born
@@ -106,30 +134,48 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
         xs[i] = q.x * size.width
         ys[i] = q.y * size.height
     }
+    // נקודות במרחקים שווים לאורך המסלול: כשהקליע כמעט לא זז על המסך הנקודות נערמו, הכיוון שלהן התהפך והשובל הפך למצולע
+    val length = evenOut(xs, ys)
+    if (length < r * 0.25f) return
+    val show = (length / (r * 2.5f)).coerceIn(0f, 1f)
     // הרצועה הראשית: צורה אחת מתחדדת (בלי מקטעים חופפים, שהיו נצברים ללבן), גרדיאנט מהכדור אל הזנב
     val nxs = FloatArray(TRAIL_POINTS)
     val nys = FloatArray(TRAIL_POINTS)
     for (i in 0 until TRAIL_POINTS) {
-        val j = minOf(i + 1, TRAIL_POINTS - 1)
-        val k = maxOf(i - 1, 0)
+        val j = minOf(i + NORMAL_SPAN, TRAIL_POINTS - 1)
+        val k = maxOf(i - NORMAL_SPAN, 0)
         var nx = -(ys[j] - ys[k])
         var ny = xs[j] - xs[k]
         val len = sqrt(nx * nx + ny * ny)
-        if (len > 0.001f) { nx /= len; ny /= len } else { nx = 0f; ny = 0f }
+        if (len > 0.001f) { nx /= len; ny /= len } else if (i > 0) { nx = nxs[i - 1]; ny = nys[i - 1] } else { nx = 0f; ny = 0f }
         nxs[i] = nx; nys[i] = ny
+    }
+    // בפנייה חדה הרצועה לא רחבה מרדיוס הפנייה, אחרת הצדדים שלה נחתכים זה בזה
+    val step = length / (TRAIL_POINTS - 1)
+    val limits = FloatArray(TRAIL_POINTS) { i ->
+        val j = minOf(i + 1, TRAIL_POINTS - 1)
+        val k = maxOf(i - 1, 0)
+        val dot = (nxs[j] * nxs[k] + nys[j] * nys[k]).coerceIn(-1f, 1f)
+        val turn = kotlin.math.acos(dot)
+        if (turn < 0.01f) Float.MAX_VALUE else (j - k) * step / turn
+    }
+    for (pass in 0..1) for (i in 1 until TRAIL_POINTS) {
+        val n = if (pass == 0) i else TRAIL_POINTS - 1 - i
+        val from = if (pass == 0) n - 1 else n + 1
+        limits[n] = minOf(limits[n], limits[from] + step * 0.6f)
     }
     fun ribbon(widthK: Float): Path {
         val path = Path()
         for (i in 0 until TRAIL_POINTS) {
             val f = i / (TRAIL_POINTS - 1f)
-            val w = r * widthK * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id))
+            val w = minOf(limits[i], r * widthK * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id)))
             val x = xs[i] + nxs[i] * w
             val y = ys[i] + nys[i] * w
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         for (i in TRAIL_POINTS - 1 downTo 0) {
             val f = i / (TRAIL_POINTS - 1f)
-            val w = r * widthK * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id + 1.7f))
+            val w = minOf(limits[i], r * widthK * (1f - f).pow(0.8f) * (1f + 0.12f * sin(f * 14f - time * 20f + s.id + 1.7f)))
             path.lineTo(xs[i] - nxs[i] * w, ys[i] - nys[i] * w)
         }
         path.close()
@@ -139,12 +185,12 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
     val tail = Offset(xs[TRAIL_POINTS - 1], ys[TRAIL_POINTS - 1])
     drawPath(
         ribbon(1.15f),
-        brush = Brush.linearGradient(0f to color.copy(alpha = 0.55f), 0.55f to color.copy(alpha = 0.22f), 1f to Color.Transparent, start = head, end = tail),
+        brush = Brush.linearGradient(0f to color.copy(alpha = 0.55f * show), 0.55f to color.copy(alpha = 0.22f * show), 1f to Color.Transparent, start = head, end = tail),
         blendMode = BlendMode.Plus
     )
     drawPath(
         ribbon(0.42f),
-        brush = Brush.linearGradient(0f to Color.White.copy(alpha = 0.55f), 0.5f to color.copy(alpha = 0.35f), 1f to Color.Transparent, start = head, end = tail),
+        brush = Brush.linearGradient(0f to Color.White.copy(alpha = 0.55f * show), 0.5f to color.copy(alpha = 0.35f * show), 1f to Color.Transparent, start = head, end = tail),
         blendMode = BlendMode.Plus
     )
     // שני סיבים מתפתלים (רצועת אנרגיה, לא קו פשוט)
@@ -153,21 +199,15 @@ private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color)
         val phase = strand * PI.toFloat()
         for (i in 0 until TRAIL_POINTS) {
             val f = i / (TRAIL_POINTS - 1f)
-            val j = minOf(i + 1, TRAIL_POINTS - 1)
-            val k = maxOf(i - 1, 0)
-            var nx = -(ys[j] - ys[k])
-            var ny = xs[j] - xs[k]
-            val len = sqrt(nx * nx + ny * ny)
-            if (len > 0.001f) { nx /= len; ny /= len } else { nx = 0f; ny = 0f }
-            val amp = r * 0.7f * (1f - f) * minOf(1f, f * 4f + 0.2f)
+            val amp = minOf(limits[i], r * 0.7f * (1f - f) * minOf(1f, f * 4f + 0.2f))
             val o = sin(f * 9f - time * 16f + phase + s.id) * amp
-            val px = xs[i] + nx * o
-            val py = ys[i] + ny * o
+            val px = xs[i] + nxs[i] * o
+            val py = ys[i] + nys[i] * o
             if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
         }
         drawPath(
             path,
-            brush = Brush.linearGradient(0f to (if (strand == 0) Color.White else color).copy(alpha = 0.7f), 1f to Color.Transparent, start = head, end = tail),
+            brush = Brush.linearGradient(0f to (if (strand == 0) Color.White else color).copy(alpha = 0.7f * show), 1f to Color.Transparent, start = head, end = tail),
             style = Stroke(width = r * 0.13f + 1.5f, cap = StrokeCap.Round),
             blendMode = BlendMode.Plus
         )

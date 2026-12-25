@@ -1,0 +1,2 @@
+# some.sh <jar> <prefix> stage... : nomarks on chosen stages, 240 s
+H=/home/claude/work/h; cd /home/claude/ar-sniper; J=$1; P=$2; shift 2; for q in "$@"; do w=${q%_*}; s=${q#*_}; SECS=${SECS:-240} java -XX:+UseSerialGC -cp $J Sim2Kt $H/n_$q app/src/main/assets/journey/$w/s${s}_photo.jpg 2>/dev/null > $H/${P}_$q.txt; echo "$q $(grep -o 'spawned.*}' $H/${P}_$q.txt) $(grep -o 'CUT.*' $H/${P}_$q.txt | cut -c1-120)"; done

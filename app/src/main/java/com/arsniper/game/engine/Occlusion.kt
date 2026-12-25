@@ -21,6 +21,9 @@ object Occlusion {
     /** כמה (ביחידות גובה מסך) תחתית העצם צריכה להיות מתחת לרגליים כדי שייחשב קרוב יותר */
     private const val MARGIN = 0.03f
 
+    /** תחתית עצם נמוכה מזה בתמונה (0..1): העצם חתוך בקצה התמונה */
+    private const val CUT_BY_PHOTO = 0.985f
+
     /** נקודות דגימה לרוחב הדמות (כחלק מחצי הרוחב) */
     private val SAMPLES = floatArrayOf(-0.6f, -0.3f, 0f, 0.3f, 0.6f)
 
@@ -40,6 +43,7 @@ object Occlusion {
         val headY = feetY - HEIGHT_RADII * enemy.radius
 
         val result = ArrayList<HidingSpot>()
+        var feet = Float.NaN
         for (spot in scene.spots) {
             if (spot === enemy.spot || spot.kind == SpotKind.WINDOW) continue
 
@@ -47,13 +51,21 @@ object Occlusion {
             if (mapper.worldX(spot.maxX) < x - halfWidth || mapper.worldX(spot.minX) > x + halfWidth) continue
             if (mapper.worldY(spot.maxY) < headY || mapper.worldY(spot.minY) > feetY) continue
 
+            // עצם שלא עומד על הרצפה (עמוד שהבסיס שלו בצמחים): התחתית שלו לא אומרת כלום, רק העומק (נבדק לכל נקודה בנפרד)
+            if (spot.coverOnly) {
+                if (feet.isNaN()) feet = feetDepth(scene, enemy)
+                if (feet.isFinite()) result.add(spot)
+                continue
+            }
+
             // העצם נוגע ברצפה מתחת לרגליים, באחת מהעמודות שמתחת לדמות
             var nearer = false
             for (f in SAMPLES) {
                 val photoX = mapper.photoX(x + f * halfWidth)
                 if (photoX < spot.minX || photoX > spot.maxX) continue
                 val bottom = spot.columnBottom(photoX) ?: continue
-                if (mapper.worldY(bottom) > feetY + MARGIN) {
+                // עצם שנחתך בתחתית התמונה ממשיך מתחתיה: הוא תמיד קרוב יותר ממי שעומד בתוך התמונה
+                if (mapper.worldY(bottom) > feetY + MARGIN || (bottom >= CUT_BY_PHOTO && feetY < 0.99f)) {
                     nearer = true
                     break
                 }
@@ -99,7 +111,7 @@ object Occlusion {
      * (צמח על שולחן: העומק שלו לא אומר איפה הרגליים)
      */
     fun limitFor(scene: SceneContext, enemy: Enemy, spot: HidingSpot, feetLimit: Float): Float =
-        if (enemy.kind == EnemyKind.Window || !scene.touchesFloor(spot)) Float.NaN else feetLimit
+        if (enemy.kind == EnemyKind.Window || (!scene.touchesFloor(spot) && !spot.coverOnly)) Float.NaN else feetLimit
 
     /** האם הנקודה מכוסה על ידי אחד מהעצמים, כל אחד לפי הסף שלו */
     fun coveredBy(scene: SceneContext, enemy: Enemy, spots: List<HidingSpot>, worldX: Float, worldY: Float, feetLimit: Float): Boolean =

@@ -593,13 +593,14 @@ private fun DrawScope.drawShotSprite(s: Shot, pair: ShotPair, base: Offset, r: F
         val dir = if (side < 0f) -1f else 1f
         val len = diameter * (0.9f + 1.1f * abs(side)) * (0.5f + 0.5f * p)
         val tail = Offset(center.x + dir * len, center.y - r * 0.15f * p)
-        drawLine(
+        // כמה שכבות ברוחב יורד: שוליים רכים במקום מלבן חד
+        for ((wide, strong) in listOf(1.5f to 0.1f, 1.15f to 0.14f, 0.8f to 0.18f, 0.45f to 0.22f)) drawLine(
             brush = Brush.linearGradient(
-                colors = listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0f)),
+                colors = listOf(color.copy(alpha = strong), color.copy(alpha = 0f)),
                 start = center, end = tail
             ),
             start = center, end = tail,
-            strokeWidth = r * 1.15f,
+            strokeWidth = r * wide,
             cap = androidx.compose.ui.graphics.StrokeCap.Round
         )
     } else if (!useSide) {

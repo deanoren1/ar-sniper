@@ -677,14 +677,40 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
             val moving = teleportQueue.firstOrNull()
             val next = if (moving != null) foeOfRow(moving) else queue.first()
             if (aliveArena == 0 || threat + next.threat <= currentWave.maxThreat) {
-                val grown = engine.replenish(enemies, alive + 1, aspect)
+                val open = nextNeedsOpen()
+                val grown = engine.replenish(enemies, alive + 1, aspect, openOnly = open)
                 val adopted = adopt(grown)
+                if (open && adopted.count { it.isAlive } <= alive) {
+                    openWait += dt
+                    // בתמונה הזו אין לה איך להיכנס (חזית בניין בלי רצפה): מפלצת אחרת באה במקומה, והגל ממשיך
+                    if (openWait >= OPEN_WAIT_SECONDS) {
+                        openWait = 0f
+                        if (teleportQueue.isNotEmpty()) teleportQueue.removeFirst() else queue.removeFirst()
+                        queue.addFirst(groundFoe())
+                    }
+                } else openWait = 0f
                 rememberAlive(adopted)
                 return adopted
             }
         }
         rememberAlive(enemies)
         return enemies
+    }
+
+    /** כמה זמן הבאה בתור, שחייבת להיכנס בגלוי, לא מצאה מקום */
+    private var openWait = 0f
+
+    /** הבאה בתור לא יכולה להיות במחבוא (מעופפת או מפלצת בלונים), ואין בתור אחרת שיכולה */
+    private fun nextNeedsOpen(): Boolean {
+        val moving = teleportQueue.firstOrNull()
+        if (moving != null) return Hover.isFlyer(moving) || Hover.isBalloonMonster(moving)
+        return queue.isNotEmpty() && queue.all { it != Foe.Dragon && (it == Foe.Balloon || Hover.allFly(it.row)) }
+    }
+
+    /** סוג שיכול לעמוד במחבוא או בחלון ויש לו ציור בעולם הזה */
+    private fun groundFoe(): Foe {
+        val walkers = Foe.values().filter { it != Foe.Dragon && it != Foe.Balloon }
+        return walkers.firstOrNull { !Hover.allFly(it.row) && missingRows?.invoke(it.row) != true } ?: walkers.first()
     }
 
     /** סוג המפלצת לפי המספר שלה (id % 5 = שורת הספרייט) */
@@ -786,6 +812,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         const val REVIVE_HEARTS = 2
         const val INTRO_SECONDS = 1.6f
         const val BOSS_INTRO_SECONDS = 2.6f
+        private const val OPEN_WAIT_SECONDS = 3f
         const val CLEAR_SECONDS = 2.0f
 
         /** מרווח מינימלי בין יצירת מפלצות, כדי שלא ייכנסו כולן בבת אחת */

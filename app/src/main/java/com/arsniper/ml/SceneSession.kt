@@ -122,14 +122,25 @@ object SceneSession {
             autoSpots
         } else {
             val fromSam = ArrayList<HidingSpot>()
+            val coverOnly = ArrayList<HidingSpot>()
             for (logits in samMasks) {
                 val spot = UserObjects.toSpot(current, logits, nextId) ?: continue
                 // SAM מסמן גם כתמי צל ומשטחים על הרצפה (כביש, מדרכה). מפלצת שיצאה "מאחוריהם" נראתה חתוכה באוויר
                 // ועצם שרובו קיר/תקרה/בניין (SAM חותך קטעי קיר): מפלצת "מאחוריו" עמדה באוויר באמצע הקיר
-                if (groundShare(current, spot) >= SAM_GROUND_SHARE) continue
-                // מחסה חייב לעמוד על הרצפה (אחרת המפלצת שמציצה ממנו מרחפת)
-                if (!HidingSpotFinder.standsOnFloor(current, spot)) continue
-                fromSam.add(if (g != null) SpotRefiner.refine(spot, g) else spot)
+                // ...אבל השם שהמודל נותן טועה הרבה (ארגז בטון = "בניין", סלע = "אדמה"): עצם שהעומק קופץ אחורה
+                // בצדדים שלו הוא עצם אמיתי, גם אם קוראים לו קיר
+                val sides = ObjectSense.measure(current, spot).sides
+                val stands = HidingSpotFinder.standsOnFloor(current, spot)
+                if (groundShare(current, spot) >= SAM_GROUND_SHARE && !(stands && sides >= OBJECT_SIDES)) continue
+                // מחסה חייב לעמוד על הרצפה (אחרת המפלצת שמציצה ממנו מרחפת). עצם בולט שלא נוגע ברצפה
+                // (עציץ על אדן, מה שמונח על שולחן, גזע שהבסיס שלו בצמחים) נשאר רק כדי להסתיר מפלצות שעוברות מאחוריו
+                if (!stands) {
+                    if (sides < COVER_ONLY_SIDES) continue
+                    coverOnly.add((if (g != null) SpotRefiner.refine(spot, g) else spot).copy(coverOnly = true))
+                    nextId++
+                    continue
+                }
+                fromSam.add((if (g != null) SpotRefiner.refine(spot, g) else spot).copy(standsOut = sides >= OBJECT_SIDES))
                 nextId++
             }
             // מחבואים שהמערכת מצאה לפי סוג (דלת, עציץ, פח...) ו-SAM פספס: נשארים. SAM לא תמיד מצליח
@@ -141,7 +152,10 @@ object SceneSession {
                     (if (a.classIndex == doorIndex) fromSam.none { s -> mostlyInside(a, s) }
                     else fromSam.none { s -> overlap(a, s) > 0.3f })
             }
-            autoSpots.filter { it.kind == com.arsniper.game.spots.SpotKind.WINDOW } + missed + fromSam
+            // חלק של עצם שכבר נמצא (מכסה מנוע של רכב) לא מוסיף כלום
+            val solid = missed + fromSam
+            val covers = coverOnly.filter { c -> solid.none { s -> overlap(c, s) > 0.7f } }
+            autoSpots.filter { it.kind == com.arsniper.game.spots.SpotKind.WINDOW } + solid + covers
         }
 
         val raw = ArrayList<HidingSpot>()
@@ -235,7 +249,11 @@ object SceneSession {
     fun pruneMissing(ai: SceneAnalysis, background: Set<Int>): Int {
         val removed = HashSet<Int>()
         for (spot in spots) {
-            if (spot.kind != com.arsniper.game.spots.SpotKind.COVER) continue
+            // חלון שהעולם המצויר מחק (מערה, יער): מפלצת "בחלון" נראתה תלויה על הסלע. חלון שצויר אחרת מסווג לרוב
+            // כקיר או בניין ועדיין נראה חלון, ולכן בודקים רק מה שבטוח אינו חלון
+            val window = spot.kind == com.arsniper.game.spots.SpotKind.WINDOW
+            if (window && spot.manual) continue
+            val gone = if (window) windowGone else background
             if (extraSpots.any { it.id == spot.id }) continue
             var total = 0
             var bg = 0
@@ -247,7 +265,7 @@ object SceneSession {
                     val ny = (spot.cellY + ly + 0.5f) / spot.gridHeight
                     val ax = (nx * ai.width).toInt().coerceIn(0, ai.width - 1)
                     val ay = (ny * ai.height).toInt().coerceIn(0, ai.height - 1)
-                    if (ai.labelIndex(ay * ai.width + ax) in background) bg++
+                    if (ai.labelIndex(ay * ai.width + ax) in gone) bg++
                 }
             }
             if (total > 0 && bg >= total * PRUNE_BACKGROUND_SHARE) removed.add(spot.id)
@@ -260,8 +278,18 @@ object SceneSession {
 
     private const val PRUNE_BACKGROUND_SHARE = 0.55f
 
+    private val windowGone: Set<Int> by lazy {
+        listOf("ceiling", "mountain", "tree", "rock", "earth", "plant", "hill").map { Ade20kClasses.NAMES.indexOf(it) }.filter { it >= 0 }.toSet()
+    }
+
     /** עצם SAM שחלק כזה ממנו (לפי הסגמנטציה) הוא רצפה, כביש או מדרכה: לא מחבוא (צל, כתם, משטח) */
     private const val SAM_GROUND_SHARE = 0.5f
+
+    /** חלק קצות הצד עם מדרגת עומק שממנו מסכה שהמודל קרא לה "קיר" או "אדמה" נחשבת עצם (כוילה על 90 שלבים) */
+    private const val OBJECT_SIDES = 0.35f
+
+    /** אותו דבר לעצם שלא עומד על הרצפה: נשאר רק כדי להסתיר */
+    private const val COVER_ONLY_SIDES = 0.45f
 
     private val GROUND_NAMES = listOf(
         "floor", "earth", "road", "sidewalk", "path", "rug", "grass", "sand", "dirt track", "land",
