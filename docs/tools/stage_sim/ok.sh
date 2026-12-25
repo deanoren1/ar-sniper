@@ -1,0 +1,2 @@
+# ok.sh <jar> <prefix> : only counts the working hiding places of every stage without marks (5 s of play)
+H=/home/claude/work/h; cd /home/claude/ar-sniper; for d in $H/n_*_?; do q=${d##*/n_}; w=${q%_*}; s=${q#*_}; [ "$w" = haunted ] && [ $s = 3 ] && continue; SECS=12 java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -cp $1 Sim2Kt $d app/src/main/assets/journey/$w/s${s}_photo.jpg 2>/dev/null > $H/$2_$q.txt; done
