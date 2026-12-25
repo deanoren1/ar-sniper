@@ -1,0 +1,46 @@
+=== Haunted:4
+Haunted:4 REFRESH ok
+Haunted:4 t=2 WAVE 1/5 start monsters=4
+Haunted:4 t=11 HURT wave=1 total=1
+Haunted:4 t=15 HURT wave=1 total=2
+Haunted:4 t=45 WAVE 1 done seconds=43 shots=69 hurt=2 fps=6
+Haunted:4 t=49 WAVE 2/5 start monsters=4
+Haunted:4 t=57 HURT wave=2 total=3
+Haunted:4 t=82 WAVE 2 done seconds=34 shots=52 hurt=1 fps=6
+Haunted:4 t=86 WAVE 3/5 start monsters=5
+Haunted:4 t=97 HURT wave=3 total=4
+Haunted:4 t=113 WAVE 3 done seconds=27 shots=52 hurt=1 fps=6
+Haunted:4 t=116 WAVE 4/5 start monsters=4
+Haunted:4 t=134 WAVE 4 done seconds=18 shots=25 hurt=0 fps=6
+Haunted:4 t=138 WAVE 5/5 start monsters=6
+Haunted:4 t=164 WAVE 5 done seconds=26 shots=48 hurt=0 fps=6
+Haunted:4 t=164 END Won hurtTotal=4
+Haunted:4 OK
+=== Space:5
+Space:5 REFRESH ok
+Space:5 t=2 WAVE 1/6 start monsters=4
+Space:5 t=13 HURT wave=1 total=1
+Space:5 t=21 HURT wave=1 total=2
+Space:5 t=45 WAVE 1 done seconds=43 shots=70 hurt=2 fps=7
+Space:5 t=48 WAVE 2/6 start monsters=4
+Space:5 t=58 HURT wave=2 total=3
+Space:5 t=78 WAVE 2 done seconds=30 shots=51 hurt=1 fps=7
+Space:5 t=82 WAVE 3/6 start monsters=5
+Space:5 t=91 HURT wave=3 total=4
+Space:5 t=99 HURT wave=3 total=5
+Space:5 t=107 HURT wave=3 total=6
+Space:5 t=109 WAVE 3 done seconds=28 shots=54 hurt=3 fps=8
+Space:5 t=113 WAVE 4/6 start monsters=4
+Space:5 t=122 HURT wave=4 total=7
+Space:5 t=137 WAVE 4 done seconds=24 shots=35 hurt=1 fps=8
+Space:5 t=141 WAVE 5/6 start monsters=6
+Space:5 t=169 HURT wave=5 total=8
+Space:5 t=177 WAVE 5 done seconds=36 shots=58 hurt=1 fps=8
+Space:5 t=182 WAVE 6/6 start monsters=3 BOSS
+Space:5 t=218 HURT wave=6 total=9
+Space:5 t=222 HURT wave=6 total=10
+Space:5 t=233 HURT wave=6 total=11
+Space:5 t=239 HURT wave=6 total=12
+Space:5 t=244 WAVE 6 done seconds=62 shots=157 hurt=4 fps=8
+Space:5 t=244 END Won hurtTotal=12
+Space:5 OK
