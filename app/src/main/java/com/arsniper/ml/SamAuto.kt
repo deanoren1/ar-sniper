@@ -13,6 +13,7 @@ object SamAuto {
     /** כמה נקודות ברשת הניסוי: עמודות ושורות */
     const val GRID_COLS = 12
     const val GRID_ROWS = 7
+    private val ROW_ORDER = intArrayOf(4, 3, 5, 6, 2, 1, 0)
 
     /**
      * שם קובץ העצמים השמורים לתמונה. משנים אותו כשהזיהוי משתפר, כדי שכל תמונה תנותח מחדש פעם אחת
@@ -21,7 +22,7 @@ object SamAuto {
     const val CACHE_PREFIX = "sam2"
 
     /** כמה מסכות לכל היותר שומרים לתמונה */
-    const val MAX_MASKS = 40
+    const val MAX_MASKS = 64
 
     /** מסכה קטנה או גדולה מזה (חלק משטח התמונה) לא נחשבת עצם להסתתר מאחוריו */
     private const val MIN_AREA = 0.0004f
@@ -121,7 +122,9 @@ object SamAuto {
             points.add(Point(p.first, p.second, spot))
         }
         // אחר כך רשת נקודות בכל התמונה, לעצמים שהמערכת פספסה
-        for (r in 0 until GRID_ROWS) {
+        // קודם השורות שבהן עצמים עומדים על הרצפה, ורק בסוף הקירות והשמיים. כשסרקו מלמעלה למטה, כמעט בכל תמונה
+        // המכסה (MAX_MASKS) נגמרה לפני שהגענו לרצפה, ועצמים קרובים לא נמצאו
+        for (r in ROW_ORDER) {
             for (c in 0 until GRID_COLS) {
                 val x = 0.04f + 0.92f * (c + 0.5f) / GRID_COLS
                 val y = 0.08f + 0.88f * (r + 0.5f) / GRID_ROWS
