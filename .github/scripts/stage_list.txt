@@ -1,5 +1,8 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:2:shots
+Tundra:1:shots
+Haunted:2:shots
+Cyber:3:shots
+Forest:3:shots
+Volcano:3:shots
+Crystal:4:shots
+Space:4:shots
