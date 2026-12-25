@@ -24,6 +24,19 @@ def mask(n,size):
         p([(740,740),(680,724),(640,785),(640,838),(734,838),(714,786)],0)
         r(212,776,652,914,46,0)
     return m.resize(size,Image.LANCZOS)
+def clean_rim(im,n):
+    """the frames come from the cyber nodes, whose star bar has a neon purple rim: make the rim dark brown (stages 1-4)"""
+    if n>4: return im
+    W,H=im.size; r=lambda i:(65+DX[n]+i,288+i*0.6,285+DX[n]-i,366)
+    ring=Image.new('L',(W*S,H*S),0); d=ImageDraw.Draw(ring)
+    for i,f in ((0,255),(7,0)): d.rounded_rectangle([v*S for v in r(i)],(24-i)*S,fill=f)
+    ring=ring.resize((W,H),Image.LANCZOS).load(); px=im.load()
+    for y in range(280,366):
+        for x in range(55,min(W,296)):
+            R,G,B,A=px[x,y]
+            if ring[x,y]>90 and A and B>G+6 and R<B*2.2:
+                v=min(255,int((R+G+B)/3)); v=min(v,95); px[x,y]=(v,int(v*.42),int(v*.2),A)
+    return im
 def main():
     w,f=sys.argv[1:3]; only=[int(v) for v in sys.argv[5:]] or range(1,6); sh=Image.open(f).convert('RGB')
     gw,gh=(float(sys.argv[3]),float(sys.argv[4])) if len(sys.argv)>4 else sh.size
@@ -42,5 +55,6 @@ def main():
         sm=m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:max(0,min(255,int((v-128)*2.0+60))))
         sc=Image.composite(sc,Image.new('RGB',base.size,(20,8,4)),sm.point(lambda v:int(110+v*145/255)))
         out=base.copy(); out.paste(sc,(0,0),m); out.putalpha(base.getchannel('A'))
+        out=clean_rim(out,n)
         out.save(f'{D}jw_pn_{w}_{n}.webp',quality=92,method=6)
 if __name__=='__main__': main()
