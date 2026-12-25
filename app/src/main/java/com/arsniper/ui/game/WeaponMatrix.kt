@@ -22,7 +22,7 @@ import java.util.concurrent.Executors
  * עמודה 0 = yaw ‎-50 (הרובה מכוון ימינה), עמודה 20 = yaw ‎+50 (שמאלה). שורה 0 = הכי למטה, שורה 8 = הכי למעלה.
  * התמונות נטענות מ-assets לפי דרישה (ברקע) ונשמרות במטמון קטן, כי 189 תמונות לא נכנסות לזיכרון יחד.
  */
-class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir: String = DIR) : WeaponArt() {
+class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir: String = DIR, private val look: com.arsniper.game.progress.HandLook = com.arsniper.game.progress.HandLook.Orange) : WeaponArt() {
     private val assets = context.applicationContext.assets
     private val cache = LruCache<Int, ImageBitmap>(CACHE_SIZE)
     private val pending = HashSet<Int>()
@@ -65,7 +65,7 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     private fun decode(name: String): ImageBitmap? = try {
         assets.open("$dir/$name").use { stream ->
             val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
-            BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
+            BitmapFactory.decodeStream(stream, null, options)?.let { WeaponTint.apply(it, look) }?.asImageBitmap()
         }
     } catch (e: Exception) {
         null

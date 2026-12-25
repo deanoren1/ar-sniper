@@ -150,12 +150,12 @@ private fun decode(context: android.content.Context, id: Int): ImageBitmap? {
 }
 
 @Composable
-fun rememberWeaponArt(weapon: WeaponId): WeaponArt? {
+fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLook? = null): WeaponArt? {
     val context = LocalContext.current
     // סקין מהחנות (ARMORY): לרובה הראשי יש ספרייטים צבועים מחדש לכל סקין
     val skin = com.arsniper.data.PlayerProfile.armorySkin
-    return remember(weapon, skin) {
-        when (weapon) {
+    return remember(weapon, skin, look) {
+        matrixFor(context, look, skin) ?: when (weapon) {
             WeaponId.Plasma -> {
                 val flash = decode(context, R.drawable.weapon_flash)
                 // הרובה הראשי: מטריצת הספרייטים מ-Blender (189 זוויות + אנימציית טעינה). אם הקבצים חסרים, חוזרים לרובה הישן
@@ -179,6 +179,20 @@ fun rememberWeaponArt(weapon: WeaponId): WeaponArt? {
             WeaponId.Sniper -> still(context, R.drawable.weapon_sniper_idle, R.drawable.weapon_sniper_fire, 0.39f, 0.35f)
         }
     }
+}
+
+/** הנשק ביד לפי הצבע שלו בחנות. null = אין צבע (נשק ישן) או שחסרים קבצים, ואז לפי צורת הירי */
+private fun matrixFor(context: android.content.Context, look: com.arsniper.game.progress.HandLook?, skin: String): WeaponArt? {
+    val l = look ?: return null
+    val purple = l == com.arsniper.game.progress.HandLook.Purple
+    val dir = if (purple) WeaponMatrixArt.SPREAD_DIR else WeaponMatrixArt.DIR
+    if (try { context.assets.list(dir)?.isNotEmpty() != true } catch (e: Exception) { true }) return null
+    val flash = decode(context, when (l) {
+        com.arsniper.game.progress.HandLook.Purple -> R.drawable.weapon_flash_purple
+        com.arsniper.game.progress.HandLook.Blue -> R.drawable.weapon_flash_blue
+        else -> R.drawable.weapon_flash
+    }) ?: return null
+    return WeaponMatrixArt(context, flash, if (l == com.arsniper.game.progress.HandLook.Orange) WeaponMatrixArt.skinDir(context, skin) ?: dir else dir, l)
 }
 
 private fun still(context: android.content.Context, idle: Int, fire: Int, mx: Float, my: Float): WeaponArt? {

@@ -1,5 +1,5 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:4:smg
+Tundra:1:frost_cannon
+Jungle:3:bio_rifle
+Volcano:3:pulse_rifle
+Desert:2:mortar
