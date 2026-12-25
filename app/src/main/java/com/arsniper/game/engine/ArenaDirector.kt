@@ -73,8 +73,7 @@ object ShotStyle {
         val t = minOf(tier, tierCap)
         return when (foe) {
             Foe.Hedgehog -> if (t >= 1) ShotPattern.Fan else ShotPattern.Single
-            // במקום סלע שעף לאט בקשת: מערבולת או צל שבאים בזיגזג
-            Foe.Giant -> if (t >= 1) ShotPattern.Wobble else ShotPattern.Single
+            Foe.Giant -> if (t >= 1) ShotPattern.Lob else ShotPattern.Single
             Foe.Balloon -> if (t >= 1) ShotPattern.Fuse else ShotPattern.Single
             Foe.Octopus -> if (t >= 2) ShotPattern.Wobble else ShotPattern.Single
             Foe.Alien -> if (t >= 2) ShotPattern.Split else ShotPattern.Single
@@ -110,11 +109,11 @@ enum class Foe(
     val flightSeconds: Float,
     val shotHp: Int = 1
 ) {
-    Balloon(row = 3, hp = 4, threat = 1, shot = ShotKind.Bomb, flightSeconds = 1.6f),
+    Balloon(row = 3, hp = 4, threat = 1, shot = ShotKind.Bomb, flightSeconds = 1.8f),
     Octopus(row = 1, hp = 3, threat = 2, shot = ShotKind.Orb, flightSeconds = 1.6f),
-    Alien(row = 4, hp = 3, threat = 2, shot = ShotKind.Gas, flightSeconds = 1.6f),
-    Giant(row = 0, hp = 4, threat = 3, shot = ShotKind.Rock, flightSeconds = 1.7f, shotHp = 2),
-    Hedgehog(row = 2, hp = 2, threat = 3, shot = ShotKind.Spike, flightSeconds = 1.35f),
+    Alien(row = 4, hp = 3, threat = 2, shot = ShotKind.Gas, flightSeconds = 1.9f),
+    Giant(row = 0, hp = 4, threat = 3, shot = ShotKind.Rock, flightSeconds = 2.1f, shotHp = 2),
+    Hedgehog(row = 2, hp = 2, threat = 3, shot = ShotKind.Spike, flightSeconds = 1.5f),
 
     /** הבוס: דרקון. אין לו שורה בגיליון הרגיל (row = 5), הוא מצויר מגיליון נפרד לפי BOSS_ID */
     Dragon(row = 5, hp = 70, threat = 5, shot = ShotKind.Fire, flightSeconds = 1.7f, shotHp = 2)
@@ -478,7 +477,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
             // בדיקה: הפגיעה נספרת, אבל ממשיכים כדי לראות את כל הגלים
             invulnerableLeft = INVULNERABLE_SECONDS
             onTestHurt?.invoke()
-            return com.arsniper.StageTest.shots
+            return false
         }
         hearts -= 1
         invulnerableLeft = INVULNERABLE_SECONDS

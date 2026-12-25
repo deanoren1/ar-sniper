@@ -119,7 +119,7 @@ object StageBot {
         } else {
             val shown = Hover.lifted(enemies, now)
             // קליע שכבר באמצע הדרך: קודם עוצרים אותו
-            val shot = if (com.arsniper.StageTest.shots) null else fire.shots.filter { it.launched(fire.time) && it.kind != ShotKind.Burst && !it.harmless && it.progressAt(fire.time) in 0.4f..0.92f }
+            val shot = fire.shots.filter { it.launched(fire.time) && it.kind != ShotKind.Burst && !it.harmless && it.progressAt(fire.time) in 0.4f..0.92f }
                 .maxByOrNull { it.progressAt(fire.time) }
             if (shot != null) { key = "shot${shot.id}"; aim = shot.posAt(fire.time) }
             val telegraphing = fire.telegraphViews.map { it.enemyId }.toSet()

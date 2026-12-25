@@ -566,12 +566,7 @@ class EnemyFire(private val random: Random = Random.Default) {
         val p = ((time - shot.born) / shot.flight).coerceIn(0f, 1f)
         if (shot.pattern == ShotPattern.Fuse && p < Shot.FUSE_DROP) return shot.baseRadius * shot.growFrom
         val q = if (shot.pattern == ShotPattern.Fuse) (p - Shot.FUSE_DROP) / (1f - Shot.FUSE_DROP) else p
-        // היריות החדשות: קטנות רוב הדרך, ומזנקות בסוף (עומק אמיתי). גדילה אחידה נראתה כתמונה שמתנפחת
-        val g = when (shot.kind) {
-            ShotKind.Bomb, ShotKind.Gas, ShotKind.Rock, ShotKind.Spike, ShotKind.Rocket -> Math.pow(q.toDouble(), 1.7).toFloat()
-            else -> q
-        }
-        return shot.baseRadius * (shot.growFrom + (1f - shot.growFrom) * g)
+        return shot.baseRadius * (shot.growFrom + (1f - shot.growFrom) * q)
     }
 
     /**

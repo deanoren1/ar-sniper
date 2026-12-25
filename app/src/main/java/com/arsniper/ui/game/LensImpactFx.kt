@@ -21,17 +21,8 @@ import androidx.compose.ui.unit.IntSize
  * פגיעה "בעדשה" (שכבת מסך, מעל העולם): סלע שנזרק בקשת או טיל סודקים את הזכוכית, פצצה וטיל משאירים הבזק אש.
  * הציורים מ-ChatGPT על רקע שחור, מצוירים במיזוג Screen (השחור נעלם). x, y בשברי מסך.
  */
-class LensImpact(
-    val glass: Boolean, val x: Float, val y: Float, val bornNanos: Long, val rotation: Float, val scale: Float,
-    /** פגיעה של ירייה חדשה: ms_hit_electric / ice / poison / claw. null = זכוכית או אש */
-    val hit: String? = null
-) {
-    val seconds: Float get() = when (hit) {
-        null -> if (glass) GLASS_SECONDS else SCORCH_SECONDS
-        "electric" -> 0.65f
-        "claw" -> 0.9f
-        else -> 1.9f
-    }
+class LensImpact(val glass: Boolean, val x: Float, val y: Float, val bornNanos: Long, val rotation: Float, val scale: Float) {
+    val seconds: Float get() = if (glass) GLASS_SECONDS else SCORCH_SECONDS
 
     companion object {
         const val GLASS_SECONDS = 2.4f
@@ -39,7 +30,7 @@ class LensImpact(
     }
 }
 
-private class LensArt(val glass: ImageBitmap?, val scorch: ImageBitmap?, val hits: Map<String, ImageBitmap>)
+private class LensArt(val glass: ImageBitmap?, val scorch: ImageBitmap?)
 
 private fun loadLensArt(context: Context): LensArt {
     val options = BitmapFactory.Options().apply {
@@ -51,7 +42,7 @@ private fun loadLensArt(context: Context): LensArt {
         if (id == 0) return null
         return runCatching { BitmapFactory.decodeResource(context.resources, id, options)?.asImageBitmap() }.getOrNull()
     }
-    return LensArt(open("fx_lens_glass"), open("fx_lens_scorch"), listOf("electric", "ice", "poison", "claw").mapNotNull { n -> open("ms_hit_$n")?.let { n to it } }.toMap())
+    return LensArt(open("fx_lens_glass"), open("fx_lens_scorch"))
 }
 
 @Composable
@@ -63,11 +54,6 @@ fun LensImpactOverlay(impacts: List<LensImpact>, nowNanos: Long, modifier: Modif
         for (fx in impacts) {
             val age = (nowNanos - fx.bornNanos) / 1e9f
             if (age < 0f || age > fx.seconds) continue
-            if (fx.hit != null) {
-                val hitArt = art.hits[fx.hit] ?: continue
-                drawHit(fx, hitArt, age)
-                continue
-            }
             val img = (if (fx.glass) art.glass else art.scorch) ?: continue
             val k = age / fx.seconds
             // זכוכית: מופיעה מיד ודועכת בשליש האחרון. אש: מתפשטת מהר ודועכת
@@ -87,29 +73,5 @@ fun LensImpactOverlay(impacts: List<LensImpact>, nowNanos: Long, modifier: Modif
                 )
             }
         }
-    }
-}
-
-/** פגיעה על המסך: נכנסת בבת אחת, ואז ברק מהבהב, רעל נוזל, קרח נשאר ונמס, וטפרים נקרעים */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHit(fx: LensImpact, img: ImageBitmap, age: Float) {
-    val k = age / fx.seconds
-    val pop = 0.7f + 0.3f * minOf(1f, age * 14f)
-    var alpha = if (k < 0.5f) 1f else 1f - (k - 0.5f) / 0.5f
-    var turn = fx.rotation
-    var slide = 0f
-    if (fx.hit == "electric") {
-        // כל כמה מאיות הברק בזווית אחרת
-        val tick = (age * 18f).toInt()
-        turn += tick * 67f
-        alpha *= if (tick % 3 == 2) 0.35f else 1f
-    }
-    if (fx.hit == "poison") slide = size.height * 0.06f * k * k
-    val side = size.minDimension * fx.scale * pop
-    val c = Offset(fx.x * size.width, fx.y * size.height + slide)
-    rotate(turn, pivot = c) {
-        drawImage(
-            img, dstOffset = IntOffset((c.x - side / 2f).toInt(), (c.y - side / 2f).toInt()),
-            dstSize = IntSize(side.toInt(), (side * (if (fx.hit == "poison") 1f + 0.12f * k else 1f)).toInt()), alpha = alpha.coerceIn(0f, 1f)
-        )
     }
 }

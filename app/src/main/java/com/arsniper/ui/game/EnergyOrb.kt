@@ -137,7 +137,7 @@ private fun evenOut(xs: FloatArray, ys: FloatArray): Float {
 }
 
 /** השובל: נקודות לאורך מסלול הטיסה בעבר. רוחב יורד לאורך השובל, ושני סיבים מתפתלים סביב הציר */
-internal fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color) {
+private fun DrawScope.drawOrbTrail(s: Shot, time: Float, r: Float, color: Color) {
     val since = time - s.born
     if (since <= 0.01f) return
     val span = minOf(TRAIL_SECONDS, since)
@@ -255,7 +255,7 @@ private fun hash01(a: Int, b: Int): Float {
 }
 
 /** ניצוצות וטיפות: כל 40ms נולד אחד מאחורי הכדור וניתז לצד, דועך ומתכווץ */
-internal fun DrawScope.drawOrbSparks(s: Shot, time: Float, r: Float, color: Color) {
+private fun DrawScope.drawOrbSparks(s: Shot, time: Float, r: Float, color: Color) {
     val newest = floor(time / SPARK_STEP).toInt()
     for (j in 0 until SPARK_COUNT) {
         val n = newest - j
