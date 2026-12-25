@@ -160,7 +160,7 @@ class TurretTracer {
     var x = 0f; var y = 0f; var at = 0L
     var aimX = 0f; var aimY = 0f; var aimed = false; var aimedAt = 0L; var lookedAt = 0L
     var shots = 0
-    internal var angle = 60f
+    internal var angle = 120f
     internal var drawnAt = 0L
 }
 
@@ -315,7 +315,8 @@ private fun DrawScope.drawShield(image: ImageBitmap, run: AbilityRun, fade: Floa
 
 private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: TurretTracer, nowNanos: Long) {
     val k = size.height * 0.4f / TurretSprite.TALL
-    val cx = size.width * 0.655f
+    // בצד שמאל, בין הג'ויסטיק לרובה: שם היד והרובה של השחקן לא מסתירים אותו לשום כיוון
+    val cx = size.width * 0.3f
     val feet = size.height * 0.965f
     // נוחת מלמעלה עם קפיצה קטנה, ובסוף מתקפל לרצפה
     val enter = (run.sinceUse / 0.45f).coerceIn(0f, 1f)
@@ -324,7 +325,6 @@ private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: Tu
     val base = Offset(cx, feet - drop)
     val pivot = Offset(cx, base.y - TurretSprite.FEET * k * leave)
     val dt = ((nowNanos - tracer.drawnAt) / 1e9f).coerceIn(0f, 0.1f)
-    if (run.sinceUse < 0.1f) { tracer.angle = 60f; tracer.aimed = false }
     tracer.drawnAt = nowNanos
     // הראש מסתובב אל המטרה; כשאין מטרה הוא סורק לאט מצד לצד
     val center = pivot + TurretSprite.body * k
@@ -332,7 +332,7 @@ private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: Tu
     val want = if (seen) {
         val d = Offset(tracer.aimX * size.width, tracer.aimY * size.height) - center
         Math.toDegrees(kotlin.math.atan2(-d.y.toDouble(), -d.x.toDouble())).toFloat().let { if (it < -90f) it + 360f else it }.coerceIn(-8f, 188f)
-    } else 75f + 35f * sin(run.sinceUse * 1.7f)
+    } else 105f + 35f * sin(run.sinceUse * 1.7f)
     tracer.angle += (want - tracer.angle) * (1f - kotlin.math.exp(-dt * if (seen) 16f else 5f))
     val flip = tracer.angle > 90f
     val rise = if (flip) 180f - tracer.angle else tracer.angle

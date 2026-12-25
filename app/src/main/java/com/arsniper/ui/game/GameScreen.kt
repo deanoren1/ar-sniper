@@ -1912,6 +1912,7 @@ fun GameScreen(
         turretTracer.x = target.second.x
         turretTracer.y = target.second.y
         turretTracer.at = System.nanoTime()
+        if (com.arsniper.StageTest.play && turretTracer.shots % 3 == 0) BotCamera.wide(context, "TurretShot", quick = true)
         soundPlayer.play(Sfx.Launch)
         val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
         shootAt(target.first, if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)

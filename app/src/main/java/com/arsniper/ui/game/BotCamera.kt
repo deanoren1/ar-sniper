@@ -95,7 +95,7 @@ object BotCamera {
     }
 
     /** המסך כולו, רגע אחרי שיכולת הופעלה (פעמיים לכל יכולת) */
-    fun wide(context: Context, name: String) {
+    fun wide(context: Context, name: String, quick: Boolean = false) {
         val n = (taken["wide$name"] ?: 0) + 1
         if (n > 2) return
         taken["wide$name"] = n
@@ -113,7 +113,7 @@ object BotCamera {
                 }, Handler(Looper.getMainLooper()))
             } catch (_: Exception) {
             }
-        }, if (n == 1) 350L else 1500L)
+        }, if (quick) 30L else if (n == 1) 350L else 1500L)
     }
 
     private fun activity(context: Context): Activity? {
