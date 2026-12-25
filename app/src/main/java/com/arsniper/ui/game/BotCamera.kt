@@ -54,7 +54,7 @@ object BotCamera {
         for (e in enemies) {
             if (!e.isAlive) continue
             val place = placeOf(e, scene)
-            if (place == null || (taken[place] ?: 0) >= PER_PLACE) { steady.remove(e.id); continue }
+            if (place == null || (taken[place] ?: 0) >= (if (place.startsWith("behind")) 1 else PER_PLACE)) { steady.remove(e.id); continue }
             val at = toScreen(e.position)
             if (at.x !in 0.04f..0.96f || at.y !in 0.04f..0.98f) continue
             val n = (steady[e.id] ?: 0) + 1
