@@ -1186,6 +1186,8 @@ class GameEngine(
         // (2) בהצצה: החלק שמאחורי הקצה בתוך העצם, והחלק שבחוץ באמת בחוץ
         val behindEnd = edgeX - outward * (0.45f * r) / aspect
         if (coverage(ctx, spot, behindEnd, edgeX, yTop, yBottom) < 0.85f) return null
+        // (3) הראש לבדו: שולחן או כורסה נמוכים מהדמות כיסו 85% ממנה, אבל העין שמעליהם נחתכה באוויר
+        if (coverage(ctx, spot, behindEnd, edgeX, centerY - SIDE_HEAD_TOP * r, centerY - 0.7f * r) < 0.72f) return rej(10)
         val outEnd = edgeX + outward * (0.65f * r) / aspect
         if (coverage(ctx, spot, edgeX + outward * 0.02f, outEnd, yTop, yBottom) > 0.15f) return null
 
@@ -1853,6 +1855,9 @@ class GameEngine(
 
         /** כמה (ברדיוסים) מרכז הדמות יוצא מעבר לקצה העצם כשהיא מציצה מהצד */
         private const val SIDE_PEEK_OUT = 0.32f
+
+        /** עד איזה גובה מעל המרכז העצם חייב להסתיר את הראש של מי שמציץ מהצד */
+        private const val SIDE_HEAD_TOP = 1.25f
 
         /** כמה (מטרים / חלק מעומק העצם) מה שמעל עצם נמוך צריך להיות רחוק ממנו, כדי שיהיה מקום לעמוד מאחוריו */
         private const val RISE_MIN_GAP_METERS = 0.6f
