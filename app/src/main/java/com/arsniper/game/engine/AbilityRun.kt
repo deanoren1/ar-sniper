@@ -1,12 +1,14 @@
 package com.arsniper.game.engine
 
 /**
- * היכולת שנבחרה ב-ARMORY, בזמן משחק: זמן טעינה, כמה זמן היא פועלת, ומה היא עושה למהירות העולם. Kotlin טהור.
+ * יכולת אחת בזמן משחק (לכל יכולת שיש לשחקן יש AbilityRun משלה, וכולן נטענות במקביל): זמן טעינה, כמה זמן היא פועלת, ומה היא עושה למהירות העולם. Kotlin טהור.
  * כל רמה מקצרת את הטעינה ב-1.5% (עד 40%) ומאריכה או מחזקת את הפעולה.
  */
 class AbilityRun(val kind: Kind, private val level: Int) {
 
     enum class Kind(val id: String, val seconds: Float, val cooldown: Float) {
+        /** השוק: היכולת הראשונה, של כולם. הטעינה שלו מנוהלת ב-Shockwave (משותפת במשחק עם חבר) */
+        Shock("ab_shock", 0f, 25f),
         Shield("ab_shield", 5f, 32f),
         Bomb("ab_bomb", 0f, 40f),
         Turret("ab_turret", 8f, 42f),
@@ -35,6 +37,10 @@ class AbilityRun(val kind: Kind, private val level: Int) {
         private set
     private var turretTimer = 0f
 
+    /** שניות מאז ההפעלה האחרונה (לאנימציות) */
+    var sinceUse = 999f
+        private set
+
     val active: Boolean get() = left > 0f
     val ready: Boolean get() = !active && charge >= cooldown
 
@@ -60,11 +66,13 @@ class AbilityRun(val kind: Kind, private val level: Int) {
         if (!ready) return false
         charge = 0f
         left = duration
-        turretTimer = 0.35f
+        turretTimer = 0.6f
+        sinceUse = 0f
         return true
     }
 
     fun update(dt: Float) {
+        sinceUse += dt
         if (left > 0f) left = (left - dt).coerceAtLeast(0f) else charge = (charge + dt).coerceAtMost(cooldown)
     }
 
@@ -77,7 +85,7 @@ class AbilityRun(val kind: Kind, private val level: Int) {
         return true
     }
 
-    fun reset() { charge = cooldown; left = 0f }
+    fun reset() { charge = cooldown; left = 0f; sinceUse = 999f }
 
     companion object {
         const val SLOW_SPEED = 0.35f
@@ -91,5 +99,12 @@ object WorldClock {
     /** כמה שניות העולם "מפגר" אחרי השעון האמיתי */
     @Volatile var lag = 0.0
     @Volatile var frozen = false
-    fun reset() { lag = 0.0; frozen = false }
+
+    /** כמה שניות נמשכת ההקפאה (הגבישים צומחים בהתחלה), וכמה נשאר לה */
+    @Volatile var frozenFor = 0f
+    @Volatile var frozenLeft = 0f
+
+    /** האטה: מאחורי מפלצת שזזה נשארות בבואות */
+    @Volatile var slow = false
+    fun reset() { lag = 0.0; frozen = false; frozenFor = 0f; frozenLeft = 0f; slow = false }
 }

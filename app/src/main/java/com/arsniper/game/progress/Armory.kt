@@ -78,6 +78,7 @@ object Armory {
         ArmoryItem("skin_gold", ArmoryTab.Skins, "GOLD ELITE", "Pure gold", 0, diamonds = 500, rarity = Rarity.Legendary),
 
         // ABILITIES
+        ArmoryItem("ab_shock", ArmoryTab.Abilities, "SHOCKWAVE", "Zaps every monster", 0, rarity = Rarity.Common),
         ArmoryItem("ab_shield", ArmoryTab.Abilities, "SHIELD", "Blocks hits for 5s", 1500, rarity = Rarity.Common),
         ArmoryItem("ab_bomb", ArmoryTab.Abilities, "MEGA BOMB", "Blasts every monster", 2000, rarity = Rarity.Rare),
         ArmoryItem("ab_turret", ArmoryTab.Abilities, "AUTO TURRET", "Shoots for you", 2500, rarity = Rarity.Rare),

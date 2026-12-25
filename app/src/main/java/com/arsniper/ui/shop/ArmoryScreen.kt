@@ -111,11 +111,13 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
-                                val g = gridCells(maxWidth, maxHeight, 3, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 1.1f)
-                                items.take(6).forEachIndexed { i, item ->
+                                // שבע יכולות: ארבע בשורה
+                                val cols = if (items.size > 6) 4 else 3
+                                val g = gridCells(maxWidth, maxHeight, cols, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 1.1f)
+                                items.take(cols * 2).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
-                                        Modifier.offset(g.x(i % 3), g.y(i / 3)).size(g.cw, g.ch)
+                                        Modifier.offset(g.x(i % cols), g.y(i / cols)).size(g.cw, g.ch)
                                     ) { selectedId = item.id }
                                 }
                             }
@@ -237,7 +239,7 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
         ArmoryTab.Heavy -> "High-damage weapons with explosive power!"
         ArmoryTab.Special -> "Unique weapons that change the battle!"
         ArmoryTab.Skins -> "Customize your weapons with unique looks!"
-        ArmoryTab.Abilities -> "Powers you trigger in battle."
+        ArmoryTab.Abilities -> "Switch between them in battle."
     }
     BoxWithConstraints(
         modifier
@@ -299,6 +301,7 @@ private fun iconOf(item: ArmoryItem): Int = when (item.id) {
     "skin_volcano" -> R.drawable.arm_w_skin_volcano
     "skin_candy" -> R.drawable.arm_w_skin_candy
     "skin_gold" -> R.drawable.arm_w_skin_gold
+    "ab_shock" -> R.drawable.arm_w_ab_shock
     "ab_shield" -> R.drawable.arm_w_ab_shield
     "ab_bomb" -> R.drawable.arm_w_ab_bomb
     "ab_turret" -> R.drawable.arm_w_ab_turret
@@ -316,7 +319,7 @@ private fun rarityColor(r: Rarity) = when (r) {
 
 private fun equippedId(tab: ArmoryTab) = when (tab) {
     ArmoryTab.Skins -> PlayerProfile.armorySkin
-    ArmoryTab.Abilities -> PlayerProfile.armoryAbility
+    ArmoryTab.Abilities -> PlayerProfile.armoryAbility.ifEmpty { "ab_shock" }
     else -> PlayerProfile.armoryWeapon
 }
 

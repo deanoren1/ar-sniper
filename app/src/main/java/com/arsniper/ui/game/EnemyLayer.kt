@@ -260,6 +260,12 @@ fun EnemyLayer(
                         ambient = SceneTint.ambientAt(scene, enemy.position.x, enemy.position.y),
                         gloss = if (scene != null) 0.07f + 0.16f * scene.lumaAt(enemy.position.x, enemy.position.y + enemy.radius) else 0f
                     )
+                    // היכולת FREEZE: גבישי קרח סביב המפלצת. מצוירים כחלק מהדמות, ולכן עצם שמסתיר אותה מסתיר גם אותם
+                    val clock = com.arsniper.game.engine.WorldClock
+                    if (clock.frozen && !item.dead) {
+                        val b = monsterBox(sprites.sheetFor(enemy, false), drawCenter, radius)
+                        drawIceAround(b.cx, b.headY, b.feetY, b.halfWidth, clock.frozenFor / 0.3f, (clock.frozenLeft / 0.25f).coerceIn(0f, 1f))
+                    }
                 } else {
                     drawPerson(drawCenter, radius, shade, withShadow, gait)
                 }
@@ -789,7 +795,7 @@ private fun DrawScope.drawMonster(
         ColorFilter.tint(Color(1f, 0.3f, 0.3f, 0.65f * hurt), BlendMode.SrcAtop)
     } else if (com.arsniper.game.engine.WorldClock.frozen && !dead) {
         // היכולת FREEZE: המפלצת קפואה
-        ColorFilter.tint(Color(0.45f, 0.85f, 1f, 0.5f), BlendMode.SrcAtop)
+        ColorFilter.tint(Color(0.45f, 0.85f, 1f, 0.38f), BlendMode.SrcAtop)
     } else {
         ColorFilter.tint(Color(gray * ambient.red, gray * ambient.green, gray * ambient.blue, 1f), BlendMode.Modulate)
     }
@@ -817,6 +823,13 @@ private fun DrawScope.drawMonster(
         val dstW = width.roundToInt().coerceAtLeast(1)
         val dstH = (height - dstCut).roundToInt().coerceAtLeast(1)
         val dstLeft = left.roundToInt()
+        // היכולת TIME SLOW: בבואות סגולות משני צדי מפלצת שהולכת
+        if (com.arsniper.game.engine.WorldClock.slow && !dead && !entering && walking) for (g in GHOSTS) drawImage(
+            image = sprite.image,
+            dstOffset = IntOffset(dstLeft + (width * g.first).roundToInt(), top.roundToInt()),
+            dstSize = IntSize(dstW, height.roundToInt().coerceAtLeast(1)),
+            alpha = alpha * g.second, colorFilter = ColorFilter.tint(Color(0.45f, 0.3f, 1f, 0.6f), BlendMode.SrcAtop)
+        )
         // הצללה על הגוף: כהה יותר ליד הרצפה (הסתרה סביבתית) ובהירה למעלה. מצוירת רק על פיקסלי הדמות (שכבה + SrcAtop)
         drawIntoCanvas { canvas ->
             canvas.saveLayer(Rect(dstLeft.toFloat(), dstTop.toFloat(), (dstLeft + dstW).toFloat(), (dstTop + dstH).toFloat()), Paint())
@@ -1071,6 +1084,9 @@ private fun DrawScope.drawHealthBar(box: MonsterBox, enemy: Enemy, r: Float, abo
         if (part > 0.02f) drawRoundRect(fill, at, Size(segmentWidth * part, barHeight), corner)
     }
 }
+
+/** הבבואות של TIME SLOW: היסט (ברוחב המפלצת) ושקיפות */
+private val GHOSTS = listOf(-0.62f to 0.2f, 0.62f to 0.2f, -0.32f to 0.36f, 0.32f to 0.36f)
 
 /** הכי הרבה תאים במד החיים שמעל מפלצת */
 private const val MAX_HP_CELLS = 10
