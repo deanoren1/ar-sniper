@@ -48,3 +48,5 @@ save('abil_turret',premul_fit(np.vstack([x[box[0]:box[1],box[2]:box[3]] for x in
 c=crop(key(cv2.imread('docs/sprites_src/abilities/ice.webp'),'g')); print('ice',c.shape); save('abil_ice',premul_fit(c,480))
 # explosion: 9 frames in one row-major sheet
 e=light(cv2.imread('docs/sprites_src/abilities/boom.webp'),1.15); save('abil_boom',premul_fit(e,1200),86)
+# bomb icon: the red-black bomb with the yellow skull of Dean's mock-up
+save('arm_w_ab_bomb',premul_fit(crop(key(cv2.imread('docs/sprites_src/abilities/bomb.webp'),'g')),140))

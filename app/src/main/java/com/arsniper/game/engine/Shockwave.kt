@@ -2,7 +2,7 @@ package com.arsniper.game.engine
 
 /**
  * מד ההלם: מתמלא עם הזמן (בזמן לחימה), וכל הריגה או הדיפת קליע מקצרות את הזמן.
- * כשהוא מלא אפשר להפעיל הלם שמחסל את כל המפלצות הרגילות וקליעיהן. Kotlin טהור.
+ * כשהוא מלא אפשר להפעיל הלם: כל מפלצת מאבדת שליש מהחיים ומסוחררת, והקליעים נמחקים. Kotlin טהור.
  */
 class Shockwave(var chargeSeconds: Float = DEFAULT_CHARGE_SECONDS) {
 
@@ -49,6 +49,10 @@ class Shockwave(var chargeSeconds: Float = DEFAULT_CHARGE_SECONDS) {
 
         /** כמה מחיי הבוס ההלם מוריד */
         const val BOSS_DAMAGE_FRACTION = 0.15f
+
+        /** איזה חלק מהחיים המלאים ההלם מוריד ממפלצת רגילה, וכמה זמן היא מסוחררת ולא תוקפת */
+        const val DAMAGE_FRACTION = 1f / 3f
+        const val STUN_SECONDS = 1.5f
 
         /** כמה זמן הבוס מסוחרר מההלם */
         const val BOSS_STUN_SECONDS = 3f

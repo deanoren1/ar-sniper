@@ -1529,7 +1529,7 @@ fun GameScreen(
     val latestCamera by rememberUpdatedState(camera)
     val latestAspect by rememberUpdatedState(aspect)
 
-    // הלם: מחסל את כל המפלצות הרגילות וכל הקליעים. הבוס לא מת: מאבד 15% מהחיים ומסוחרר
+    // הלם: כל מפלצת מאבדת שליש מהחיים ומסוחררת, וכל הקליעים נמחקים. הבוס לא מת: מאבד 15% מהחיים ומסוחרר
     fun triggerShock() {
         if (director.phase != ArenaPhase.Fighting || director.bossDying) return
         if (isGuest) {
@@ -1565,9 +1565,14 @@ fun GameScreen(
                     sfxMemo.lootSeen.add(e.id)
                     e.copy(isAlive = false)
                 }
-            } else if (e.hp > com.arsniper.game.progress.Progression.scaledHit(1)) {
-                e.copy(hp = e.hp - com.arsniper.game.progress.Progression.scaledHit(1), hurtAt = now)
             } else {
+                val full = if (e.maxHp > 0) e.maxHp else hpFor(e.id)
+                val hp = if (e.maxHp > 0) e.hp else full
+                val cut = max(1, kotlin.math.ceil(full * Shockwave.DAMAGE_FRACTION).toInt())
+                if (hp > cut) {
+                    fire.stun(e.id, Shockwave.STUN_SECONDS)
+                    return@map e.copy(maxHp = full, hp = hp - cut, hurtAt = now)
+                }
                 kills++
                 sfxMemo.lootSeen.add(e.id)
                 e.copy(isAlive = false)
@@ -1899,9 +1904,8 @@ fun GameScreen(
     }
 
     // הפצצה: פיצוץ על כל מפלצת גלויה, וכל הקליעים באוויר נמחקים
-    fun bombBlast(hits: Float) {
+    fun bombBlast(share: Float) {
         val now = nowSeconds()
-        val cut = max(1, kotlin.math.round(com.arsniper.game.progress.Progression.scaledHit(1) * hits).toInt())
         var kills = 0
         val booms = ArrayList<Blast>()
         fire.clearAll()
@@ -1912,7 +1916,11 @@ fun GameScreen(
             booms.add(Blast(x = e.position.x, y = e.position.y, kind = AccessoryKind.Bomb, label = "", radius = e.radius * 1.8f, bornNanos = frameNanos))
             val full = if (e.maxHp > 0) e.maxHp else hpFor(e.id)
             val hp = if (e.maxHp > 0) e.hp else full
-            val damage = if (boss) kotlin.math.ceil(full * 0.1f).toInt() else cut
+            val damage = when {
+                boss -> kotlin.math.ceil(full * 0.1f).toInt()
+                com.arsniper.game.progress.Progression.baseHp(full) <= com.arsniper.game.engine.AbilityRun.BOMB_SMALL_HP -> full
+                else -> max(1, kotlin.math.ceil(full * share).toInt())
+            }
             if (hp > damage || boss) {
                 e.copy(maxHp = full, hp = (hp - damage).coerceAtLeast(1), hurtAt = now)
             } else {
@@ -1923,7 +1931,7 @@ fun GameScreen(
         }
         blasts = blasts + booms
         // פיצוץ ענק באמצע הזירה, ופיצוץ קטן על כל מפלצת
-        abilityBooms = listOf(AbilityBoom(0.5f, 0.8f, 0.62f, frameNanos)) + enemies.filter { it.id != ArenaDirector.BOSS_ID && booms.any { b -> b.x == it.position.x && b.y == it.position.y } }
+        abilityBooms = listOf(AbilityBoom(0.5f, 0.8f, 0.8f, frameNanos)) + enemies.filter { it.id != ArenaDirector.BOSS_ID && booms.any { b -> b.x == it.position.x && b.y == it.position.y } }
             .map { AbilityBoom(it.position.x, it.position.y + it.radius, it.radius * 2.3f, frameNanos) }
         soundPlayer.play(Sfx.Boom)
         shake = max(shake, 1.1f)
@@ -1952,7 +1960,7 @@ fun GameScreen(
         when (run.kind) {
             com.arsniper.game.engine.AbilityRun.Kind.Shock -> {}
             com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.Pickup); showToast("SHIELD") }
-            com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombHits)
+            com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombShare)
             com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.Reload); showToast("AUTO TURRET") }
             com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Crack); showToast("FREEZE") }
             com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Pickup); showToast("+1 HEART") }

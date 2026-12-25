@@ -24,8 +24,8 @@ class AbilityRun(val kind: Kind, private val level: Int) {
     val duration: Float = kind.seconds * (1f + 0.02f * (level - 1))
     val cooldown: Float = cooldownAt(kind, level)
 
-    /** עוצמת הפצצה ("פגיעות" שגדלות עם חיי המפלצות) */
-    val bombHits: Float = 2f + 0.1f * (level - 1)
+    /** איזה חלק מהחיים המלאים הפצצה מורידה. מפלצת קטנה (עד BOMB_SMALL_HP חיים בסיסיים) מתה תמיד */
+    val bombShare: Float = (0.6f + 0.02f * (level - 1)).coerceAtMost(0.95f)
 
     /** נזק כל ירייה של הצריח, יחסית לירייה של הנשק */
     val turretPower: Float = 0.6f + 0.02f * (level - 1)
@@ -89,6 +89,7 @@ class AbilityRun(val kind: Kind, private val level: Int) {
 
     companion object {
         const val SLOW_SPEED = 0.35f
+        const val BOMB_SMALL_HP = 4
         private const val TURRET_GAP = 0.45f
         fun cooldownAt(kind: Kind, level: Int): Float = kind.cooldown * (1f - 0.015f * (level - 1)).coerceAtLeast(0.6f)
     }

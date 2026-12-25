@@ -187,12 +187,12 @@ fun AbilityFloorLayer(slow: AbilityRun?, nowNanos: Long, modifier: Modifier = Mo
         val fade = (slow.left / 0.5f).coerceAtMost(1f)
         val grow = pop(slow.sinceUse / 0.45f)
         val at = Offset(size.width * 0.5f, size.height * 0.72f)
-        floorDisc(dial, at, size.width * 0.74f * grow, 0.3f, nowNanos / 1e9f * 14f, 0.95f * fade)
-        floorDisc(dial, at, size.width * 0.42f * grow, 0.3f, -nowNanos / 1e9f * 26f, 0.55f * fade)
+        floorDisc(dial, at, size.width * 0.58f * grow, 0.3f, nowNanos / 1e9f * 14f, 0.7f * fade)
+        floorDisc(dial, at, size.width * 0.3f * grow, 0.3f, -nowNanos / 1e9f * 26f, 0.25f * fade)
         // קשתות זמן שעולות מהשעון
         for (k in 0..2) {
             val t = ((nowNanos / 1e9f * 0.35f + k / 3f) % 1f)
-            floorDisc(dial, at.copy(y = at.y - size.height * 0.4f * t), size.width * (0.74f - 0.1f * t) * grow, 0.3f, nowNanos / 1e9f * 14f, 0.34f * (1f - t) * fade)
+            floorDisc(dial, at.copy(y = at.y - size.height * 0.4f * t), size.width * (0.58f - 0.06f * t) * grow, 0.3f, nowNanos / 1e9f * 14f, 0.34f * (1f - t) * fade)
         }
     }
 }
@@ -200,21 +200,24 @@ fun AbilityFloorLayer(slow: AbilityRun?, nowNanos: Long, modifier: Modifier = Mo
 /** פיצוץ של הפצצה: ציור של 9 שלבים, הנקודה שעל הרצפה קבועה */
 class AbilityBoom(val x: Float, val feetY: Float, val height: Float, val bornNanos: Long)
 
-private const val BOOM_SECONDS = 0.85f
+private const val BOOM_SECONDS = 1.15f
+
+/** מתי מתחיל כל אחד מ-9 הציורים (שניות). הפיצוץ המלא עם הקרניים והסלעים (4 ו-5) נשאר הכי הרבה זמן: הוא התמונה של דין */
+private val BOOM_AT = floatArrayOf(0f, 0.04f, 0.08f, 0.13f, 0.36f, 0.6f, 0.72f, 0.86f, 1f)
 
 @Composable
 fun AbilityBoomLayer(booms: List<AbilityBoom>, nowNanos: Long, modifier: Modifier = Modifier) {
     val sheet = AbilityArt.boom
-    if (sheet == null || booms.none { nowNanos - it.bornNanos in 0L..1_000_000_000L }) return
+    if (sheet == null || booms.none { nowNanos - it.bornNanos in 0L..1_200_000_000L }) return
     Canvas(modifier.fillMaxSize()) {
         val cell = sheet.width / 3
         for (b in booms) {
             val t = (nowNanos - b.bornNanos) / 1e9f / BOOM_SECONDS
             if (t !in 0f..1f) continue
-            // הפיצוץ מהיר בהתחלה ואיטי בסוף
-            val p = Math.pow(t.toDouble(), 0.72).toFloat() * 9f
-            val i = p.toInt().coerceIn(0, 8)
-            val side = b.height * size.height * 1.55f
+            val s = t * BOOM_SECONDS
+            val i = BOOM_AT.indexOfLast { s >= it }.coerceIn(0, 8)
+            // בזמן שהפיצוץ המלא עומד הוא ממשיך לגדול לאט, כדי שלא ייראה קפוא
+            val side = b.height * size.height * 1.55f * (1f + 0.1f * ((s - 0.13f) / 0.47f).coerceIn(0f, 1f))
             // הנקודה על הרצפה בכל שורה של הגיליון (נמדד מהציור)
             val ground = GROUND[i / 3]
             fun frame(n: Int, a: Float) {
@@ -224,7 +227,7 @@ fun AbilityBoomLayer(booms: List<AbilityBoom>, nowNanos: Long, modifier: Modifie
                     dstSize = IntSize(side.toInt(), side.toInt()), alpha = a.coerceIn(0f, 1f)
                 )
             }
-            frame(i, if (i == 8) 1f - (p - 8f) else 1f)
+            frame(i, if (i == 8) 1f - (s - BOOM_AT[8]) / (BOOM_SECONDS - BOOM_AT[8]) else 1f)
             if (t < 0.25f) {
                 val r = side * 0.9f * (0.4f + t * 2.4f)
                 val c = Offset(b.x * size.width, b.feetY * size.height - side * 0.12f * ground)

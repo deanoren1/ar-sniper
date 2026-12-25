@@ -823,10 +823,10 @@ private fun DrawScope.drawMonster(
         val dstW = width.roundToInt().coerceAtLeast(1)
         val dstH = (height - dstCut).roundToInt().coerceAtLeast(1)
         val dstLeft = left.roundToInt()
-        // היכולת TIME SLOW: בבואות סגולות משני צדי מפלצת שהולכת
-        if (com.arsniper.game.engine.WorldClock.slow && !dead && !entering && walking) for (g in GHOSTS) drawImage(
+        // היכולת TIME SLOW: בבואות סגולות משני צדי כל מפלצת שרואים את כולה (רחוקות יותר כשהיא הולכת)
+        if (com.arsniper.game.engine.WorldClock.slow && !dead && !entering && (walking || cropTop == 0f)) for (g in GHOSTS) drawImage(
             image = sprite.image,
-            dstOffset = IntOffset(dstLeft + (width * g.first).roundToInt(), top.roundToInt()),
+            dstOffset = IntOffset(dstLeft + (width * g.first * (if (walking) 1f else 0.7f)).roundToInt(), top.roundToInt()),
             dstSize = IntSize(dstW, height.roundToInt().coerceAtLeast(1)),
             alpha = alpha * g.second, colorFilter = ColorFilter.tint(Color(0.45f, 0.3f, 1f, 0.6f), BlendMode.SrcAtop)
         )
@@ -1086,7 +1086,7 @@ private fun DrawScope.drawHealthBar(box: MonsterBox, enemy: Enemy, r: Float, abo
 }
 
 /** הבבואות של TIME SLOW: היסט (ברוחב המפלצת) ושקיפות */
-private val GHOSTS = listOf(-0.62f to 0.2f, 0.62f to 0.2f, -0.32f to 0.36f, 0.32f to 0.36f)
+private val GHOSTS = listOf(-0.62f to 0.3f, 0.62f to 0.3f, -0.32f to 0.5f, 0.32f to 0.5f)
 
 /** הכי הרבה תאים במד החיים שמעל מפלצת */
 private const val MAX_HP_CELLS = 10
