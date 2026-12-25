@@ -1,6 +1,6 @@
-Classic:1
+Haunted:3
+Cloud:1
+Pirate:2
 Classic:4
-Market:3
-Tundra:4
-Desert:4
-Forest:4
+Industrial:2
+Candy:4
