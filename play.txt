@@ -1,0 +1,13 @@
+=== Classic:1
+Classic:1 t=2 WAVE 1/5 start monsters=3
+Classic:1 t=13 WAVE 1 done seconds=12 shots=19 hurt=0 fps=10
+Classic:1 t=17 WAVE 2/5 start monsters=4
+Classic:1 t=33 WAVE 2 done seconds=16 shots=32 hurt=0 fps=11
+Classic:1 t=36 WAVE 3/5 start monsters=4
+Classic:1 t=57 WAVE 3 done seconds=20 shots=31 hurt=0 fps=12
+Classic:1 t=60 WAVE 4/5 start monsters=4
+Classic:1 t=75 WAVE 4 done seconds=15 shots=25 hurt=0 fps=12
+Classic:1 t=79 WAVE 5/5 start monsters=6
+Classic:1 t=93 WAVE 5 done seconds=15 shots=19 hurt=0 fps=12
+Classic:1 t=93 END Won hurtTotal=0
+Classic:1 OK
