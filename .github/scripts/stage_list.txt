@@ -1,5 +1,7 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:1
+Tundra:2:minigun
+Jungle:1:shotgun
+Volcano:5:rocket_launcher
+Haunted:2:tesla_blaster
+Space:3:flamethrower
+Classic:5:assault_rifle
