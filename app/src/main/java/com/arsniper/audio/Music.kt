@@ -66,22 +66,67 @@ object Music {
     /** האפליקציה ירדה לרקע */
     fun pause() {
         paused = true
-        try { current?.pause(); fadingOut?.pause() } catch (_: Exception) {}
+        try { current?.pause(); fadingOut?.pause(); ambPlayer?.pause() } catch (_: Exception) {}
     }
 
     /** האפליקציה חזרה */
     fun resume() {
         paused = false
+        try { ambPlayer?.start() } catch (_: Exception) {}
         if (!PlayerProfile.musicOn) return
         try { current?.start(); fadingOut?.start() } catch (_: Exception) {}
         if (current == null && track != 0) app?.let { val t = track; track = 0; play(it, t) }
         ensureTicking()
     }
 
-    /** עוצר את הקטע הנוכחי (במסכים בלי מוזיקה) */
+    /** עוצר את הקטע הנוכחי (במסכים בלי מוזיקה), וגם את האווירה */
     fun stopTrack() {
         track = 0
         stop()
+        ambience(null, 0)
+    }
+
+    /** קול האווירה של כל עולם (לולאה שקטה) */
+    fun ambienceFor(style: ArenaStyle): Int = when (style) {
+        ArenaStyle.Tundra -> R.raw.amb_a01
+        ArenaStyle.Jungle -> R.raw.amb_a02
+        ArenaStyle.Haunted -> R.raw.amb_a03
+        ArenaStyle.Cyber -> R.raw.amb_a04
+        ArenaStyle.Underwater -> R.raw.amb_a05
+        ArenaStyle.Volcano -> R.raw.amb_a06
+        ArenaStyle.Desert -> R.raw.amb_a07
+        ArenaStyle.Space -> R.raw.amb_a08
+        ArenaStyle.Forest -> R.raw.amb_a09
+        ArenaStyle.Pirate -> R.raw.amb_a10
+        ArenaStyle.Crystal -> R.raw.amb_a11
+        ArenaStyle.Toxic -> R.raw.amb_a12
+        ArenaStyle.Candy -> R.raw.amb_a13
+        ArenaStyle.Cloud -> R.raw.amb_a14
+        ArenaStyle.Ruins -> R.raw.amb_a15
+        ArenaStyle.Market -> R.raw.amb_a16
+        ArenaStyle.Military -> R.raw.amb_a17
+        ArenaStyle.Industrial -> R.raw.amb_a18
+        ArenaStyle.Classic, ArenaStyle.Sky -> R.raw.amb_a19
+    }
+
+    private const val AMB_VOLUME = 0.22f
+    private var ambPlayer: MediaPlayer? = null
+    private var ambRes = 0
+
+    /** מנגן אווירה בלולאה (res 0 = עוצר). כבוי כשאפקטי הקול כבויים */
+    fun ambience(context: Context?, res: Int) {
+        if (res == ambRes && ambPlayer != null) return
+        release(ambPlayer); ambPlayer = null; ambRes = 0
+        if (res == 0 || context == null || !PlayerProfile.soundOn) return
+        ambRes = res
+        ambPlayer = try {
+            MediaPlayer.create(context.applicationContext, res)?.apply {
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                isLooping = true
+                setVolume(AMB_VOLUME, AMB_VOLUME)
+                if (!paused) start()
+            }
+        } catch (_: Exception) { null }
     }
 
     fun stop() {

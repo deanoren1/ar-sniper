@@ -320,6 +320,8 @@ fun GameScreen(
     remember(style) { BalloonShot.color = BalloonShot.forWorld(style.stageKey); BalloonShot.load(context, style.stageKey); 0 }
     LaunchedEffect(style, director.waveIndex, windowStage) { engine.windowSniper = style.windowSniper || windowStage || director.isWindowWave }
     // מוזיקה: הקטע של העולם, ובגל הבוס קטע הבוס
+    // אווירה שקטה של העולם (רוח בטונדרה, ציפורים בג'ונגל) מתחת לאפקטים
+    LaunchedEffect(style) { com.arsniper.audio.Music.ambience(context, com.arsniper.audio.Music.ambienceFor(style)) }
     LaunchedEffect(style, director.isBossWave) {
         com.arsniper.audio.Music.play(context, if (director.isBossWave) com.arsniper.audio.Music.BOSS else com.arsniper.audio.Music.forWorld(style))
     }
@@ -1640,7 +1642,7 @@ fun GameScreen(
         val backfire = result.backfire
         if (backfire != null) {
             // פצצת פתיל שפוצצה מוקדם: מתפוצצת ליד המפלצות ופוגעת בכל מי שקרוב (גם בבלון שהפיל אותה)
-            soundPlayer.play(Sfx.Boom)
+            soundPlayer.play(Sfx.ExplosionArcade)
             shake = max(shake, 0.45f)
             val now = nowSeconds()
             var hurt = 0
@@ -1917,7 +1919,7 @@ fun GameScreen(
         turretTracer.y = target.second.y
         turretTracer.at = System.nanoTime()
         if (com.arsniper.StageTest.play && turretTracer.shots % 3 == 0) BotCamera.wide(context, "TurretShot", quick = true)
-        soundPlayer.play(Sfx.Launch)
+        soundPlayer.play(Sfx.TurretShot)
         val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
         shootAt(target.first, if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
     }
@@ -1952,7 +1954,7 @@ fun GameScreen(
         // פיצוץ ענק באמצע הזירה, ופיצוץ קטן על כל מפלצת
         abilityBooms = listOf(AbilityBoom(0.5f, 0.8f, 0.66f, frameNanos)) + enemies.filter { it.id != ArenaDirector.BOSS_ID && booms.any { b -> b.x == it.position.x && b.y == it.position.y } }
             .map { AbilityBoom(it.position.x, it.position.y + it.radius, it.radius * 2.3f, frameNanos) }
-        soundPlayer.play(Sfx.Boom)
+        soundPlayer.play(Sfx.MegaBomb)
         shake = max(shake, 1.1f)
         if (kills > 0) score += scaled(kills * SHOCK_KILL_POINTS)
         showToast(if (kills > 0) "MEGA BOMB  x$kills" else "MEGA BOMB")
@@ -1978,12 +1980,12 @@ fun GameScreen(
         if (PlayerProfile.vibrationOn) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         when (run.kind) {
             com.arsniper.game.engine.AbilityRun.Kind.Shock -> {}
-            com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.Pickup); showToast("SHIELD") }
+            com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.ShieldUp); showToast("SHIELD") }
             com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombShare)
-            com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.Reload); showToast("AUTO TURRET") }
-            com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Crack); showToast("FREEZE") }
-            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Pickup); showToast("+1 HEART") }
-            com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.Zone); showToast("TIME SLOW") }
+            com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.TurretLand); showToast("AUTO TURRET") }
+            com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Freeze); showToast("FREEZE") }
+            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Heal); showToast("+1 HEART") }
+            com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.TimeSlow); showToast("TIME SLOW") }
         }
     }
     abilityRefs[0] = { turretShoot() }

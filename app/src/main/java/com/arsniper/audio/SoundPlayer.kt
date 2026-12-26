@@ -8,106 +8,131 @@ import com.arsniper.R
 /** כל האפקטים של המשחק. הקבצים ב-res/raw (חוץ מהירייה, כולם מסונתזים) */
 enum class Sfx(val res: Int, val volume: Float = 1f) {
     /** ירייה של השחקן */
-    Shot(R.raw.gunshot),
+    Shot(R.raw.sfx2_s01, 0.85f),
 
     /** מפלצת מתחילה להתכונן לירות */
-    Telegraph(R.raw.sfx_telegraph, 0.7f),
+    Telegraph(R.raw.sfx2_g21, 0.6f),
 
     /** קליע של מפלצת יצא */
-    Launch(R.raw.sfx_launch, 0.8f),
+    Launch(R.raw.sfx2_g05, 0.7f),
 
     /** שאגת הבוס בתחילת ההכנה */
-    BossRoar(R.raw.sfx_boss_roar),
+    BossRoar(R.raw.sfx2_b02),
 
     /** קליע הושמד */
-    Deflect(R.raw.sfx_deflect),
+    Deflect(R.raw.sfx2_g23, 0.85f),
 
     /** קליע נסדק (עוד לא הושמד) */
     Crack(R.raw.sfx_crack),
 
     /** פגיעה בנקודת תורפה */
-    Zone(R.raw.sfx_zone, 0.8f),
+    Zone(R.raw.sfx2_g20, 0.85f),
 
     /** הקליע פגע בשחקן */
-    PlayerHit(R.raw.sfx_player_hit),
+    PlayerHit(R.raw.sfx2_g06),
 
     /** מפלצת נפגעה ולא מתה */
-    EnemyHurt(R.raw.sfx_enemy_hurt, 0.8f),
+    EnemyHurt(R.raw.sfx2_h01, 0.8f),
 
     /** מפלצת מתה */
-    EnemyDie(R.raw.sfx_enemy_die),
+    EnemyDie(R.raw.sfx2_g04, 0.9f),
 
     /** בלון התפוצץ */
-    BalloonPop(R.raw.sfx_balloon_pop),
+    BalloonPop(R.raw.sfx2_g19, 0.85f),
 
     /** קומבו עלה */
-    Combo(R.raw.sfx_combo, 0.7f),
+    Combo(R.raw.sfx2_g08, 0.6f),
 
-    WaveStart(R.raw.sfx_wave_start),
-    WaveClear(R.raw.sfx_wave_clear),
-    Win(R.raw.sfx_win),
-    Lose(R.raw.sfx_lose),
+    WaveStart(R.raw.sfx2_b03, 0.85f),
+    WaveClear(R.raw.sfx2_b04, 0.85f),
+    Win(R.raw.sfx2_b05, 0.9f),
+    Lose(R.raw.sfx2_b06, 0.85f),
 
     /** לחיצה על ירייה כשהמחסנית ריקה או בטעינה */
-    Empty(R.raw.sfx_empty, 0.8f),
+    Empty(R.raw.sfx2_g11, 0.7f),
 
     /** טעינה */
-    Reload(R.raw.sfx_reload, 0.9f),
+    Reload(R.raw.sfx2_g01, 0.8f),
 
     /** נאסף פרס */
-    Pickup(R.raw.sfx_pickup),
+    Pickup(R.raw.sfx2_g24, 0.8f),
 
     /** הלם */
-    Boom(R.raw.sfx_boom),
+    Boom(R.raw.sfx2_g12),
 
     /** מטבע או יהלום */
-    Gem(R.raw.sfx_gem, 0.8f),
+    Gem(R.raw.sfx2_g03, 0.7f),
 
     // נשקים (חדש, מצורפים בסוף)
-    Blaster(R.raw.weapon_blaster_shot, 0.7f),
-    Minigun(R.raw.weapon_minigun_shot, 0.65f),
-    SniperShot(R.raw.weapon_sniper_shot, 0.8f),
-    Rocket(R.raw.weapon_rocket_launch, 0.8f),
-    Tesla(R.raw.weapon_tesla_zap, 0.7f),
-    Ice(R.raw.weapon_ice_shot, 0.75f),
+    Blaster(R.raw.sfx2_s11, 0.8f),
+    Minigun(R.raw.sfx2_s05, 0.7f),
+    SniperShot(R.raw.sfx2_s04, 0.85f),
+    Rocket(R.raw.sfx2_s06, 0.85f),
+    Tesla(R.raw.sfx2_s08, 0.8f),
+    Ice(R.raw.sfx2_s07, 0.8f),
 
     // יצורים ובוס
     MonsterGrowl(R.raw.monster_growl, 0.6f),
-    MonsterSpawn(R.raw.monster_spawn_cry, 0.6f),
+    MonsterSpawn(R.raw.sfx2_g22, 0.55f),
     MonsterScuttle(R.raw.monster_scuttle, 0.5f),
     MonsterChitter(R.raw.monster_chitter, 0.6f),
-    DragonRoar(R.raw.boss_dragon_roar, 0.85f),
-    BossEntrance(R.raw.boss_entrance_sting, 0.8f),
-    WaveStartNew(R.raw.wave_start, 0.7f),
-    BossWindup(R.raw.boss_attack_windup, 0.8f),
+    DragonRoar(R.raw.sfx2_b02, 0.85f),
+    BossEntrance(R.raw.sfx2_b01, 0.85f),
+    WaveStartNew(R.raw.sfx2_b03, 0.8f),
+    BossWindup(R.raw.sfx2_b09, 0.8f),
 
     // חבילה 2: פגיעות ופרסים
-    HitCartoon(R.raw.monster_hit_cartoon, 0.6f),
-    DefeatPop(R.raw.monster_defeat_pop, 0.65f),
-    ExplosionArcade(R.raw.explosion_arcade, 0.75f),
-    Freeze(R.raw.monster_freeze, 0.7f),
-    CoinPickup(R.raw.reward_coin_pickup, 0.5f),
-    GemPickup(R.raw.reward_gem_pickup, 0.55f),
-    ComboUp(R.raw.combo_increase, 0.6f),
-    BossHit(R.raw.boss_hit_heavy, 0.8f),
+    HitCartoon(R.raw.sfx2_h03, 0.75f),
+    DefeatPop(R.raw.sfx2_g04, 0.8f),
+    ExplosionArcade(R.raw.sfx2_g07, 0.85f),
+    Freeze(R.raw.sfx2_g09, 0.8f),
+    CoinPickup(R.raw.sfx2_g02, 0.5f),
+    GemPickup(R.raw.sfx2_g03, 0.6f),
+    ComboUp(R.raw.sfx2_g08, 0.6f),
+    BossHit(R.raw.sfx2_g28, 0.85f),
 
     // חבילה 3: ממשק ומשחק
-    UiClick(R.raw.ui_button_click, 0.45f),
-    WeaponSelect(R.raw.ui_weapon_select, 0.5f),
-    ReloadNew(R.raw.weapon_reload, 0.7f),
-    UpgradeOk(R.raw.ui_upgrade_success, 0.6f),
-    ChestOpen(R.raw.ui_chest_open, 0.7f),
-    Victory(R.raw.match_victory, 0.75f),
-    Defeat(R.raw.match_defeat, 0.75f),
-    CountTick(R.raw.match_countdown_tick, 0.5f),
-    PauseResume(R.raw.ui_pause_resume, 0.5f)
+    UiClick(R.raw.sfx2_g10, 0.5f),
+    WeaponSelect(R.raw.sfx2_g25, 0.6f),
+    ReloadNew(R.raw.sfx2_g01, 0.8f),
+    UpgradeOk(R.raw.sfx2_g26, 0.7f),
+    ChestOpen(R.raw.sfx2_b08, 0.8f),
+    Victory(R.raw.sfx2_b05, 0.85f),
+    Defeat(R.raw.sfx2_b06, 0.8f),
+    CountTick(R.raw.sfx2_g27, 0.6f),
+    PauseResume(R.raw.ui_pause_resume, 0.5f),
+
+    // חבילה 4 (ElevenLabs): יריות לכל נשק בחנות, יכולות ואירועים
+    Smg(R.raw.sfx2_s02, 0.7f),
+    Shotgun(R.raw.sfx2_s03, 0.85f),
+    Flamethrower(R.raw.sfx2_s09, 0.75f),
+    PortalGun(R.raw.sfx2_s10, 0.8f),
+    BioRifle(R.raw.sfx2_s12, 0.8f),
+    Mortar(R.raw.sfx2_s13, 0.85f),
+    GrenadeLauncher(R.raw.sfx2_s14, 0.85f),
+    RocketPod(R.raw.sfx2_s15, 0.8f),
+    TimeFreezer(R.raw.sfx2_s16, 0.8f),
+    ShieldProjector(R.raw.sfx2_s17, 0.8f),
+    DroneLauncher(R.raw.sfx2_s18, 0.8f),
+    HitEnergy(R.raw.sfx2_h02, 0.75f),
+    ShieldUp(R.raw.sfx2_g13, 0.8f),
+    ShieldBlock(R.raw.sfx2_g14, 0.8f),
+    TurretLand(R.raw.sfx2_g15, 0.8f),
+    TurretShot(R.raw.sfx2_g16, 0.55f),
+    Heal(R.raw.sfx2_g17, 0.8f),
+    TimeSlow(R.raw.sfx2_g18, 0.8f),
+    Locked(R.raw.sfx2_g29, 0.6f),
+    BossDefeated(R.raw.sfx2_b07, 0.9f),
+    MegaBomb(R.raw.sfx2_b10, 0.9f),
+    PortalOpen(R.raw.sfx2_b11, 0.8f),
+    NewWorld(R.raw.sfx2_b12, 0.85f)
 }
 
 /** עטיפה ל-SoundPool: טוענת את כל האפקטים ומנגנת אותם בהשהיה נמוכה. */
 class SoundPlayer(context: Context) {
 
     private val soundPool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(8)
+        .setMaxStreams(12)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -142,8 +167,33 @@ class SoundPlayer(context: Context) {
 
     fun playShot() = play(Sfx.Shot)
 
-    /** ירייה: חזרנו לצליל הקודם לכל הנשקים (הצלילים החדשים נשארים לבדיקה בהגדרות). לקשר נשק לצליל: Sfx.Blaster / Minigun / SniperShot / Tesla */
-    fun playShot(weapon: com.arsniper.game.progress.WeaponId) = play(Sfx.Shot)
+    /** ירייה: לכל נשק בחנות צליל משלו (לפי הנשק שנבחר ב-ARMORY); בלי נשק מהחנות, צליל הרובה */
+    fun playShot(weapon: com.arsniper.game.progress.WeaponId) {
+        val item = com.arsniper.StageTest.weapon?.takeIf { com.arsniper.game.progress.Armory.item(it) != null }
+            ?: com.arsniper.data.PlayerProfile.armoryWeapon.takeIf { com.arsniper.game.progress.Armory.item(it)?.base == weapon }
+        play(shotFor(item))
+    }
+
+    private fun shotFor(item: String?): Sfx = when (item) {
+        "smg" -> Sfx.Smg
+        "shotgun" -> Sfx.Shotgun
+        "frost_cannon" -> Sfx.Ice
+        "pulse_rifle" -> Sfx.Blaster
+        "bio_rifle" -> Sfx.BioRifle
+        "rocket_launcher" -> Sfx.Rocket
+        "mortar" -> Sfx.Mortar
+        "grenade_launcher" -> Sfx.GrenadeLauncher
+        "minigun" -> Sfx.Minigun
+        "flamethrower" -> Sfx.Flamethrower
+        "rocket_pod" -> Sfx.RocketPod
+        "portal_gun" -> Sfx.PortalGun
+        "tesla_blaster" -> Sfx.Tesla
+        "time_freezer" -> Sfx.TimeFreezer
+        "gravity_gun" -> Sfx.PortalGun
+        "shield_projector" -> Sfx.ShieldProjector
+        "drone_launcher" -> Sfx.DroneLauncher
+        else -> Sfx.Shot
+    }
 
     fun release() {
         soundPool.release()
