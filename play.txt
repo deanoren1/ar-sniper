@@ -1,0 +1,15 @@
+=== Tundra:2:minigun
+Tundra:2:minigun REFRESH ok
+Tundra:2 t=2 WAVE 1/5 start monsters=3
+Tundra:2 t=11 HURT wave=1 total=1
+Tundra:2 t=34 WAVE 1 done seconds=32 shots=52 hurt=1 fps=6
+Tundra:2 t=38 WAVE 2/5 start monsters=4
+Tundra:2 t=58 WAVE 2 done seconds=21 shots=38 hurt=0 fps=6
+Tundra:2 t=62 WAVE 3/5 start monsters=4
+Tundra:2 t=97 WAVE 3 done seconds=35 shots=53 hurt=0 fps=6
+Tundra:2 t=100 WAVE 4/5 start monsters=4
+Tundra:2 t=136 WAVE 4 done seconds=35 shots=41 hurt=0 fps=7
+Tundra:2 t=139 WAVE 5/5 start monsters=6
+Tundra:2 t=158 WAVE 5 done seconds=19 shots=42 hurt=0 fps=7
+Tundra:2 t=158 END Won hurtTotal=1
+Tundra:2:minigun OK
