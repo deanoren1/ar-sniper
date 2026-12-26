@@ -1,0 +1,133 @@
+package com.arsniper.audio
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
+import com.arsniper.R
+import com.arsniper.data.PlayerProfile
+import com.arsniper.game.progress.ArenaStyle
+
+/**
+ * מוזיקת רקע: קטע אחד לתפריטים, קטע לכל קבוצת עולמות ובוס.
+ * הקטעים קצרים (כ-30 שניות), לכן הלולאה עוברת לקטע הבא בהצלבה רכה ולא קופצת לתחילתו.
+ */
+object Music {
+
+    /** קטע התפריטים (מסך ראשי, מפה, חנות) */
+    val MENU = R.raw.music_isles_of_wonder_menu_theme
+
+    /** קטע הבוס */
+    val BOSS = R.raw.music_beast_unleashed
+
+    /** הקטע של כל עולם */
+    fun forWorld(style: ArenaStyle): Int = when (style) {
+        ArenaStyle.Classic, ArenaStyle.Sky -> R.raw.music_mobile_monster_mayhem
+        ArenaStyle.Tundra, ArenaStyle.Space -> R.raw.music_snow_and_space_worlds
+        ArenaStyle.Jungle, ArenaStyle.Forest -> R.raw.music_nature_worlds
+        ArenaStyle.Cyber, ArenaStyle.Military, ArenaStyle.Industrial, ArenaStyle.Market -> R.raw.music_city_worlds_combat
+        ArenaStyle.Volcano, ArenaStyle.Toxic -> R.raw.music_lava_and_toxic_worlds
+        ArenaStyle.Ruins, ArenaStyle.Haunted -> R.raw.music_spooky_worlds
+        ArenaStyle.Underwater, ArenaStyle.Crystal -> R.raw.music_submerged_crystal_cave
+        ArenaStyle.Candy, ArenaStyle.Cloud -> R.raw.music_happy_worlds_loop
+        ArenaStyle.Desert, ArenaStyle.Pirate -> R.raw.music_dunes_and_cutlasses
+    }
+
+    /** עוצמה מתחת לאפקטים, כדי שהיריות והפגיעות יישארו בחזית */
+    private const val VOLUME = 0.42f
+    private const val FADE_MS = 2200L
+    private const val TICK_MS = 50L
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var app: Context? = null
+    private var track: Int = 0
+    private var current: MediaPlayer? = null
+    private var fadingOut: MediaPlayer? = null
+    private var fadeStart = 0L
+    private var paused = false
+    private var ticking = false
+
+    /** מנגן את הקטע (או ממשיך אם הוא כבר מתנגן) */
+    fun play(context: Context, res: Int) {
+        app = context.applicationContext
+        if (!PlayerProfile.musicOn) { stop(); track = res; return }
+        if (res == track && current != null) return
+        track = res
+        startNext()
+    }
+
+    /** כיבוי והדלקה מההגדרות */
+    fun setEnabled(context: Context, on: Boolean) {
+        app = context.applicationContext
+        if (!on) stop() else if (track != 0) { val t = track; track = 0; play(context, t) }
+    }
+
+    /** האפליקציה ירדה לרקע */
+    fun pause() {
+        paused = true
+        try { current?.pause(); fadingOut?.pause() } catch (_: Exception) {}
+    }
+
+    /** האפליקציה חזרה */
+    fun resume() {
+        paused = false
+        if (!PlayerProfile.musicOn) return
+        try { current?.start(); fadingOut?.start() } catch (_: Exception) {}
+        if (current == null && track != 0) app?.let { val t = track; track = 0; play(it, t) }
+        ensureTicking()
+    }
+
+    fun stop() {
+        release(current); release(fadingOut)
+        current = null; fadingOut = null
+    }
+
+    private fun startNext() {
+        val ctx = app ?: return
+        val next = try {
+            MediaPlayer.create(ctx, track)?.apply {
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                setVolume(0f, 0f)
+            }
+        } catch (_: Exception) { null } ?: return
+        release(fadingOut)
+        fadingOut = current
+        current = next
+        fadeStart = System.currentTimeMillis()
+        if (!paused) try { next.start() } catch (_: Exception) {}
+        ensureTicking()
+    }
+
+    private fun ensureTicking() {
+        if (ticking) return
+        ticking = true
+        handler.post(tick)
+    }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            val cur = current
+            if (cur == null && fadingOut == null) { ticking = false; return }
+            if (!paused) {
+                val t = ((System.currentTimeMillis() - fadeStart).toFloat() / FADE_MS).coerceIn(0f, 1f)
+                try { cur?.setVolume(VOLUME * t, VOLUME * t) } catch (_: Exception) {}
+                val out = fadingOut
+                if (out != null) {
+                    if (t >= 1f) { release(out); fadingOut = null } else try { out.setVolume(VOLUME * (1f - t), VOLUME * (1f - t)) } catch (_: Exception) {}
+                }
+                // לפני סוף הקטע מתחילים אותו שוב בהצלבה
+                if (cur != null) {
+                    val left = try { cur.duration - cur.currentPosition } catch (_: Exception) { Int.MAX_VALUE }
+                    if (left in 0..FADE_MS.toInt() && fadingOut == null) startNext()
+                }
+            }
+            handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    private fun release(p: MediaPlayer?) {
+        try { p?.stop() } catch (_: Exception) {}
+        try { p?.release() } catch (_: Exception) {}
+    }
+}

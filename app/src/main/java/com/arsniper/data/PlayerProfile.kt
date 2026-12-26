@@ -114,6 +114,14 @@ object PlayerProfile {
             revision++
         }
 
+    /** מוזיקת רקע (נפרד מאפקטי הקול) */
+    var musicOn: Boolean
+        get() = prefs?.getBoolean("music_on", true) ?: true
+        set(value) {
+            prefs?.edit()?.putBoolean("music_on", value)?.apply()
+            revision++
+        }
+
     /** מד FPS על המסך במשחק (לאבחון גמגום) */
     var fpsMeter: Boolean
         get() = prefs?.getBoolean("fps_meter", false) ?: false

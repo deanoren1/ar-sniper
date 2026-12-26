@@ -153,6 +153,10 @@ fun AppNavigation() {
         }
     }
 
+    // מוזיקת התפריטים בכל מסך שאינו משחק (במשחק GameScreen בוחר את קטע העולם)
+    LaunchedEffect(screen) {
+        if (screen != Screen.Game) com.arsniper.audio.Music.play(context, com.arsniper.audio.Music.MENU)
+    }
     when (screen) {
         Screen.Start -> MainMenuScreen(
             onStart = { screen = Screen.ChooseGame },

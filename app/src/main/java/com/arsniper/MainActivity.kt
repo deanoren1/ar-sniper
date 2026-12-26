@@ -26,11 +26,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         visible = true
+        com.arsniper.audio.Music.resume()
     }
 
     override fun onStop() {
         super.onStop()
         visible = false
+        com.arsniper.audio.Music.pause()
     }
 
     companion object {

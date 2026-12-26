@@ -34,6 +34,7 @@ import com.arsniper.ui.theme.ResponsiveBox
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Unit, onSceneDebug: () -> Unit, onCoop: () -> Unit = {}, onStageLab: () -> Unit = {}, modifier: Modifier = Modifier) {
     PlayerProfile.revision.hashCode()
+    val context = androidx.compose.ui.platform.LocalContext.current
     ResponsiveBox(modifier = modifier.background(GameColors.Navy900)) { ui ->
         com.arsniper.ui.components.MenuBackdrop()
         Column(modifier = Modifier.padding(ui.dp(14f))) {
@@ -49,6 +50,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                         modifier = Modifier.padding(ui.dp(18f))
                     ) {
                         SettingRow("UNLOCK ALL WORLDS (TEST)", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
+                        SettingRow("MUSIC", PlayerProfile.musicOn) { PlayerProfile.musicOn = it; com.arsniper.audio.Music.setEnabled(context, it) }
                         SettingRow("SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
                         SettingRow("VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
                         SettingRow("GYRO AIMING", PlayerProfile.gyroAim) { PlayerProfile.gyroAim = it }

@@ -319,6 +319,10 @@ fun GameScreen(
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
     remember(style) { BalloonShot.color = BalloonShot.forWorld(style.stageKey); BalloonShot.load(context, style.stageKey); 0 }
     LaunchedEffect(style, director.waveIndex, windowStage) { engine.windowSniper = style.windowSniper || windowStage || director.isWindowWave }
+    // מוזיקה: הקטע של העולם, ובגל הבוס קטע הבוס
+    LaunchedEffect(style, director.isBossWave) {
+        com.arsniper.audio.Music.play(context, if (director.isBossWave) com.arsniper.audio.Music.BOSS else com.arsniper.audio.Music.forWorld(style))
+    }
     // ארנת הקרח: גל הבוס מתנהל בעולם הקרח (בוס ענק ויהלומים), לא בדרקון
     val realm = remember { IceRealm() }
     // שיידר שאיבת הארנה לפני הבוס (Android 13+; בישנים רק שכבת האנרגיה)
