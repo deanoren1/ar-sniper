@@ -1,0 +1,22 @@
+=== Classic:5:assault_rifle
+Classic:5 t=2 WAVE 1/6 start monsters=4
+Classic:5 t=12 HURT wave=1 total=1
+Classic:5 t=24 HURT wave=1 total=2
+Classic:5 t=35 WAVE 1 done seconds=33 shots=49 hurt=2 fps=8
+Classic:5 t=39 WAVE 2/6 start monsters=4
+Classic:5 t=53 HURT wave=2 total=3
+Classic:5 t=72 WAVE 2 done seconds=34 shots=60 hurt=1 fps=9
+Classic:5 t=76 WAVE 3/6 start monsters=5
+Classic:5 t=85 HURT wave=3 total=4
+Classic:5 t=92 HURT wave=3 total=5
+Classic:5 t=102 HURT wave=3 total=6
+Classic:5 t=109 WAVE 3 done seconds=33 shots=52 hurt=3 fps=10
+Classic:5 t=113 WAVE 4/6 start monsters=4 WINDOWS
+Classic:5 t=133 WAVE 4 done seconds=20 shots=30 hurt=0 fps=10
+Classic:5 t=136 WAVE 5/6 start monsters=6
+Classic:5 t=162 HURT wave=5 total=7
+Classic:5 t=167 WAVE 5 done seconds=31 shots=43 hurt=1 fps=10
+Classic:5 t=171 WAVE 6/6 start monsters=3 BOSS
+Classic:5 t=222 WAVE 6 done seconds=51 shots=136 hurt=0 fps=10
+Classic:5 t=222 END Won hurtTotal=7
+Classic:5:assault_rifle OK
