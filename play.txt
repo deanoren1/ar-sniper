@@ -1,0 +1,15 @@
+=== Haunted:2:tesla_blaster
+Haunted:2:tesla_blaster REFRESH ok
+Haunted:2 t=2 WAVE 1/5 start monsters=3
+Haunted:2 t=11 HURT wave=1 total=1
+Haunted:2 t=30 WAVE 1 done seconds=28 shots=53 hurt=1 fps=6
+Haunted:2 t=34 WAVE 2/5 start monsters=4
+Haunted:2 t=58 WAVE 2 done seconds=24 shots=40 hurt=0 fps=7
+Haunted:2 t=61 WAVE 3/5 start monsters=4
+Haunted:2 t=85 WAVE 3 done seconds=23 shots=46 hurt=0 fps=7
+Haunted:2 t=88 WAVE 4/5 start monsters=4
+Haunted:2 t=102 WAVE 4 done seconds=14 shots=30 hurt=0 fps=8
+Haunted:2 t=106 WAVE 5/5 start monsters=6
+Haunted:2 t=122 WAVE 5 done seconds=17 shots=37 hurt=0 fps=8
+Haunted:2 t=122 END Won hurtTotal=1
+Haunted:2:tesla_blaster OK
