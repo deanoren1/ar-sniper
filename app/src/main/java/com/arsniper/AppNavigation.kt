@@ -153,9 +153,9 @@ fun AppNavigation() {
         }
     }
 
-    // מוזיקת התפריטים בכל מסך שאינו משחק (במשחק GameScreen בוחר את קטע העולם)
+    // בתפריטים אין מוזיקה (Dean לא אהב את קטע התפריטים); במשחק GameScreen בוחר את קטע העולם
     androidx.compose.runtime.LaunchedEffect(screen) {
-        if (screen != Screen.Game) com.arsniper.audio.Music.play(context, com.arsniper.audio.Music.MENU)
+        if (screen != Screen.Game) com.arsniper.audio.Music.stopTrack()
     }
     when (screen) {
         Screen.Start -> MainMenuScreen(

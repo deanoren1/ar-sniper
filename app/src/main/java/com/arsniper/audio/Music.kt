@@ -16,7 +16,7 @@ import com.arsniper.game.progress.ArenaStyle
 object Music {
 
     /** קטע התפריטים (מסך ראשי, מפה, חנות) */
-    val MENU = R.raw.music_isles_of_wonder_menu_theme
+    val MENU = 0
 
     /** קטע הבוס */
     val BOSS = R.raw.music_beast_unleashed
@@ -35,7 +35,7 @@ object Music {
     }
 
     /** עוצמה מתחת לאפקטים, כדי שהיריות והפגיעות יישארו בחזית */
-    private const val VOLUME = 0.42f
+    private const val VOLUME = 0.24f
     private const val FADE_MS = 2200L
     private const val TICK_MS = 50L
 
@@ -76,6 +76,12 @@ object Music {
         try { current?.start(); fadingOut?.start() } catch (_: Exception) {}
         if (current == null && track != 0) app?.let { val t = track; track = 0; play(it, t) }
         ensureTicking()
+    }
+
+    /** עוצר את הקטע הנוכחי (במסכים בלי מוזיקה) */
+    fun stopTrack() {
+        track = 0
+        stop()
     }
 
     fun stop() {
