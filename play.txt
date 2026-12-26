@@ -1,0 +1,14 @@
+=== Jungle:1:shotgun
+Jungle:1:shotgun REFRESH ok
+Jungle:1 t=2 WAVE 1/5 start monsters=3
+Jungle:1 t=43 WAVE 1 done seconds=42 shots=66 hurt=0 fps=6
+Jungle:1 t=47 WAVE 2/5 start monsters=4
+Jungle:1 t=80 WAVE 2 done seconds=32 shots=55 hurt=0 fps=7
+Jungle:1 t=83 WAVE 3/5 start monsters=4
+Jungle:1 t=115 WAVE 3 done seconds=32 shots=65 hurt=0 fps=7
+Jungle:1 t=119 WAVE 4/5 start monsters=4
+Jungle:1 t=157 WAVE 4 done seconds=38 shots=40 hurt=0 fps=7
+Jungle:1 t=161 WAVE 5/5 start monsters=6
+Jungle:1 t=202 WAVE 5 done seconds=41 shots=58 hurt=0 fps=7
+Jungle:1 t=202 END Won hurtTotal=0
+Jungle:1:shotgun OK
