@@ -1,0 +1,15 @@
+=== Space:3:flamethrower
+Space:3:flamethrower REFRESH ok
+Space:3 t=2 WAVE 1/5 start monsters=3
+Space:3 t=22 WAVE 1 done seconds=20 shots=37 hurt=0 fps=10
+Space:3 t=26 WAVE 2/5 start monsters=4
+Space:3 t=45 WAVE 2 done seconds=19 shots=32 hurt=0 fps=10
+Space:3 t=49 WAVE 3/5 start monsters=4
+Space:3 t=63 HURT wave=3 total=1
+Space:3 t=64 WAVE 3 done seconds=16 shots=36 hurt=1 fps=10
+Space:3 t=68 WAVE 4/5 start monsters=4
+Space:3 t=79 WAVE 4 done seconds=11 shots=22 hurt=0 fps=10
+Space:3 t=83 WAVE 5/5 start monsters=6
+Space:3 t=93 WAVE 5 done seconds=10 shots=22 hurt=0 fps=10
+Space:3 t=93 END Won hurtTotal=1
+Space:3:flamethrower OK
