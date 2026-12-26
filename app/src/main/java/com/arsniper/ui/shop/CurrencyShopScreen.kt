@@ -122,7 +122,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)
                 ) {
-                    // SHOP (goes to the Armory), then the four categories: the same menu component as ARMORY
+                    // ARMORY (goes to the weapon shop; Dean: "SHOP" here was confusing), then the four categories: the same menu component as ARMORY
                     val icon = { res: Int -> @Composable { mod: Modifier -> Image(painterResource(res), null, contentScale = ContentScale.Fit, modifier = mod) } }
                     val cats = listOf(
                         "COINS" to R.drawable.shopi_coins, "DIAMONDS" to R.drawable.shopi_diamonds,
@@ -130,7 +130,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
                     )
                     ShopSideMenu(
                         m,
-                        listOf(MenuTab("SHOP", icon(R.drawable.shopi_shop), false, onArmory)) +
+                        listOf(MenuTab("ARMORY", icon(R.drawable.armi_guns), false, onArmory)) +
                             cats.mapIndexed { i, (label, res) -> MenuTab(label, icon(res), i == tab) { tab = i } },
                         Modifier.width(m.menuW).fillMaxHeight()
                     )

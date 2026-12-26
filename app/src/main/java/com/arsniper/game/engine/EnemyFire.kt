@@ -86,13 +86,19 @@ class Shot(
         }
         val e = Math.pow(p.toDouble(), 1.4).toFloat() * TRAVEL
         if (kind == ShotKind.Rocket) {
-            // טיל: קשת חלקה אחת (לצד אחד לפי הטיל, ועולה מעט) במקום ספירלה מסתחררת, כך שהכיוון שלו משתנה בהדרגה
+            // טיל: יוצא מהמפלצת ועולה הצידה (רואים אותו מהצד), ואז פונה ונוחת אל השחקן בקשת חלקה (בזייר),
+            // עם תיקוני כיוון קטנים של טיל מונחה שנחלשים ככל שהוא מתקרב
             val side = if (id % 2 == 0) 1f else -1f
-            val bend = sin(p * 3.1416f)
-            return Vec2(
-                x + (targetX + dx - x) * e + side * bend * 0.07f,
-                y + (targetY - y) * e - bend * 0.05f
-            )
+            val t = Math.pow(p.toDouble(), 1.25).toFloat()
+            val ex = x + (targetX + dx - x) * TRAVEL
+            val ey = y + (targetY - y) * TRAVEL
+            val cx = x + side * ROCKET_SIDE
+            val cy = y - ROCKET_RISE
+            val u = 1f - t
+            val bx = u * u * x + 2f * u * t * cx + t * t * ex
+            val by = u * u * y + 2f * u * t * cy + t * t * ey
+            val weave = sin(t * 11f + id) * 0.009f * (1f - t)
+            return Vec2(bx + weave, by + weave * 0.5f)
         }
         return Vec2(x + (targetX + dx - x) * e, y + (targetY - y) * e)
     }
@@ -116,6 +122,10 @@ class Shot(
 
         /** עד איזה שלב בדרך פיצוץ של פצצת פתיל פוגע במפלצות שלידה (BACKFIRE) */
         const val BACKFIRE_UNTIL = 0.5f
+
+        /** טיל: כמה הוא יוצא הצידה וכמה עולה לפני שהוא פונה אל השחקן */
+        const val ROCKET_SIDE = 0.16f
+        const val ROCKET_RISE = 0.2f
 
         /** תנודה לצדדים של כדור מתנודד */
         const val WOBBLE = 0.055f

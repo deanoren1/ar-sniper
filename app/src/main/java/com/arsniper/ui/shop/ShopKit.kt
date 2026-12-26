@@ -364,7 +364,7 @@ fun ShopMascot(m: ShopMetrics, modifier: Modifier) {
 }
 
 /** every label of the SHOP and ARMORY menus: the menu text size is fitted to all of them, so it is one size on both */
-private val MenuLabels = listOf("GUNS", "HEAVY", "SPECIAL", "SKINS", "ABILITIES", "SHOP", "COINS", "DIAMONDS", "AI CREDITS", "BUNDLES")
+private val MenuLabels = listOf("GUNS", "HEAVY", "SPECIAL", "SKINS", "ABILITIES", "SHOP", "ARMORY", "COINS", "DIAMONDS", "AI CREDITS", "BUNDLES")
 
 /** one entry of the left menu of SHOP / ARMORY */
 class MenuTab(val label: String, val icon: @Composable (Modifier) -> Unit, val selected: Boolean, val onClick: () -> Unit)

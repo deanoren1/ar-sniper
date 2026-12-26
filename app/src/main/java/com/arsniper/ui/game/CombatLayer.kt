@@ -478,48 +478,81 @@ private fun DrawScope.drawRocket(s: Shot, time: Float, radiusUnits: Float, art: 
     val pos = s.posAt(time)
     val c = Offset(pos.x * size.width, pos.y * size.height)
     val r = radiusUnits * size.height
-    // שובל עשן: נקודות לאורך המסלול שכבר עבר, הולכות ומתפזרות
-    for (k in 7 downTo 1) {
-        val back = time - k * 0.04f
+    // שובל עשן: נפוחיות שנשארות במקום שבו הטיל עבר, גדלות, עולות מעט ונעלמות. ליד הזנב הן חמות ובהירות
+    val steps = 16
+    for (k in steps downTo 1) {
+        val back = time - k * 0.035f
         if (back < s.born) continue
         val q = s.posAt(back)
-        val o = Offset(q.x * size.width, q.y * size.height)
-        val age = k / 7f
+        val age = k / steps.toFloat()
         val pr = ((back - s.born) / s.flight).coerceIn(0f, 1f)
-        val rr = r * (0.35f + 0.25f * pr) * (0.6f + 0.9f * age)
-        drawCircle(Color(0xFFB0BEC5).copy(alpha = 0.45f * (1f - age)), rr, o)
+        val rr = r * (0.28f + 0.3f * pr) * (0.7f + 1.9f * age)
+        val o = Offset(q.x * size.width + sin(k * 1.7f + s.id) * rr * 0.25f, q.y * size.height - age * rr * 0.6f)
+        val col = if (age < 0.18f) Color(0xFFFFE0B2) else Color(0xFFCFD8DC)
+        drawCircle(col.copy(alpha = 0.5f * (1f - age) * (1f - age * 0.3f)), rr, o)
     }
     val prev = s.posAt(time - 0.02f)
     val ang = Math.toDegrees(kotlin.math.atan2((pos.y - prev.y) * size.height, (pos.x - prev.x) * size.width).toDouble()).toFloat()
-    val len = r * 2.2f
-    val th = r * 0.55f
+    // כשהטיל פונה אל השחקן הוא מתקצר (רואים אותו מהחרטום), כמו טיל שבא אל המצלמה
+    val toward = ((p - 0.45f) / 0.55f).coerceIn(0f, 1f)
+    val fore = 1f - 0.62f * toward * toward * (3f - 2f * toward)
+    val len = r * 2.4f * fore
+    val th = r * 0.6f
+    // הילה כתומה של המנוע
+    val flick = 0.82f + 0.18f * sin(time * 45f + s.id)
+    drawCircle(Color(0xFFFF9100).copy(alpha = 0.25f * flick), th * (1.6f + 0.8f * toward), c)
     rotate(ang, c) {
-        // להבה מהבהבת מאחור
-        val flick = 0.8f + 0.2f * sin(time * 40f + s.id)
-        drawOval(Color(0xFFFF6D00).copy(alpha = 0.85f), topLeft = Offset(c.x - len * 0.95f * flick, c.y - th * 0.55f), size = androidx.compose.ui.geometry.Size(len * 0.6f * flick, th * 1.1f))
-        drawOval(Color(0xFFFFEB3B), topLeft = Offset(c.x - len * 0.72f, c.y - th * 0.3f), size = androidx.compose.ui.geometry.Size(len * 0.35f, th * 0.6f))
+        // להבה מהבהבת מאחור (מתקצרת יחד עם הגוף)
+        drawOval(Color(0xFFFF6D00).copy(alpha = 0.9f), topLeft = Offset(c.x - len * 0.98f * flick, c.y - th * 0.5f), size = androidx.compose.ui.geometry.Size(len * 0.62f * flick, th))
+        drawOval(Color(0xFFFFF59D), topLeft = Offset(c.x - len * 0.74f, c.y - th * 0.27f), size = androidx.compose.ui.geometry.Size(len * 0.34f, th * 0.54f))
         if (art != null) {
-            // הטיל המצויר (פונה ימינה), באורך הגוף
-            val w = len * 1.05f
+            // הטיל המצויר (פונה ימינה), נדחס לאורכו כשהוא פונה אל המצלמה
+            val w = r * 2.5f
             val h = w * art.height / art.width
+            val dw = w * fore
             drawImage(
                 image = art,
                 srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
                 srcSize = androidx.compose.ui.unit.IntSize(art.width, art.height),
-                dstOffset = androidx.compose.ui.unit.IntOffset((c.x - len * 0.55f).toInt(), (c.y - h / 2f).toInt()),
-                dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt())
+                dstOffset = androidx.compose.ui.unit.IntOffset((c.x - dw * 0.5f).toInt(), (c.y - h / 2f).toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(dw.toInt().coerceAtLeast(1), h.toInt())
             )
             if (s.hp < s.maxHp) drawLine(Color(0xFF212121), Offset(c.x - len * 0.2f, c.y - h * 0.4f), Offset(c.x + len * 0.05f, c.y + h * 0.4f), strokeWidth = th * 0.15f + 2f)
             return@rotate
         }
-        // כנפיים
-        drawRect(Color(0xFFC62828), topLeft = Offset(c.x - len * 0.5f, c.y - th * 0.95f), size = androidx.compose.ui.geometry.Size(len * 0.22f, th * 1.9f))
-        // גוף
+        drawRect(Color(0xFFC62828).copy(alpha = 1f), topLeft = Offset(c.x - len * 0.5f, c.y - th * 0.95f), size = androidx.compose.ui.geometry.Size(len * 0.22f, th * 1.9f))
         drawRoundRect(Color(0xFF90A4AE), topLeft = Offset(c.x - len * 0.5f, c.y - th * 0.5f), size = androidx.compose.ui.geometry.Size(len * 0.85f, th), cornerRadius = androidx.compose.ui.geometry.CornerRadius(th * 0.5f))
         drawRect(Color(0xFFECEFF1).copy(alpha = 0.7f), topLeft = Offset(c.x - len * 0.45f, c.y - th * 0.38f), size = androidx.compose.ui.geometry.Size(len * 0.75f, th * 0.18f))
-        // חרטום
         drawCircle(Color(0xFFE53935), th * 0.5f, Offset(c.x + len * 0.35f, c.y))
         if (s.hp < s.maxHp) drawLine(Color(0xFF212121), Offset(c.x - len * 0.2f, c.y - th * 0.5f), Offset(c.x + len * 0.05f, c.y + th * 0.5f), strokeWidth = th * 0.15f + 2f)
+    }
+    // ברגע האחרון הטיל כמעט פונה אל המצלמה: מעל הגוף הדחוס מופיע מבט מהחרטום (כנפיים בצורת X שמסתובבות לאט,
+    // טבעת הגוף והחרטום האדום), כדי שייראה כמו טיל שבא אליך ולא כמו טיל שוכב
+    val front = (toward * toward).coerceIn(0f, 1f)
+    if (front > 0.02f) {
+        val body = th * 0.95f
+        val spin = time * 120f + s.id * 40f
+        rotate(spin, c) {
+            for (k in 0 until 4) {
+                rotate(45f + k * 90f, c) {
+                    drawRoundRect(
+                        Color(0xFF5E7D2A).copy(alpha = front), topLeft = Offset(c.x - body * 0.16f, c.y - body * 1.75f),
+                        size = androidx.compose.ui.geometry.Size(body * 0.32f, body * 1.1f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(body * 0.12f)
+                    )
+                }
+            }
+        }
+        drawCircle(Color(0xFF6E8F30).copy(alpha = front), body, c)
+        drawCircle(Color(0xFF9E9E9E).copy(alpha = front), body * 0.82f, c, style = Stroke(width = body * 0.12f))
+        drawCircle(
+            androidx.compose.ui.graphics.Brush.radialGradient(
+                listOf(Color(0xFFFF8A80).copy(alpha = front), Color(0xFFE53935).copy(alpha = front), Color(0xFF8E1B1B).copy(alpha = front)),
+                center = c + Offset(-body * 0.2f, -body * 0.2f), radius = body * 0.75f
+            ),
+            body * 0.62f, c
+        )
+        drawCircle(Color.White.copy(alpha = 0.55f * front), body * 0.14f, c + Offset(-body * 0.22f, -body * 0.24f))
     }
     if (s.harmless) {
         drawCircle(Color(0x667F8A93), r * 1.2f, c)
