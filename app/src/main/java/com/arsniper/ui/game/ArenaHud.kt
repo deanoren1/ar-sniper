@@ -516,84 +516,32 @@ private fun GameOverPanel(
     }
 }
 
-/** סוף גל: הבאנר, ואז שלושה כוכבים נדלקים בזה אחר זה, ואם יש לב אז הלב קופץ עם הילה */
+/**
+ * סוף גל: הבאנר החדש (כוכבים ולב כבר מצוירים בו). שלושת הכוכבים מהבהבים בזה אחר זה בהילה, ואם יש לב הוא נדלק אחריהם.
+ * המיקומים הם חלק מרוחב ומגובה התמונה
+ */
 @Composable
 private fun ClearBanner(baseRes: Int, hasHeart: Boolean, age: Float, width: androidx.compose.ui.unit.Dp, modifier: Modifier) {
-    // גודל התמונה וקופסאות הכוכבים והלב (בפיקסלים של התמונה)
-    val imgW = if (hasHeart) 524f else 544f
-    val imgH = if (hasHeart) 262f else 241f
-    val starBoxes = if (hasHeart)
-        arrayOf(floatArrayOf(177f, 37f, 220f, 90f), floatArrayOf(220f, 12f, 288f, 89f), floatArrayOf(288f, 36f, 333f, 90f))
-    else
-        arrayOf(floatArrayOf(203f, 53f, 243f, 100f), floatArrayOf(243f, 33f, 308f, 100f), floatArrayOf(308f, 53f, 350f, 100f))
-    val starRes = if (hasHeart)
-        intArrayOf(com.arsniper.R.drawable.clear_b_star1, com.arsniper.R.drawable.clear_b_star2, com.arsniper.R.drawable.clear_b_star3)
-    else
-        intArrayOf(com.arsniper.R.drawable.clear_a_star1, com.arsniper.R.drawable.clear_a_star2, com.arsniper.R.drawable.clear_a_star3)
-    val k = width.value / imgW
+    val aspect = if (hasHeart) 344f / 800f else 341f / 800f
+    val stars = arrayOf(floatArrayOf(0.41f, 0.24f, 0.05f), floatArrayOf(0.49f, 0.16f, 0.07f), floatArrayOf(0.57f, 0.24f, 0.05f))
+    val heart = floatArrayOf(0.54f, 0.83f, 0.07f)
     val starTimes = floatArrayOf(0.35f, 0.6f, 0.85f)
     val heartTime = 1.15f
-    Box(modifier = modifier.width(width).height((imgH * k).dp)) {
+    Box(modifier = modifier.width(width).height(width * aspect)) {
         Image(
             painter = androidx.compose.ui.res.painterResource(baseRes),
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
-            modifier = Modifier.fillMaxWidth()
-        )
-        for (i in 0 until 3) {
-            val t = (age - starTimes[i]) / 0.25f
-            if (t <= 0f) continue
-            val bx = starBoxes[i]
-            val p = t.coerceIn(0f, 1f)
-            val sc = easeOutBack(p) * (if (p < 1f) 1.25f else 1f)
-            val glow = (1f - ((age - starTimes[i]) / 0.5f)).coerceIn(0f, 1f)
-            Box(
-                modifier = Modifier
-                    .offset(x = (bx[0] * k).dp, y = (bx[1] * k).dp)
-                    .size(width = ((bx[2] - bx[0]) * k).dp, height = ((bx[3] - bx[1]) * k).dp)
-                    .drawBehind {
-                        if (glow > 0f) drawCircle(
-                            Color(0xFFFFF176).copy(alpha = 0.7f * glow),
-                            radius = size.maxDimension * (0.7f + 0.5f * (1f - glow))
-                        )
-                    }
-                    .graphicsLayer { scaleX = sc; scaleY = sc }
-            ) {
-                Image(
-                    painter = androidx.compose.ui.res.painterResource(starRes[i]),
-                    contentDescription = null,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
-        if (hasHeart) {
-            val t = (age - heartTime) / 0.3f
-            if (t > 0f) {
-                val p = t.coerceIn(0f, 1f)
-                val sc = easeOutBack(p) * (if (p < 1f) 1.3f else 1f)
-                val glow = (1f - ((age - heartTime) / 0.7f)).coerceIn(0f, 1f)
-                val bx = floatArrayOf(272f, 166f, 347f, 232f)
-                Box(
-                    modifier = Modifier
-                        .offset(x = (bx[0] * k).dp, y = (bx[1] * k).dp)
-                        .size(width = ((bx[2] - bx[0]) * k).dp, height = ((bx[3] - bx[1]) * k).dp)
-                        .drawBehind {
-                            if (glow > 0f) drawCircle(
-                                Color(0xFFFF5252).copy(alpha = 0.6f * glow),
-                                radius = size.maxDimension * (0.65f + 0.6f * (1f - glow))
-                            )
-                        }
-                        .graphicsLayer { scaleX = sc; scaleY = sc }
-                ) {
-                    Image(
-                        painter = androidx.compose.ui.res.painterResource(com.arsniper.R.drawable.clear_heart_icon),
-                        contentDescription = null,
-                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
+            modifier = Modifier.fillMaxSize().drawBehind {
+                fun flash(x: Float, y: Float, r: Float, t0: Float, col: Color) {
+                    val t = (age - t0) / 0.5f
+                    if (t <= 0f || t >= 1f) return
+                    val c = androidx.compose.ui.geometry.Offset(x * size.width, y * size.height)
+                    drawCircle(col.copy(alpha = 0.75f * (1f - t)), radius = size.width * r * (1f + 1.6f * t), center = c)
                 }
+                for (i in 0 until 3) flash(stars[i][0], stars[i][1], stars[i][2], starTimes[i], Color(0xFFFFF176))
+                if (hasHeart) flash(heart[0], heart[1], heart[2], heartTime, Color(0xFFFF5252))
             }
-        }
+        )
     }
 }
