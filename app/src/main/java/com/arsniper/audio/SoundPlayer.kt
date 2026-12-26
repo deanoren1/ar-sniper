@@ -3,111 +3,174 @@ package com.arsniper.audio
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import com.arsniper.R
+import com.arsniper.data.PlayerProfile
+import com.arsniper.game.progress.Armory
+import com.arsniper.game.progress.ArmoryTab
+import com.arsniper.game.progress.WeaponId
 
-/** כל האפקטים של המשחק. הקבצים ב-res/raw (חוץ מהירייה, כולם מסונתזים) */
-enum class Sfx(val res: Int, val volume: Float = 1f) {
-    /** ירייה של השחקן */
-    Shot(R.raw.gunshot),
+/**
+ * כל האפקטים של המשחק (Dean ובנו בחרו אותם ב-ElevenLabs). הקבצים ב-res/raw נבנים ב-docs/tools/build_sounds.py,
+ * שם כולם מיושרים לאותה עוצמה, כך שהאיזון בין הצלילים הוא רק כאן, ב-volume.
+ *
+ * vary = שינוי גובה אקראי קטן בכל ניגון, כדי שצליל שחוזר הרבה לא יישמע מוקלט.
+ * gapMs = לא מנגנים אותו צליל שוב לפני שעבר הזמן הזה (שלושה כדורי פיזור שפוגעים יחד = פגיעה אחת).
+ * big = אירוע גדול: כשיש יותר מדי צלילים יחד, הוא האחרון שנחתך.
+ */
+enum class Sfx(val res: Int, val volume: Float, val vary: Float = 0f, val gapMs: Long = 40, val big: Boolean = false) {
+    // ירי: צליל לכל נשק בחנות
+    ShotAssault(R.raw.shot_assault, 0.62f, 0.04f),
+    ShotSmg(R.raw.shot_smg, 0.62f, 0.05f),
+    ShotShotgun(R.raw.shot_shotgun, 0.68f, 0.04f),
+    ShotSniper(R.raw.shot_sniper, 0.70f, 0.03f),
+    ShotMinigun(R.raw.shot_minigun, 0.50f, 0.03f),
+    ShotRocket(R.raw.shot_rocket, 0.68f, 0.04f),
+    ShotFrost(R.raw.shot_frost, 0.64f, 0.04f),
+    ShotTesla(R.raw.shot_tesla, 0.60f, 0.05f),
+    ShotFlame(R.raw.shot_flame, 0.48f, 0.04f),
+    ShotPortal(R.raw.shot_portal, 0.66f, 0.04f),
+    ShotPulse(R.raw.shot_pulse, 0.52f, 0.04f),
+    ShotBio(R.raw.shot_bio, 0.66f, 0.05f),
+    ShotMortar(R.raw.shot_mortar, 0.72f, 0.04f),
+    ShotGrenade(R.raw.shot_grenade, 0.70f, 0.04f),
+    ShotRocketPod(R.raw.shot_rocketpod, 0.64f, 0.04f),
+    ShotFreezer(R.raw.shot_freezer, 0.52f, 0.04f),
+    ShotShield(R.raw.shot_shield, 0.62f, 0.04f),
+    ShotDrone(R.raw.shot_drone, 0.48f, 0.05f),
 
+    // פגיעה במפלצת: עסיסית לרובים רגילים, אנרגיה לחשמל/קרח/אנרגיה, כבדה לנשקים כבדים
+    HitJuicy(R.raw.hit_juicy, 0.95f, 0.07f, 55),
+    HitEnergy(R.raw.hit_energy, 0.90f, 0.06f, 55),
+    HitHeavy(R.raw.hit_heavy, 1f, 0.06f, 55),
+    BossHit(R.raw.sfx_boss_hit, 0.95f, 0.06f, 70),
+    /** נקודת תורפה */
+    WeakPoint(R.raw.sfx_weak_point, 1f, 0.03f, 55),
+    MonsterDie(R.raw.sfx_monster_die, 0.95f, 0.07f, 70),
+    BalloonPop(R.raw.sfx_balloon_pop, 0.85f, 0.05f),
+
+    // מפלצות
+    /** מפלצת קפצה למשחק. בשקט ולא ברצף */
+    MonsterPopUp(R.raw.sfx_monster_popup, 0.45f, 0.08f, 900),
     /** מפלצת מתחילה להתכונן לירות */
-    Telegraph(R.raw.sfx_telegraph, 0.7f),
+    MonsterWarning(R.raw.sfx_monster_warning, 0.55f, 0.05f, 150),
+    MonsterShoot(R.raw.sfx_monster_shoot, 0.60f, 0.06f, 90),
+    /** קליע של מפלצת הושמד באוויר */
+    ShotDestroyed(R.raw.sfx_shot_destroyed, 0.80f, 0.05f, 55),
+    /** קליע (או קרח) נסדק ועוד לא הושמד */
+    ShotCracked(R.raw.sfx_shot_cracked, 0.60f, 0.08f, 55),
+    Explosion(R.raw.sfx_explosion, 0.90f, 0.05f, 90, big = true),
 
-    /** קליע של מפלצת יצא */
-    Launch(R.raw.sfx_launch, 0.8f),
+    // השחקן
+    PlayerHit(R.raw.sfx_player_hit, 1f, 0.03f, 150, big = true),
+    ShieldBlock(R.raw.sfx_shield_block, 0.80f, 0.04f, 70),
+    Reload(R.raw.sfx_reload, 0.75f),
+    Empty(R.raw.sfx_empty, 0.60f, 0.03f, 90),
+    Coin(R.raw.sfx_coin, 0.40f, 0.03f, 140),
+    Diamond(R.raw.sfx_diamond, 0.70f, 0f, 120),
+    Pickup(R.raw.sfx_pickup, 0.70f, 0f, 80),
+    Combo(R.raw.sfx_combo, 0.60f, 0f, 120),
 
-    /** שאגת הבוס בתחילת ההכנה */
-    BossRoar(R.raw.sfx_boss_roar),
+    // יכולות
+    Shockwave(R.raw.sfx_shockwave, 1f, big = true),
+    ShieldUp(R.raw.sfx_shield_up, 0.80f, big = true),
+    MegaBomb(R.raw.mega_bomb, 1f, big = true),
+    TurretLands(R.raw.sfx_turret_land, 0.85f, big = true),
+    TurretShot(R.raw.sfx_turret_shot, 0.50f, 0.06f),
+    Freeze(R.raw.sfx_freeze, 0.85f, big = true),
+    Heal(R.raw.sfx_heal, 0.90f, big = true),
+    TimeSlow(R.raw.sfx_time_slow, 0.85f, big = true),
 
-    /** קליע הושמד */
-    Deflect(R.raw.sfx_deflect),
+    // גלים, בוס וסיום
+    WaveStart(R.raw.wave_start, 0.75f, big = true),
+    WaveClear(R.raw.wave_clear, 0.75f, big = true),
+    Win(R.raw.stage_win, 0.90f, big = true),
+    Lose(R.raw.stage_lost, 0.80f, big = true),
+    NewWorld(R.raw.new_world, 0.85f, big = true),
+    BossAppears(R.raw.boss_appears, 0.90f, big = true),
+    BossRoar(R.raw.boss_roar, 0.90f, 0.03f, 300, big = true),
+    /** הבוס מתכונן להתקפה */
+    BossCharge(R.raw.boss_charge, 0.75f, 0.04f, 300, big = true),
+    BossDefeated(R.raw.boss_defeated, 1f, big = true),
 
-    /** קליע נסדק (עוד לא הושמד) */
-    Crack(R.raw.sfx_crack),
+    // תפריטים
+    Button(R.raw.ui_button, 0.70f, 0.02f, 30),
+    WeaponSelect(R.raw.ui_weapon_select, 0.65f),
+    Upgrade(R.raw.ui_upgrade, 0.80f),
+    Locked(R.raw.ui_locked, 0.70f),
+    /** קנייה בחנות */
+    Chest(R.raw.chest_open, 0.75f);
 
-    /** פגיעה בנקודת תורפה */
-    Zone(R.raw.sfx_zone, 0.8f),
+    companion object {
+        /** מה שצריך בתפריטים בלבד */
+        val MENU = setOf(Button, WeaponSelect, Upgrade, Locked, Chest)
+        private val SHOTS = values().filter { it.name.startsWith("Shot") && it != ShotDestroyed && it != ShotCracked }.toSet()
 
-    /** הקליע פגע בשחקן */
-    PlayerHit(R.raw.sfx_player_hit),
+        /** מה שצריך בקרב: הכול חוץ מהחנות, ומהיריות רק הנשק שביד. הפתיחה של הגל ראשונה, כי היא מתנגנת מיד */
+        fun game(weapon: WeaponSound): Set<Sfx> =
+            linkedSetOf(WaveStart, weapon.shot, weapon.hit) + (values().toSet() - SHOTS - setOf(WeaponSelect, Upgrade, Locked, Chest))
 
-    /** מפלצת נפגעה ולא מתה */
-    EnemyHurt(R.raw.sfx_enemy_hurt, 0.8f),
+        /** צלילי הנשק שביד: הנשק מהחנות (itemId), ואם אין כזה לפי צורת הירי */
+        fun weapon(itemId: String?, base: WeaponId): WeaponSound {
+            val item = itemId?.let { Armory.item(it) }?.takeIf { it.base == base && Armory.isWeapon(it) }
+            val hit = when {
+                item == null -> if (base == WeaponId.Sniper) HitHeavy else HitJuicy
+                item.id in ENERGY -> HitEnergy
+                // להביור ומיניגאן הם "כבדים" בחנות אבל יורים ברצף: מכה כבדה 4 פעמים בשנייה מעייפת את האוזן
+                item.tab == ArmoryTab.Heavy && item.base != WeaponId.Auto -> HitHeavy
+                item.id == "gravity_gun" -> HitHeavy
+                else -> HitJuicy
+            }
+            return when (item?.id) {
+                "assault_rifle" -> WeaponSound(ShotAssault, hit)
+                "smg" -> WeaponSound(ShotSmg, hit)
+                "shotgun" -> WeaponSound(ShotShotgun, hit)
+                "frost_cannon" -> WeaponSound(ShotFrost, hit)
+                "pulse_rifle" -> WeaponSound(ShotPulse, hit)
+                "bio_rifle" -> WeaponSound(ShotBio, hit)
+                "rocket_launcher" -> WeaponSound(ShotRocket, hit)
+                "mortar" -> WeaponSound(ShotMortar, hit)
+                "grenade_launcher" -> WeaponSound(ShotGrenade, hit)
+                "minigun" -> WeaponSound(ShotMinigun, hit)
+                "flamethrower" -> WeaponSound(ShotFlame, hit)
+                "rocket_pod" -> WeaponSound(ShotRocketPod, hit)
+                "portal_gun" -> WeaponSound(ShotPortal, hit)
+                "tesla_blaster" -> WeaponSound(ShotTesla, hit)
+                "time_freezer" -> WeaponSound(ShotFreezer, hit)
+                // אין לו צליל משלו: הפורטל, נמוך וכבד יותר
+                "gravity_gun" -> WeaponSound(ShotPortal, hit, 0.78f)
+                "shield_projector" -> WeaponSound(ShotShield, hit)
+                "drone_launcher" -> WeaponSound(ShotDrone, hit)
+                else -> WeaponSound(
+                    when (base) {
+                        WeaponId.Plasma -> ShotAssault
+                        WeaponId.Auto -> ShotSmg
+                        WeaponId.Spread -> ShotShotgun
+                        WeaponId.Sniper -> ShotSniper
+                    },
+                    hit
+                )
+            }
+        }
 
-    /** מפלצת מתה */
-    EnemyDie(R.raw.sfx_enemy_die),
+        private val ENERGY = setOf("frost_cannon", "pulse_rifle", "portal_gun", "tesla_blaster", "time_freezer", "shield_projector")
 
-    /** בלון התפוצץ */
-    BalloonPop(R.raw.sfx_balloon_pop),
-
-    /** קומבו עלה */
-    Combo(R.raw.sfx_combo, 0.7f),
-
-    WaveStart(R.raw.sfx_wave_start),
-    WaveClear(R.raw.sfx_wave_clear),
-    Win(R.raw.sfx_win),
-    Lose(R.raw.sfx_lose),
-
-    /** לחיצה על ירייה כשהמחסנית ריקה או בטעינה */
-    Empty(R.raw.sfx_empty, 0.8f),
-
-    /** טעינה */
-    Reload(R.raw.sfx_reload, 0.9f),
-
-    /** נאסף פרס */
-    Pickup(R.raw.sfx_pickup),
-
-    /** הלם */
-    Boom(R.raw.sfx_boom),
-
-    /** מטבע או יהלום */
-    Gem(R.raw.sfx_gem, 0.8f),
-
-    // נשקים (חדש, מצורפים בסוף)
-    Blaster(R.raw.weapon_blaster_shot, 0.7f),
-    Minigun(R.raw.weapon_minigun_shot, 0.65f),
-    SniperShot(R.raw.weapon_sniper_shot, 0.8f),
-    Rocket(R.raw.weapon_rocket_launch, 0.8f),
-    Tesla(R.raw.weapon_tesla_zap, 0.7f),
-    Ice(R.raw.weapon_ice_shot, 0.75f),
-
-    // יצורים ובוס
-    MonsterGrowl(R.raw.monster_growl, 0.6f),
-    MonsterSpawn(R.raw.monster_spawn_cry, 0.6f),
-    MonsterScuttle(R.raw.monster_scuttle, 0.5f),
-    MonsterChitter(R.raw.monster_chitter, 0.6f),
-    DragonRoar(R.raw.boss_dragon_roar, 0.85f),
-    BossEntrance(R.raw.boss_entrance_sting, 0.8f),
-    WaveStartNew(R.raw.wave_start, 0.7f),
-    BossWindup(R.raw.boss_attack_windup, 0.8f),
-
-    // חבילה 2: פגיעות ופרסים
-    HitCartoon(R.raw.monster_hit_cartoon, 0.6f),
-    DefeatPop(R.raw.monster_defeat_pop, 0.65f),
-    ExplosionArcade(R.raw.explosion_arcade, 0.75f),
-    Freeze(R.raw.monster_freeze, 0.7f),
-    CoinPickup(R.raw.reward_coin_pickup, 0.5f),
-    GemPickup(R.raw.reward_gem_pickup, 0.55f),
-    ComboUp(R.raw.combo_increase, 0.6f),
-    BossHit(R.raw.boss_hit_heavy, 0.8f),
-
-    // חבילה 3: ממשק ומשחק
-    UiClick(R.raw.ui_button_click, 0.45f),
-    WeaponSelect(R.raw.ui_weapon_select, 0.5f),
-    ReloadNew(R.raw.weapon_reload, 0.7f),
-    UpgradeOk(R.raw.ui_upgrade_success, 0.6f),
-    ChestOpen(R.raw.ui_chest_open, 0.7f),
-    Victory(R.raw.match_victory, 0.75f),
-    Defeat(R.raw.match_defeat, 0.75f),
-    CountTick(R.raw.match_countdown_tick, 0.5f),
-    PauseResume(R.raw.ui_pause_resume, 0.5f)
+        /** הטעינה נגמרת עם הנקישה האחרונה: מתאימים את המהירות לזמן הטעינה של הנשק (בלי לעוות יותר מדי) */
+        fun reloadRate(seconds: Float): Float = (RELOAD_CLICK_AT / seconds.coerceAtLeast(0.1f)).coerceIn(0.8f, 1.35f)
+        private const val RELOAD_CLICK_AT = 1.16f
+    }
 }
 
-/** עטיפה ל-SoundPool: טוענת את כל האפקטים ומנגנת אותם בהשהיה נמוכה. */
-class SoundPlayer(context: Context) {
+/** ירייה ופגיעה של נשק. rate = גובה קבוע לנשק שמשתמש בצליל של נשק אחר */
+class WeaponSound(val shot: Sfx, val hit: Sfx, val rate: Float = 1f)
+
+/** עטיפה ל-SoundPool: טוענת את האפקטים ומנגנת אותם בהשהיה נמוכה. */
+class SoundPlayer(context: Context, sounds: Set<Sfx>) {
 
     private val soundPool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(8)
+        .setMaxStreams(16)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -118,34 +181,59 @@ class SoundPlayer(context: Context) {
 
     private val ids = HashMap<Sfx, Int>()
     private val ready = HashSet<Int>()
+    private val lastAt = LongArray(Sfx.values().size)
+    private val later = Handler(Looper.getMainLooper())
 
     init {
         soundPool.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) synchronized(ready) { ready.add(sampleId) }
+            else android.util.Log.e("SnapSound", "sound $sampleId failed to load: $status")
         }
-        for (sfx in Sfx.values()) {
-            ids[sfx] = soundPool.load(context, sfx.res, 1)
-        }
+        for (sfx in sounds) ids[sfx] = soundPool.load(context, sfx.res, 1)
     }
 
-    /** מנגן אפקט. rate = גובה הצליל (1 = רגיל), כדי לגוון חזרות */
     /** משחק משותף (מארח): שומע כל צליל שמתנגן, כדי להעביר לשותף את האפקטים המשותפים */
     @Volatile var onPlay: ((Sfx, Float) -> Unit)? = null
 
+    /** מנגן אפקט. rate = גובה הצליל (1 = רגיל) */
     fun play(sfx: Sfx, rate: Float = 1f) {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastAt[sfx.ordinal] < sfx.gapMs) return
+        lastAt[sfx.ordinal] = now
         onPlay?.invoke(sfx, rate)
-        if (!com.arsniper.data.PlayerProfile.soundOn) return
+        if (!PlayerProfile.soundOn) return
         val id = ids[sfx] ?: return
         val loaded = synchronized(ready) { ready.contains(id) }
-        if (loaded) soundPool.play(id, sfx.volume, sfx.volume, 1, 0, rate)
+        if (com.arsniper.StageTest.on) android.util.Log.i("SnapSound", "${sfx.name}${if (loaded) "" else " NOT READY"}")
+        if (!loaded) return
+        val pitch = rate * (1f + sfx.vary * (kotlin.random.Random.nextFloat() * 2f - 1f))
+        soundPool.play(id, sfx.volume, sfx.volume, if (sfx.big) 2 else 1, 0, pitch.coerceIn(0.5f, 2f))
     }
 
-    fun playShot() = play(Sfx.Shot)
+    fun playShot(weapon: WeaponSound) = play(weapon.shot, weapon.rate)
 
-    /** ירייה: חזרנו לצליל הקודם לכל הנשקים (הצלילים החדשים נשארים לבדיקה בהגדרות). לקשר נשק לצליל: Sfx.Blaster / Minigun / SniperShot / Tesla */
-    fun playShot(weapon: com.arsniper.game.progress.WeaponId) = play(Sfx.Shot)
+    /** מנגן אחרי השהיה (למשל "עולם חדש" אחרי תרועת הניצחון). מתבטל כשיוצאים מהמסך */
+    fun playLater(sfx: Sfx, delayMs: Long) {
+        later.postDelayed({ play(sfx) }, delayMs)
+    }
 
     fun release() {
+        later.removeCallbacksAndMessages(null)
         soundPool.release()
     }
+}
+
+/** צלילי התפריטים: נגן אחד לכל האפליקציה, כדי שלחיצה תישמע גם כשהמסך מתחלף */
+object UiSound {
+    private var player: SoundPlayer? = null
+
+    fun init(context: Context) {
+        if (player == null) player = SoundPlayer(context.applicationContext, Sfx.MENU)
+    }
+
+    fun play(sfx: Sfx) {
+        player?.play(sfx)
+    }
+
+    fun click() = play(Sfx.Button)
 }

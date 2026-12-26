@@ -171,10 +171,12 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
     var firing by remember { mutableStateOf(false) }
     // the same gun as the main game: the equipped weapon, its magazine and reload, its first-person art and sound
     val equippedId = remember { PlayerProfile.equipped }
+    val weaponSound = remember { com.arsniper.audio.Sfx.weapon(PlayerProfile.armoryWeapon, equippedId) }
+    val soundPlayer = remember { SoundPlayer(context, com.arsniper.audio.Sfx.game(weaponSound)) }
+    DisposableEffect(Unit) { onDispose { soundPlayer.release() } }
     val stats = remember { PlayerProfile.equippedStats() }
     val weapon = remember { Weapon(stats.magazine, stats.reloadSeconds) }
     val weaponArt = rememberWeaponArt(equippedId, remember { PlayerProfile.handLook })
-    val soundPlayer = remember { SoundPlayer(context) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     /** a press fires one shot right away (like the main game); holding keeps firing only with an automatic weapon */
     var firePressed by remember { mutableStateOf(false) }
@@ -379,14 +381,16 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                     if (autoTimer >= 1f / stats.autoRate) { autoTimer -= 1f / stats.autoRate; wantShot = true }
                 }
                 if (wantShot && m.myAlive(t) && weapon.tryFire() == ShotResult.Fired) {
-                    soundPlayer.playShot(equippedId)
+                    soundPlayer.playShot(weaponSound)
                     tracerTarget = Offset(aimX, aimY)
                     if (!solo) HuntSync.fire(aimX, aimY)
                     val c = m.crystalAt(t, aimX, aimY, aspect)
                     val onCore = c == null && botsMode && m.coreAt(t, aimX, aimY, aspect)
                     val hitBot = if (c == null && !onCore) brain?.botAt(aimX, aimY, aspect, t) else null
                     if (c != null) {
+                        soundPlayer.play(com.arsniper.audio.Sfx.ShotCracked)
                         if (m.hitCrystal(c)) {
+                            soundPlayer.play(com.arsniper.audio.Sfx.Diamond)
                             if (m.iAmHost) {
                                 if (m.take(c.id, byMe = true)) {
                                     HuntSync.taken(c.id, byHost = true)
@@ -405,6 +409,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                             HuntSync.coreHit()
                         }
                     } else if (hitBot != null) {
+                        soundPlayer.play(weaponSound.hit)
                         if (m.iAmHost) {
                             if (brain!!.hit(hitBot.id, t, HuntRules.HIT_DAMAGE)) {
                                 m.monsterDown()

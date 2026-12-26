@@ -104,7 +104,7 @@ fun GameButton(
             .height(height + ledge)
             .alpha(if (enabled) 1f else 0.55f)
             .buttonSurface(style, 14.dp, ledge, pressed && enabled)
-            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
+            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = { com.arsniper.audio.UiSound.click(); onClick() })
             .padding(horizontal = 18.dp)
     ) {
         Row(
@@ -145,7 +145,7 @@ fun GameIconButton(
             .size(width = size, height = size + ledge)
             .alpha(if (enabled) 1f else 0.55f)
             .buttonSurface(style, 12.dp, ledge, pressed && enabled)
-            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
+            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = { com.arsniper.audio.UiSound.click(); onClick() })
     ) {
         Box(Modifier.offset(y = if (pressed && enabled) 2.dp else (-2).dp)) {
             IconGlyph(icon, size = size * 0.52f, tint = style.text)

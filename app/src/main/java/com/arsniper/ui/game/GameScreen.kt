@@ -148,8 +148,9 @@ private const val FIRE_SLACK = 0.02f
 
 /** צלילים שהמארח שולח גם לשותף (פגיעות והשמדה). צלילי הירייה והגלים של האורח נוצרים אצלו */
 private val COOP_SHARED_SFX = setOf(
-    Sfx.Telegraph, Sfx.Launch, Sfx.BossRoar, Sfx.Deflect, Sfx.Crack,
-    Sfx.Zone, Sfx.EnemyHurt, Sfx.EnemyDie, Sfx.BalloonPop, Sfx.Boom
+    Sfx.MonsterWarning, Sfx.MonsterShoot, Sfx.MonsterPopUp, Sfx.BossCharge, Sfx.BossRoar, Sfx.BossDefeated, Sfx.BossAppears,
+    Sfx.ShotDestroyed, Sfx.ShotCracked, Sfx.ShieldBlock, Sfx.WeakPoint, Sfx.HitJuicy, Sfx.HitEnergy, Sfx.HitHeavy, Sfx.BossHit,
+    Sfx.MonsterDie, Sfx.BalloonPop, Sfx.Explosion, Sfx.Shockwave
 )
 
 /** כמה זמן נמשך הבהוב האדום כשהשחקן נפגע */
@@ -251,7 +252,6 @@ fun GameScreen(
     }
     val engine = remember { GameEngine() }
     val scoreManager = remember { ScoreManager() }
-    val soundPlayer = remember { SoundPlayer(context) }
     // זיכרון קטן לזיהוי אירועי צליל בלולאת המשחק (לא מצב שמצויר, ולכן לא גורם לציור מחדש)
     val sfxMemo = remember { SfxMemo() }
     // הרובה: מחסנית וטעינה. ammoShown/reloadingShown מעדכנים את מד הכדורים רק כשהם משתנים
@@ -260,6 +260,9 @@ fun GameScreen(
     val equippedId = remember { testItem?.base ?: com.arsniper.StageTest.weapon?.let { com.arsniper.game.progress.WeaponId.valueOf(it) } ?: PlayerProfile.equipped }
     val stats = remember { PlayerProfile.equippedStats() }
     val weapon = remember { Weapon(stats.magazine, stats.reloadSeconds) }
+    // צלילי הירי והפגיעה של הנשק שביד
+    val weaponSound = remember { Sfx.weapon(if (com.arsniper.StageTest.weapon != null) testItem?.id else PlayerProfile.armoryWeapon, equippedId) }
+    val soundPlayer = remember { SoundPlayer(context, Sfx.game(weaponSound)) }
     // הפניה לפונקציית הירי, כדי שלולאת המשחק תוכל לירות ברצף כשמחזיקים את הכפתור (Auto Gun)
     val fireRef = remember { arrayOfNulls<() -> Unit>(1) }
     // משחק משותף (מארח): ירייה והקשה של השותף מופעלות דרך אותן פונקציות כמו של השחקן
@@ -469,6 +472,7 @@ fun GameScreen(
     // יציאה רגילה מהמסך (חזרה לתפריט): אין מה להמשיך
     DisposableEffect(Unit) { onDispose { if (!inBackground[0]) PlayerProfile.clearCheckpoint() } }
     var paused by remember { mutableStateOf(false) }
+    com.arsniper.audio.WorldAmbience(style, active = started && !paused)
     var flash by remember { mutableStateOf(0f) }
     // שניות שנותרו לאפקט הפגיעה של כדור האנרגיה במסך (0 = אין)
     var orbImpact by remember { mutableStateOf(0f) }
@@ -536,13 +540,16 @@ fun GameScreen(
         if (n <= 0) return
         PlayerProfile.addDiamonds(n)
         diamondsGained += n
-        soundPlayer.play(Sfx.Gem)
+        soundPlayer.play(Sfx.Diamond)
         showToast(label)
     }
 
     // מטבעות לפי הכלכלה (HARD +50%, EASY פחות)
     fun gainCoins(n: Int) {
-        if (n > 0) runCoins += (n * difficulty.rewardScale).roundToInt()
+        if (n > 0) {
+            runCoins += (n * difficulty.rewardScale).roundToInt()
+            soundPlayer.play(Sfx.Coin)
+        }
     }
 
     // הריגות: כל מפלצת שמתה (בכל דרך) מתגמלת פעם אחת לפי הסוג שלה, ולפעמים גם יהלום
@@ -876,7 +883,7 @@ fun GameScreen(
                         com.arsniper.game.engine.BossWorld.loadTracks(bossTracksText)
                         realm.begin()
                         // הסדקים על הרצפה מתחילים להיפתח
-                        soundPlayer.play(Sfx.Crack)
+                        soundPlayer.play(Sfx.ShotCracked)
                         director.enterRealm()
                         enemies = emptyList()
                         fire.reset()
@@ -889,7 +896,7 @@ fun GameScreen(
                         realm.update(
                             dt,
                             // כל המטרות נפגעו בזמן: המכה נחסמה
-                            onBlock = { soundPlayer.play(Sfx.Crack) },
+                            onBlock = { soundPlayer.play(Sfx.ShieldBlock) },
                             onImpact = { attack ->
                                 // רגע הפגיעה בסרטון המתקפה: לב יורד דרך המערכת הקיימת (כולל זמן החסינות)
                                 if (director.hitPlayer()) {
@@ -928,6 +935,8 @@ fun GameScreen(
                         }
                         loot.update(dt)
                         enemies = director.step(dt, enemies, engine, aspect)
+                        // מפלצת חדשה קפצה למשחק (הבוס נכנס עם הצלילים שלו)
+                        for (e in enemies) if (e.isAlive && e.id != ArenaDirector.BOSS_ID && sfxMemo.seen.add(e.id)) soundPlayer.play(Sfx.MonsterPopUp)
                         // כניסת הבוס דרך הפורטל: צלילים ורעידה ברגעים של ציר הזמן
                         run {
                             val be = com.arsniper.game.engine.BossEntrance
@@ -941,12 +950,12 @@ fun GameScreen(
                                 }
                                 if (entranceCue[0] < 2 && be.age >= com.arsniper.game.engine.BossEntrance.OPEN) {
                                     entranceCue[0] = 2
-                                    soundPlayer.play(Sfx.BossEntrance)
+                                    soundPlayer.play(Sfx.BossAppears)
                                 }
                                 if (entranceCue[0] < 3 && be.age >= com.arsniper.game.engine.BossEntrance.REVEAL) {
                                     entranceCue[0] = 3
                                     soundPlayer.play(Sfx.BossRoar)
-                                    soundPlayer.play(Sfx.Boom)
+                                    soundPlayer.play(Sfx.Explosion)
                                     shake = max(shake, 0.9f)
                                     if (PlayerProfile.vibrationOn) bossHitVibrate(context0)
                                 }
@@ -963,11 +972,11 @@ fun GameScreen(
                         val telegraphing = fire.telegraphViews.map { it.enemyId }.toSet()
                         val newlyTelegraphing = telegraphing - AttackPose.ids
                         if (newlyTelegraphing.isNotEmpty()) {
-                            soundPlayer.play(if (ArenaDirector.BOSS_ID in newlyTelegraphing) Sfx.BossRoar else Sfx.Telegraph)
+                            soundPlayer.play(if (ArenaDirector.BOSS_ID in newlyTelegraphing) Sfx.BossCharge else Sfx.MonsterWarning)
                             if (ArenaDirector.BOSS_ID in newlyTelegraphing) shake = max(shake, 0.3f)
                         }
                         if (fire.launchCount != sfxMemo.launches) {
-                            if (fire.launchCount > sfxMemo.launches) soundPlayer.play(Sfx.Launch)
+                            if (fire.launchCount > sfxMemo.launches) soundPlayer.play(Sfx.MonsterShoot)
                             sfxMemo.launches = fire.launchCount
                         }
                         AttackPose.ids = telegraphing
@@ -1106,7 +1115,12 @@ fun GameScreen(
                                         var xpGain = if (firstClear) 30 else 10
                                         if (stage == com.arsniper.game.progress.JourneyStages.BOSS) {
                                             if (PlayerProfile.claimOnce("boss_${style.name}")) tr += 10
-                                            if (PlayerProfile.claimOnce("world_${style.name}")) { tr += 20; xpGain += 150 }
+                                            if (PlayerProfile.claimOnce("world_${style.name}")) {
+                                                tr += 20
+                                                xpGain += 150
+                                                // עולם חדש נפתח במפה: אחרי שתרועת הניצחון נגמרת
+                                                soundPlayer.playLater(Sfx.NewWorld, 2600)
+                                            }
                                         }
                                         PlayerProfile.addTrophies(tr)
                                         PlayerProfile.addXp(xpGain)
@@ -1351,7 +1365,7 @@ fun GameScreen(
                     director.shielded = abilities.any { it.shielding }
                     if (director.shieldBlocks > 0) {
                         director.shieldBlocks = 0
-                        soundPlayer.play(Sfx.Deflect)
+                        soundPlayer.play(Sfx.ShieldBlock)
                         shake = max(shake, 0.2f)
                         shieldBlockedAt = now
                     }
@@ -1378,7 +1392,7 @@ fun GameScreen(
                     if (!isGuest && director.phase == ArenaPhase.Fighting && !director.bossDying) shock.update(dt)
                     if (weapon.ammo != ammoShown) ammoShown = weapon.ammo
                     if (weapon.reloading != reloadingShown) {
-                        if (weapon.reloading) soundPlayer.play(Sfx.Reload)
+                        if (weapon.reloading) soundPlayer.play(Sfx.Reload, Sfx.reloadRate(stats.reloadSeconds))
                         reloadingShown = weapon.reloading
                     }
                     if (poofs.isNotEmpty()) {
@@ -1415,8 +1429,7 @@ fun GameScreen(
     // הבוס מת: שאגה אחרונה ופיצוץ
     LaunchedEffect(director.bossDying) {
         if (director.bossDying) {
-            soundPlayer.play(Sfx.BossRoar)
-            soundPlayer.play(Sfx.EnemyDie, 0.7f)
+            soundPlayer.play(Sfx.BossDefeated)
             if (PlayerProfile.vibrationOn) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
@@ -1541,7 +1554,7 @@ fun GameScreen(
             return
         }
         if (!shock.trigger()) return
-        soundPlayer.play(Sfx.Boom)
+        soundPlayer.play(Sfx.Shockwave)
         if (PlayerProfile.vibrationOn) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         shake = max(shake, 1.3f)
         shockStart = frameNanos
@@ -1592,7 +1605,7 @@ fun GameScreen(
     // איסוף פרס: לב מחזיר חיים (אם כבר מלא: נקודות), כדורים ממלאים את המחסנית מיד
     // byGuest (מארח): האורח אסף. הלב מרפא את הצוות; כדורים ויהלום נשלחים לאורח, לנשק ולפרופיל שלו
     fun collectLoot(drop: com.arsniper.game.engine.LootDrop, byGuest: Boolean = false) {
-        soundPlayer.play(Sfx.Pickup)
+        soundPlayer.play(if (drop.kind == LootKind.Heart) Sfx.Heal else Sfx.Pickup)
         val label: String
         when (drop.kind) {
             LootKind.Heart -> {
@@ -1631,12 +1644,12 @@ fun GameScreen(
     fun onIntercept(result: com.arsniper.game.engine.Intercept) {
         val shot = result.shot
         val shotPos = shot.posAt(fire.time)
-        soundPlayer.play(if (result.destroyed) Sfx.Deflect else Sfx.Crack)
+        soundPlayer.play(if (result.destroyed) Sfx.ShotDestroyed else Sfx.ShotCracked)
         if (result.destroyed) shock.reward()
         val backfire = result.backfire
         if (backfire != null) {
             // פצצת פתיל שפוצצה מוקדם: מתפוצצת ליד המפלצות ופוגעת בכל מי שקרוב (גם בבלון שהפיל אותה)
-            soundPlayer.play(Sfx.Boom)
+            soundPlayer.play(Sfx.Explosion)
             shake = max(shake, 0.45f)
             val now = nowSeconds()
             var hurt = 0
@@ -1711,7 +1724,7 @@ fun GameScreen(
             if (target != null && target.id == ArenaDirector.BOSS_ID && com.arsniper.game.engine.BossEntrance.entering) return
             // בוס מוגן: הבטן והראש חסינים כל עוד יש מפלצת רגילה חיה. רק הפה (ההכנה לירי) פגיע תמיד
             if (target != null && target.id == ArenaDirector.BOSS_ID && director.bossShielded && !zone.onlyTelegraph) {
-                soundPlayer.play(Sfx.Deflect)
+                soundPlayer.play(Sfx.ShieldBlock)
                 showToast(if (director.bossArmored) "ARMORED! DODGE ITS ATTACK" else "SHIELDED!")
                 combo.reset()
                 return
@@ -1740,10 +1753,10 @@ fun GameScreen(
                 }
                 val balloons = zone.id == WeakZones.BALLOONS.id
                 soundPlayer.play(
-                    if (balloons) Sfx.BalloonPop else if (killed) Sfx.EnemyDie else Sfx.Zone,
+                    if (balloons) Sfx.BalloonPop else if (killed) Sfx.MonsterDie else Sfx.WeakPoint,
                     if (balloons) 0.9f + 0.1f * (remaining % 3) else 1f
                 )
-                if (!killed && !balloons && zone.damage > 0) soundPlayer.play(Sfx.EnemyHurt)
+                if (!killed && !balloons && zone.damage > 0) soundPlayer.play(if (target.id == ArenaDirector.BOSS_ID) Sfx.BossHit else weaponSound.hit)
                 // בוס: יורים בו הרבה ברצף. בלי טקסטים ופסי הודעות על כל פגיעה (היה בלגן על המסך), רק הבזק קטן
                 val bossZone = target.id == ArenaDirector.BOSS_ID
                 award(if (balloons && killed) 300 else zone.points, zoneHit.anchor.x, zoneHit.anchor.y, showText = !bossZone)
@@ -1775,7 +1788,7 @@ fun GameScreen(
             )
             when (result) {
                 is FireResult.Hit -> if (result.enemy.id == ArenaDirector.BOSS_ID && director.bossShielded) {
-                    soundPlayer.play(Sfx.Deflect)
+                    soundPlayer.play(Sfx.ShieldBlock)
                     showToast(if (director.bossArmored) "ARMORED! DODGE ITS ATTACK" else "SHIELDED!")
                     combo.reset()
                 } else if (Hover.isBalloonMonster(result.enemy) && Hover.lift(result.enemy, nowSeconds()) > 0f) {
@@ -1792,7 +1805,7 @@ fun GameScreen(
                     }
                     if (remaining > dmg) {
                         // נפגעה ולא מתה: מאבדת חיים, מבהבהת ורצה
-                        soundPlayer.play(Sfx.EnemyHurt)
+                        soundPlayer.play(if (result.enemy.id == ArenaDirector.BOSS_ID) Sfx.BossHit else weaponSound.hit)
                         award(
                             HURT_POINTS, target?.position?.x ?: result.enemy.position.x, target?.position?.y ?: result.enemy.position.y,
                             register = false, showText = result.enemy.id != ArenaDirector.BOSS_ID
@@ -1802,7 +1815,9 @@ fun GameScreen(
                             if (it.id == result.enemy.id) hurt(it, dmg, now) else it
                         }
                     } else {
-                        soundPlayer.play(Sfx.EnemyDie)
+                        // המכה עצמה ואז המפלצת נופלת
+                        soundPlayer.play(weaponSound.hit)
+                        soundPlayer.play(Sfx.MonsterDie)
                         val base = scoreManager.apply(score, result) - score
                         award(base, result.enemy.position.x, result.enemy.position.y)
                         enemies = enemies.map {
@@ -1826,7 +1841,7 @@ fun GameScreen(
             if (!realm.fighting) return
             when (weapon.tryFire()) {
                 ShotResult.Fired -> {
-                    soundPlayer.playShot(equippedId)
+                    soundPlayer.playShot(weaponSound)
                     tracerTarget = Offset(crosshairOnScreen.x, crosshairOnScreen.y)
                 }
                 else -> {
@@ -1836,19 +1851,19 @@ fun GameScreen(
             }
             // בזמן הבוס הכוונת בעולם = הנקודה על הבוס (הבוס ממלא את העולם; זום מגדיל אותו)
             when (realm.shoot(crosshair.x, crosshair.y, viewAspect)) {
-                IceRealm.Hit.Target -> { soundPlayer.play(Sfx.Crack); shake = max(shake, 0.15f) }
-                IceRealm.Hit.Block -> { soundPlayer.play(Sfx.Crack); shake = max(shake, 0.35f) }
-                IceRealm.Hit.Deflect, IceRealm.Hit.Guard -> soundPlayer.play(Sfx.Deflect)
-                IceRealm.Hit.Hit, IceRealm.Hit.Bonus -> { soundPlayer.play(Sfx.Crack); shake = max(shake, 0.2f) }
-                IceRealm.Hit.Broke -> { soundPlayer.play(Sfx.Crack); shake = max(shake, 0.45f) }
+                IceRealm.Hit.Target -> { soundPlayer.play(Sfx.WeakPoint); shake = max(shake, 0.15f) }
+                IceRealm.Hit.Block -> { soundPlayer.play(Sfx.ShieldBlock); shake = max(shake, 0.35f) }
+                IceRealm.Hit.Deflect, IceRealm.Hit.Guard -> soundPlayer.play(Sfx.ShieldBlock)
+                IceRealm.Hit.Hit, IceRealm.Hit.Bonus -> { soundPlayer.play(Sfx.BossHit); shake = max(shake, 0.2f) }
+                IceRealm.Hit.Broke -> { soundPlayer.play(Sfx.WeakPoint); shake = max(shake, 0.45f) }
                 // סרטון המוות מגיע עם הקול שלו
-                IceRealm.Hit.Killed -> { soundPlayer.play(Sfx.Crack); shake = max(shake, 0.8f) }
+                IceRealm.Hit.Killed -> { soundPlayer.play(Sfx.BossHit); shake = max(shake, 0.8f) }
                 IceRealm.Hit.None -> Unit
             }
             return
         }
         if (director.phase != ArenaPhase.Fighting) {
-            soundPlayer.playShot(equippedId)
+            soundPlayer.playShot(weaponSound)
             return
         }
         // כוונת על פרס: אוספים אותו (בלי לצרוך כדור)
@@ -1865,7 +1880,7 @@ fun GameScreen(
         }
         when (weapon.tryFire()) {
             ShotResult.Fired -> {
-                soundPlayer.playShot(equippedId)
+                soundPlayer.playShot(weaponSound)
                 tracerTarget = Offset(crosshairOnScreen.x, crosshairOnScreen.y)
             }
             else -> {
@@ -1913,7 +1928,7 @@ fun GameScreen(
         turretTracer.y = target.second.y
         turretTracer.at = System.nanoTime()
         if (com.arsniper.StageTest.play && turretTracer.shots % 3 == 0) BotCamera.wide(context, "TurretShot", quick = true)
-        soundPlayer.play(Sfx.Launch)
+        soundPlayer.play(Sfx.TurretShot)
         val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
         shootAt(target.first, if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
     }
@@ -1948,7 +1963,7 @@ fun GameScreen(
         // פיצוץ ענק באמצע הזירה, ופיצוץ קטן על כל מפלצת
         abilityBooms = listOf(AbilityBoom(0.5f, 0.8f, 0.66f, frameNanos)) + enemies.filter { it.id != ArenaDirector.BOSS_ID && booms.any { b -> b.x == it.position.x && b.y == it.position.y } }
             .map { AbilityBoom(it.position.x, it.position.y + it.radius, it.radius * 2.3f, frameNanos) }
-        soundPlayer.play(Sfx.Boom)
+        soundPlayer.play(Sfx.MegaBomb)
         shake = max(shake, 1.1f)
         if (kills > 0) score += scaled(kills * SHOCK_KILL_POINTS)
         showToast(if (kills > 0) "MEGA BOMB  x$kills" else "MEGA BOMB")
@@ -1974,12 +1989,12 @@ fun GameScreen(
         if (PlayerProfile.vibrationOn) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         when (run.kind) {
             com.arsniper.game.engine.AbilityRun.Kind.Shock -> {}
-            com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.Pickup); showToast("SHIELD") }
+            com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.ShieldUp); showToast("SHIELD") }
             com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombShare)
-            com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.Reload); showToast("AUTO TURRET") }
-            com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Crack); showToast("FREEZE") }
-            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Pickup); showToast("+1 HEART") }
-            com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.Zone); showToast("TIME SLOW") }
+            com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.TurretLands); showToast("AUTO TURRET") }
+            com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Freeze); showToast("FREEZE") }
+            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Heal); showToast("+1 HEART") }
+            com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.TimeSlow); showToast("TIME SLOW") }
         }
     }
     abilityRefs[0] = { turretShoot() }
@@ -1991,7 +2006,7 @@ fun GameScreen(
         }
         abilityIndex = (abilityIndex + step + abilities.size) % abilities.size
         abilitySwitchedAt = System.nanoTime()
-        soundPlayer.play(Sfx.Empty)
+        soundPlayer.play(Sfx.Button)
     }
     abilityRefs[1] = {
         val run = abilities[abilityIndex]
@@ -2745,6 +2760,9 @@ private class SfxMemo {
     /** האם נפגעתי בגל הנוכחי (לבונוס "גל בלי נזק") */
     var damagedThisWave: Boolean = false
     val lootSeen = HashSet<Int>()
+
+    /** מפלצות שכבר נשמע להן צליל הופעה */
+    val seen = HashSet<Int>()
     var launches: Int = 0
 
     /** כפתור הירי לחוץ, וכמה זמן עבר מהירייה הרצופה האחרונה */

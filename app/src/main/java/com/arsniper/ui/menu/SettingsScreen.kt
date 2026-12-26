@@ -50,6 +50,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                     ) {
                         SettingRow("UNLOCK ALL WORLDS (TEST)", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
                         SettingRow("SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
+                        SettingRow("WORLD AMBIENCE", PlayerProfile.ambienceOn) { PlayerProfile.ambienceOn = it }
                         SettingRow("VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
                         SettingRow("GYRO AIMING", PlayerProfile.gyroAim) { PlayerProfile.gyroAim = it }
                         if (PlayerProfile.gyroAim) GyroSensitivityRow()
@@ -208,48 +209,6 @@ internal fun GyroSensitivityRow() {
                 height = 34.dp,
                 fontSize = 13.sp
             )
-        }
-    }
-}
-
-@Composable
-private fun SoundTest() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val player = androidx.compose.runtime.remember { com.arsniper.audio.SoundPlayer(context) }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { player.release() } }
-    val items = listOf(
-        "BLASTER" to com.arsniper.audio.Sfx.Blaster, "MINIGUN" to com.arsniper.audio.Sfx.Minigun,
-        "SNIPER" to com.arsniper.audio.Sfx.SniperShot, "ROCKET" to com.arsniper.audio.Sfx.Rocket,
-        "TESLA" to com.arsniper.audio.Sfx.Tesla, "ICE" to com.arsniper.audio.Sfx.Ice,
-        "GROWL" to com.arsniper.audio.Sfx.MonsterGrowl, "SPAWN" to com.arsniper.audio.Sfx.MonsterSpawn,
-        "SCUTTLE" to com.arsniper.audio.Sfx.MonsterScuttle, "CHITTER" to com.arsniper.audio.Sfx.MonsterChitter,
-        "DRAGON ROAR" to com.arsniper.audio.Sfx.DragonRoar, "BOSS ENTRANCE" to com.arsniper.audio.Sfx.BossEntrance,
-        "WAVE START" to com.arsniper.audio.Sfx.WaveStartNew, "BOSS WINDUP" to com.arsniper.audio.Sfx.BossWindup,
-        "MONSTER HIT" to com.arsniper.audio.Sfx.HitCartoon, "MONSTER POP" to com.arsniper.audio.Sfx.DefeatPop,
-        "EXPLOSION" to com.arsniper.audio.Sfx.ExplosionArcade, "FREEZE" to com.arsniper.audio.Sfx.Freeze,
-        "COIN" to com.arsniper.audio.Sfx.CoinPickup, "GEM" to com.arsniper.audio.Sfx.GemPickup,
-        "COMBO UP" to com.arsniper.audio.Sfx.ComboUp, "BOSS HIT" to com.arsniper.audio.Sfx.BossHit,
-        "CLICK" to com.arsniper.audio.Sfx.UiClick, "WEAPON SELECT" to com.arsniper.audio.Sfx.WeaponSelect,
-        "RELOAD" to com.arsniper.audio.Sfx.ReloadNew, "UPGRADE" to com.arsniper.audio.Sfx.UpgradeOk,
-        "CHEST" to com.arsniper.audio.Sfx.ChestOpen, "VICTORY" to com.arsniper.audio.Sfx.Victory,
-        "DEFEAT" to com.arsniper.audio.Sfx.Defeat, "COUNTDOWN" to com.arsniper.audio.Sfx.CountTick,
-        "PAUSE/RESUME" to com.arsniper.audio.Sfx.PauseResume
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedText("SOUND TEST", fontSize = 18.sp, outline = null)
-        items.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { (name, sfx) ->
-                    GameButton(
-                        text = name,
-                        onClick = { player.play(sfx) },
-                        style = GameButtonStyle.Secondary,
-                        height = 38.dp,
-                        fontSize = 13.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
         }
     }
 }

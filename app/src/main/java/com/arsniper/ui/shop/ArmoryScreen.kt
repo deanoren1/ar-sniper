@@ -541,10 +541,10 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
             }
             Spacer(Modifier.height(pu * 18f))
             val upgrade = {
-                if (PlayerProfile.upgradeItem(item.id)) onMessage("${titleCase(item.title)} upgraded to Lv.${level + 1}")
-                else { onMessage("Not enough coins"); onGetCurrency() }
+                if (PlayerProfile.upgradeItem(item.id)) { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.Upgrade); onMessage("${titleCase(item.title)} upgraded to Lv.${level + 1}") }
+                else { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.Locked); onMessage("Not enough coins"); onGetCurrency() }
             }
-            val equip = { PlayerProfile.equipItem(item.id); onMessage("${titleCase(item.title)} equipped") }
+            val equip = { PlayerProfile.equipItem(item.id); com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.WeaponSelect); onMessage("${titleCase(item.title)} equipped") }
             val priceIcon = if (item.diamonds > 0) R.drawable.ui_icon_gem else R.drawable.ui_icon_coin
             val priceText = if (item.diamonds > 0) "%,d".format(item.diamonds) else if (item.coins == 0) "FREE" else "%,d".format(item.coins)
             // bottom row: cost box (left) + action button (right), as in the reference
@@ -553,8 +553,8 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     !owned -> {
                         CostBox("Price", priceIcon, priceText, pu, Modifier.weight(0.42f).fillMaxHeight())
                         BigActionButton("BUY", pu, Modifier.weight(0.58f).fillMaxHeight(), arrow = false) {
-                            if (PlayerProfile.buyItem(item.id)) onMessage("${titleCase(item.title)} unlocked!")
-                            else { onMessage(if (item.diamonds > 0) "Not enough diamonds" else "Not enough coins"); onGetCurrency() }
+                            if (PlayerProfile.buyItem(item.id)) { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.Chest); onMessage("${titleCase(item.title)} unlocked!") }
+                            else { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.Locked); onMessage(if (item.diamonds > 0) "Not enough diamonds" else "Not enough coins"); onGetCurrency() }
                         }
                     }
                     item.tab == ArmoryTab.Skins && equipped -> PanelButton("REMOVE SKIN", GameButtonStyle.Secondary, pu, Modifier.weight(1f)) {

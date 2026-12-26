@@ -114,6 +114,14 @@ object PlayerProfile {
             revision++
         }
 
+    /** רעש הרקע של העולם, בנפרד מהאפקטים. מי שכיבה את הצליל לפני שהמתג הזה נוסף נשאר בשקט */
+    var ambienceOn: Boolean
+        get() = prefs?.getBoolean("ambience_on", soundOn) ?: true
+        set(value) {
+            prefs?.edit()?.putBoolean("ambience_on", value)?.apply()
+            revision++
+        }
+
     /** מד FPS על המסך במשחק (לאבחון גמגום) */
     var fpsMeter: Boolean
         get() = prefs?.getBoolean("fps_meter", false) ?: false
