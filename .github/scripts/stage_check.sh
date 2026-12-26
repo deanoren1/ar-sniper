@@ -71,6 +71,8 @@ for i in "${!WORLDS[@]}"; do
 done
 fi
 kill $LOG 2>/dev/null || true
+# which sounds the game really played (SnapSound log), and any that were not loaded in time
+grep "SnapSound" "$OUT/logcat.txt" | sed 's/^.*SnapSound[^:]*: //' | sort | uniq -c | sort -rn > "$OUT/sounds.txt" || true
 # close-ups of every hideout with its monster out (BotCamera), joined into one sheet per robot below
 adb pull /sdcard/Android/data/$PKG/files/botshots "$OUT/botshots" > /dev/null 2>&1 || true
 adb pull /sdcard/Android/data/$PKG/files/botwide "$OUT/botwide" > /dev/null 2>&1 && mv "$OUT"/botwide/*.jpg "$OUT/" 2>/dev/null; rm -rf "$OUT/botwide"

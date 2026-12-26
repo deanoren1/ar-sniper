@@ -473,6 +473,12 @@ fun GameScreen(
     DisposableEffect(Unit) { onDispose { if (!inBackground[0]) PlayerProfile.clearCheckpoint() } }
     var paused by remember { mutableStateOf(false) }
     com.arsniper.audio.WorldAmbience(style, active = started && !paused)
+    // מוזיקת העולם, ובגל הבוס מוזיקת הבוס. בהשהיה חלשה יותר, ובסיום נסוגה כדי לפנות מקום לתרועה
+    val musicEnd = director.phase == ArenaPhase.Won || director.phase == ArenaPhase.Lost
+    val musicTrack = if (director.isBossWave && !musicEnd) com.arsniper.audio.Track.Boss else com.arsniper.audio.Track.of(style)
+    LaunchedEffect(musicTrack, musicEnd, paused) {
+        com.arsniper.audio.Music.play(musicTrack, if (musicEnd) 0.3f else if (paused) 0.45f else 1f)
+    }
     var flash by remember { mutableStateOf(0f) }
     // שניות שנותרו לאפקט הפגיעה של כדור האנרגיה במסך (0 = אין)
     var orbImpact by remember { mutableStateOf(0f) }

@@ -50,6 +50,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                     ) {
                         SettingRow("UNLOCK ALL WORLDS (TEST)", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
                         SettingRow("SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
+                        SettingRow("MUSIC", PlayerProfile.musicOn) { PlayerProfile.musicOn = it }
                         SettingRow("WORLD AMBIENCE", PlayerProfile.ambienceOn) { PlayerProfile.ambienceOn = it }
                         SettingRow("VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
                         SettingRow("GYRO AIMING", PlayerProfile.gyroAim) { PlayerProfile.gyroAim = it }

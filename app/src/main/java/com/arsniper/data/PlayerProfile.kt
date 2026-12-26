@@ -122,6 +122,15 @@ object PlayerProfile {
             revision++
         }
 
+    /** מוזיקה, בנפרד מהאפקטים ומרעש הרקע */
+    var musicOn: Boolean
+        get() = prefs?.getBoolean("music_on", soundOn) ?: true
+        set(value) {
+            prefs?.edit()?.putBoolean("music_on", value)?.apply()
+            revision++
+            com.arsniper.audio.Music.sync()
+        }
+
     /** מד FPS על המסך במשחק (לאבחון גמגום) */
     var fpsMeter: Boolean
         get() = prefs?.getBoolean("fps_meter", false) ?: false

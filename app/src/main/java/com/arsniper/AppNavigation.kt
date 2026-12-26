@@ -133,6 +133,15 @@ fun AppNavigation() {
         }
     }
 
+    // מוזיקה: מנגינת התפריט רצה ברצף בכל המסכים. הקרב (GameScreen) בוחר לעצמו לפי העולם והבוס
+    androidx.compose.runtime.LaunchedEffect(screen) {
+        when (screen) {
+            Screen.Game -> Unit
+            Screen.CrystalHunt -> com.arsniper.audio.Music.play(com.arsniper.audio.Track.Battle)
+            else -> com.arsniper.audio.Music.play(com.arsniper.audio.Track.Menu)
+        }
+    }
+
     BackHandler(enabled = screen != Screen.Start) {
         screen = when (screen) {
             Screen.Game -> if (coopRole.isNotEmpty()) Screen.Coop else if (labStage > 0) Screen.StageLab else if (journeyStage > 0) Screen.WorldJourney else if (quick) Screen.Play else Screen.Arena

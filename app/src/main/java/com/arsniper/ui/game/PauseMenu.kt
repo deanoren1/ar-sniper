@@ -82,6 +82,7 @@ fun PauseMenu(
                     GameButton("CANCEL", { confirm = null }, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
                 } else if (showSettings) {
                     ToggleRow("SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
+                    ToggleRow("MUSIC", PlayerProfile.musicOn) { PlayerProfile.musicOn = it }
                     ToggleRow("WORLD AMBIENCE", PlayerProfile.ambienceOn) { PlayerProfile.ambienceOn = it }
                     ToggleRow("VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
                     if (onRecenter != null) {

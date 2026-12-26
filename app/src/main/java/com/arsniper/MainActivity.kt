@@ -26,11 +26,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         visible = true
+        com.arsniper.audio.Music.foreground(true)
     }
 
     override fun onStop() {
         super.onStop()
         visible = false
+        com.arsniper.audio.Music.foreground(false)
     }
 
     companion object {
@@ -59,6 +61,7 @@ class MainActivity : ComponentActivity() {
 
         com.arsniper.data.PlayerProfile.init(this)
         com.arsniper.audio.UiSound.init(this)
+        com.arsniper.audio.Music.init(this)
         StageTest.read(intent)
 
         // התראה "העולם מוכן" כשהיצירה ברקע מסתיימת (אנדרואיד 13+)
