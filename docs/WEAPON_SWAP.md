@@ -14,7 +14,8 @@
 - `guns.py` = exact shapes, `cols.py` = glove colours, `base.py` = clean hands (from the finished SMG), `sheets3.py <weapon>` = 32 guide sheets (g0..g31, six views each) + `meta.json`, packed for upload to `pk/<weapon>.bin`.
 - ChatGPT paints g0 with the approved design as reference; g1..g31 use the painted g0 as reference. Painted sheets are saved here as `docs/sprites_src/weapon/<weapon>/p<k>.webp`; a sheet that is not there is still to be painted.
 - `cap.py` (captured picture -> p<k>.png), `place3.py <weapon> <out>` (189 sprites), then check jumps with `sim_step.py` + `jumps.py`, copy to `assets/weapon_<shop id>`, robot game on a `check/play*` branch, then main.
-- State (27 Dec, 22:35): FROST CANNON and PULSE RIFLE are in the game (robot: 4 wins of 4, no crash). Next: BIO RIFLE, FLAMETHROWER, MINIGUN, ROCKET POD, GRENADE LAUNCHER, then the rest. ChatGPT also has a short rate limit (about 40 pictures in 10 minutes): use three tabs and wait when it says so.
+- State (27 Dec, 23:35): RIFLE, SMG, SHOTGUN, FROST CANNON, PULSE RIFLE, BIO RIFLE are in the game with their own art. Queue: FLAMETHROWER, MINIGUN, ROCKET POD (a few sheets missing), GRENADE LAUNCHER, then the last eight. ChatGPT has a short rate limit (about 40 pictures in 10 minutes): use three tabs and wait when it says so.
+- Shots (all 18 in the game): `ShotFx.kt` + `assets/shot/<id>_{flash,fly,hit}.webp`. Dean's rule: first person, so the shot is seen from BEHIND, flies away to the crosshair and shrinks. Boards in `docs/sprites_src/weapon/shots/`, cut with `docs/tools/weapon3d/shotcut.py`, looked at with `shotsim.py`.
 
 ## What comes out of each weapon (asked by Dean, 27 Dec 2026)
 Today: every weapon fires the same light blue line (`drawTracer`), with one of three muzzle flashes (orange, purple, blue). The hit itself is instant and stays so; only the picture changes.

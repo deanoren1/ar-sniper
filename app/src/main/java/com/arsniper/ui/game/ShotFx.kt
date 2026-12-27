@@ -122,7 +122,7 @@ class ShotArt private constructor(private val style: Style, val flash: ImageBitm
             "rocket_launcher" to Style(0.28f, 0.52f, 0.17f, 0.42f, hitSeconds = 0.36f),
             "portal_gun" to Style(0.18f, 0.40f, 0.14f, 0.26f, spin = 160f, hitSeconds = 0.34f),
             "tesla_blaster" to Style(0.20f, 0.34f, 0f, 0.24f, beam = true),
-            "time_freezer" to Style(0.18f, 0.26f, 0f, 0.18f, beam = true, flash = 0.26f),
+            "time_freezer" to Style(0.18f, 0.17f, 0f, 0.18f, beam = true, flash = 0.26f),
             "gravity_gun" to Style(0.22f, 0.42f, 0.15f, 0.28f, spin = 120f, hitSeconds = 0.34f),
             "shield_projector" to Style(0.18f, 0.38f, 0.13f, 0.25f, hitSeconds = 0.28f),
             "drone_launcher" to Style(0.24f, 0.32f, 0.12f, 0.20f)
