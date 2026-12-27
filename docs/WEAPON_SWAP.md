@@ -15,3 +15,30 @@
 - ChatGPT paints g0 with the approved design as reference; g1..g31 use the painted g0 as reference. Painted sheets are saved here as `docs/sprites_src/weapon/<weapon>/p<k>.webp`; a sheet that is not there is still to be painted.
 - `cap.py` (captured picture -> p<k>.png), `place3.py <weapon> <out>` (189 sprites), then check jumps with `sim_step.py` + `jumps.py`, copy to `assets/weapon_<shop id>`, robot game on a `check/play*` branch, then main.
 - State: FROST CANNON 29 of 32 sheets (missing 24, 30, 31), the other 14 have sheet 0. ChatGPT's picture quota ran out at 15:30 and renews at 21:59.
+
+## What comes out of each weapon (asked by Dean, 27 Dec 2026)
+Today: every weapon fires the same light blue line (`drawTracer`), with one of three muzzle flashes (orange, purple, blue). The hit itself is instant and stays so; only the picture changes.
+Per weapon, painted in ChatGPT: muzzle flash, the thing that flies (seen from behind, shrinking towards the target), and the burst on the target. Glowing ones on pure black (drawn with Screen/Plus), solid ones on green.
+
+| weapon | flies | hits |
+|---|---|---|
+| assault_rifle | orange energy bolt | orange spark burst |
+| smg | short purple bolts | small purple sparks |
+| shotgun | fan of orange pellets | several small bursts |
+| frost_cannon | ice shard with cold mist | ice crystals bursting |
+| pulse_rifle | red and amber energy pulses | amber ring |
+| bio_rifle | glowing green goo ball | goo splash |
+| flamethrower | rolling flame stream | small fire |
+| minigun | dense yellow streaks | yellow sparks |
+| rocket_pod | several small red rockets with smoke | small explosions |
+| grenade_launcher | copper ball in an arc | orange explosion |
+| mortar | big heavy ball in an arc | big yellow explosion |
+| rocket_launcher | red angry-face rocket with smoke | big explosion |
+| portal_gun | swirling magenta ring | purple vortex |
+| tesla_blaster | branching blue lightning | electric sparks |
+| time_freezer | turquoise beam with clock marks | frozen clock ring |
+| gravity_gun | dark violet ball bending the light | pull-in, then burst |
+| shield_projector | blue honeycomb disc | honeycomb shatter |
+| drone_launcher | small yellow drone | small yellow burst |
+
+Order: one board with all 18 for Dean's approval, then the full art, then the code (`WeaponMatrix.kt`, `drawTracer`), robot game, main.
