@@ -49,6 +49,9 @@ import kotlin.math.sin
  * muzzleX/Y = מיקום הלוע בציור הירי (שבר מהרוחב והגובה), ממנו יוצא קו הפלזמה.
  */
 sealed class WeaponArt {
+    /** מה שיוצא מהנשק (הבזק, ירי ופגיעה). null = קו הירי הישן */
+    var shot: ShotArt? = null
+
     class Sheet(val sheet: ImageBitmap) : WeaponArt() {
         val cell: Int = sheet.width / 6
     }
@@ -155,7 +158,7 @@ fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLoo
     // סקין מהחנות (ARMORY): לרובה הראשי יש ספרייטים צבועים מחדש לכל סקין
     val skin = com.arsniper.data.PlayerProfile.armorySkin
     return remember(weapon, skin, look, item) {
-        ownMatrix(context, look, item) ?: matrixFor(context, look, skin) ?: when (weapon) {
+        (ownMatrix(context, look, item) ?: matrixFor(context, look, skin) ?: when (weapon) {
             WeaponId.Plasma -> {
                 val flash = decode(context, R.drawable.weapon_flash)
                 // הרובה הראשי: מטריצת הספרייטים מ-Blender (189 זוויות + אנימציית טעינה). אם הקבצים חסרים, חוזרים לרובה הישן
@@ -177,7 +180,7 @@ fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLoo
             WeaponId.Spread -> decode(context, R.drawable.weapon_flash_purple)?.takeIf { try { context.assets.list(WeaponMatrixArt.SPREAD_DIR)?.isNotEmpty() == true } catch (e: Exception) { false } }
                 ?.let { WeaponMatrixArt(context, it, WeaponMatrixArt.SPREAD_DIR) } ?: still(context, R.drawable.weapon_spread_idle, R.drawable.weapon_spread_fire, 0.42f, 0.37f)
             WeaponId.Sniper -> still(context, R.drawable.weapon_sniper_idle, R.drawable.weapon_sniper_fire, 0.39f, 0.35f)
-        }
+        })?.also { if (it is WeaponMatrixArt) it.shot = ShotArt.load(context, item) }
     }
 }
 

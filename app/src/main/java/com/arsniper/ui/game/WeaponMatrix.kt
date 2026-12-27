@@ -371,7 +371,9 @@ internal fun DrawScope.drawWeaponMatrix(
     val my0 = frameT + frameH * MATRIX_MUZZLE_Y[shownCell] - pivot.y
     val muzzle = Offset(pivot.x + mx0 * cs - my0 * sn + ox + sx, pivot.y + mx0 * sn + my0 * cs + drop + oy + sy)
 
-    if (tracerTarget != null) drawTracer(muzzle, tracerTarget, since)
+    val shot = art.shot
+    if (shot != null) shot.muzzle = muzzle
+    else if (tracerTarget != null) drawTracer(muzzle, tracerTarget, since)
     val dstOffset = IntOffset((frameL + frameW * CROP_L).toInt(), (frameT + frameH * CROP_T).toInt())
     val dstSize = IntSize(cropW.toInt(), (frameH * CROP_H).toInt())
     if (prev != null) {
@@ -401,14 +403,16 @@ internal fun DrawScope.drawWeaponMatrix(
     // הבזק ירי על הלוע, מכוון אל הכוונת, דועך תוך 90ms
     if (since < 0.09f) {
         val a = (1f - since / 0.09f).coerceIn(0f, 1f)
-        val fw = frameH * 0.30f
-        val fh = fw * art.flash.height / art.flash.width
+        val flash = shot?.flash ?: art.flash
+        val fw = frameH * (shot?.flashScale ?: 0.30f)
+        val fh = fw * flash.height / flash.width
         val flashRot = Math.toDegrees(kotlin.math.atan2((tx - muzzle.x).toDouble(), (muzzle.y - ty).toDouble())).toFloat().coerceIn(-85f, 85f)
         rotate(flashRot, muzzle) {
             drawImage(
-                image = art.flash, srcOffset = IntOffset.Zero, srcSize = IntSize(art.flash.width, art.flash.height),
-                dstOffset = IntOffset((muzzle.x - fw / 2f).toInt(), (muzzle.y - fh * 0.80f).toInt()),
-                dstSize = IntSize(fw.toInt(), fh.toInt()), alpha = a, blendMode = BlendMode.Plus
+                image = flash, srcOffset = IntOffset.Zero, srcSize = IntSize(flash.width, flash.height),
+                // בציורים החדשים השורש של ההבזק בקצה התחתון, והם אטומים (עשן, קרח, רקטות)
+                dstOffset = IntOffset((muzzle.x - fw / 2f).toInt(), (muzzle.y - fh * (if (shot != null) 0.92f else 0.80f)).toInt()),
+                dstSize = IntSize(fw.toInt(), fh.toInt()), alpha = a, blendMode = if (shot != null) BlendMode.SrcOver else BlendMode.Plus
             )
         }
     }

@@ -515,6 +515,7 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
                             animationSpec = androidx.compose.animation.core.tween(180),
                             label = "huntWeaponAlpha"
                         )
+                        com.arsniper.ui.game.ShotLayer(weaponArt, weapon, System.nanoTime(), tracerTarget)
                         Box(Modifier.fillMaxSize().graphicsLayer { alpha = weaponAlpha }) {
                             WeaponLayer(art = weaponArt, weapon = weapon, nowNanos = System.nanoTime(), tracerTarget = tracerTarget, aimX = aimX, aimY = aimY)
                         }

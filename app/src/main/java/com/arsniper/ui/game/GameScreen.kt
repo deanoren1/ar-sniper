@@ -2568,6 +2568,7 @@ fun GameScreen(
                 animationSpec = androidx.compose.animation.core.tween(180),
                 label = "weaponAlpha"
             )
+            ShotLayer(weaponArt, weapon, frameNanos, tracerTarget)
             // בזמן השאיבה הרובה נשאב יחד עם העולם (אותו עיוות)
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = weaponAlpha; renderEffect = bossSuctionEffect(suctionShader, realm.suctionProgress, size.width, size.height) }) {
                 WeaponLayer(art = weaponArt, weapon = weapon, nowNanos = frameNanos, tracerTarget = tracerTarget, aimX = crosshairOnScreen.x, aimY = crosshairOnScreen.y)
