@@ -1,0 +1,2 @@
+# colour of the pads on the gloves: hue, saturation, brightness
+HUE=dict(frost_cannon=(196,.75,1.05),pulse_rifle=(356,1.,.95),bio_rifle=(68,1.1,.95),rocket_launcher=(356,1.,.95),mortar=(46,1.15,1.1),grenade_launcher=(17,1.1,1.05),minigun=(40,1.15,1.1),rocket_pod=(222,1.1,1.),portal_gun=(312,1.1,1.05),tesla_blaster=(204,1.05,1.),time_freezer=(174,.8,1.),gravity_gun=(268,.75,.85),shield_projector=(204,1.05,1.05),drone_launcher=(48,1.15,1.1),flamethrower=(356,1.,.95))

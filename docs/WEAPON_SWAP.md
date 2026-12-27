@@ -9,3 +9,9 @@
 5. טעינה: בלי ציורים, הנשק יורד, נוטה וחוזר.
 
 בדיקה: `Classic:4:Spread` ב-stage_list.txt משחק עם הנשק הזה ומצלם כל 10 שניות.
+
+## The 15 remaining weapons (27 Dec 2026)
+- `guns.py` = exact shapes, `cols.py` = glove colours, `base.py` = clean hands (from the finished SMG), `sheets3.py <weapon>` = 32 guide sheets (g0..g31, six views each) + `meta.json`, packed for upload to `pk/<weapon>.bin`.
+- ChatGPT paints g0 with the approved design as reference; g1..g31 use the painted g0 as reference. Painted sheets are saved here as `docs/sprites_src/weapon/<weapon>/p<k>.webp`; a sheet that is not there is still to be painted.
+- `cap.py` (captured picture -> p<k>.png), `place3.py <weapon> <out>` (189 sprites), then check jumps with `sim_step.py` + `jumps.py`, copy to `assets/weapon_<shop id>`, robot game on a `check/play*` branch, then main.
+- State: FROST CANNON 29 of 32 sheets (missing 24, 30, 31), the other 14 have sheet 0. ChatGPT's picture quota ran out at 15:30 and renews at 21:59.
