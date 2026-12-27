@@ -1,5 +1,4 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:1:bio_rifle:play
+Tundra:3:rocket_launcher:play
+Jungle:2:shotgun:play
+Classic:1:tesla_blaster:play
