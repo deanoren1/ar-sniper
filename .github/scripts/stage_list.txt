@@ -1,5 +1,4 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:1:smg:play
+Classic:1:assault_rifle:play
+Tundra:3:smg:play
+Tundra:3:assault_rifle:play
