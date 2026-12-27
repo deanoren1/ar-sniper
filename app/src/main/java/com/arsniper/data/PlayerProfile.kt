@@ -406,6 +406,10 @@ object PlayerProfile {
             return if (item.base == equipped) item.look ?: com.arsniper.game.progress.HandLook.Orange else null
         }
 
+    /** הנשק שנבחר ב-ARMORY (id), לציור שלו ביד. null כשיורים בנשק אחר */
+    val handItem: String?
+        get() = com.arsniper.game.progress.Armory.item(armoryWeapon)?.takeIf { it.base == equipped }?.id
+
     fun equip(id: WeaponId) {
         if (owns(id)) equipped = id
     }

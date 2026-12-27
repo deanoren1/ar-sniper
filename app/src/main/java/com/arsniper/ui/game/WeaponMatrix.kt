@@ -320,6 +320,12 @@ internal fun DrawScope.drawWeaponMatrix(
             if (e < be) { be = e; col = c }
         }
     }
+    // לא מדלגים על תמונות: באותה שורה עוברים תמונה אחת בכל פעם, דרך כל אלה שבאמצע (בקצות המסך הבחירה קפצה 2-3 תמונות בבת אחת)
+    val shownCol = state[5].toInt().coerceIn(0, cols * rows - 1) % cols
+    if (state[5].toInt().coerceIn(0, cols * rows - 1) / cols == row && kotlin.math.abs(col - shownCol) > 1) {
+        val next = shownCol + if (col > shownCol) 1 else -1
+        if (needed[next] != null) col = next
+    }
     state[3] = col.toFloat()
     state[4] = row.toFloat()
 

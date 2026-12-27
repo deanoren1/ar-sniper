@@ -150,12 +150,12 @@ private fun decode(context: android.content.Context, id: Int): ImageBitmap? {
 }
 
 @Composable
-fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLook? = null): WeaponArt? {
+fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLook? = null, item: String? = null): WeaponArt? {
     val context = LocalContext.current
     // סקין מהחנות (ARMORY): לרובה הראשי יש ספרייטים צבועים מחדש לכל סקין
     val skin = com.arsniper.data.PlayerProfile.armorySkin
-    return remember(weapon, skin, look) {
-        matrixFor(context, look, skin) ?: when (weapon) {
+    return remember(weapon, skin, look, item) {
+        ownMatrix(context, look, item) ?: matrixFor(context, look, skin) ?: when (weapon) {
             WeaponId.Plasma -> {
                 val flash = decode(context, R.drawable.weapon_flash)
                 // הרובה הראשי: מטריצת הספרייטים מ-Blender (189 זוויות + אנימציית טעינה). אם הקבצים חסרים, חוזרים לרובה הישן
@@ -179,6 +179,18 @@ fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLoo
             WeaponId.Sniper -> still(context, R.drawable.weapon_sniper_idle, R.drawable.weapon_sniper_fire, 0.39f, 0.35f)
         }
     }
+}
+
+/** נשק מהחנות שיש לו ציורים משלו (assets/weapon_<id>, 189 זוויות). null = אין, ואז הרובה הראשי בצבע הנשק */
+private fun ownMatrix(context: android.content.Context, look: com.arsniper.game.progress.HandLook?, item: String?): WeaponArt? {
+    val dir = "weapon_" + (item ?: return null)
+    if (try { context.assets.list(dir)?.isNotEmpty() != true } catch (e: Exception) { true }) return null
+    val flash = decode(context, when (look) {
+        com.arsniper.game.progress.HandLook.Purple -> R.drawable.weapon_flash_purple
+        com.arsniper.game.progress.HandLook.Blue -> R.drawable.weapon_flash_blue
+        else -> R.drawable.weapon_flash
+    }) ?: return null
+    return WeaponMatrixArt(context, flash, dir)
 }
 
 /** הנשק ביד לפי הצבע שלו בחנות. null = אין צבע (נשק ישן) או שחסרים קבצים, ואז לפי צורת הירי */
