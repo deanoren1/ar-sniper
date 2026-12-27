@@ -1,5 +1,4 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:1:frost_cannon:play
+Tundra:3:frost_cannon:play
+Classic:1:pulse_rifle:play
+Jungle:2:pulse_rifle:play
