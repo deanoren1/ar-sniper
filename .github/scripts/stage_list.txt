@@ -1,5 +1,10 @@
-Classic:4:Spread
 Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Crystal:5
+Candy:3
+Haunted:1
+Haunted:4
+Volcano:2
+Classic:5
+Crystal:5
+Classic:4
+Jungle:5
