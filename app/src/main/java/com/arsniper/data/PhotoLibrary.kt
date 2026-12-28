@@ -8,7 +8,7 @@ import java.io.File
 import kotlin.math.max
 
 /**
- * ספריית תמונות אחרונות: כל תמונה שאושרה נשמרת (עד MAX), כדי לשחק שוב בלי לצלם מחדש.
+ * הספרייה של MY WORLDS: כל תמונה שאושרה נשמרת, כדי לשחק שוב בלי לצלם מחדש. רק תמונות שלא שוחקו נמחקות לבד (מעל MAX).
  * הניתוח של כל תמונה כבר נשמר בנפרד לפי תוכן הקובץ, אז טעינה חוזרת מהירה.
  */
 object PhotoLibrary {
@@ -57,10 +57,18 @@ object PhotoLibrary {
                 writePending(context, key)
             }
             val files = list(context)
-            // מועדפות לא נמחקות כשהספרייה מלאה
-            for (old in files.filter { !isFavorite(it) }.drop(MAX)) delete(old)
+            // נמחקות לבד רק תמונות שלא קרה איתן כלום: מועדפת, תמונה ששיחקו בה או שיש לה עולם AI נשארת עד שהשחקן מוחק
+            for (old in files.filter { !isFavorite(it) && !isUsed(context, it) }.drop(MAX)) delete(old)
         } catch (_: Exception) {
         }
+    }
+
+    /** שיחקו בתמונה (גל אחד לפחות או משחק שנגמר), או שנוצר ממנה עולם AI */
+    private fun isUsed(context: Context, file: File): Boolean {
+        val key = file.nameWithoutExtension
+        PlayerProfile.init(context)
+        return PlayerProfile.photoPlayed(key) || PlayerProfile.ownBest(key + "_" + com.arsniper.game.progress.ArenaStyle.Classic.name) > 0 ||
+            com.arsniper.ml.AiWorldWorker.sourceFile(context, key).exists()
     }
 
     /** האם התמונה עברה סקירת אנשים (חובה לפני משחק) */

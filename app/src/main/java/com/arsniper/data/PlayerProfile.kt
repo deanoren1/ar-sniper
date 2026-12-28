@@ -306,6 +306,8 @@ object PlayerProfile {
     /** כמה תמונות שונות כבר שוחק בהן קרב (לבונוס "זירה חדשה") */
     val photoCount: Int get() = (prefs?.getStringSet("played_photos", emptySet()) ?: emptySet()).size.also { revision.hashCode() }
 
+    fun photoPlayed(key: String): Boolean = prefs?.getStringSet("played_photos", emptySet())?.contains(key) == true
+
     /** רושם תמונה שבה הסתיים קרב. מחזיר true אם זו תמונה חדשה (פעם ראשונה) */
     fun registerPhoto(key: String): Boolean {
         val p = prefs ?: return false

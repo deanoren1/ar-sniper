@@ -71,12 +71,14 @@ private val PURPLE = listOf(Color(0xFFC45CFF), Color(0xFF6A14D8))
 private val GREY = listOf(Color(0xFF5A6590), Color(0xFF333D63))
 
 /**
- * אחרי שבוחרים תמונה ב-MY PHOTO: PLAY MY PHOTO בחינם, או CREATE AI WORLD בכרטיס אחד (ואז בוחרים סגנון).
+ * אחרי שבוחרים תמונה ב-NEW PHOTO: PLAY MY PHOTO בחינם, או CREATE AI WORLD בכרטיס אחד (ואז בוחרים סגנון).
  * המחיר כתוב על הכפתור שמתחיל את היצירה, ורק הלחיצה עליו מורידה כרטיס. סגנון שכבר נוצר מהתמונה הזאת: READY, FREE.
  * התמונה כבר נותחה, ולכן אם אין בה מספיק מחבואים האזהרה מופיעה לפני התשלום.
  */
 @Composable
 fun PhotoChoiceScreen(
+    /** מכפתור ה-AI על תמונה ב-MY WORLDS: ישר לבחירת הסגנון (חינם כבר יש שם) */
+    startWithStyles: Boolean = false,
     onBack: () -> Unit,
     onShop: () -> Unit,
     /** הסגנון שנבחר (Classic = התמונה כמו שהיא) */
@@ -85,7 +87,7 @@ fun PhotoChoiceScreen(
     PlayerProfile.revision.hashCode()
     val context = LocalContext.current
     val tickets = PlayerProfile.aiTickets
-    var pickStyle by rememberSaveable { mutableStateOf(com.arsniper.StageTest.world == "Styles") }
+    var pickStyle by rememberSaveable { mutableStateOf(startWithStyles || com.arsniper.StageTest.world == "Styles") }
     var selected by rememberSaveable { mutableStateOf("") }
     val file = remember { PhotoRepository.currentFile(context) }
     val photo = remember { file?.let { PhotoLibrary.thumbnail(it, 900) }?.asImageBitmap() }
@@ -95,7 +97,7 @@ fun PhotoChoiceScreen(
     val styles = remember { Journey.worlds.mapNotNull { it.style }.filter { AiWorld.serverStyle(it) != null } }
     val ready = remember(key) { styles.filter { isReady(context, key, it) }.toSet() }
 
-    androidx.activity.compose.BackHandler { if (pickStyle) pickStyle = false else onBack() }
+    androidx.activity.compose.BackHandler { if (pickStyle && !startWithStyles) pickStyle = false else onBack() }
     Box(Modifier.fillMaxSize().background(Color(0xFF120A2A))) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color(0x66081028)))
@@ -103,7 +105,7 @@ fun PhotoChoiceScreen(
             val u: Dp = minOf(maxWidth / 1500f, maxHeight / 875f)
             fun f(px: Float) = (u.value * px).sp
             Box(Modifier.fillMaxWidth().padding(horizontal = u * 40f, vertical = u * 16f).height(u * 100f)) {
-                GameIconButton(GameIcon.Back, onClick = { if (pickStyle) pickStyle = false else onBack() }, style = GameButtonStyle.Primary, size = u * 92f, modifier = Modifier.align(Alignment.CenterStart))
+                GameIconButton(GameIcon.Back, onClick = { if (pickStyle && !startWithStyles) pickStyle = false else onBack() }, style = GameButtonStyle.Primary, size = u * 92f, modifier = Modifier.align(Alignment.CenterStart))
                 OutlinedText(if (pickStyle) "CHOOSE A STYLE" else "HOW DO YOU WANT TO PLAY?", fontSize = f(54f), outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center))
                 CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = tickets, modifier = Modifier.align(Alignment.CenterEnd))
             }

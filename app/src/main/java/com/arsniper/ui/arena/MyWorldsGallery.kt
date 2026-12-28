@@ -105,7 +105,7 @@ internal fun MyWorldsGallery(
     onCreate: () -> Unit = {},
     onPlayPhoto: (java.io.File) -> Unit = {},
     onDeletePhoto: (java.io.File) -> Unit = {},
-    onClassicShare: () -> Unit = {}
+    onConvert: (java.io.File) -> Unit = {}
 ) {
     val context = LocalContext.current
     var filter by remember { mutableStateOf(initialFilter) }
@@ -113,7 +113,8 @@ internal fun MyWorldsGallery(
 
     // תמונות הקלאסי מוצגות ככרטיסים כמו העולמות (סגנון Classic, מפתח photo:)
     val photoWorlds = photos.map { SavedWorld(it, it, ArenaStyle.Classic, "photo:" + it.name) }
-    val all = worlds + photoWorlds
+    // הכול לפי הזמן, החדש ראשון: תמונה חדשה לא נקברת אחרי כל עולמות ה-AI
+    val all = remember(worlds, photos) { (worlds + photoWorlds).map { it to it.world.lastModified() }.sortedByDescending { it.second }.map { it.first } }
     // הקטגוריות: הכל, מועדפים, ואז העולמות לפי סדר המסע (קלאסי, טונדרה, ג'ונגל...)
     val arenas = com.arsniper.game.progress.Journey.worlds.mapNotNull { it.style }.filter { st -> all.any { it.style == st } }
     val categories: List<Any> = listOf<Any>("all", "fav") + arenas
@@ -282,7 +283,7 @@ internal fun MyWorldsGallery(
                             else -> null
                         }
                         // עולם מכל הקטגוריות: שם העולם; ועולם ששותף או שהגיע מהקהילה: סימון
-                        val name = if (filter is ArenaStyle) tag else listOfNotNull(niceTitle(w.style.title), tag).joinToString(" · ")
+                        val name = if (filter is ArenaStyle || w.style == ArenaStyle.Classic) tag else listOfNotNull(niceTitle(w.style.title), tag).joinToString(" · ")
                         if (name != null) {
                             OutlinedText(
                                 name, fontSize = (unit.value * 20f).sp, color = Color.White, outline = null,
@@ -292,7 +293,10 @@ internal fun MyWorldsGallery(
                         }
                     }
                     Image(painterResource(R.drawable.wm_gal_frame), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x, y, cardW, cardH))
-                    Image(painterResource(R.drawable.wm_gal_btn_share), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 90f * s, y + 357f * s, 156f * s, 111f * s))
+                    // תמונה רגילה (פרטית, לא משתפים אותה): במקום השיתוף, כפתור שהופך אותה לעולם AI בכרטיס
+                    val plain = w.style == ArenaStyle.Classic
+                    Image(painterResource(if (plain) R.drawable.wm_gal_btn_blank else R.drawable.wm_gal_btn_share), if (plain) "Make an AI world" else "Share", contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 90f * s, y + 357f * s, 156f * s, 111f * s))
+                    if (plain) Image(painterResource(R.drawable.jw_icon_ticket), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 106f * s, y + 366f * s, 124f * s, 92f * s))
                     Image(painterResource(R.drawable.wm_gal_btn_delete), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 285f * s, y + 357f * s, 158f * s, 111f * s))
                     Image(painterResource(R.drawable.wm_gal_btn_play), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 480f * s, y + 353f * s, 422f * s, 118f * s))
                     // השיא בעולם הזה, והגביע שלו
@@ -315,11 +319,7 @@ internal fun MyWorldsGallery(
                         modifier = Modifier.at(x + 796f * s, y + 40f * s, 122f * s, 118f * s))
                     HotArea(Modifier.at(x + 790f * s, y + 36f * s, 132f * s, 130f * s)) { onToggleFavorite(w) }
                     val classic = w.style == ArenaStyle.Classic
-                    if (classic) {
-                        // תמונות קלאסי נשארות פרטיות: כפתור השיתוף מעומעם
-                        Box(Modifier.at(x + 92f * s, y + 360f * s, 150f * s, 104f * s).clip(RoundedCornerShape(unit * 18f)).background(Color(0x99140828)))
-                    }
-                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { if (classic) onClassicShare() else onShare(w) }
+                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { if (classic) onConvert(w.world) else onShare(w) }
                     HotArea(Modifier.at(x + 286f * s, y + 357f * s, 155f * s, 110f * s)) { if (classic) onDeletePhoto(w.world) else onDelete(w) }
                     HotArea(Modifier.at(x + 481f * s, y + 357f * s, 420f * s, 110f * s)) { if (classic) onPlayPhoto(w.world) else onPlay(w) }
                 

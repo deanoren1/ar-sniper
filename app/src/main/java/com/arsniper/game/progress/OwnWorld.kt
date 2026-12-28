@@ -6,7 +6,7 @@ import com.arsniper.game.engine.WaveSpec
 import kotlin.math.pow
 
 /**
- * עולם אישי (MY PHOTO, MY WORLDS, RANDOM), נפרד לגמרי מהמסע: 5 גלים ובוס בגל 5, ואז בוחרים לסיים או להמשיך
+ * עולם אישי (NEW PHOTO, MY WORLDS, RANDOM), נפרד לגמרי מהמסע: 5 גלים ובוס בגל 5, ואז בוחרים לסיים או להמשיך
  * לאינסופי, עם בוס כל 5 גלים. לכל עולם שיא (כמה גלים הושלמו) וגביע לפיו. לא נותן כוכבים ולא פותח עולמות. Kotlin טהור.
  */
 object OwnWorld {

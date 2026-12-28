@@ -156,7 +156,9 @@ fun ArenaModeScreen(
     openGallery: Boolean = false,
     /** נפתח מכפתור ה-AI במסע העולמות: רק CREATE ו-QUICK PLAY במרכז (בלי MY WORLDS ו-RANDOM) */
     journey: Boolean = false,
-    /** CREATE בגלריה: אותו מסלול של MY PHOTO */
+    /** כפתור ה-AI על תמונה רגילה בגלריה: להפוך אותה לעולם AI */
+    onConvert: (File) -> Unit = {},
+    /** CREATE בגלריה: אותו מסלול של NEW PHOTO */
     onCreate: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -538,7 +540,7 @@ fun ArenaModeScreen(
                 onCreate = onCreate,
                 onPlayPhoto = { f -> showWorlds = false; onUseLast(f) },
                 onDeletePhoto = { f -> confirmDeletePhoto = f },
-                onClassicShare = { message = "Classic photos stay private on your phone" }
+                onConvert = onConvert
             )
         }
         confirmDelete?.let { w ->
