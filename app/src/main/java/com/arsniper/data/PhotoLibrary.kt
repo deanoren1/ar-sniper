@@ -134,14 +134,19 @@ object PhotoLibrary {
         }
     }
 
-    /** "180" / "360" לפנורמה שצולמה באפליקציה, "PANO" לתמונה רחבה מהגלריה, אחרת null */
+    /**
+     * "180" / "360" לפנורמה, אחרת null. הסימון נשמר ליד התמונה בספרייה, ועולם AI שנוצר ממנה (key_jungle.jpg, src_key.jpg)
+     * נמצא בתיקייה אחרת: מחפשים לפי המפתח. תמונה רחבה בלי סימון (מהגלריה) היא "180"
+     */
     fun panoLabel(file: File): String? {
         try {
-            val marker = File(file.parentFile, file.nameWithoutExtension + ".pano")
+            val key = file.nameWithoutExtension.removePrefix("src_").substringBefore('_')
+            val marker = File(file.parentFile, file.nameWithoutExtension + ".pano").takeIf { it.exists() }
+                ?: File(File(file.parentFile?.parentFile, "library"), "$key.pano")
             if (marker.exists()) return marker.readText().trim().substringBefore('|')
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.absolutePath, bounds)
-            if (bounds.outHeight > 0 && bounds.outWidth.toFloat() / bounds.outHeight >= 2.6f) return "PANO"
+            if (bounds.outHeight > 0 && bounds.outWidth.toFloat() / bounds.outHeight >= 2.6f) return "180"
         } catch (_: Exception) {
         }
         return null

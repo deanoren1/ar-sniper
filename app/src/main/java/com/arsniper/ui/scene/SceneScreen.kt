@@ -206,6 +206,9 @@ fun SceneScreen(
     var samStatus by remember { mutableStateOf("") }
     var samBusy by remember { mutableStateOf(false) }
     var boxSize by remember { mutableStateOf(IntSize(1, 1)) }
+    // פנורמה (180/360) רחבה מהמסך: רואים חלק ממנה, וזזים לרוחב בגרירה או בחצים. -1 = הקצה השמאלי, 1 = הימני
+    var pan by remember { mutableStateOf(0f) }
+    val panAlign = androidx.compose.ui.BiasAlignment(pan, 0f)
     var legendOpen by remember { mutableStateOf(false) }
 
     // מצב FLOOR (כלי יוצר): צביעה ביד של איפה כן רצפה ואיפה לא, גוברת על הזיהוי
@@ -404,9 +407,21 @@ fun SceneScreen(
         val pw = view.bitmap.width.toFloat()
         val ph = view.bitmap.height.toFloat()
         val scale = max(boxSize.width / pw, boxSize.height / ph)
-        val nx = ((x - (boxSize.width - pw * scale) / 2f) / scale) / pw
+        val nx = ((x - (boxSize.width - pw * scale) * (1f + pan) / 2f) / scale) / pw
         val ny = ((y - (boxSize.height - ph * scale) / 2f) / scale) / ph
         return if (nx in 0f..1f && ny in 0f..1f) nx to ny else null
+    }
+
+    /** כמה פיקסלים של התמונה מחוץ למסך לרוחב (0 = רואים את כולה) */
+    fun hiddenWidth(view: SceneView): Float {
+        val scale = max(boxSize.width / view.bitmap.width.toFloat(), boxSize.height / view.bitmap.height.toFloat())
+        return (view.bitmap.width * scale - boxSize.width).coerceAtLeast(0f)
+    }
+
+    /** מזיז את התמונה לרוחב (פיקסלים, חיובי = מתקדמים ימינה בתמונה) */
+    fun panBy(view: SceneView, px: Float) {
+        val hidden = hiddenWidth(view)
+        if (hidden > 1f) pan = (pan + 2f * px / hidden).coerceIn(-1f, 1f)
     }
 
     fun paintFloorAt(view: SceneView, x: Float, y: Float) {
@@ -474,7 +489,7 @@ fun SceneScreen(
         val cw = boxSize.width.toFloat()
         val ch = boxSize.height.toFloat()
         val scale = max(cw / pw, ch / ph)
-        val offX = (cw - pw * scale) / 2f
+        val offX = (cw - pw * scale) * (1f + pan) / 2f
         val offY = (ch - ph * scale) / 2f
         val nx = ((x - offX) / scale) / pw
         val ny = ((y - offY) / scale) / ph
@@ -723,12 +738,21 @@ fun SceneScreen(
                     if (view != null && viewMode == ViewMode.Spots) toggleSpot(view, offset.x, offset.y)
                 }
             }
+            // במצב FLOOR האצבע צובעת, ושם זזים רק בחצים
+            .pointerInput(viewMode, current) {
+                val view = current ?: return@pointerInput
+                if (viewMode != ViewMode.Floor) androidx.compose.foundation.gestures.detectHorizontalDragGestures { change, dx ->
+                    change.consume()
+                    panBy(view, -dx)
+                }
+            }
     ) {
         if (current != null) {
             Image(
                 bitmap = current.photo,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = panAlign,
                 modifier = Modifier.fillMaxSize()
             )
             when (viewMode) {
@@ -736,12 +760,14 @@ fun SceneScreen(
                     bitmap = current.segmentation,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    alignment = panAlign,
                     modifier = Modifier.fillMaxSize()
                 )
                 ViewMode.Depth -> Image(
                     bitmap = current.depth,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    alignment = panAlign,
                     modifier = Modifier.fillMaxSize()
                 )
                 ViewMode.Spots, ViewMode.Objects -> {
@@ -749,6 +775,7 @@ fun SceneScreen(
                         bitmap = spotsImage ?: current.spotsOverlay,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
+                        alignment = panAlign,
                         modifier = Modifier.fillMaxSize()
                     )
                     val dbg = debugImage
@@ -757,6 +784,7 @@ fun SceneScreen(
                             bitmap = dbg,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            alignment = panAlign,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -766,6 +794,7 @@ fun SceneScreen(
                             bitmap = preview,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            alignment = panAlign,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -776,6 +805,7 @@ fun SceneScreen(
                         bitmap = it,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
+                        alignment = panAlign,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -787,6 +817,7 @@ fun SceneScreen(
                             bitmap = ai.asImageBitmap(),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            alignment = panAlign,
                             modifier = Modifier.fillMaxSize()
                         )
                     } else if (baked != null && !tundraBefore) {
@@ -794,6 +825,7 @@ fun SceneScreen(
                             bitmap = baked,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            alignment = panAlign,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -844,6 +876,18 @@ fun SceneScreen(
                         }
                     }
                 }
+            }
+        }
+
+        // חצי מסך בכל לחיצה, רק בתמונה שרחבה מהמסך
+        if (current != null && hiddenWidth(current) > boxSize.width * 0.15f) {
+            for ((label, side, dir) in listOf(Triple("◀", Alignment.CenterStart, -1f), Triple("▶", Alignment.CenterEnd, 1f))) {
+                Button(
+                    onClick = { panBy(current, dir * boxSize.width * 0.5f) },
+                    enabled = pan * dir < 0.999f,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xCC1565C0)),
+                    modifier = Modifier.align(side).padding(horizontal = 8.dp)
+                ) { Text(label, fontSize = 22.sp) }
             }
         }
 
