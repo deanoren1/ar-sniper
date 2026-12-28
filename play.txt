@@ -1,0 +1,62 @@
+=== Classic:3:own
+Classic:3 ART waited=26441ms
+Classic:3 t=2 WAVE 1/5 start monsters=4
+Classic:3 t=12 HURT wave=1 total=1
+Classic:3 t=24 WAVE 1 done seconds=22 shots=30 hurt=1 fps=8
+Classic:3 t=27 WAVE 2/5 start monsters=5
+Classic:3 t=55 WAVE 2 done seconds=27 shots=39 hurt=0 fps=9
+Classic:3 t=58 WAVE 3/5 start monsters=6
+Classic:3 t=71 HURT wave=3 total=2
+Classic:3 t=90 WAVE 3 done seconds=32 shots=60 hurt=1 fps=9
+Classic:3 t=94 WAVE 4/5 start monsters=6
+Classic:3 t=120 WAVE 4 done seconds=26 shots=65 hurt=0 fps=9
+Classic:3 t=124 WAVE 5/5 start monsters=3 BOSS
+Classic:3 t=173 HURT wave=5 total=3
+Classic:3 t=180 HURT wave=5 total=4
+Classic:3 t=185 HURT wave=5 total=5
+Classic:3 t=188 HURT wave=5 total=6
+Classic:3 t=192 HURT wave=5 total=7
+Classic:3 t=197 HURT wave=5 total=8
+Classic:3 t=204 HURT wave=5 total=9
+Classic:3 t=215 WAVE 5 done seconds=90 shots=243 hurt=7 fps=9
+Classic:3 t=215 KEEP GOING after wave 5
+Classic:3 t=230 WAVE 6/10 start monsters=6
+Classic:3 t=253 HURT wave=6 total=10
+Classic:3 t=258 WAVE 6 done seconds=28 shots=77 hurt=1 fps=9
+Classic:3 t=262 WAVE 7/10 start monsters=7
+Classic:3 t=286 WAVE 7 done seconds=24 shots=51 hurt=0 fps=10
+Classic:3 t=289 WAVE 8/10 start monsters=8
+Classic:3 t=317 WAVE 8 done seconds=28 shots=55 hurt=0 fps=10
+Classic:3 t=321 WAVE 9/10 start monsters=7
+Classic:3 t=353 WAVE 9 done seconds=31 shots=62 hurt=0 fps=10
+Classic:3 t=357 WAVE 10/10 start monsters=3 BOSS
+Classic:3 t=367 HURT wave=10 total=11
+Classic:3 t=370 HURT wave=10 total=12
+Classic:3 t=374 HURT wave=10 total=13
+Classic:3 t=377 HURT wave=10 total=14
+Classic:3 t=380 HURT wave=10 total=15
+Classic:3 t=384 HURT wave=10 total=16
+Classic:3 t=390 HURT wave=10 total=17
+Classic:3 t=396 HURT wave=10 total=18
+Classic:3 t=410 HURT wave=10 total=19
+Classic:3 t=420 HURT wave=10 total=20
+Classic:3 t=442 HURT wave=10 total=21
+Classic:3 t=453 HURT wave=10 total=22
+Classic:3 t=455 HURT wave=10 total=23
+Classic:3 t=461 HURT wave=10 total=24
+Classic:3 t=463 HURT wave=10 total=25
+Classic:3 t=474 HURT wave=10 total=26
+Classic:3 t=476 HURT wave=10 total=27
+Classic:3 t=481 HURT wave=10 total=28
+Classic:3 t=485 HURT wave=10 total=29
+Classic:3 t=487 HURT wave=10 total=30
+Classic:3 t=494 HURT wave=10 total=31
+Classic:3 t=498 HURT wave=10 total=32
+Classic:3 t=500 HURT wave=10 total=33
+Classic:3 t=505 HURT wave=10 total=34
+Classic:3 t=507 HURT wave=10 total=35
+Classic:3 t=509 HURT wave=10 total=36
+Classic:3 t=511 HURT wave=10 total=37
+Classic:3 t=515 WAVE 10 done seconds=157 shots=371 hurt=27 fps=10
+Classic:3 t=515 END Won hurtTotal=37
+Classic:3:own OK
