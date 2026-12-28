@@ -1,0 +1,28 @@
+=== Cloud:5
+Cloud:5 REFRESH ok
+Cloud:5 ART waited=4696ms
+Cloud:5 t=2 WAVE 1/6 start monsters=5
+Cloud:5 t=9 HURT wave=1 total=1
+Cloud:5 t=15 HURT wave=1 total=2
+Cloud:5 t=25 HURT wave=1 total=3
+Cloud:5 t=32 WAVE 1 done seconds=30 shots=51 hurt=3 fps=11
+Cloud:5 t=35 WAVE 2/6 start monsters=6
+Cloud:5 t=49 HURT wave=2 total=4
+Cloud:5 t=74 WAVE 2 done seconds=39 shots=72 hurt=1 fps=12
+Cloud:5 t=78 WAVE 3/6 start monsters=7
+Cloud:5 t=91 HURT wave=3 total=5
+Cloud:5 t=97 HURT wave=3 total=6
+Cloud:5 t=102 HURT wave=3 total=7
+Cloud:5 t=105 HURT wave=3 total=8
+Cloud:5 t=110 HURT wave=3 total=9
+Cloud:5 t=114 HURT wave=3 total=10
+Cloud:5 t=120 WAVE 3 done seconds=42 shots=74 hurt=6 fps=12
+Cloud:5 t=124 WAVE 4/6 start monsters=6
+Cloud:5 t=143 HURT wave=4 total=11
+Cloud:5 t=162 WAVE 4 done seconds=38 shots=58 hurt=1 fps=13
+Cloud:5 t=165 WAVE 5/6 start monsters=9
+Cloud:5 t=189 WAVE 5 done seconds=24 shots=48 hurt=0 fps=13
+Cloud:5 t=194 WAVE 6/6 start monsters=3 BOSS
+Cloud:5 t=259 WAVE 6 done seconds=65 shots=181 hurt=0 fps=13
+Cloud:5 t=259 END Won hurtTotal=11
+Cloud:5 OK
