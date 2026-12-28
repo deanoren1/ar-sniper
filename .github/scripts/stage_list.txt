@@ -1,5 +1,10 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:3:own
+Tundra:3:own
+Jungle:3:own
+Cyber:3:own
+Military:3:own
+Volcano:3:own
+Industrial:3:own
+Ruins:3:own
+Underwater:3:own
+Space:3:own
