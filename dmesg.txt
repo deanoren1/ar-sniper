@@ -1,0 +1,60 @@
+[    5.478176] audit: type=1400 audit(1798456769.517:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=472 comm="apparmor_parser"
+[    5.481131] audit: type=1400 audit(1798456769.521:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=486 comm="apparmor_parser"
+[    5.562740] kauditd_printk_skb: 48 callbacks suppressed
+[    5.562746] audit: type=1400 audit(1798456769.602:59): apparmor="STATUS" operation="profile_load" profile="unconfined" name="locale" pid=535 comm="apparmor_parser"
+[    5.562753] audit: type=1400 audit(1798456769.602:60): apparmor="STATUS" operation="profile_load" profile="unconfined" name="locale//compressor" pid=535 comm="apparmor_parser"
+[    5.564091] audit: type=1400 audit(1798456769.604:61): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-attach" pid=541 comm="apparmor_parser"
+[    5.565681] audit: type=1400 audit(1798456769.605:62): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-execute" pid=544 comm="apparmor_parser"
+[    5.565791] audit: type=1400 audit(1798456769.605:63): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-create" pid=542 comm="apparmor_parser"
+[    5.568853] audit: type=1400 audit(1798456769.608:64): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-destroy" pid=543 comm="apparmor_parser"
+[    5.570192] audit: type=1400 audit(1798456769.610:65): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-stop" pid=546 comm="apparmor_parser"
+[    5.571252] audit: type=1400 audit(1798456769.611:66): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-unshare" pid=547 comm="apparmor_parser"
+[    5.571755] audit: type=1400 audit(1798456769.611:67): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lxc-usernsexec" pid=551 comm="apparmor_parser"
+[    5.575750] audit: type=1400 audit(1798456769.615:68): apparmor="STATUS" operation="profile_load" profile="unconfined" name="mbsync" pid=552 comm="apparmor_parser"
+[    5.690651] /dev/sr0: Can't lookup blockdev
+[    5.764573] 8021q: 802.1Q VLAN Support v1.8
+[    5.815167] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.815512] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    5.815702] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    5.815793] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    5.815800] cfg80211: failed to load regulatory.db
+[    8.035155] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    9.030514] EXT4-fs (sda1): resized filesystem to 39031035
+[    9.048879] ephemeral0: Can't lookup blockdev
+[    9.105389] systemd-fstab-generator[1050]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.019215] ephemeral0: Can't lookup blockdev
+[   10.525437] loop0: detected capacity change from 0 to 8
+[   10.787154] NET: Registered PF_QIPCRTR protocol family
+[   10.841363] kauditd_printk_skb: 121 callbacks suppressed
+[   10.841368] audit: type=1400 audit(1798456774.881:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1444 comm="apparmor_parser"
+[   12.009360] systemd-fstab-generator[1719]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.419668] systemd-fstab-generator[1837]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.452733] audit: type=1400 audit(1798456776.492:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1857 comm="apparmor_parser"
+[   12.784115] Initializing XFRM netlink socket
+[   12.806701] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.889389] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k 
+[   48.963820] hv_balloon: Max. dynamic memory size: 16384 MB
+[   51.817424] hv_netvsc 7c1e52d6-2107-7c1e-52d6-21077c1e52d6 eth0: VF slot 1 added
+[   51.818964] hv_pci 4d3c9c24-1e9a-473d-92bc-bb204c7cf10a: PCI VMBus probing: Using version 0x10004
+[   51.820550] hv_pci 4d3c9c24-1e9a-473d-92bc-bb204c7cf10a: PCI host bridge to bus 1e9a:00
+[   51.820556] pci_bus 1e9a:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   51.820562] pci_bus 1e9a:00: No busn resource found for root bus, will use [bus 00-ff]
+[   51.823195] pci 1e9a:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   51.827890] pci 1e9a:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   51.828706] pci 1e9a:00:02.0: enabling Extended Tags
+[   51.837527] pci 1e9a:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 1e9a:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   51.844321] pci_bus 1e9a:00: busn_res: [bus 00-ff] end is updated to 00
+[   51.844330] pci 1e9a:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   52.053536] mlx5_core 1e9a:00:02.0: enabling device (0000 -> 0002)
+[   52.056567] mlx5_core 1e9a:00:02.0: firmware version: 14.30.5026
+[   52.192063] mlx5_core 1e9a:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   52.268935] hv_netvsc 7c1e52d6-2107-7c1e-52d6-21077c1e52d6 eth0: VF registering: eth1
+[   52.268980] mlx5_core 1e9a:00:02.0 eth1: joined to eth0
+[   52.269630] mlx5_core 1e9a:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   52.288725] mlx5_core 1e9a:00:02.0 enP7834s1: renamed from eth1
+[   52.317062] MACsec IEEE 802.1AE
+[   52.425838] mlx5_core 1e9a:00:02.0 enP7834s1: Link up
+[   52.451465] hv_netvsc 7c1e52d6-2107-7c1e-52d6-21077c1e52d6 eth0: Data path switched to VF: enP7834s1
+[   52.451709] mlx5_core 1e9a:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[  338.021707] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  571.215296] kvm: kvm [3249]: vcpu0, guest rIP: 0xffffffff87a64d95 Unhandled WRMSR(0xc0010007) = 0xffff
