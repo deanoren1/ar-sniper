@@ -1,5 +1,5 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Choice:0
+Styles:0
+Worlds:0
+Tundra:0
+Jungle:0
