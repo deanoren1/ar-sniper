@@ -1,0 +1,24 @@
+=== Ruins:4
+Ruins:4 REFRESH ok
+Ruins:4 ART waited=21779ms
+Ruins:4 t=2 WAVE 1/5 start monsters=5
+Ruins:4 t=26 HURT wave=1 total=1
+Ruins:4 t=28 HURT wave=1 total=2
+Ruins:4 t=33 WAVE 1 done seconds=32 shots=42 hurt=2 fps=7
+Ruins:4 t=37 WAVE 2/5 start monsters=6
+Ruins:4 t=51 HURT wave=2 total=3
+Ruins:4 t=56 HURT wave=2 total=4
+Ruins:4 t=64 HURT wave=2 total=5
+Ruins:4 t=67 WAVE 2 done seconds=30 shots=49 hurt=3 fps=8
+Ruins:4 t=70 WAVE 3/5 start monsters=7
+Ruins:4 t=79 HURT wave=3 total=6
+Ruins:4 t=90 HURT wave=3 total=7
+Ruins:4 t=95 WAVE 3 done seconds=25 shots=57 hurt=2 fps=8
+Ruins:4 t=99 WAVE 4/5 start monsters=6
+Ruins:4 t=107 HURT wave=4 total=8
+Ruins:4 t=116 HURT wave=4 total=9
+Ruins:4 t=124 WAVE 4 done seconds=25 shots=46 hurt=2 fps=8
+Ruins:4 t=127 WAVE 5/5 start monsters=9
+Ruins:4 t=151 WAVE 5 done seconds=24 shots=42 hurt=0 fps=9
+Ruins:4 t=151 END Won hurtTotal=9
+Ruins:4 OK
