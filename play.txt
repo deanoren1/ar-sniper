@@ -1,0 +1,81 @@
+=== Space:3:own
+Space:3:own REFRESH ok
+Space:3 ART waited=6469ms
+Space:3 t=2 WAVE 1/5 start monsters=4
+Space:3 t=7 HURT wave=1 total=1
+Space:3 t=10 HURT wave=1 total=2
+Space:3 t=24 WAVE 1 done seconds=23 shots=40 hurt=2 fps=11
+Space:3 t=28 WAVE 2/5 start monsters=5
+Space:3 t=60 WAVE 2 done seconds=32 shots=49 hurt=0 fps=11
+Space:3 t=64 WAVE 3/5 start monsters=6
+Space:3 t=70 HURT wave=3 total=3
+Space:3 t=79 HURT wave=3 total=4
+Space:3 t=82 HURT wave=3 total=5
+Space:3 t=91 HURT wave=3 total=6
+Space:3 t=93 HURT wave=3 total=7
+Space:3 t=100 HURT wave=3 total=8
+Space:3 t=112 WAVE 3 done seconds=48 shots=86 hurt=6 fps=11
+Space:3 t=115 WAVE 4/5 start monsters=6
+Space:3 t=122 HURT wave=4 total=9
+Space:3 t=127 HURT wave=4 total=10
+Space:3 t=141 WAVE 4 done seconds=26 shots=60 hurt=2 fps=11
+Space:3 t=146 WAVE 5/5 start monsters=3 BOSS
+Space:3 t=156 HURT wave=5 total=11
+Space:3 t=170 HURT wave=5 total=12
+Space:3 t=182 HURT wave=5 total=13
+Space:3 t=191 HURT wave=5 total=14
+Space:3 t=199 HURT wave=5 total=15
+Space:3 t=204 HURT wave=5 total=16
+Space:3 t=207 HURT wave=5 total=17
+Space:3 t=212 HURT wave=5 total=18
+Space:3 t=215 HURT wave=5 total=19
+Space:3 t=222 HURT wave=5 total=20
+Space:3 t=224 HURT wave=5 total=21
+Space:3 t=229 HURT wave=5 total=22
+Space:3 t=231 HURT wave=5 total=23
+Space:3 t=235 WAVE 5 done seconds=89 shots=226 hurt=13 fps=11
+Space:3 t=235 KEEP GOING after wave 5
+Space:3 t=251 WAVE 6/10 start monsters=6
+Space:3 t=269 HURT wave=6 total=24
+Space:3 t=287 WAVE 6 done seconds=36 shots=77 hurt=1 fps=11
+Space:3 t=290 WAVE 7/10 start monsters=7
+Space:3 t=311 HURT wave=7 total=25
+Space:3 t=317 WAVE 7 done seconds=27 shots=54 hurt=1 fps=12
+Space:3 t=321 WAVE 8/10 start monsters=8
+Space:3 t=329 HURT wave=8 total=26
+Space:3 t=334 HURT wave=8 total=27
+Space:3 t=336 HURT wave=8 total=28
+Space:3 t=341 HURT wave=8 total=29
+Space:3 t=346 HURT wave=8 total=30
+Space:3 t=353 WAVE 8 done seconds=32 shots=63 hurt=5 fps=12
+Space:3 t=356 WAVE 9/10 start monsters=7
+Space:3 t=372 HURT wave=9 total=31
+Space:3 t=389 WAVE 9 done seconds=32 shots=64 hurt=1 fps=12
+Space:3 t=394 WAVE 10/10 start monsters=3 BOSS
+Space:3 t=406 HURT wave=10 total=32
+Space:3 t=410 HURT wave=10 total=33
+Space:3 t=413 HURT wave=10 total=34
+Space:3 t=427 HURT wave=10 total=35
+Space:3 t=444 HURT wave=10 total=36
+Space:3 t=450 HURT wave=10 total=37
+Space:3 t=456 HURT wave=10 total=38
+Space:3 t=462 HURT wave=10 total=39
+Space:3 t=469 HURT wave=10 total=40
+Space:3 t=488 HURT wave=10 total=41
+Space:3 t=493 HURT wave=10 total=42
+Space:3 t=495 HURT wave=10 total=43
+Space:3 t=499 HURT wave=10 total=44
+Space:3 t=501 HURT wave=10 total=45
+Space:3 t=505 HURT wave=10 total=46
+Space:3 t=511 HURT wave=10 total=47
+Space:3 t=514 HURT wave=10 total=48
+Space:3 t=519 HURT wave=10 total=49
+Space:3 t=521 HURT wave=10 total=50
+Space:3 t=525 HURT wave=10 total=51
+Space:3 t=529 HURT wave=10 total=52
+Space:3 t=531 HURT wave=10 total=53
+Space:3 t=537 HURT wave=10 total=54
+Space:3 t=542 HURT wave=10 total=55
+Space:3 t=545 WAVE 10 done seconds=152 shots=364 hurt=24 fps=12
+Space:3 t=545 END Won hurtTotal=55
+Space:3:own OK
