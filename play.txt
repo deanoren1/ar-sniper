@@ -1,0 +1,4 @@
+=== Classic:5
+Classic:5 ART waited=16310ms
+Classic:5 t=2 WAVE 1/6 start monsters=4
+Classic:5 CRASH

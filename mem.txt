@@ -1,0 +1,9 @@
+k=1 used=10152 avail=5830 swap=0 qemu=5230728 qemu-system-x86
+k=2 used=10165 avail=5817 swap=0 qemu=5240548 qemu-system-x86
+k=3 used=10205 avail=5777 swap=0 qemu=5281204 qemu-system-x86
+  Native Heap   275172   275160        0       16   276680   289020   274653     2753
+        TOTAL   396978   378428    10092      114   495044   333243   296797    24832
+         Native Heap:   275160                         276680
+            Graphics:        0                              0
+           TOTAL PSS:   396978            TOTAL RSS:   495044       TOTAL SWAP PSS:      114
+k=4 used=10309 avail=5673 swap=0 qemu=5339772 qemu-system-x86
