@@ -21,6 +21,10 @@ def sheet(k):
             sc=np.sqrt(abs(np.linalg.det(W[:,:2]))); mid=W@np.array([256,300,1])-[256,300]; print('retry',m['c'],m['r'],round(cc,3),round(float(sc),3),np.round(mid,1))
         if abs(sc-1)>.12 or np.hypot(*mid)>40: print('CHECK',m['c'],m['r'],round(cc,3),round(float(sc),3),np.round(mid,1)); 
         p=f.astype(np.float32); s=p[...,1]-np.maximum(p[...,0],p[...,2]); br=p.max(2); al=1-np.clip((s-(40 if name in('bio_rifle','time_freezer') else 26))/120,0,1); al[al<.08]=0
+        # the sleeves of the cell above may spill over the top edge: a thin strip there is never the weapon
+        n,lab,st,_=cv2.connectedComponentsWithStats((al>.05).astype(np.uint8))
+        for i in range(1,n):
+            if st[i,1]==0 and st[i,3]<16: al[lab==i]=0
         q=p.copy(); 
         if name not in('bio_rifle','time_freezer'): q[...,1]=np.minimum(p[...,1],np.maximum(p[...,0],p[...,2])+3)
         else: e=cv2.dilate((al<.9).astype(np.uint8),EL(5))>0; q[...,1]=np.where(e,np.minimum(p[...,1],np.maximum(p[...,0],p[...,2])+3),p[...,1])
