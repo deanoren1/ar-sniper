@@ -27,6 +27,18 @@ object Progression {
 
     fun hpMultiplier(style: ArenaStyle, stage: Int): Float = HP_GROWTH.pow(position(style, stage))
 
+    /**
+     * עולם שהשחקן יצר (לא שלב במסע): המפלצות נמדדות מול הנשק שלו ולא מול מקום העולם במפה. קודם ג'ונגל אישי היה
+     * פי 1.5 חיים גם מול נשק ברמה 18 (פי 6 נזק), והכול מת מירייה אחת. פחות מ-1 בחזקה: שדרוג עדיין מורגש
+     */
+    fun ownWorld(gun: Float, wave: Int): Float = gun.coerceAtLeast(1f).pow(OWN_GUN_POWER) * OWN_WAVE_GROWTH.pow(wave)
+
+    const val OWN_GUN_POWER = 0.9f
+    const val OWN_WAVE_GROWTH = 1.08f
+
+    /** מנשק בעוצמה הזאת (בערך רמה 8) עולם אישי משחק עם יותר מפלצות וירי מהיר יותר */
+    const val OWN_HARD_FROM = 2f
+
     /** חיים בפועל מחיים בסיסיים */
     fun scaledHp(baseHp: Int, mult: Float = current): Int = (baseHp * mult).roundToInt().coerceAtLeast(1)
 

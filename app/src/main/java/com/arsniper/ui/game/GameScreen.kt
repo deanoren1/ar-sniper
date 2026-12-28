@@ -221,8 +221,19 @@ fun GameScreen(
     // מפתח השמירה של הריצה: כל שלב שומר נקודת המשך משלו (הגלים שונים בכל שלב)
     val runKey = if (stage > 0) "${style.name}_s$stage" else style.name
     // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
-    com.arsniper.game.progress.Progression.current =
-        if (coop != null) 1f else com.arsniper.game.progress.Progression.hpMultiplier(style, stage)
+    // עולם אישי (לא שלב במסע): לפי הנשק, ועולה מגל לגל
+    val ownWorld = coop == null && stage == 0 && !com.arsniper.StageTest.play
+    val gunPower = remember {
+        com.arsniper.game.progress.Armory.item(PlayerProfile.armoryWeapon)?.let { it.damage * com.arsniper.game.progress.Armory.levelDamage(PlayerProfile.armoryLevel(it.id)) } ?: 1f
+    }
+    remember(style, stage) {
+        com.arsniper.game.progress.Progression.current = when {
+            coop != null -> 1f
+            ownWorld -> com.arsniper.game.progress.Progression.ownWorld(gunPower, 0)
+            else -> com.arsniper.game.progress.Progression.hpMultiplier(style, stage)
+        }
+        0
+    }
     val context = LocalContext.current
     // צבע כדור האנרגיה של העולם (לפיצוץ כשמיירטים אותו); null = הכדור הירוק הקלאסי
     val orbTint = remember(style) {
@@ -307,7 +318,9 @@ fun GameScreen(
     var reloadingShown by remember { mutableStateOf(false) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     // המסע תמיד NORMAL. השחקן האוטומטי נכנס ישר לשלב, וקודם שיחק ב-EASY (ברירת המחדל): פחות מפלצות ממה שהשחקן פוגש
-    val difficulty = remember { if (com.arsniper.StageTest.play) com.arsniper.game.progress.Difficulty.NORMAL else PlayerProfile.difficulty }
+    val difficulty = remember { if (com.arsniper.StageTest.play) com.arsniper.game.progress.Difficulty.NORMAL
+        else if (ownWorld) (if (gunPower >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
+        else PlayerProfile.difficulty }
     val director = remember {
         ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
@@ -315,6 +328,7 @@ fun GameScreen(
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
+    if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = com.arsniper.game.progress.Progression.ownWorld(gunPower, it) }
     // תמונה עם 4 חלונות שמישים ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
     var windowStage by remember { mutableStateOf(false) }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
@@ -1470,6 +1484,7 @@ fun GameScreen(
     else GameCamera.following(crosshair, zoom, viewFraction)
     val crosshairOnScreen = camera.worldToScreen(crosshair)
     camHolder[0] = camera
+    Shot.across = if (realm.covering) 1f else viewFraction
     // הקליעים טסים אל אמצע תחתית מה שרואים, ומפלצות יורות רק קרוב לתצוגה
     if (panoMode) {
         val halfView = 0.5f * viewFraction / camera.zoom
@@ -1903,10 +1918,12 @@ fun GameScreen(
             val rolled = Catalog.rollDamage(stats.damage, kotlin.random.Random.nextFloat())
             // השחקן האוטומטי משחק עם נשק התחלתי: בעולם מתקדם נותנים לו נזק של שחקן שכבר שדרג, אחרת הגלים לא נגמרים
             val dmg = if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
+            // הפיזור נמדד במסך: בפנורמה (רחבה מהמסך) הוא חלק קטן יותר מהרוחב
+            val spreadX = offset * Shot.across
             if (isGuest) {
-                CoopSync.sendFire(crosshair.x + offset, crosshair.y, dmg)
+                CoopSync.sendFire(crosshair.x + spreadX, crosshair.y, dmg)
             } else {
-                shootAt(Vec2(crosshair.x + offset, crosshair.y), dmg)
+                shootAt(Vec2(crosshair.x + spreadX, crosshair.y), dmg)
             }
         }
     }

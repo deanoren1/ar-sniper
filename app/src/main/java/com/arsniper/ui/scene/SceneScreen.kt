@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -741,7 +742,7 @@ fun SceneScreen(
             // במצב FLOOR האצבע צובעת, ושם זזים רק בחצים
             .pointerInput(viewMode, current) {
                 val view = current ?: return@pointerInput
-                if (viewMode != ViewMode.Floor) androidx.compose.foundation.gestures.detectHorizontalDragGestures { change, dx ->
+                if (viewMode != ViewMode.Floor) detectHorizontalDragGestures { change, dx ->
                     change.consume()
                     panBy(view, -dx)
                 }

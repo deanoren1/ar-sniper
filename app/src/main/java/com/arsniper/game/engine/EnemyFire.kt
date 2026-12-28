@@ -79,7 +79,7 @@ class Shot(
             }
             ShotPattern.Wobble -> {
                 val e = Math.pow(p.toDouble(), 1.4).toFloat() * TRAVEL
-                val sway = sin(p * 15.7f + id) * WOBBLE * (1f - 0.4f * p)
+                val sway = sin(p * 15.7f + id) * WOBBLE * across * (1f - 0.4f * p)
                 return Vec2(x + (targetX + dx - x) * e + sway, y + (targetY - y) * e)
             }
             else -> Unit
@@ -92,13 +92,13 @@ class Shot(
             val t = Math.pow(p.toDouble(), 1.25).toFloat()
             val ex = x + (targetX + dx - x) * TRAVEL
             val ey = y + (targetY - y) * TRAVEL
-            val cx = x + side * ROCKET_SIDE
+            val cx = x + side * ROCKET_SIDE * across
             val cy = y - ROCKET_RISE
             val u = 1f - t
             val bx = u * u * x + 2f * u * t * cx + t * t * ex
             val by = u * u * y + 2f * u * t * cy + t * t * ey
             val weave = sin(t * 11f + id) * 0.009f * (1f - t)
-            return Vec2(bx + weave, by + weave * 0.5f)
+            return Vec2(bx + weave * across, by + weave * 0.5f)
         }
         return Vec2(x + (targetX + dx - x) * e, y + (targetY - y) * e)
     }
@@ -107,6 +107,11 @@ class Shot(
         /** היעד של הקליעים: אמצע תחתית מה שרואים על המסך (בפנורמה זז עם המצלמה) */
         @Volatile var targetX = 0.5f
         @Volatile var targetY = 1.0f
+        /**
+         * איזה חלק מרוחב העולם רואים על המסך (1 בזירה רגילה, פחות בפנורמה). כל המרחקים לצדדים של הקליעים
+         * נמדדים במסכים: בלי זה, ב-180 הסלע של הבוס "יצא מהיד" במרחק של חצי מסך ממנו, וקליעי הצד טסו אל מחוץ לתצוגה
+         */
+        @Volatile var across = 1f
         /** טווח x בעולם שבו מפלצות מותר להן לירות (בפנורמה: רק מה שליד התצוגה) */
         @Volatile var attackMinX = 0f
         @Volatile var attackMaxX = 1f
@@ -346,7 +351,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                         baseRadius = s.baseRadius * 0.75f,
                         maxHp = 1, hp = 1,
                         harmless = s.harmless,
-                        dx = s.dx + side,
+                        dx = s.dx + side * Shot.across,
                         extra = k > 0 || s.extra,
                         damage = s.damage * 0.5f,
                         growFrom = grown.coerceIn(0.35f, 0.95f)
@@ -440,7 +445,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                     baseRadius = baseRadiusOf(kind),
                     maxHp = 99, hp = 99,
                     harmless = harmless,
-                    dx = (random.nextFloat() - 0.5f) * 0.12f,
+                    dx = (random.nextFloat() - 0.5f) * 0.12f * Shot.across,
                     extra = i > 0,
                     damage = 1f / BURST_COUNT
                 )
@@ -462,7 +467,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                     growFrom = sizeOf(kind, enemy).second,
                     maxHp = 1, hp = 1,
                     harmless = harmless,
-                    dx = spread,
+                    dx = spread * Shot.across,
                     extra = index > 0,
                     damage = 1f / 3f,
                     pattern = pattern
@@ -477,7 +482,7 @@ class EnemyFire(private val random: Random = Random.Default) {
             for ((index, side) in sides.withIndex()) shots.add(
                 Shot(
                     id = nextShotId++,
-                    x = (enemy.position.x + side * enemy.radius * BOULDER_HAND_X).coerceIn(0.08f, 0.92f),
+                    x = (enemy.position.x + side * enemy.radius * BOULDER_HAND_X * Shot.across).coerceIn(0.08f * Shot.across, 1f - 0.08f * Shot.across),
                     y = enemy.position.y - enemy.radius * BOULDER_HAND_Y,
                     kind = kind,
                     born = time + index * 0.35f,
@@ -485,7 +490,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                     baseRadius = baseRadiusOf(kind),
                     maxHp = BOULDER_HP, hp = BOULDER_HP,
                     harmless = harmless,
-                    dx = -side * 0.08f,
+                    dx = -side * 0.08f * Shot.across,
                     extra = index > 0,
                     pattern = ShotPattern.Lob,
                     armorUntil = BOULDER_ARMOR
@@ -523,7 +528,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                 hp = if (triple) 1 else if (kind == ShotKind.Rocket) 2 else if (kind == ShotKind.Boulder) 3 else foe.shotHp,
                 harmless = harmless,
                 boss = enemy.id == ArenaDirector.BOSS_ID,
-                dx = spread,
+                dx = spread * Shot.across,
                 extra = index > 0,
                 pattern = if (triple) ShotPattern.Single else pattern
             )
