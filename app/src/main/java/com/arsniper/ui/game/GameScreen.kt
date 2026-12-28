@@ -219,10 +219,17 @@ fun GameScreen(
     modifier: Modifier = Modifier
 ) {
     // מפתח השמירה של הריצה: כל שלב שומר נקודת המשך משלו (הגלים שונים בכל שלב)
-    val runKey = if (stage > 0) "${style.name}_s$stage" else style.name
-    // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
     // עולם אישי (לא שלב במסע): לפי הנשק, ועולה מגל לגל
-    val ownWorld = coop == null && stage == 0 && !com.arsniper.StageTest.play
+    val ownWorld = coop == null && (com.arsniper.StageTest.own || (stage == 0 && !com.arsniper.StageTest.play))
+    val ownContext = LocalContext.current
+    // לכל עולם אישי שיא משלו: התמונה + העולם שלה
+    val ownId = remember(style) {
+        if (!ownWorld) "" else (PhotoRepository.currentFile(ownContext)?.let { runCatching { com.arsniper.ml.AnalysisCache.keyFor(it) }.getOrNull() } ?: "none") + "_" + style.name
+    }
+    // [0] = השיא כשהמשחק התחיל (קובע אילו גלים נותנים מטבעות מלאים), [1] = נשבר שיא במשחק הזה
+    val ownStart = remember { intArrayOf(if (ownWorld) PlayerProfile.ownBest(ownId) else 0, 0) }
+    val runKey = if (ownWorld) "own_$ownId" else if (stage > 0) "${style.name}_s$stage" else style.name
+    // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
     val gunPower = remember {
         com.arsniper.game.progress.Armory.item(PlayerProfile.armoryWeapon)?.let { it.damage * com.arsniper.game.progress.Armory.levelDamage(PlayerProfile.armoryLevel(it.id)) } ?: 1f
     }
@@ -324,10 +331,12 @@ fun GameScreen(
     val director = remember {
         ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
+            ownWorld -> com.arsniper.game.progress.OwnWorld.WAVES
             stage in 1..ArenaDirector.STAGE_WAVES.size -> ArenaDirector.STAGE_WAVES[stage - 1]
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
+    if (ownWorld && director.endless == null) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, style.windowSniper))).first() }
     if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = com.arsniper.game.progress.Progression.ownWorld(gunPower, it) }
     // תמונה עם 4 חלונות שמישים ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
     var windowStage by remember { mutableStateOf(false) }
@@ -564,7 +573,9 @@ fun GameScreen(
 
     // מטבעות לפי הכלכלה (HARD +50%, EASY פחות)
     fun gainCoins(n: Int) {
-        if (n > 0) runCoins += (n * difficulty.rewardScale).roundToInt()
+        // עולם אישי: גל שכבר הושלם בו פעם נותן רק חלק מהמטבעות
+        val repeat = if (ownWorld && director.waveIndex < ownStart[0]) com.arsniper.game.progress.OwnWorld.REPEAT_COINS else 1f
+        if (n > 0) runCoins += (n * difficulty.rewardScale * repeat).roundToInt().coerceAtLeast(1)
     }
 
     // הריגות: כל מפלצת שמתה (בכל דרך) מתגמלת פעם אחת לפי הסוג שלה, ולפעמים גם יהלום
@@ -603,6 +614,19 @@ fun GameScreen(
     }
     DisposableEffect(Unit) {
         onDispose { bankRun() }
+    }
+
+    // עולם אישי: גל הושלם. שומרים שיא מיד (גם אם יוצאים באמצע הגל הבא), וגביע חדש נותן מטבעות פעם אחת
+    fun ownWaveDone() {
+        val done = director.waveIndex + 1
+        val old = PlayerProfile.recordOwnBest(ownId, done) ?: return
+        ownStart[1] = 1
+        val medal = com.arsniper.game.progress.OwnWorld.medal(done)
+        if (medal != null && medal != com.arsniper.game.progress.OwnWorld.medal(old)) {
+            val coins = if (com.arsniper.ml.AiWorld.serverStyle(style) != null) medal.coins else 0
+            runCoins += coins
+            showToast("${medal.title} TROPHY" + (if (coins > 0) "  +$coins" else ""))
+        } else if (old > 0) showToast("NEW RECORD  WAVE $done")
     }
 
     var noRoom by remember { mutableStateOf(false) }
@@ -834,6 +858,7 @@ fun GameScreen(
                 if (wins >= WINDOW_STAGE_MIN) {
                     windowStage = true
                     director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES))
+                    if (ownWorld) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, windowsOnly = true))).first() }
                 } else {
                     engine.windowSniper = director.isWindowWave
                 }
@@ -898,6 +923,7 @@ fun GameScreen(
                     }
                     if (com.arsniper.StageTest.play && started && dt > 0f) {
                         crosshair = StageBot.step(dt, nowSeconds(), crosshair, aspect, viewAspect, engine.currentScene, enemies, fire, director, realm)
+                        if (director.phase == ArenaPhase.Won && StageBot.goesOn(director)) { StageBot.wonFor += dt; if (StageBot.wonFor > 12f) director.continueEndless() } else StageBot.wonFor = 0f
                         val cam = camHolder[0]
                         val wait = cam != null && !realm.active && director.phase == ArenaPhase.Fighting &&
                             BotCamera.step(context, enemies, engine.currentScene, { cam.worldToScreen(it) }, cam.zoom)
@@ -1115,6 +1141,9 @@ fun GameScreen(
                             when (director.phase) {
                                 ArenaPhase.Intro -> {
                                     sfxMemo.damagedThisWave = false
+                                    // באינסופי הבוס חוזר כל 5 גלים עם אותו מספר: גם הבא אחריו נותן פרס
+                                    seenAlive.remove(ArenaDirector.BOSS_ID)
+                                    rewarded.remove(ArenaDirector.BOSS_ID)
                                     weapon.refill()
                                     soundPlayer.play(Sfx.WaveStart)
                                 }
@@ -1122,12 +1151,13 @@ fun GameScreen(
                                     soundPlayer.play(Sfx.WaveClear)
                                     gainCoins(com.arsniper.game.progress.Economy.WAVE_CLEAR_COINS)
                                     if (sfxMemo.damagedThisWave) sfxMemo.damagedRun = true
+                                    if (ownWorld) ownWaveDone()
                                 }
                                 ArenaPhase.Won -> {
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Win)
                                     // השלמת עולם בפעם הראשונה: 100 מטבעות ויהלום אחד (פעם אחת לכל עולם); בלי לאבד חיים: +50
-                                    if (PlayerProfile.claimWinGems(style, director.isBossWave, false) > 0) {
+                                    if (stage > 0 && !ownWorld && PlayerProfile.claimWinGems(style, director.isBossWave, false) > 0) {
                                         gainCoins(com.arsniper.game.progress.Economy.WORLD_FIRST_COINS)
                                         gainDiamonds(com.arsniper.game.progress.Economy.WORLD_FIRST_DIAMONDS, "WORLD CLEARED  +1 DIAMOND")
                                     }
@@ -1136,7 +1166,10 @@ fun GameScreen(
                                         showToast("NO DAMAGE  +${com.arsniper.game.progress.Economy.NO_DAMAGE_COINS}")
                                     }
                                     // מסע העולם: כוכבים לשלב; העולם עצמו נחשב מנוצח (ופותח את הבא במפה) רק אחרי הבוס
-                                    if (stage > 0) {
+                                    // רק השלבים הרשמיים נותנים כוכבים. קודם גם ניצחון על תמונה אישית נתן, ופתח את העולם הבא בלי לעבור את השלבים
+                                    if (ownWorld) {
+                                        ownWaveDone()
+                                    } else if (stage > 0) {
                                         // התקדמות (מסמך Dean): גביעים על כוכבים (רק ההפרש), XP על השלמה (מלא בפעם הראשונה),
                                         // בונוס בוס ובונוס עולם פעם אחת
                                         val firstClear = PlayerProfile.stageStars(style, stage) == 0
@@ -1150,9 +1183,13 @@ fun GameScreen(
                                         PlayerProfile.addXp(xpGain)
                                         showToast(if (tr > 0) "+$tr TROPHIES   +$xpGain XP" else "+$xpGain XP")
                                         PlayerProfile.recordStageStars(style, stage, director.stars)
-                                        if (stage == com.arsniper.game.progress.JourneyStages.BOSS) PlayerProfile.recordStars(style, director.stars)
-                                    } else {
-                                        PlayerProfile.recordStars(style, director.stars)
+                                        if (stage == com.arsniper.game.progress.JourneyStages.BOSS) {
+                                            // עולם שנפתח במסע פותח גם את הסגנון שלו ליצירה מתמונות
+                                            val styles = com.arsniper.game.progress.ArenaStyle.values().filter { com.arsniper.ml.AiWorld.serverStyle(it) != null }
+                                            val before = styles.filter { PlayerProfile.canCreateStyle(it) }
+                                            PlayerProfile.recordStars(style, director.stars)
+                                            styles.firstOrNull { it !in before && PlayerProfile.canCreateStyle(it) }?.let { showToast("NEW AI STYLE: ${it.title}") }
+                                        }
                                     }
                                     PlayerProfile.recordRun(true, director.waveIndex + 1, runCoins)
                                     bankRun()
@@ -1166,7 +1203,7 @@ fun GameScreen(
                                     }
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Lose)
-                                    PlayerProfile.recordRun(false, director.waveIndex + 1, runCoins)
+                                    PlayerProfile.recordRun(false, director.waveIndex + 1, runCoins, newGame = !director.keepGoing)
                                     bankRun()
                                     photoBonusOnEnd()
                                 }
@@ -2145,6 +2182,7 @@ fun GameScreen(
         AttackPose.bossStunned = false
         AttackPose.bossEnraged = false
         realm.reset()
+        if (ownWorld) { ownStart[0] = PlayerProfile.ownBest(ownId); ownStart[1] = 0 }
         director.restart()
     }
 
@@ -2546,7 +2584,7 @@ fun GameScreen(
 
         if (!bossView && !bossFight) WaveStatus(
             wave = director.shownWave,
-            waves = director.shownCount,
+            waves = if (director.keepGoing) 0 else director.shownCount,
             left = director.leftInWave,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -2765,10 +2803,13 @@ fun GameScreen(
                 onRevive = { if (isGuest) guestRevive() else reviveRun() },
                 onRetry = { if (isGuest) CoopSync.sendCommand("retry") else retry() },
                 onMenu = { onExit() },
-                onNext = onNextArena,
+                onNext = if (ownWorld) null else onNextArena,
+                ownBest = if (ownWorld) PlayerProfile.ownBest(ownId) else -1,
+                newRecord = ownStart[1] == 1,
+                onKeepGoing = if (ownWorld) ({ director.continueEndless() }) else null,
                 bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus)
                     .joinToString("\n").ifEmpty { null },
-                difficultyTitle = difficulty.title
+                difficultyTitle = if (ownWorld) null else difficulty.title
             )
         }
     }

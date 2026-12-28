@@ -156,6 +156,8 @@ fun ArenaModeScreen(
     openGallery: Boolean = false,
     /** נפתח מכפתור ה-AI במסע העולמות: רק CREATE ו-QUICK PLAY במרכז (בלי MY WORLDS ו-RANDOM) */
     journey: Boolean = false,
+    /** CREATE בגלריה: אותו מסלול של MY PHOTO */
+    onCreate: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     PlayerProfile.revision.hashCode()
@@ -533,6 +535,7 @@ fun ArenaModeScreen(
                     WorldFavorites.toggle(context, w.key)
                     favorites = WorldFavorites.all(context)
                 },
+                onCreate = onCreate,
                 onPlayPhoto = { f -> showWorlds = false; onUseLast(f) },
                 onDeletePhoto = { f -> confirmDeletePhoto = f },
                 onClassicShare = { message = "Classic photos stay private on your phone" }
@@ -641,7 +644,7 @@ private val WORLD_TITLES = listOf(
     com.arsniper.R.drawable.wm_title_13, com.arsniper.R.drawable.wm_title_14, com.arsniper.R.drawable.wm_title_15,
     com.arsniper.R.drawable.wm_title_16, com.arsniper.R.drawable.wm_title_17, com.arsniper.R.drawable.wm_title_18
 )
-private val WORLD_EXAMPLES = listOf(
+internal val WORLD_EXAMPLES = listOf(
     com.arsniper.R.drawable.wm_example_01, com.arsniper.R.drawable.wm_example_02, com.arsniper.R.drawable.wm_example_03,
     com.arsniper.R.drawable.wm_example_04, com.arsniper.R.drawable.wm_example_05, com.arsniper.R.drawable.wm_example_06,
     com.arsniper.R.drawable.wm_example_07, com.arsniper.R.drawable.wm_example_08, com.arsniper.R.drawable.wm_example_09,

@@ -60,6 +60,12 @@ object StageBot {
         unhittable.clear(); reported.clear(); realmStage = null; idle = 0f; lastShot = 0f
     }
 
+    /** כמה זמן מסך הניצחון מוצג (כדי שיצולם) לפני שממשיכים */
+    var wonFor = 0f
+
+    /** בדיקת עולם אישי: אחרי הניצחון בגל 5 ממשיכים לאינסופי עד גל 10 */
+    fun goesOn(director: ArenaDirector): Boolean = com.arsniper.StageTest.own && director.waveIndex < 9
+
     /** קליע פגע בשחקן (נקרא במקום הורדת לב) */
     fun hurt() { waveHurt++; totalHurt++; log("HURT wave=${wave + 1} total=$totalHurt") }
 
@@ -95,7 +101,8 @@ object StageBot {
                 log("WAVE ${wave + 1} done seconds=${"%.0f".format(clock - waveStart)} shots=$waveShots hurt=$waveHurt fps=${"%.0f".format(frames / clock)}")
             }
             phase = director.phase
-            if (!ended && (phase == ArenaPhase.Won || phase == ArenaPhase.Lost)) {
+            if (phase == ArenaPhase.Won && goesOn(director)) log("KEEP GOING after wave ${director.waveIndex + 1}")
+            else if (!ended && (phase == ArenaPhase.Won || phase == ArenaPhase.Lost)) {
                 ended = true
                 log("END $phase hurtTotal=$totalHurt")
             }

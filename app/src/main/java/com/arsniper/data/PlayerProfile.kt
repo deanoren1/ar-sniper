@@ -58,7 +58,7 @@ object PlayerProfile {
     fun resetWorldProgress() {
         val p = prefs ?: return
         val e = p.edit()
-        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_")
+        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_", "own_")
         for (k in p.all.keys) if (prefixes.any { k.startsWith(it) }) e.remove(k)
         e.apply()
         revision++
@@ -72,6 +72,9 @@ object PlayerProfile {
         e.apply()
         revision++
     }
+
+    /** סגנון AI פתוח ליצירה: קרח וג'ונגל תמיד, והשאר כשהעולם שלהם נפתח במסע */
+    fun canCreateStyle(style: ArenaStyle): Boolean = com.arsniper.game.progress.OwnWorld.canCreate(style, isUnlocked(style))
 
     /** כרטיסי AI: כל עולם AI חדש עולה כרטיס אחד. שחקן חדש מקבל START_TICKETS */
     val aiTickets: Int get() = getInt("ai_tickets", START_TICKETS).also { revision.hashCode() }
@@ -322,8 +325,8 @@ object PlayerProfile {
     val lifetimeCoins: Int get() = getInt("lifetime_coins").also { revision.hashCode() }
 
     /** מתעד סיום ריצה (ניצחון או הפסד) */
-    fun recordRun(won: Boolean, wave: Int, runCoins: Int) {
-        putInt("stat_games", gamesPlayed + 1)
+    fun recordRun(won: Boolean, wave: Int, runCoins: Int, newGame: Boolean = true) {
+        if (newGame) putInt("stat_games", gamesPlayed + 1)
         if (won) putInt("stat_wins", wins + 1)
         if (wave > bestWave) putInt("stat_best_wave", wave)
         if (runCoins > bestRunCoins) putInt("stat_best_run", runCoins)
@@ -550,6 +553,17 @@ object PlayerProfile {
     fun markStageRevealed(style: ArenaStyle, stage: Int) = putInt("stage_seen_${style.name}_$stage", 1)
 
     fun starsOf(style: ArenaStyle): Int = getInt("arena_stars_${style.name}").also { revision.hashCode() }
+
+    /** עולם אישי: כמה גלים הושלמו בו במשחק הטוב ביותר (id = מפתח התמונה + העולם) */
+    fun ownBest(id: String): Int = getInt("own_best_$id").also { revision.hashCode() }
+
+    /** שומר שיא חדש. מחזיר את השיא הקודם, או null אם זה לא שיא */
+    fun recordOwnBest(id: String, waves: Int): Int? {
+        val old = getInt("own_best_$id")
+        if (waves <= old) return null
+        putInt("own_best_$id", waves)
+        return old
+    }
 
     /** שומר רק אם התוצאה טובה מהקודמת */
     fun recordStars(style: ArenaStyle, stars: Int) {

@@ -31,7 +31,7 @@ if [ "${MODE:-}" = play ]; then
       [ "$after" = "$want" ] && [ "$before" != "$want" ] && echo "$t REFRESH ok" >> "$OUT/play.txt" || echo "$t REFRESH FAILED $stale before=$before after=$after want=$want" >> "$OUT/play.txt"
     fi
     state=TIMEOUT
-    for k in $(seq 1 40); do
+    for k in $(seq 1 $(case $t in *:own*) echo 90;; *) echo 40;; esac)); do
       sleep 10
       case $t in *:*:*) snap "${n}_w$(printf %02d $k)";; esac
       [ $((k % 3)) -eq 0 ] && snap "${n}_$(printf %02d $k)"

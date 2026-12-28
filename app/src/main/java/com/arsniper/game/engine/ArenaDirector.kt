@@ -168,10 +168,18 @@ enum class ArenaPhase {
 class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
 
     private var waves: List<WaveSpec> = initialWaves
+    private var firstWaves: List<WaveSpec> = initialWaves
+
+    /** עולם אישי: יוצר את הגלים שאחרי הניצחון (לפי מספר הגל). null = המשחק נגמר בגל האחרון */
+    var endless: ((Int) -> WaveSpec)? = null
+
+    /** השחקן ניצח ובחר להמשיך: מעכשיו הגלים לא נגמרים */
+    var keepGoing: Boolean = false
+        private set
 
     /** מחליפים את רשימת הגלים לפני תחילת הריצה (למשל תמונה עם הרבה חלונות שהופכת לשלב צליפה שלם) */
     fun useWaves(list: List<WaveSpec>) {
-        if (list.isNotEmpty()) { waves = list; windowsCached = null }
+        if (list.isNotEmpty()) { waves = list; firstWaves = list; windowsCached = null }
     }
 
     var phase: ArenaPhase = ArenaPhase.Intro
@@ -323,6 +331,8 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
     /** מתחיל ארנה מחדש: לבבות מלאים וגל 1 */
     fun restart() {
         hearts = MAX_HEARTS
+        keepGoing = false
+        waves = firstWaves
         foeById.clear()
         counted.clear()
         lastSeen.clear()
@@ -337,8 +347,41 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
     /** ממשיך ריצה שנקטעה: מתחילים בגל wave (מההתחלה שלו) עם הלבבות שנשארו */
     fun resumeAt(wave: Int, heartsLeft: Int) {
         restart()
+        while (endless != null && wave > waves.size - 1) { keepGoing = true; addWaves() }
         hearts = heartsLeft.coerceIn(1, MAX_HEARTS)
         loadWave(playable(wave.coerceIn(0, waves.size - 1)))
+    }
+
+    private fun addWaves() {
+        val make = endless ?: return
+        val from = waves.size
+        waves = waves + (0 until com.arsniper.game.progress.OwnWorld.BLOCK).map { make(from + it) }
+    }
+
+    /** אחרי ניצחון בעולם אישי: ממשיכים לגלים הבאים עם אותם לבבות (ולב נוסף) */
+    fun continueEndless() {
+        if (phase != ArenaPhase.Won || endless == null) return
+        keepGoing = true
+        nextBlock()
+    }
+
+    private fun nextBlock() {
+        addWaves()
+        // הבוס והעוזרות שהתפוצצו איתו לא "נעלמו": בלי הניקוי הן היו חוזרות בגל הבא
+        foeById.clear()
+        counted.clear()
+        lastSeen.clear()
+        teleportQueue.clear()
+        bossDying = false
+        phase = ArenaPhase.Clear
+        phaseTimer = CLEAR_SECONDS
+        healedOnClear = hearts < MAX_HEARTS
+        if (healedOnClear) hearts += 1
+    }
+
+    /** הגל האחרון נגמר: ניצחון, או באינסופי עוד 5 גלים */
+    private fun lastWaveDone() {
+        if (keepGoing && endless != null) nextBlock() else phase = ArenaPhase.Won
     }
 
     private fun loadWave(wanted: Int) {
@@ -597,7 +640,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
 
         if (bossDying) {
             winTimer -= dt
-            if (winTimer <= 0f) phase = ArenaPhase.Won
+            if (winTimer <= 0f) lastWaveDone()
             return enemies
         }
 
@@ -675,7 +718,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         // הגל נגמר: התור ריק ואף מפלצת לא חיה
         if (queue.isEmpty() && teleportQueue.isEmpty() && aliveArena == 0) {
             if (waveIndex >= waves.size - 1) {
-                phase = ArenaPhase.Won
+                lastWaveDone()
             } else {
                 phase = ArenaPhase.Clear
                 phaseTimer = CLEAR_SECONDS

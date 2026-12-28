@@ -5,6 +5,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -101,6 +102,7 @@ internal fun MyWorldsGallery(
     onShare: (SavedWorld) -> Unit,
     onDelete: (SavedWorld) -> Unit,
     onToggleFavorite: (SavedWorld) -> Unit,
+    onCreate: () -> Unit = {},
     onPlayPhoto: (java.io.File) -> Unit = {},
     onDeletePhoto: (java.io.File) -> Unit = {},
     onClassicShare: () -> Unit = {}
@@ -161,6 +163,13 @@ internal fun MyWorldsGallery(
 
                 // כותרת וחזרה
                 Image(painterResource(R.drawable.wm_gal_title), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(140f, 6f, 700f, 98f))
+                // יצירת עולם חדש: מצלמה/גלריה, ואז חינם או כרטיס (כתוב במסך הבחירה)
+                Box(
+                    Modifier.at(vw - 420f, 10f, 380f, 90f).clip(RoundedCornerShape(50))
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFC45CFF), Color(0xFF6A14D8))))
+                        .border(unit * 5f, Color(0xFFFFE04A), RoundedCornerShape(50)).clickable(onClick = onCreate),
+                    contentAlignment = Alignment.Center
+                ) { OutlinedText("+ CREATE", fontSize = (unit.value * 44f).sp, color = Color.White, outlineWidth = 8f, maxLines = 1) }
                 PressImage(R.drawable.wm_gal_back, Modifier.at(48f, 6f, 106f, 98f)) { onBack() }
 
                 // רשימת הקטגוריות: 5 שורות בכל פעם
@@ -286,6 +295,20 @@ internal fun MyWorldsGallery(
                     Image(painterResource(R.drawable.wm_gal_btn_share), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 90f * s, y + 357f * s, 156f * s, 111f * s))
                     Image(painterResource(R.drawable.wm_gal_btn_delete), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 285f * s, y + 357f * s, 158f * s, 111f * s))
                     Image(painterResource(R.drawable.wm_gal_btn_play), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 480f * s, y + 353f * s, 422f * s, 118f * s))
+                    // השיא בעולם הזה, והגביע שלו
+                    val best by androidx.compose.runtime.produceState(0, w.world.path, com.arsniper.data.PlayerProfile.revision) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val k0 = if (w.key.startsWith("photo:")) runCatching { com.arsniper.ml.AnalysisCache.keyFor(w.source) }.getOrNull() else w.key
+                            if (k0 == null) 0 else com.arsniper.data.PlayerProfile.ownBest(k0 + "_" + w.style.name)
+                        }
+                    }
+                    if (best > 0) {
+                        val medal = com.arsniper.game.progress.OwnWorld.medal(best)
+                        Image(painterResource(medal?.let { com.arsniper.ui.game.medalArt(it) } ?: R.drawable.trophy_wood), medal?.title, contentScale = ContentScale.Fit,
+                            modifier = Modifier.at(x + 66f * s, y + 190f * s, 160f * s, 160f * s))
+                        OutlinedText("BEST: WAVE $best", fontSize = (unit.value * 56f * s).sp, color = Color.White, outlineWidth = 7f, maxLines = 1,
+                            modifier = Modifier.at(x + 236f * s, y + 236f * s, 620f * s, 90f * s).wrapContentSize(Alignment.CenterStart))
+                    }
                     // כוכב: זהב = מועדף, אפור = לא, באותו מקום ובאותו גודל
                     val fav = w.key in favorites
                     Image(painterResource(if (fav) R.drawable.wm_fav_on else R.drawable.wm_fav_off), null, contentScale = ContentScale.Fit,
