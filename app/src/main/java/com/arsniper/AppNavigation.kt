@@ -75,7 +75,7 @@ fun AppNavigation() {
         }
         if (quick) {
             // משחק מהיר תמיד חינם: התמונה עצמה, או עולם AI שכבר נוצר ממנה. קודם הוגרל עולם, והיצירה הורידה כרטיס בלי לשאול
-            val key = PhotoRepository.currentFile(context)?.let { runCatching { com.arsniper.ml.AnalysisCache.keyFor(it) }.getOrNull() }
+            val key = com.arsniper.data.PhotoRepository.currentFile(context)?.let { runCatching { com.arsniper.ml.AnalysisCache.keyFor(it) }.getOrNull() }
             val free = ArenaStyle.values().filter { s ->
                 val server = com.arsniper.ml.AiWorld.serverStyle(s)
                 s == ArenaStyle.Classic || (key != null && server != null && com.arsniper.ml.AiWorld.cachedWorldFile(context, key, server) != null)
