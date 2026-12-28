@@ -1,0 +1,15 @@
+Classic:3
+Tundra:3
+Jungle:3
+Cyber:3
+Military:3
+Volcano:3
+Industrial:3
+Ruins:3
+Underwater:3
+Space:3
+Market:3
+Forest:3
+Candy:3
+Desert:3
+Haunted:3
