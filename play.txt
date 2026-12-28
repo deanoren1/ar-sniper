@@ -1,0 +1,18 @@
+=== Classic:5
+Classic:5 ART waited=22115ms
+Classic:5 t=2 WAVE 1/6 start monsters=4
+Classic:5 t=37 WAVE 1 done seconds=35 shots=63 hurt=0 fps=8
+Classic:5 t=40 WAVE 2/6 start monsters=4
+Classic:5 t=64 WAVE 2 done seconds=23 shots=53 hurt=0 fps=9
+Classic:5 t=67 WAVE 3/6 start monsters=5
+Classic:5 t=84 HURT wave=3 total=1
+Classic:5 t=103 WAVE 3 done seconds=36 shots=59 hurt=1 fps=10
+Classic:5 t=107 WAVE 4/6 start monsters=4 WINDOWS
+Classic:5 t=129 WAVE 4 done seconds=22 shots=33 hurt=0 fps=10
+Classic:5 t=133 WAVE 5/6 start monsters=6
+Classic:5 t=150 HURT wave=5 total=2
+Classic:5 t=154 WAVE 5 done seconds=21 shots=28 hurt=1 fps=10
+Classic:5 t=159 WAVE 6/6 start monsters=3 BOSS
+Classic:5 t=203 WAVE 6 done seconds=44 shots=123 hurt=0 fps=10
+Classic:5 t=203 END Won hurtTotal=2
+Classic:5 OK
