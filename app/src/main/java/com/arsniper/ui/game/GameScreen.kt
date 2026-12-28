@@ -794,6 +794,19 @@ fun GameScreen(
                     }
                 }
             }
+            // הגל הראשון מחכה לציורי המפלצות: קודם הוא התחיל בזמן שהם עוד נטענו, והמפלצות היו פעילות (ואפילו ירו) בלי שרואים אותן.
+            // הטעינה משותפת עם EnemyLayer (מטמון אחד), ולכן זו המתנה ולא טעינה כפולה. כישלון בטעינה לא עוצר את המשחק
+            val artFrom = System.nanoTime()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                try {
+                    MonsterSprites.load(context, style.worldKey)
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+            if (com.arsniper.StageTest.play) {
+                android.util.Log.i("SNAPBOT", "${com.arsniper.StageTest.world}:${com.arsniper.StageTest.stage} ART waited=${(System.nanoTime() - artFrom) / 1_000_000}ms")
+            }
             if (isGuest) {
                 // האורח לא יוצר מפלצות: הוא מציג את מה שהמארח שולח
                 CoopSync.sendGuestReady()
