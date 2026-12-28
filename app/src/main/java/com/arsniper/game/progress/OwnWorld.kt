@@ -33,7 +33,7 @@ object OwnWorld {
             else -> ArenaDirector.STAGE_WAVES[(block + 2).coerceAtMost(4)][pos]
         }
         val boss = base.foes.contains(Foe.Dragon)
-        val extra = if (boss) 0 else (block - 1).coerceIn(0, 4)
+        val extra = if (boss) 0 else block.coerceIn(0, 5)
         return WaveSpec(
             foes = base.foes + List(extra) { base.foes[it % base.foes.size] },
             maxThreat = if (boss) base.maxThreat else (base.maxThreat + block - 1).coerceAtMost(10),
@@ -57,6 +57,9 @@ object OwnWorld {
 
     /** גל שכבר הושלם בעולם הזה נותן רק חלק מהמטבעות, כדי שלא ישתלם לחזור שוב ושוב על הגלים הקלים */
     const val REPEAT_COINS = 0.4f
+
+    /** באינסופי יש הרבה יותר הריגות בדקה מאשר במסע: בלי זה הוא נתן פי 2 מטבעות לדקה */
+    const val ENDLESS_COINS = 0.55f
 
     /** סגנונות AI שפתוחים מההתחלה; השאר נפתחים כשהעולם שלהם נפתח במסע */
     private val STARTERS = setOf(ArenaStyle.Tundra, ArenaStyle.Jungle)

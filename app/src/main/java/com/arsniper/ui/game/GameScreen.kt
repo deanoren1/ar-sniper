@@ -336,7 +336,7 @@ fun GameScreen(
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
-    if (ownWorld && director.endless == null) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, style.windowSniper))).first() }
+    if (ownWorld && director.endless == null && !(com.arsniper.StageTest.own && director.waveIndex >= 9)) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, style.windowSniper))).first() }
     if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = com.arsniper.game.progress.Progression.ownWorld(gunPower, it) }
     // תמונה עם 4 חלונות שמישים ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
     var windowStage by remember { mutableStateOf(false) }
@@ -574,7 +574,8 @@ fun GameScreen(
     // מטבעות לפי הכלכלה (HARD +50%, EASY פחות)
     fun gainCoins(n: Int) {
         // עולם אישי: גל שכבר הושלם בו פעם נותן רק חלק מהמטבעות
-        val repeat = if (ownWorld && director.waveIndex < ownStart[0]) com.arsniper.game.progress.OwnWorld.REPEAT_COINS else 1f
+        val repeat = if (ownWorld && director.waveIndex < ownStart[0]) com.arsniper.game.progress.OwnWorld.REPEAT_COINS
+            else if (ownWorld && director.keepGoing) com.arsniper.game.progress.OwnWorld.ENDLESS_COINS else 1f
         if (n > 0) runCoins += (n * difficulty.rewardScale * repeat).roundToInt().coerceAtLeast(1)
     }
 
@@ -923,6 +924,7 @@ fun GameScreen(
                     }
                     if (com.arsniper.StageTest.play && started && dt > 0f) {
                         crosshair = StageBot.step(dt, nowSeconds(), crosshair, aspect, viewAspect, engine.currentScene, enemies, fire, director, realm)
+                        if (com.arsniper.StageTest.own && director.waveIndex >= 9) director.endless = null // הבדיקה נגמרת בבוס של גל 10
                         if (director.phase == ArenaPhase.Won && StageBot.goesOn(director)) { StageBot.wonFor += dt; if (StageBot.wonFor > 12f) director.continueEndless() } else StageBot.wonFor = 0f
                         val cam = camHolder[0]
                         val wait = cam != null && !realm.active && director.phase == ArenaPhase.Fighting &&
@@ -1436,7 +1438,7 @@ fun GameScreen(
                         System.nanoTime() - turretTracer.lookedAt > 120_000_000L) abilityRefs[2]?.invoke()
                     if (abilityBooms.isNotEmpty() && now - abilityBooms.last().bornNanos > 1_000_000_000L) abilityBooms = emptyList()
                     // הבדיקה האוטומטית מפעילה את כולן בזו אחר זו, רק מהגל החמישי: לפני כן מודדים את המשחק הרגיל (גל 4 נראה קל מדי רק בגלל היכולות)
-                    if (com.arsniper.StageTest.play && director.waveIndex >= 4 && director.phase == ArenaPhase.Fighting && !realm.active &&
+                    if (com.arsniper.StageTest.play && !com.arsniper.StageTest.own && director.waveIndex >= 4 && director.phase == ArenaPhase.Fighting && !realm.active &&
                         enemies.count { it.isAlive } >= 2 && abilities.none { it.active || it.sinceUse < 2f } && now - shockStart > 2_000_000_000L
                     ) abilityRefs[1]?.invoke()
                     // ירי רצוף בהחזקת הכפתור (נשק עם autoRate)

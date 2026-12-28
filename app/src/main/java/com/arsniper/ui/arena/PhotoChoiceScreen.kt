@@ -197,7 +197,7 @@ private fun StyleTile(u: Dp, style: ArenaStyle, selected: Boolean, ready: Boolea
     val shape = RoundedCornerShape(u * 26f)
     val art = WORLD_EXAMPLES.getOrNull(Journey.indexOf(style))
     Box(
-        Modifier.size(u * 343f, u * 178f).clip(shape).background(Color(0xFF1A0B36)).clickable(onClick = onClick)
+        Modifier.size(u * 343f, u * 158f).clip(shape).background(Color(0xFF1A0B36)).clickable(onClick = onClick)
             .border(u * (if (selected) 9f else 4f), if (selected) Color(0xFFFFE04A) else Color(0xFF9A5CFF), shape)
     ) {
         if (art != null) Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(if (open || ready) 1f else 0.35f))
