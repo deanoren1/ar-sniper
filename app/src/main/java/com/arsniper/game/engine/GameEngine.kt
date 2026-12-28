@@ -292,7 +292,7 @@ class GameEngine(
             }
         }
         // מפלצת בלונים בלי בלונים: מוממת על הקרקע, לא זזה
-        if (Hover.isGrounded(enemy)) return enemy.copy(state = EnemyState.Idle, timer = 1f)
+        if (Hover.isGrounded(enemy)) return stepGrounded(enemy, dt)
 
         val timer = enemy.timer - dt
         return when (enemy.state) {
@@ -334,6 +334,21 @@ class GameEngine(
 
             else -> enemy
         }
+    }
+
+    /**
+     * מפלצת שנפלה (בלי בלונים) לא הולכת. אבל אם נפלה בקצה המסך או מאחורי עצם, אי אפשר לפגוע בה והגל לא נגמר לעולם:
+     * היא נגררת לכיוון האמצע עד שרואים אותה. אם גם באמצע היא מוסתרת, היא מוסרת ובמקומה נכנסת אחרת
+     */
+    private fun stepGrounded(enemy: Enemy, dt: Float): Enemy? {
+        val ctx = scene
+        val x = enemy.position.x
+        val still = enemy.copy(state = EnemyState.Idle, timer = 1f)
+        val atEdge = x < GROUNDED_EDGE || x > 1f - GROUNDED_EDGE
+        if (!atEdge && (ctx == null || !hiddenByNearer(ctx, x, enemy.position.y + enemy.radius, enemy.radius))) return still
+        if (!atEdge && kotlin.math.abs(x - 0.5f) < 0.02f) return null
+        val step = (if (x < 0.5f) 1f else -1f) * enemy.radius * WALK_SPEED * dt / (ctx?.mapper?.screenAspect ?: 2f)
+        return still.copy(position = Vec2(x + step, enemy.position.y))
     }
 
     /**
@@ -1234,6 +1249,8 @@ class GameEngine(
     ): Enemy? {
         // מיטה, כרית, שמיכה: משטח רך ושטוח שפונה למצלמה. דמות שעולה מתוכו נראית מעוותת, גם אם העצם סומן ביד
         if (softLabels[spot.classIndex and 0xFF]) return rej(11)
+        // מדרגות: אין "מאחור", הדמות נחתכה בקו ישר מעל מדרגה. עצם שסומן ביד נשאר (סימון של ארגז על מדרגות)
+        if (!spot.userMarked && stairLabels[spot.classIndex and 0xFF]) return rej(11)
         val mapper = ctx.mapper
         val aspect = mapper.screenAspect
         if (widthInHeights < RISE_WIDTH_RADII * 0.96f * r) return rej(3)
@@ -1875,6 +1892,13 @@ class GameEngine(
         /** עצמים דקים ופתוחים: לא עולים מאחוריהם */
         private val softLabels = BooleanArray(256).also { t ->
             for (n in listOf("bed", "pillow", "cushion", "blanket")) Ade20kClasses.NAMES.indexOf(n).let { if (it >= 0) t[it] = true }
+        }
+
+        /** מפלצת שנפלה קרוב מזה לקצה המסך נגררת פנימה */
+        private const val GROUNDED_EDGE = 0.07f
+
+        private val stairLabels = BooleanArray(256).also { t ->
+            for (n in listOf("stairs", "stairway", "step")) Ade20kClasses.NAMES.indexOf(n).let { if (it >= 0) t[it] = true }
         }
 
         private val openUnderLabels = BooleanArray(256).also { t ->
