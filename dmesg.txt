@@ -1,0 +1,60 @@
+[    4.975541] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 4 times, consider switching to WQ_UNBOUND
+[    5.192547] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 5 times, consider switching to WQ_UNBOUND
+[    5.626551] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[    5.676316] hv_utils: KVP IC version 4.0
+[    5.705065] EXT4-fs (sda13): mounted filesystem 6d3e3f86-10e7-45c6-88ba-6793d08183b0 r/w with ordered data mode. Quota mode: none.
+[    5.826270] audit: type=1400 audit(1798456419.324:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=464 comm="apparmor_parser"
+[    5.826279] audit: type=1400 audit(1798456419.324:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=463 comm="apparmor_parser"
+[    5.826437] audit: type=1400 audit(1798456419.324:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=462 comm="apparmor_parser"
+[    5.826987] audit: type=1400 audit(1798456419.325:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=461 comm="apparmor_parser"
+[    5.831861] audit: type=1400 audit(1798456419.330:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=470 comm="apparmor_parser"
+[    5.836234] audit: type=1400 audit(1798456419.334:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=471 comm="apparmor_parser"
+[    5.836241] audit: type=1400 audit(1798456419.334:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=469 comm="apparmor_parser"
+[    5.837845] audit: type=1400 audit(1798456419.336:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=468 comm="apparmor_parser"
+[    5.841123] audit: type=1400 audit(1798456419.339:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=473 comm="apparmor_parser"
+[    5.841850] audit: type=1400 audit(1798456419.340:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bgpd" pid=472 comm="apparmor_parser"
+[    6.078992] /dev/sr0: Can't lookup blockdev
+[    6.159729] 8021q: 802.1Q VLAN Support v1.8
+[    6.210237] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    6.210644] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    6.210831] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    6.210917] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    6.210923] cfg80211: failed to load regulatory.db
+[    7.904387] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.898597] EXT4-fs (sda1): resized filesystem to 39031035
+[    8.918885] ephemeral0: Can't lookup blockdev
+[    8.985656] systemd-fstab-generator[1043]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.815933] ephemeral0: Can't lookup blockdev
+[   10.357436] loop0: detected capacity change from 0 to 8
+[   10.500974] NET: Registered PF_QIPCRTR protocol family
+[   11.214337] kauditd_printk_skb: 179 callbacks suppressed
+[   11.214342] audit: type=1400 audit(1798456424.712:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1638 comm="apparmor_parser"
+[   11.508314] Initializing XFRM netlink socket
+[   11.534359] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.560678] systemd-fstab-generator[1848]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.951784] systemd-fstab-generator[2025]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.259762] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k 
+[   12.667646] hv_netvsc 70a8a56d-a919-70a8-a56d-a91970a8a56d eth0: VF slot 1 added
+[   12.675130] hv_pci c61fa62a-6ab5-4b0e-8942-5fe857c9f081: PCI VMBus probing: Using version 0x10004
+[   12.677032] hv_pci c61fa62a-6ab5-4b0e-8942-5fe857c9f081: PCI host bridge to bus 6ab5:00
+[   12.677038] pci_bus 6ab5:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   12.677044] pci_bus 6ab5:00: No busn resource found for root bus, will use [bus 00-ff]
+[   12.680319] pci 6ab5:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   12.685193] pci 6ab5:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   12.686158] pci 6ab5:00:02.0: enabling Extended Tags
+[   12.696871] pci 6ab5:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 6ab5:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   12.704770] pci_bus 6ab5:00: busn_res: [bus 00-ff] end is updated to 00
+[   12.704784] pci 6ab5:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   12.979758] mlx5_core 6ab5:00:02.0: enabling device (0000 -> 0002)
+[   12.983017] mlx5_core 6ab5:00:02.0: firmware version: 14.30.5034
+[   13.125828] mlx5_core 6ab5:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   13.212795] hv_netvsc 70a8a56d-a919-70a8-a56d-a91970a8a56d eth0: VF registering: eth1
+[   13.212858] mlx5_core 6ab5:00:02.0 eth1: joined to eth0
+[   13.213698] mlx5_core 6ab5:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   13.237432] mlx5_core 6ab5:00:02.0 enP27317s1: renamed from eth1
+[   13.259007] MACsec IEEE 802.1AE
+[   13.404463] mlx5_core 6ab5:00:02.0 enP27317s1: Link up
+[   13.438550] hv_netvsc 70a8a56d-a919-70a8-a56d-a91970a8a56d eth0: Data path switched to VF: enP27317s1
+[   49.148662] hv_balloon: Max. dynamic memory size: 16384 MB
+[   74.968123] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  304.902878] kvm: kvm [3186]: vcpu0, guest rIP: 0xffffffff9ec64d95 Unhandled WRMSR(0xc0010007) = 0xffff
