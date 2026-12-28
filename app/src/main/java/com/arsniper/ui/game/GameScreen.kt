@@ -222,10 +222,8 @@ fun GameScreen(
     val runKey = if (stage > 0) "${style.name}_s$stage" else style.name
     // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
     // עולם אישי (לא שלב במסע): לפי הנשק, ועולה מגל לגל
-    val ownWorld = coop == null && stage == 0 && !com.arsniper.StageTest.play
-    val gunPower = remember {
-        com.arsniper.game.progress.Armory.item(PlayerProfile.armoryWeapon)?.let { it.damage * com.arsniper.game.progress.Armory.levelDamage(PlayerProfile.armoryLevel(it.id)) } ?: 1f
-    }
+    val ownWorld = coop == null
+    val gunPower = 5.9f
     remember(style, stage) {
         com.arsniper.game.progress.Progression.current = when {
             coop != null -> 1f
@@ -318,13 +316,12 @@ fun GameScreen(
     var reloadingShown by remember { mutableStateOf(false) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     // המסע תמיד NORMAL. השחקן האוטומטי נכנס ישר לשלב, וקודם שיחק ב-EASY (ברירת המחדל): פחות מפלצות ממה שהשחקן פוגש
-    val difficulty = remember { if (com.arsniper.StageTest.play) com.arsniper.game.progress.Difficulty.NORMAL
-        else if (ownWorld) (if (gunPower >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
+    val difficulty = remember { if (ownWorld) (if (gunPower >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
         else PlayerProfile.difficulty }
     val director = remember {
         ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
-            stage in 1..ArenaDirector.STAGE_WAVES.size -> ArenaDirector.STAGE_WAVES[stage - 1]
+            stage < 0 -> ArenaDirector.STAGE_WAVES[stage - 1]
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
@@ -1917,7 +1914,7 @@ fun GameScreen(
         for (offset in offsets) {
             val rolled = Catalog.rollDamage(stats.damage, kotlin.random.Random.nextFloat())
             // השחקן האוטומטי משחק עם נשק התחלתי: בעולם מתקדם נותנים לו נזק של שחקן שכבר שדרג, אחרת הגלים לא נגמרים
-            val dmg = if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
+            val dmg = (rolled * 5.9f).roundToInt()
             // הפיזור נמדד במסך: בפנורמה (רחבה מהמסך) הוא חלק קטן יותר מהרוחב
             val spreadX = offset * Shot.across
             if (isGuest) {
@@ -1956,7 +1953,7 @@ fun GameScreen(
         if (com.arsniper.StageTest.play && turretTracer.shots % 3 == 0) BotCamera.wide(context, "TurretShot", quick = true)
         soundPlayer.play(Sfx.TurretShot)
         val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
-        shootAt(target.first, if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
+        shootAt(target.first, (rolled * 5.9f).roundToInt())
     }
 
     // הפצצה: פיצוץ על כל מפלצת גלויה, וכל הקליעים באוויר נמחקים
