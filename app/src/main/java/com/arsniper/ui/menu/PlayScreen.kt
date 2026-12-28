@@ -193,7 +193,7 @@ fun PlayScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedText(
-                        "Playing on your photo is FREE.\nTurning it into an AI world costs 1 ticket: you choose after picking a photo.\nShoot a NEW photo for a coin bonus!",
+                        "Play on your photo: FREE\nTurn it into an AI world: 1 ticket",
                         fontSize = (ui.factor * 12f).sp,
                         color = Color(0xFFC8D4F0),
                         outline = null
