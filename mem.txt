@@ -1,0 +1,56 @@
+k=1 used=10054 avail=5928 swap=0 qemu=5112448 qemu-system-x86
+k=2 used=10053 avail=5929 swap=0 qemu=5112456 qemu-system-x86
+k=3 used=10050 avail=5932 swap=0 qemu=5113012 qemu-system-x86
+  Native Heap   365688   365676        0       16   367220   388912   373904     2725
+        TOTAL   468376   449580    10992      119   567508   433881   396389    25209
+         Native Heap:   365676                         367220
+            Graphics:        0                              0
+           TOTAL PSS:   468376            TOTAL RSS:   567508       TOTAL SWAP PSS:      119
+k=4 used=10054 avail=5928 swap=0 qemu=5113068 qemu-system-x86
+k=5 used=10101 avail=5881 swap=0 qemu=5156460 qemu-system-x86
+k=6 used=10153 avail=5829 swap=0 qemu=5194880 qemu-system-x86
+  Native Heap   306238   306220        8       15   307764   319728   304773     3502
+        TOTAL   419041   393056    17092       47   518416   363943   326897    25593
+         Native Heap:   306220                         307764
+            Graphics:        0                              0
+           TOTAL PSS:   419041            TOTAL RSS:   518416       TOTAL SWAP PSS:       47
+k=7 used=10155 avail=5827 swap=0 qemu=5201036 qemu-system-x86
+k=8 used=10166 avail=5816 swap=0 qemu=5212952 qemu-system-x86
+k=9 used=10174 avail=5808 swap=0 qemu=5217684 qemu-system-x86
+  Native Heap   372898   372880        8       15   374424   385912   369092     2949
+        TOTAL   489871   463472    16564       47   590164   430588   391430    25287
+         Native Heap:   372880                         374424
+            Graphics:        0                              0
+           TOTAL PSS:   489871            TOTAL RSS:   590164       TOTAL SWAP PSS:       47
+k=10 used=10181 avail=5801 swap=0 qemu=5226928 qemu-system-x86
+k=11 used=10181 avail=5801 swap=0 qemu=5236640 qemu-system-x86
+k=12 used=10185 avail=5797 swap=0 qemu=5236300 qemu-system-x86
+  Native Heap   330774   330756        8       15   332296   340144   321812     3795
+        TOTAL   446777   420172    16748       46   547108   384622   344083    26002
+         Native Heap:   330756                         332296
+            Graphics:        0                              0
+           TOTAL PSS:   446777            TOTAL RSS:   547108       TOTAL SWAP PSS:       46
+k=13 used=10195 avail=5787 swap=0 qemu=5236276 qemu-system-x86
+k=14 used=10196 avail=5786 swap=0 qemu=5236524 qemu-system-x86
+k=15 used=10194 avail=5788 swap=0 qemu=5236480 qemu-system-x86
+  Native Heap   333922   333904        8       15   335444   343300   323466     3611
+        TOTAL   449106   421944    17132       46   549676   387803   345718    25862
+         Native Heap:   333904                         335444
+            Graphics:        0                              0
+           TOTAL PSS:   449106            TOTAL RSS:   549676       TOTAL SWAP PSS:       46
+k=16 used=10197 avail=5785 swap=0 qemu=5236664 qemu-system-x86
+k=17 used=10198 avail=5784 swap=0 qemu=5237148 qemu-system-x86
+k=18 used=10197 avail=5785 swap=0 qemu=5237512 qemu-system-x86
+  Native Heap   355842   355824        8       16   357364   367360   346371     2882
+        TOTAL   484454   456848    17160       48   585476   412450   368916    25427
+         Native Heap:   355824                         357364
+            Graphics:        0                              0
+           TOTAL PSS:   484454            TOTAL RSS:   585476       TOTAL SWAP PSS:       48
+k=19 used=10231 avail=5751 swap=0 qemu=5269016 qemu-system-x86
+k=20 used=10229 avail=5753 swap=0 qemu=5269524 qemu-system-x86
+k=21 used=10230 avail=5752 swap=0 qemu=5269040 qemu-system-x86
+  Native Heap   346754   346736        8       16   348276   360364   339685     2257
+        TOTAL   471427   443164    17276       48   573224   406083   362545    25116
+         Native Heap:   346736                         348276
+            Graphics:        0                              0
+           TOTAL PSS:   471427            TOTAL RSS:   573224       TOTAL SWAP PSS:       48
