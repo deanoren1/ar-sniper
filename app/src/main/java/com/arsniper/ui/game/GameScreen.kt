@@ -227,7 +227,7 @@ fun GameScreen(
     remember(style, stage) {
         com.arsniper.game.progress.Progression.current = when {
             coop != null -> 1f
-            ownWorld -> com.arsniper.game.progress.Progression.ownWorld(gunPower, 0)
+            ownWorld -> 1.51f
             else -> com.arsniper.game.progress.Progression.hpMultiplier(style, stage)
         }
         0
@@ -316,7 +316,7 @@ fun GameScreen(
     var reloadingShown by remember { mutableStateOf(false) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     // המסע תמיד NORMAL. השחקן האוטומטי נכנס ישר לשלב, וקודם שיחק ב-EASY (ברירת המחדל): פחות מפלצות ממה שהשחקן פוגש
-    val difficulty = remember { if (ownWorld) (if (gunPower >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
+    val difficulty = remember { if (ownWorld) (if (gunPower >= 99f) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
         else PlayerProfile.difficulty }
     val director = remember {
         ArenaDirector(difficulty.apply(when {
@@ -325,7 +325,7 @@ fun GameScreen(
             else -> ArenaDirector.DEFAULT_WAVES
         }))
     }
-    if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = com.arsniper.game.progress.Progression.ownWorld(gunPower, it) }
+    if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = 1.51f }
     // תמונה עם 4 חלונות שמישים ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
     var windowStage by remember { mutableStateOf(false) }
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
