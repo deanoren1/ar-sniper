@@ -1,0 +1,50 @@
+k=1 used=9593 avail=6389 swap=0 qemu=5204936 qemu-system-x86
+k=2 used=9595 avail=6387 swap=0 qemu=5207008 qemu-system-x86
+k=3 used=9591 avail=6391 swap=0 qemu=5210820 qemu-system-x86
+  Native Heap   488962   488948        4       15   490504   512376   494141     3245
+        TOTAL   609270   591320     9556      120   707132   556232   516069    25173
+         Native Heap:   488948                         490504
+            Graphics:        0                              0
+           TOTAL PSS:   609270            TOTAL RSS:   707132       TOTAL SWAP PSS:      120
+k=4 used=9646 avail=6336 swap=0 qemu=5257588 qemu-system-x86
+k=5 used=9673 avail=6309 swap=0 qemu=5282708 qemu-system-x86
+k=6 used=9668 avail=6314 swap=0 qemu=5282692 qemu-system-x86
+  Native Heap   314766   314752        4       15   316304   333956   317226     3840
+        TOTAL   428429   403332    16340       47   526744   378272   339384    25998
+         Native Heap:   314752                         316304
+            Graphics:        0                              0
+           TOTAL PSS:   428429            TOTAL RSS:   526744       TOTAL SWAP PSS:       47
+k=7 used=9671 avail=6311 swap=0 qemu=5282708 qemu-system-x86
+k=8 used=9680 avail=6302 swap=0 qemu=5292920 qemu-system-x86
+k=9 used=9685 avail=6297 swap=0 qemu=5294792 qemu-system-x86
+  Native Heap   328950   328936        4       15   330488   338388   322126     3215
+        TOTAL   451694   425732    16708       46   550824   383286   344575    25664
+         Native Heap:   328936                         330488
+            Graphics:        0                              0
+           TOTAL PSS:   451694            TOTAL RSS:   550824       TOTAL SWAP PSS:       46
+k=10 used=9691 avail=6291 swap=0 qemu=5294820 qemu-system-x86
+k=11 used=9695 avail=6287 swap=0 qemu=5294412 qemu-system-x86
+k=12 used=9716 avail=6266 swap=0 qemu=5313168 qemu-system-x86
+  Native Heap   341774   341760        4       15   343312   351320   333962     3310
+        TOTAL   461015   434748    16668       46   560580   396097   356351    25698
+         Native Heap:   341760                         343312
+            Graphics:        0                              0
+           TOTAL PSS:   461015            TOTAL RSS:   560580       TOTAL SWAP PSS:       46
+k=13 used=9716 avail=6266 swap=0 qemu=5313428 qemu-system-x86
+k=14 used=9719 avail=6263 swap=0 qemu=5313516 qemu-system-x86
+k=15 used=9718 avail=6264 swap=0 qemu=5316772 qemu-system-x86
+  Native Heap   347006   346992        4       15   348544   359528   339165     3726
+        TOTAL   462571   435960    16732       46   562512   404041   361422    25982
+         Native Heap:   346992                         348544
+            Graphics:        0                              0
+           TOTAL PSS:   462571            TOTAL RSS:   562512       TOTAL SWAP PSS:       46
+k=16 used=9720 avail=6262 swap=0 qemu=5321412 qemu-system-x86
+k=17 used=9724 avail=6258 swap=0 qemu=5321328 qemu-system-x86
+k=18 used=9748 avail=6234 swap=0 qemu=5340592 qemu-system-x86
+  Native Heap   362702   362688        4       15   364240   371780   350588     2611
+        TOTAL   483466   456640    16908       46   583480   416934   373165    25188
+         Native Heap:   362688                         364240
+            Graphics:        0                              0
+           TOTAL PSS:   483466            TOTAL RSS:   583480       TOTAL SWAP PSS:       46
+k=19 used=9751 avail=6231 swap=0 qemu=5340816 qemu-system-x86
+k=20 used=9751 avail=6231 swap=0 qemu=5339752 qemu-system-x86
