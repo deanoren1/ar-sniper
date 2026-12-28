@@ -1,6 +1,7 @@
 """Every hiding place of all 90 stages exactly as the GAME has it (photo analysis + what the painting changed), a pink figure in each, one board per 80.
 Ids are the same ids as in the robots' close-ups. Look at the boards with your own eyes: the numbers of hideout_audit.py miss open tables and fences.
-usage (from the repo root): python3 docs/tools/hideout_board.py ; needs dump.jar (SpotDump.kt + WorldSpots.kt made by stage_sim/world_spots.sh), output in /tmp/aud"""
+usage (from the repo root): python3 docs/tools/hideout_board.py ; needs dump.jar (SpotDump.kt + WorldSpots.kt made by stage_sim/world_spots.sh), output in /tmp/aud.
+--new = only places that are not in hideout_ok.txt (looked at and approved on 28.12). After approving, add their lines there."""
 import subprocess,os,re,glob,json,numpy as np,cv2,sys
 from concurrent.futures import ThreadPoolExecutor
 H='/home/claude/work/h';J='app/src/main/assets/journey/';W,HH=1300,619
@@ -40,6 +41,11 @@ S=sorted({(re.search(r'journey/(\w+)/s(\d)_',f).groups()) for f in glob.glob(J+'
 A=[]
 with ThreadPoolExecutor(2) as ex:
     for r in ex.map(stage,S): A+=r
+OK={}
+for l in open('docs/tools/hideout_ok.txt'):
+    k,way,x,y,r=l.split(); OK.setdefault((k,way),[]).append((int(x),int(y),int(r)))
+seen=lambda q: any(abs(q['x']-x)<=.35*r and abs(q['y']-y)<=.35*r and abs(q['r']-r)<=.3*r for x,y,r in OK.get((q['w']+q['s'],q['way']),[]))
+if '--new' in sys.argv: A=[a for a in A if not seen(a[0])]
 json.dump([a for a,_ in A],open('/tmp/aud/all.json','w')); print(len(S),len(A)); C=8;N=80
 for s in range(0,len(A),N):
     B=np.zeros((258*((len(A[s:s+N])+C-1)//C),240*C,3),np.uint8)
