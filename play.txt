@@ -1,0 +1,72 @@
+=== Tundra:3:own
+Tundra:3:own REFRESH ok
+Tundra:3 ART waited=11105ms
+Tundra:3 t=2 WAVE 1/5 start monsters=4
+Tundra:3 t=18 WAVE 1 done seconds=16 shots=33 hurt=0 fps=5
+Tundra:3 t=22 WAVE 2/5 start monsters=5
+Tundra:3 t=33 HURT wave=2 total=1
+Tundra:3 t=47 WAVE 2 done seconds=26 shots=48 hurt=1 fps=6
+Tundra:3 t=51 WAVE 3/5 start monsters=6
+Tundra:3 t=57 HURT wave=3 total=2
+Tundra:3 t=62 HURT wave=3 total=3
+Tundra:3 t=86 HURT wave=3 total=4
+Tundra:3 t=87 HURT wave=3 total=5
+Tundra:3 t=93 WAVE 3 done seconds=42 shots=68 hurt=4 fps=6
+Tundra:3 t=96 WAVE 4/5 start monsters=6
+Tundra:3 t=103 HURT wave=4 total=6
+Tundra:3 t=108 HURT wave=4 total=7
+Tundra:3 t=126 HURT wave=4 total=8
+Tundra:3 t=133 HURT wave=4 total=9
+Tundra:3 t=134 WAVE 4 done seconds=38 shots=75 hurt=4 fps=6
+Tundra:3 t=139 WAVE 5/5 start monsters=3 BOSS
+Tundra:3 t=153 HURT wave=5 total=10
+Tundra:3 t=160 HURT wave=5 total=11
+Tundra:3 t=189 HURT wave=5 total=12
+Tundra:3 t=192 HURT wave=5 total=13
+Tundra:3 t=202 HURT wave=5 total=14
+Tundra:3 t=207 HURT wave=5 total=15
+Tundra:3 t=212 WAVE 5 done seconds=73 shots=186 hurt=6 fps=6
+Tundra:3 t=212 KEEP GOING after wave 5
+Tundra:3 t=228 WAVE 6/10 start monsters=6
+Tundra:3 t=237 HURT wave=6 total=16
+Tundra:3 t=241 HURT wave=6 total=17
+Tundra:3 t=246 HURT wave=6 total=18
+Tundra:3 t=250 HURT wave=6 total=19
+Tundra:3 t=256 HURT wave=6 total=20
+Tundra:3 t=261 HURT wave=6 total=21
+Tundra:3 t=279 WAVE 6 done seconds=51 shots=89 hurt=6 fps=6
+Tundra:3 t=282 WAVE 7/10 start monsters=7
+Tundra:3 t=314 WAVE 7 done seconds=31 shots=59 hurt=0 fps=6
+Tundra:3 t=318 WAVE 8/10 start monsters=8
+Tundra:3 t=324 HURT wave=8 total=22
+Tundra:3 t=326 HURT wave=8 total=23
+Tundra:3 t=339 HURT wave=8 total=24
+Tundra:3 t=341 HURT wave=8 total=25
+Tundra:3 t=351 HURT wave=8 total=26
+Tundra:3 t=356 HURT wave=8 total=27
+Tundra:3 t=367 WAVE 8 done seconds=50 shots=86 hurt=6 fps=6
+Tundra:3 t=371 WAVE 9/10 start monsters=7
+Tundra:3 t=377 HURT wave=9 total=28
+Tundra:3 t=381 HURT wave=9 total=29
+Tundra:3 t=384 HURT wave=9 total=30
+Tundra:3 t=388 HURT wave=9 total=31
+Tundra:3 t=392 HURT wave=9 total=32
+Tundra:3 t=398 HURT wave=9 total=33
+Tundra:3 t=402 HURT wave=9 total=34
+Tundra:3 t=405 HURT wave=9 total=35
+Tundra:3 t=413 HURT wave=9 total=36
+Tundra:3 t=416 HURT wave=9 total=37
+Tundra:3 t=420 HURT wave=9 total=38
+Tundra:3 t=422 HURT wave=9 total=39
+Tundra:3 t=426 HURT wave=9 total=40
+Tundra:3 t=428 HURT wave=9 total=41
+Tundra:3 t=431 WAVE 9 done seconds=60 shots=85 hurt=14 fps=6
+Tundra:3 t=436 WAVE 10/10 start monsters=3 BOSS
+Tundra:3 t=506 HURT wave=10 total=42
+Tundra:3 t=517 HURT wave=10 total=43
+Tundra:3 t=524 HURT wave=10 total=44
+Tundra:3 t=529 HURT wave=10 total=45
+Tundra:3 t=540 HURT wave=10 total=46
+Tundra:3 t=547 WAVE 10 done seconds=111 shots=286 hurt=5 fps=6
+Tundra:3 t=547 END Won hurtTotal=46
+Tundra:3:own OK
