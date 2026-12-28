@@ -17,6 +17,9 @@ object StageTest {
     /** Classic:1:Spread:play או Classic:1:smg:play = לשחק עם נשק מסוים (צורת ירי, או נשק מהחנות) */
     @Volatile var weapon: String? = null
 
+    /** Tundra:3:own:play = התמונה של השלב כעולם אישי: 5 גלים, ואז השחקן האוטומטי ממשיך עד גל 10 */
+    @Volatile var own: Boolean = false
+
     val on: Boolean get() = world != null
 
     fun read(intent: android.content.Intent?) {
@@ -24,6 +27,7 @@ object StageTest {
         val parts = v.split(':')
         world = parts[0]
         stage = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        own = parts.getOrNull(2) == "own"
         boss = parts.getOrNull(2) == "boss"
         weapon = parts.getOrNull(2)?.takeIf { p -> com.arsniper.game.progress.WeaponId.entries.any { it.name == p } || com.arsniper.game.progress.Armory.item(p) != null }
         play = parts.getOrNull(2) == "play" || parts.getOrNull(3) == "play"

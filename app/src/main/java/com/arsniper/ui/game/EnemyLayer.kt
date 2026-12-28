@@ -1001,7 +1001,7 @@ private fun rigDeath(rig: RigAnim, enemy: Enemy, progress: Float): MonsterSprite
  */
 private fun releaseFor(rig: RigAnim, enemy: Enemy): MonsterSprite? {
     val sides = rig.releaseSides ?: return rig.releaseFront
-    val dx = enemy.position.x - com.arsniper.game.engine.Shot.targetX
+    val dx = (enemy.position.x - com.arsniper.game.engine.Shot.targetX) / com.arsniper.game.engine.Shot.across
     val far = abs(dx) > 0.28f
     return when {
         abs(dx) < 0.1f -> rig.releaseFront

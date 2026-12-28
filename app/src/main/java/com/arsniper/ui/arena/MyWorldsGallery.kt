@@ -5,6 +5,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -101,9 +102,10 @@ internal fun MyWorldsGallery(
     onShare: (SavedWorld) -> Unit,
     onDelete: (SavedWorld) -> Unit,
     onToggleFavorite: (SavedWorld) -> Unit,
+    onCreate: () -> Unit = {},
     onPlayPhoto: (java.io.File) -> Unit = {},
     onDeletePhoto: (java.io.File) -> Unit = {},
-    onClassicShare: () -> Unit = {}
+    onConvert: (java.io.File) -> Unit = {}
 ) {
     val context = LocalContext.current
     var filter by remember { mutableStateOf(initialFilter) }
@@ -111,7 +113,8 @@ internal fun MyWorldsGallery(
 
     // תמונות הקלאסי מוצגות ככרטיסים כמו העולמות (סגנון Classic, מפתח photo:)
     val photoWorlds = photos.map { SavedWorld(it, it, ArenaStyle.Classic, "photo:" + it.name) }
-    val all = worlds + photoWorlds
+    // הכול לפי הזמן, החדש ראשון: תמונה חדשה לא נקברת אחרי כל עולמות ה-AI
+    val all = remember(worlds, photos) { (worlds + photoWorlds).map { it to it.world.lastModified() }.sortedByDescending { it.second }.map { it.first } }
     // הקטגוריות: הכל, מועדפים, ואז העולמות לפי סדר המסע (קלאסי, טונדרה, ג'ונגל...)
     val arenas = com.arsniper.game.progress.Journey.worlds.mapNotNull { it.style }.filter { st -> all.any { it.style == st } }
     val categories: List<Any> = listOf<Any>("all", "fav") + arenas
@@ -161,6 +164,13 @@ internal fun MyWorldsGallery(
 
                 // כותרת וחזרה
                 Image(painterResource(R.drawable.wm_gal_title), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(140f, 6f, 700f, 98f))
+                // יצירת עולם חדש: מצלמה/גלריה, ואז חינם או כרטיס (כתוב במסך הבחירה)
+                Box(
+                    Modifier.at(vw - 420f, 10f, 380f, 90f).clip(RoundedCornerShape(50))
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFC45CFF), Color(0xFF6A14D8))))
+                        .border(unit * 5f, Color(0xFFFFE04A), RoundedCornerShape(50)).clickable(onClick = onCreate),
+                    contentAlignment = Alignment.Center
+                ) { OutlinedText("+ CREATE", fontSize = (unit.value * 44f).sp, color = Color.White, outlineWidth = 8f, maxLines = 1) }
                 PressImage(R.drawable.wm_gal_back, Modifier.at(48f, 6f, 106f, 98f)) { onBack() }
 
                 // רשימת הקטגוריות: 5 שורות בכל פעם
@@ -273,7 +283,7 @@ internal fun MyWorldsGallery(
                             else -> null
                         }
                         // עולם מכל הקטגוריות: שם העולם; ועולם ששותף או שהגיע מהקהילה: סימון
-                        val name = if (filter is ArenaStyle) tag else listOfNotNull(niceTitle(w.style.title), tag).joinToString(" · ")
+                        val name = if (filter is ArenaStyle || w.style == ArenaStyle.Classic) tag else listOfNotNull(niceTitle(w.style.title), tag).joinToString(" · ")
                         if (name != null) {
                             OutlinedText(
                                 name, fontSize = (unit.value * 20f).sp, color = Color.White, outline = null,
@@ -283,20 +293,33 @@ internal fun MyWorldsGallery(
                         }
                     }
                     Image(painterResource(R.drawable.wm_gal_frame), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x, y, cardW, cardH))
-                    Image(painterResource(R.drawable.wm_gal_btn_share), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 90f * s, y + 357f * s, 156f * s, 111f * s))
+                    // תמונה רגילה (פרטית, לא משתפים אותה): במקום השיתוף, כפתור שהופך אותה לעולם AI בכרטיס
+                    val plain = w.style == ArenaStyle.Classic
+                    Image(painterResource(if (plain) R.drawable.wm_gal_btn_blank else R.drawable.wm_gal_btn_share), if (plain) "Make an AI world" else "Share", contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 90f * s, y + 357f * s, 156f * s, 111f * s))
+                    if (plain) Image(painterResource(R.drawable.jw_icon_ticket), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + 106f * s, y + 366f * s, 124f * s, 92f * s))
                     Image(painterResource(R.drawable.wm_gal_btn_delete), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 285f * s, y + 357f * s, 158f * s, 111f * s))
                     Image(painterResource(R.drawable.wm_gal_btn_play), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(x + 480f * s, y + 353f * s, 422f * s, 118f * s))
+                    // השיא בעולם הזה, והגביע שלו
+                    val best by androidx.compose.runtime.produceState(0, w.world.path, com.arsniper.data.PlayerProfile.revision) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val k0 = if (w.key.startsWith("photo:")) runCatching { com.arsniper.ml.AnalysisCache.keyFor(w.source) }.getOrNull() else w.key
+                            if (k0 == null) 0 else com.arsniper.data.PlayerProfile.ownBest(k0 + "_" + w.style.name)
+                        }
+                    }
+                    if (best > 0) {
+                        val medal = com.arsniper.game.progress.OwnWorld.medal(best)
+                        Image(painterResource(medal?.let { com.arsniper.ui.game.medalArt(it) } ?: R.drawable.trophy_wood), medal?.title, contentScale = ContentScale.Fit,
+                            modifier = Modifier.at(x + 66f * s, y + 190f * s, 160f * s, 160f * s))
+                        OutlinedText("BEST: WAVE $best", fontSize = (unit.value * 56f * s).sp, color = Color.White, outlineWidth = 7f, maxLines = 1,
+                            modifier = Modifier.at(x + 236f * s, y + 236f * s, 620f * s, 90f * s).wrapContentSize(Alignment.CenterStart))
+                    }
                     // כוכב: זהב = מועדף, אפור = לא, באותו מקום ובאותו גודל
                     val fav = w.key in favorites
                     Image(painterResource(if (fav) R.drawable.wm_fav_on else R.drawable.wm_fav_off), null, contentScale = ContentScale.Fit,
                         modifier = Modifier.at(x + 796f * s, y + 40f * s, 122f * s, 118f * s))
                     HotArea(Modifier.at(x + 790f * s, y + 36f * s, 132f * s, 130f * s)) { onToggleFavorite(w) }
                     val classic = w.style == ArenaStyle.Classic
-                    if (classic) {
-                        // תמונות קלאסי נשארות פרטיות: כפתור השיתוף מעומעם
-                        Box(Modifier.at(x + 92f * s, y + 360f * s, 150f * s, 104f * s).clip(RoundedCornerShape(unit * 18f)).background(Color(0x99140828)))
-                    }
-                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { if (classic) onClassicShare() else onShare(w) }
+                    HotArea(Modifier.at(x + 88f * s, y + 357f * s, 158f * s, 110f * s)) { if (classic) onConvert(w.world) else onShare(w) }
                     HotArea(Modifier.at(x + 286f * s, y + 357f * s, 155f * s, 110f * s)) { if (classic) onDeletePhoto(w.world) else onDelete(w) }
                     HotArea(Modifier.at(x + 481f * s, y + 357f * s, 420f * s, 110f * s)) { if (classic) onPlayPhoto(w.world) else onPlay(w) }
                 

@@ -8,7 +8,7 @@ import java.io.File
 import kotlin.math.max
 
 /**
- * ספריית תמונות אחרונות: כל תמונה שאושרה נשמרת (עד MAX), כדי לשחק שוב בלי לצלם מחדש.
+ * הספרייה של MY WORLDS: כל תמונה שאושרה נשמרת, כדי לשחק שוב בלי לצלם מחדש. רק תמונות שלא שוחקו נמחקות לבד (מעל MAX).
  * הניתוח של כל תמונה כבר נשמר בנפרד לפי תוכן הקובץ, אז טעינה חוזרת מהירה.
  */
 object PhotoLibrary {
@@ -57,10 +57,18 @@ object PhotoLibrary {
                 writePending(context, key)
             }
             val files = list(context)
-            // מועדפות לא נמחקות כשהספרייה מלאה
-            for (old in files.filter { !isFavorite(it) }.drop(MAX)) delete(old)
+            // נמחקות לבד רק תמונות שלא קרה איתן כלום: מועדפת, תמונה ששיחקו בה או שיש לה עולם AI נשארת עד שהשחקן מוחק
+            for (old in files.filter { !isFavorite(it) && !isUsed(context, it) }.drop(MAX)) delete(old)
         } catch (_: Exception) {
         }
+    }
+
+    /** שיחקו בתמונה (גל אחד לפחות או משחק שנגמר), או שנוצר ממנה עולם AI */
+    private fun isUsed(context: Context, file: File): Boolean {
+        val key = file.nameWithoutExtension
+        PlayerProfile.init(context)
+        return PlayerProfile.photoPlayed(key) || PlayerProfile.ownBest(key + "_" + com.arsniper.game.progress.ArenaStyle.Classic.name) > 0 ||
+            com.arsniper.ml.AiWorldWorker.sourceFile(context, key).exists()
     }
 
     /** האם התמונה עברה סקירת אנשים (חובה לפני משחק) */
@@ -134,14 +142,19 @@ object PhotoLibrary {
         }
     }
 
-    /** "180" / "360" לפנורמה שצולמה באפליקציה, "PANO" לתמונה רחבה מהגלריה, אחרת null */
+    /**
+     * "180" / "360" לפנורמה, אחרת null. הסימון נשמר ליד התמונה בספרייה, ועולם AI שנוצר ממנה (key_jungle.jpg, src_key.jpg)
+     * נמצא בתיקייה אחרת: מחפשים לפי המפתח. תמונה רחבה בלי סימון (מהגלריה) היא "180"
+     */
     fun panoLabel(file: File): String? {
         try {
-            val marker = File(file.parentFile, file.nameWithoutExtension + ".pano")
+            val key = file.nameWithoutExtension.removePrefix("src_").substringBefore('_')
+            val marker = File(file.parentFile, file.nameWithoutExtension + ".pano").takeIf { it.exists() }
+                ?: File(File(file.parentFile?.parentFile, "library"), "$key.pano")
             if (marker.exists()) return marker.readText().trim().substringBefore('|')
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.absolutePath, bounds)
-            if (bounds.outHeight > 0 && bounds.outWidth.toFloat() / bounds.outHeight >= 2.6f) return "PANO"
+            if (bounds.outHeight > 0 && bounds.outWidth.toFloat() / bounds.outHeight >= 2.6f) return "180"
         } catch (_: Exception) {
         }
         return null

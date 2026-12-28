@@ -256,7 +256,6 @@ fun WorldJourneyScreen(
     onBack: () -> Unit,
     onShop: () -> Unit,
     onPlayStage: (Int) -> Unit,
-    onMyPhotos: () -> Unit,
     modifier: Modifier = Modifier,
     /** להשוואה: כל העיגולים בתמונה הרגילה גם אחרי שעברו */
     plainOnly: Boolean = false
@@ -377,24 +376,14 @@ fun WorldJourneyScreen(
             }
         }
         CurrencyBar(
-            PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop, aiTickets = if (style == ArenaStyle.Classic) null else PlayerProfile.aiTickets,
+            PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 10.dp)
         )
 
         // ---- בלי רמות קושי במסע (Dean): הקושי עולה עם העולמות והשלבים, והנשקים משתדרגים בהתאם
         LaunchedEffect(Unit) { if (PlayerProfile.difficulty != Difficulty.NORMAL) PlayerProfile.difficulty = Difficulty.NORMAL }
 
-        // ---- כפתורים: הבר הסגול (משחק על תמונה שלך בכרטיס AI) באמצע למטה, כמו בהדמיה; PLAY מימין למטה
-        // ברוחב של PLAY, צמוד משמאל אליו ובאמצע הגובה שלו
-        val photosH = u * 150f
-        val photosW = photosH * (684f / 255f)
-        // קלאסי: בלי AI, רק PLAY
-        if (style != ArenaStyle.Classic) {
-            PhotoButton(
-                onClick = onMyPhotos,
-                modifier = Modifier.offset(px(BG_W - 14f) - photosW * 2 - u * 12f, py(BG_H - 10f) - photosH).size(photosW, photosH)
-            )
-        }
+        // ---- PLAY מימין למטה. תמונות אישיות לא במסע (Dean): הן ב-MY PHOTO וב-MY WORLDS, ורק שלבים רשמיים נותנים כוכבים
         val playH = u * 150f
         val playW = playH * (684f / 255f)
         val pulse = rememberInfiniteTransition(label = "play")
@@ -415,26 +404,6 @@ fun WorldJourneyScreen(
         }
     }
 }
-}
-
-/** כפתור סגול באותה צורה וגודל כמו PLAY: מצלמה, PLAY ON MY PHOTO, וכרטיס AI (העלות: כרטיס אחד). קואורדינטות של 684x255 */
-@Composable
-private fun PhotoButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.noRippleClick(onClick)) {
-        val s = maxHeight / 255f
-        val density = LocalDensity.current
-        fun bsp(v: Float) = with(density) { (s * v).toSp() }
-        Image(painterResource(R.drawable.jw_btn_photo), "Play on my photo", contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-        Image(painterResource(R.drawable.jw_icon_camera), null, modifier = Modifier.offset(s * 62f, s * 70f).size(s * 136f, s * 111f))
-        androidx.compose.foundation.layout.Column(
-            Modifier.offset(s * 210f, 0.dp).width(s * 280f).fillMaxHeight(),
-            verticalArrangement = Arrangement.Center
-        ) {
-            OutlinedText("PLAY ON", fontSize = bsp(36f), color = Color(0xFFFFE04A), outline = Color(0xFF2A0B5E), outlineWidth = 8f, maxLines = 1, tight = true)
-            OutlinedText("MY PHOTO", fontSize = bsp(45f), color = Color.White, outline = Color(0xFF2A0B5E), outlineWidth = 9f, maxLines = 1, tight = true)
-        }
-        Image(painterResource(R.drawable.jw_icon_ticket), "Costs one AI ticket", modifier = Modifier.offset(s * 494f, s * 76f).size(s * 140f, s * 99f))
-    }
 }
 
 @Composable

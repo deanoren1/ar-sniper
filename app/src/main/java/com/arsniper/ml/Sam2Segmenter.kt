@@ -87,7 +87,9 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
     }
 
     /** מקודד את התמונה (פעם אחת). מחזיר את משך הזמן במילישניות */
+    @Synchronized
     fun encode(src: Bitmap): Long {
+        check(!closed) { "SAM is closed" }
         val t = System.nanoTime()
         val canvasBmp = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         Canvas(canvasBmp).drawBitmap(src, null, RectF(0f, 0f, SIZE.toFloat(), SIZE.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
@@ -130,7 +132,9 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
      * נקודה חיובית בקואורדינטות 0..1 של התמונה.
      * מחזיר 3 מסכות (256x256 כל אחת, לוגיטים): 0 = כל העצם, 1-2 = חלקים/גרסאות אחרות.
      */
+    @Synchronized
     fun segment(nx: Float, ny: Float): Array<FloatArray> {
+        check(!closed) { "SAM is closed" }
         val modelX = nx.coerceIn(0f, 1f) * SIZE
         val modelY = ny.coerceIn(0f, 1f) * SIZE
         val sparse = FloatArray(512)
@@ -162,8 +166,20 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         }
     }
 
+    @Volatile private var closed = false
+
+    /**
+     * סגירה בזמן שהמודל מחשב מפילה את האפליקציה (שימוש בזיכרון שכבר שוחרר). לכן הסגירה מחכה לסוף החישוב,
+     * ובחוט משלה: היא נקראת מהמסך כשיוצאים ממנו, ואסור לתקוע אותו
+     */
     override fun close() {
-        try { encoder.close() } catch (_: Exception) {}
-        try { decoder.close() } catch (_: Exception) {}
+        if (closed) return
+        closed = true
+        Thread {
+            synchronized(this) {
+                try { encoder.close() } catch (_: Exception) {}
+                try { decoder.close() } catch (_: Exception) {}
+            }
+        }.start()
     }
 }

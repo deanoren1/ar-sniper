@@ -76,7 +76,7 @@ fun HeartsRow(hearts: Int, max: Int, modifier: Modifier = Modifier, scale: Float
     }
 }
 
-/** מצב הגל: מספר הגל וכמה מפלצות נשארו */
+/** מצב הגל: מספר הגל וכמה מפלצות נשארו. waves = 0: אינסופי, בלי "מתוך" */
 @Composable
 fun WaveStatus(wave: Int, waves: Int, left: Int, modifier: Modifier = Modifier) {
     Box(
@@ -85,7 +85,7 @@ fun WaveStatus(wave: Int, waves: Int, left: Int, modifier: Modifier = Modifier) 
     ) {
         GlowPill(Modifier.fillMaxSize())
         Row {
-            Text(text = "WAVE $wave/$waves  \u00B7  ", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(text = (if (waves > 0) "WAVE $wave/$waves" else "WAVE $wave") + "  \u00B7  ", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(text = "$left LEFT", color = Color(0xFFFFEB3B), fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -122,7 +122,7 @@ fun ArenaBanner(title: String, subtitle: String?, age: Float, modifier: Modifier
         com.arsniper.R.drawable.banner_wave_5, com.arsniper.R.drawable.banner_wave_6
     )
     val bannerRes = when {
-        waveNumber != null -> waveRes[(waveNumber - 1).coerceIn(0, 5)]
+        waveNumber != null && waveNumber <= 6 -> waveRes[(waveNumber - 1).coerceIn(0, 5)] // מגל 7 (אינסופי) אין ציור: טקסט
         title == "BOSS!" -> com.arsniper.R.drawable.banner_boss
         title == "WAVE CLEAR!" ->
             if (subtitle != null) com.arsniper.R.drawable.banner_clear_heart_base else com.arsniper.R.drawable.banner_clear_base
@@ -288,6 +288,11 @@ fun EndOverlay(
     onNext: (() -> Unit)? = null,
     bonusText: String? = null,
     difficultyTitle: String? = null,
+    /** עולם אישי: השיא (גלים שהושלמו), והאם הוא נשבר עכשיו. -1 = לא עולם אישי */
+    ownBest: Int = -1,
+    newRecord: Boolean = false,
+    /** עולם אישי אחרי ניצחון: להמשיך לאינסופי */
+    onKeepGoing: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -300,19 +305,23 @@ fun EndOverlay(
             wave = wave, score = score, totalCoins = totalCoins, diamonds = diamonds,
             reviveCost = reviveCost, difficultyTitle = difficultyTitle,
             onRevive = onRevive, onRetry = onRetry, onMenu = onMenu
-        ) else NavyPanel(modifier = Modifier.width(380.dp)) {
+        )
+        if (!won && ownBest >= 0) OwnRecord(ownBest, newRecord, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).width(112.dp))
+        if (won) NavyPanel(modifier = Modifier.width(380.dp)) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp),
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 OutlinedText(
-                    text = if (won) "ARENA CLEAR!" else "GAME OVER",
+                    text = if (ownBest >= 0) "WORLD BEATEN!" else if (won) "ARENA CLEAR!" else "GAME OVER",
                     fontSize = 30.sp,
                     color = if (won) GameColors.Yellow else Color(0xFFFF6E6E),
                     outlineWidth = 10f
                 )
-                if (won) {
+                if (ownBest >= 0) {
+                    OwnRecord(ownBest, newRecord, Modifier.fillMaxWidth(), wide = true)
+                } else if (won) {
                     StarRow(stars = stars, size = 32.dp, animate = true)
                 } else {
                     OutlinedText("You reached wave $wave", fontSize = 18.sp, outline = null)
@@ -346,6 +355,18 @@ fun EndOverlay(
                         OutlinedText("Need $reviveCost gems (you have $diamonds)", fontSize = 12.sp, color = GameColors.Sky, outline = null)
                     }
                 }
+                if (onKeepGoing != null) {
+                    GameButton(
+                        text = "KEEP GOING",
+                        onClick = onKeepGoing,
+                        icon = GameIcon.Play,
+                        style = GameButtonStyle.Primary,
+                        height = 46.dp,
+                        fontSize = 20.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedText("Endless waves, a boss every 5. Your coins are safe.", fontSize = 12.sp, color = GameColors.Ice, outline = null)
+                }
                 if (won && onNext != null) {
                     GameButton(
                         text = "NEXT ARENA",
@@ -372,6 +393,39 @@ fun EndOverlay(
             }
         }
     }
+}
+
+/** הציור של גביע העולם האישי */
+fun medalArt(medal: com.arsniper.game.progress.OwnWorld.Medal): Int = when (medal) {
+    com.arsniper.game.progress.OwnWorld.Medal.Bronze -> com.arsniper.R.drawable.trophy_bronze
+    com.arsniper.game.progress.OwnWorld.Medal.Silver -> com.arsniper.R.drawable.trophy_silver
+    com.arsniper.game.progress.OwnWorld.Medal.Gold -> com.arsniper.R.drawable.trophy_gold
+    com.arsniper.game.progress.OwnWorld.Medal.Diamond -> com.arsniper.R.drawable.trophy_legend
+}
+
+/** השיא והגביע של העולם, ומה צריך לגביע הבא */
+@Composable
+private fun OwnRecord(best: Int, newRecord: Boolean, modifier: Modifier, wide: Boolean = false) {
+    val medal = com.arsniper.game.progress.OwnWorld.medal(best)
+    val next = com.arsniper.game.progress.OwnWorld.next(best)
+    val art: @Composable () -> Unit = {
+        Image(
+            androidx.compose.ui.res.painterResource(medal?.let { medalArt(it) } ?: com.arsniper.R.drawable.trophy_wood), medal?.title,
+            modifier = Modifier.size(if (wide) 62.dp else 80.dp)
+        )
+    }
+    val text: @Composable () -> Unit = {
+        OutlinedText(if (newRecord) "NEW RECORD!" else "BEST", fontSize = 14.sp, color = GameColors.Yellow, outline = null, maxLines = 1)
+        OutlinedText("WAVE $best", fontSize = 20.sp, maxLines = 1)
+        if (next != null) OutlinedText("${next.title}: wave ${next.waves}", fontSize = 12.sp, color = GameColors.Ice, outline = null, maxLines = 1)
+    }
+    if (wide) Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+        art()
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { text() }
+    } else Column(
+        modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xE60A1A4A)).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) { art(); text() }
 }
 
 /** קו החיים של הבוס: פס רחב עם שם, שנהיה אדום ורועד קלות כשהוא כועס. fraction = החיים שנשארו (0..1) */

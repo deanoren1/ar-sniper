@@ -43,6 +43,9 @@ object HidingSpotFinder {
     /** עצמים דקים: לא מנקים בהם בליטות, כדי שלא יימחקו */
     private val THIN_NAMES = listOf("pole", "streetlight", "fence", "column")
 
+    /** לא מפצלים לפי עומק: שולחן וכיסא (רגליים קדמיות ואחוריות), וצמחייה (העומק שלה קופץ בכל עלה) */
+    private val WHOLE_NAMES = listOf("table", "coffee table", "desk", "chair", "swivel chair", "stool", "bicycle", "plant", "tree", "palm", "fence")
+
     /** רכיב קטן מזה (כחלק משטח התמונה) מתעלמים ממנו */
     private const val MIN_AREA_FRACTION = 0.0006f
 
@@ -89,6 +92,12 @@ object HidingSpotFinder {
             if (index >= 0) thinByLabel[index] = true
         }
 
+        val wholeByLabel = BooleanArray(256)
+        for (name in WHOLE_NAMES) {
+            val index = Ade20kClasses.NAMES.indexOf(name)
+            if (index >= 0) wholeByLabel[index] = true
+        }
+
         val minCells = max(20, (total * MIN_AREA_FRACTION).toInt())
         val visited = BooleanArray(total)
         val queue = IntArray(total)
@@ -109,21 +118,11 @@ object HidingSpotFinder {
             var tail = 0
             queue[tail++] = start
             visited[start] = true
-            val labelCounts = IntArray(256)
-            var minX = width
-            var maxX = -1
-            var minY = height
-            var maxY = -1
 
             while (head < tail) {
                 val position = queue[head++]
                 val x = position % width
                 val y = position / width
-                labelCounts[analysis.labelIndex(position)] += 1
-                if (x < minX) minX = x
-                if (x > maxX) maxX = x
-                if (y < minY) minY = y
-                if (y > maxY) maxY = y
 
                 if (x > 0) {
                     val n = position - 1
@@ -155,11 +154,29 @@ object HidingSpotFinder {
                 }
             }
 
-            val count = tail
-            if (count < minCells) continue
+            if (tail < minCells) continue
+
+            // שתי ערימות ארגזים במרחקים שונים, אחת מאחורי השנייה, הן שני עצמים
+            val whole = queue.copyOf(tail)
+            for (part in if (kind == SpotKind.COVER && !wholeByLabel[label]) DepthSplit.split(analysis, whole, minCells) else listOf(whole)) {
+            val count = part.size
+            val labelCounts = IntArray(256)
+            var minX = width
+            var maxX = -1
+            var minY = height
+            var maxY = -1
+            for (position in part) {
+                val x = position % width
+                val y = position / width
+                labelCounts[analysis.labelIndex(position)] += 1
+                if (x < minX) minX = x
+                if (x > maxX) maxX = x
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+            }
 
             // הקטגוריה הנפוצה ביותר בעצם: משמשת לשם ולבחירת ניקוי הקצוות
-            var dominant = label
+            var dominant = analysis.labelIndex(part[0])
             for (i in 0 until 256) if (labelCounts[i] > labelCounts[dominant]) dominant = i
 
             val maskWidth = maxX - minX + 1
@@ -170,7 +187,7 @@ object HidingSpotFinder {
 
             val rawMask = BooleanArray(maskWidth * maskHeight)
             for (i in 0 until count) {
-                val position = queue[i]
+                val position = part[i]
                 rawMask[(position / width - minY) * maskWidth + (position % width - minX)] = true
             }
 
@@ -257,6 +274,7 @@ object HidingSpotFinder {
                     depth = medianDepth(analysis, cells, finalCount)
                 )
             )
+            }
         }
 
         // מחסה חייב לעמוד על הרצפה: עצם שיושב על עצם אחר (ארגז על ארון, חפץ על מדף) הוא לא מחסה שאפשר להסתתר מאחוריו.
