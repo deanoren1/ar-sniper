@@ -1,0 +1,18 @@
+=== Cyber:2
+Cyber:2 REFRESH ok
+Cyber:2 ART waited=8248ms
+Cyber:2 t=2 WAVE 1/5 start monsters=4
+Cyber:2 t=39 WAVE 1 done seconds=37 shots=51 hurt=0 fps=11
+Cyber:2 t=42 WAVE 2/5 start monsters=5
+Cyber:2 t=84 WAVE 2 done seconds=42 shots=85 hurt=0 fps=12
+Cyber:2 t=88 WAVE 3/5 start monsters=6
+Cyber:2 t=97 HURT wave=3 total=1
+Cyber:2 t=103 HURT wave=3 total=2
+Cyber:2 t=125 WAVE 3 done seconds=37 shots=64 hurt=2 fps=11
+Cyber:2 t=129 WAVE 4/5 start monsters=5
+Cyber:2 t=136 HURT wave=4 total=3
+Cyber:2 t=153 WAVE 4 done seconds=24 shots=43 hurt=1 fps=12
+Cyber:2 t=156 WAVE 5/5 start monsters=8
+Cyber:2 t=176 WAVE 5 done seconds=20 shots=36 hurt=0 fps=12
+Cyber:2 t=176 END Won hurtTotal=3
+Cyber:2 OK
