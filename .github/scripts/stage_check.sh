@@ -35,6 +35,7 @@ if [ "${MODE:-}" = play ]; then
       sleep 10
       case $t in *:*:*) snap "${n}_w$(printf %02d $k)";; esac
       [ $((k % 3)) -eq 0 ] && snap "${n}_$(printf %02d $k)"
+      { echo "k=$k $(free -m | awk '/Mem/{print "used="$3" avail="$7}') swap=$(free -m | awk '/Swap/{print $3}') qemu=$(ps -eo rss,comm | grep -i qemu | sort -n | tail -1)"; [ $((k % 3)) -eq 0 ] && adb shell dumpsys meminfo $PKG | grep -E 'TOTAL|Graphics|Native Heap|GL mtrack' | head -6; } >> "$OUT/mem.txt" 2>&1
       if tail -n +$from "$OUT/logcat.txt" | grep -q "SNAPBOT.* END "; then state=OK; sleep 4; snap "${n}_end"; break; fi
       if [ $k -gt 1 ] && ! adb shell pidof $PKG > /dev/null; then state=CRASH; echo "$t CRASH" | tee -a "$OUT/crashes.txt"; break; fi
     done
@@ -71,6 +72,7 @@ for i in "${!WORLDS[@]}"; do
 done
 fi
 kill $LOG 2>/dev/null || true
+sudo dmesg | tail -60 > "$OUT/dmesg.txt" 2>&1; tail -3000 "$OUT/logcat.txt" > "$OUT/logtail.txt"
 # close-ups of every hideout with its monster out (BotCamera), joined into one sheet per robot below
 adb pull /sdcard/Android/data/$PKG/files/botshots "$OUT/botshots" > /dev/null 2>&1 || true
 adb pull /sdcard/Android/data/$PKG/files/botwide "$OUT/botwide" > /dev/null 2>&1 && mv "$OUT"/botwide/*.jpg "$OUT/" 2>/dev/null; rm -rf "$OUT/botwide"
