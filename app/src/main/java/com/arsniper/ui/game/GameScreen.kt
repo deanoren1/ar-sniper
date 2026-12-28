@@ -306,7 +306,8 @@ fun GameScreen(
     var ammoShown by remember { mutableStateOf(weapon.ammo) }
     var reloadingShown by remember { mutableStateOf(false) }
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
-    val difficulty = remember { PlayerProfile.difficulty }
+    // המסע תמיד NORMAL. השחקן האוטומטי נכנס ישר לשלב, וקודם שיחק ב-EASY (ברירת המחדל): פחות מפלצות ממה שהשחקן פוגש
+    val difficulty = remember { if (com.arsniper.StageTest.play) com.arsniper.game.progress.Difficulty.NORMAL else PlayerProfile.difficulty }
     val director = remember {
         ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
@@ -857,7 +858,7 @@ fun GameScreen(
                     showToast("RESUMED  WAVE ${cp.wave + 1}")
                 }
             }
-            if (com.arsniper.StageTest.play) { StageBot.reset(); BotCamera.reset(); director.onTestHurt = { StageBot.hurt() } }
+            if (com.arsniper.StageTest.play) { StageBot.reset(); BotCamera.reset(); BotGfx.reset(); director.onTestHurt = { StageBot.hurt() } }
             started = true
         }
     }
@@ -886,6 +887,9 @@ fun GameScreen(
                         val cam = camHolder[0]
                         val wait = cam != null && !realm.active && director.phase == ArenaPhase.Fighting &&
                             BotCamera.step(context, enemies, engine.currentScene, { cam.worldToScreen(it) }, cam.zoom)
+                        if (cam != null && !realm.active && director.phase == ArenaPhase.Fighting) {
+                            BotGfx.step(context, dt, enemies, engine.currentScene, aspect, fire.telegraphViews.map { it.enemyId }.toSet(), director.waveIndex) { cam.worldToScreen(it) }
+                        }
                         if (StageBot.wantFire && !wait) fireRef[0]?.invoke()
                     }
                     if (!isGuest && coop == null && bigBoss && started && director.isBossWave &&
@@ -1380,8 +1384,8 @@ fun GameScreen(
                     if (abilities.any { it.kind == com.arsniper.game.engine.AbilityRun.Kind.Turret && it.active } &&
                         System.nanoTime() - turretTracer.lookedAt > 120_000_000L) abilityRefs[2]?.invoke()
                     if (abilityBooms.isNotEmpty() && now - abilityBooms.last().bornNanos > 1_000_000_000L) abilityBooms = emptyList()
-                    // הבדיקה האוטומטית מפעילה את כולן בזו אחר זו, רק מהגל הרביעי: לפני כן בודקים את המשחק הרגיל
-                    if (com.arsniper.StageTest.play && director.waveIndex >= 3 && director.phase == ArenaPhase.Fighting && !realm.active &&
+                    // הבדיקה האוטומטית מפעילה את כולן בזו אחר זו, רק מהגל החמישי: לפני כן מודדים את המשחק הרגיל (גל 4 נראה קל מדי רק בגלל היכולות)
+                    if (com.arsniper.StageTest.play && director.waveIndex >= 4 && director.phase == ArenaPhase.Fighting && !realm.active &&
                         enemies.count { it.isAlive } >= 2 && abilities.none { it.active || it.sinceUse < 2f } && now - shockStart > 2_000_000_000L
                     ) abilityRefs[1]?.invoke()
                     // ירי רצוף בהחזקת הכפתור (נשק עם autoRate)
