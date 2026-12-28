@@ -92,13 +92,6 @@ if fs:
         try: sheet.paste(Image.open(f).convert('RGB').resize((S,S)),(x,y+16)); d.text((x+3,y+2),os.path.basename(f)[:-4],fill=(255,255,0))
         except Exception as e: print('bad',f,e)
     sheet.save('stage-check/closeups.jpg',quality=85)
-    # leftover green screen on a monster or an effect
-    with open('stage-check/play.txt','a') as log:
-        for f in fs:
-            try: px=list(Image.open(f).convert('RGB').resize((160,160)).getdata())
-            except Exception: continue
-            n=sum(1 for a,g,b in px if g>200 and a<70 and b<70)
-            if n>40: log.write('GFX GREEN %s pixels=%d\n'%(os.path.basename(f),n))
 shutil.rmtree('stage-check/botshots',ignore_errors=True)
 P
 rm -f "$OUT"/*.png; rm -f "$OUT/logcat.txt"; ls "$OUT" | wc -l; cat "$OUT/crashes.txt" 2>/dev/null; true

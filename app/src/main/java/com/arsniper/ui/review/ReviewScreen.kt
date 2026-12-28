@@ -555,10 +555,9 @@ private fun openSam(context: Context, bitmap: Bitmap, holder: Array<Sam2Segmente
     )
     var sam: Sam2Segmenter? = null
     return try {
-        sam = Sam2Segmenter(files)
-        sam.encode(bitmap)
-        holder[0] = sam
-        sam
+        com.arsniper.ml.ModelGate.foreground {
+            Sam2Segmenter(files).also { sam = it; it.encode(bitmap); holder[0] = it }
+        }
     } catch (e: Throwable) {
         try { sam?.close() } catch (ignored: Throwable) { }
         null

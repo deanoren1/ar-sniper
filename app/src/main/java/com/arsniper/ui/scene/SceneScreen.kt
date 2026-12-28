@@ -62,6 +62,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -253,15 +255,18 @@ fun SceneScreen(
             }
 
             statusText = if (savedAnalysis != null) {
-                "Loading saved scene analysis..."
+                "Loading your saved arena..."
             } else {
                 // שלב רשמי שבכל זאת מנותח: מציגים את המפתח, כדי שנדע למה הניתוח המוכן לא נמצא
                 if (stage) "Preparing scene analysis (stage cache miss: ${PhotoRepository.currentFile(context)?.let { AnalysisCache.keyFor(it).take(14) } ?: "no photo"})..."
                 else "Preparing scene analysis (first run takes longer)..."
             }
             val outcome = withContext(Dispatchers.Default) {
+                val job = coroutineContext
                 runCatching {
                     analyzeScene(context, modelFile, savedAnalysis) { done, total ->
+                        // יצאו מהמסך: הניתוח נעצר כאן, ולא ממשיך ברקע במקביל לניתוח הבא
+                        job.ensureActive()
                         statusText = "Analyzing scene: part $done of $total"
                         scanProgress = 0.6f * done / maxOf(total, 1)
                     }
@@ -281,7 +286,10 @@ fun SceneScreen(
                         if (f.length() > 400_000L) com.arsniper.ml.CreatorSync.push(context, "objects", k, f)
                     }
                 }
-                .onFailure { errorText = it.message ?: it.toString() }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    errorText = it.message ?: it.toString()
+                }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -311,9 +319,21 @@ fun SceneScreen(
                 }
                 samStatus = "Reading the photo (a few seconds)..."
                 val ms = withContext(Dispatchers.Default) {
-                    val sam = Sam2Segmenter(files)
-                    samHolder[0] = sam
-                    sam.encode(view.bitmap)
+                    val job = coroutineContext
+                    com.arsniper.ml.ModelGate.foreground {
+                        job.ensureActive()
+                        val sam = Sam2Segmenter(files)
+                        try {
+                            sam.encode(view.bitmap).also {
+                                // יצאו מהמסך בזמן הטעינה: אף אחד לא יסגור את המודל, אז סוגרים כאן
+                                job.ensureActive()
+                                samHolder[0] = sam
+                            }
+                        } catch (e: Throwable) {
+                            sam.close()
+                            throw e
+                        }
+                    }
                 }
                 val acc = samHolder[0]?.encoderAccelerator ?: "?"
                 samStatus = "Tap an object (photo read in ${ms} ms, $acc)"
@@ -567,6 +587,7 @@ fun SceneScreen(
             try {
                 val startMs = System.currentTimeMillis()
                 val found = withContext(Dispatchers.Default) {
+                    val job = coroutineContext
                     SamAuto.run(
                         view.analysis,
                         SceneSession.finderSpots,
@@ -575,8 +596,10 @@ fun SceneScreen(
                             val seconds = (System.currentTimeMillis() - startMs) / 1000
                             samStatus = "Finding objects: $done / $total (${seconds}s)"
                             scanProgress = 0.7f + 0.3f * done / maxOf(total, 1)
-                        }
-                    )
+                        },
+                        // יצאו מהמסך: מפסיקים, והתוצאה החלקית לא נשמרת
+                        cancelled = { !job.isActive }
+                    ).also { job.ensureActive() }
                 }
                 val seconds = (System.currentTimeMillis() - startMs) / 1000
                 val overlay = SamAuto.debugOverlay
@@ -1072,11 +1095,14 @@ private fun analyzeScene(
     if (saved != null) {
         analysis = saved
     } else {
-        val segmenter = SceneSegmenter(modelFile ?: error("Scene model missing"))
-        analysis = try {
-            segmenter.analyze(photo, onProgress)
-        } finally {
-            segmenter.close()
+        analysis = com.arsniper.ml.ModelGate.foreground {
+            onProgress(0, 1)
+            val segmenter = SceneSegmenter(modelFile ?: error("Scene model missing"))
+            try {
+                segmenter.analyze(photo, onProgress)
+            } finally {
+                segmenter.close()
+            }
         }
         // שומרים לפעם הבאה (אותה תמונה = ניתוח מיידי)
         if (cacheKey != null) AnalysisCache.save(context.filesDir, cacheKey, analysis)

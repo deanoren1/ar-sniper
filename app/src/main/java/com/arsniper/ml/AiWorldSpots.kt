@@ -41,22 +41,37 @@ object AiWorldSpots {
 
     fun addPlantSpots(context: Context, aiWorld: Bitmap, hideNames: List<String> = PLANT_NAMES, cacheKey: String? = null): Int {
         val original = SceneSession.analysis ?: return 0
-        val cachedAi = cacheKey?.let { AnalysisCache.load(context.filesDir, it) }
+        var cachedAi = cacheKey?.let { AnalysisCache.load(context.filesDir, it) }
         val model = ModelStore.tipsModelFile(context)
         if (cachedAi == null && !model.exists()) return 0
         val ai = cachedAi ?: try {
             // CPU ובעדיפות נמוכה: ניתוח ב-GPU במקביל לציור המשחק גרם לתקיעה של כמה שניות בתחילת הארנה
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
-            val segmenter = SceneSegmenter(model, useGpu = false)
-            try {
-                segmenter.analyze(aiWorld) { _, _ -> }
-            } finally {
-                segmenter.close()
+            ModelGate.background {
+                // אותו עולם נותח בזמן שחיכינו (יצאו מהמשחק וחזרו): לוקחים את התוצאה ולא מנתחים שוב
+                cachedAi = cacheKey?.let { AnalysisCache.load(context.filesDir, it) }
+                cachedAi ?: run {
+                    ModelGate.checkBackground()
+                    com.arsniper.data.Breadcrumb.mark(context, "game: world analysis ${aiWorld.width}x${aiWorld.height}")
+                    val segmenter = SceneSegmenter(model, useGpu = false)
+                    try {
+                        segmenter.analyze(aiWorld) { _, _ -> ModelGate.checkBackground() }
+                    } finally {
+                        segmenter.close()
+                    }.also {
+                        if (cacheKey != null) AnalysisCache.save(context.filesDir, cacheKey, it)
+                        com.arsniper.data.Breadcrumb.mark(context, "game: world analysis done")
+                    }
+                }
             }
         } catch (_: Throwable) {
             return 0
+        } finally {
+            // החוט חוזר למאגר המשותף: בלי זה עבודות אחרות היו ממשיכות עליו בעדיפות נמוכה
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT)
         }
-        if (cachedAi == null && cacheKey != null) AnalysisCache.save(context.filesDir, cacheKey, ai)
+        // בזמן הניתוח עברו לתמונה אחרת: המחבואים האלה לא שייכים לה
+        if (SceneSession.analysis !== original) return 0
         // מחבואים מהמקור שעולם ה-AI מחק: דמות מאחוריהם הייתה נראית חתוכה באוויר
         val pruned = SceneSession.pruneMissing(ai, indices(PRUNE_NAMES))
         // קצוות המחבואים לפי עולם ה-AI (עמוד שהתרחב/זז קצת): בלי זה נשאר פס דק מהדמות על פני העמוד

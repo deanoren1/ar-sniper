@@ -83,7 +83,9 @@ class MainActivity : ComponentActivity() {
             previous?.uncaughtException(thread, error)
         }
         val lastCrash = try {
-            if (crashFile.exists()) crashFile.readText() else null
+            // קריסה שלא הגיעה ליומן (קוד המודלים, או שהטלפון סגר את המשחק כשנגמר הזיכרון): אנדרואיד זוכר אותה
+            val quiet = if (StageTest.on) null else com.arsniper.data.ExitReport.last(this)
+            if (crashFile.exists()) crashFile.readText() else quiet
         } catch (_: Throwable) {
             null
         }
