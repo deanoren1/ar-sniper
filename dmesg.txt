@@ -1,0 +1,60 @@
+[    4.948029] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 5 times, consider switching to WQ_UNBOUND
+[    5.313034] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[    5.368034] hv_utils: KVP IC version 4.0
+[    5.382768] EXT4-fs (sda13): mounted filesystem 6d3e3f86-10e7-45c6-88ba-6793d08183b0 r/w with ordered data mode. Quota mode: none.
+[    5.499293] audit: type=1400 audit(1798456494.759:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=481 comm="apparmor_parser"
+[    5.500054] audit: type=1400 audit(1798456494.759:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=482 comm="apparmor_parser"
+[    5.500060] audit: type=1400 audit(1798456494.759:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=484 comm="apparmor_parser"
+[    5.500065] audit: type=1400 audit(1798456494.759:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=483 comm="apparmor_parser"
+[    5.505019] audit: type=1400 audit(1798456494.764:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=495 comm="apparmor_parser"
+[    5.509632] audit: type=1400 audit(1798456494.769:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=493 comm="apparmor_parser"
+[    5.511756] audit: type=1400 audit(1798456494.771:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=497 comm="apparmor_parser"
+[    5.511864] audit: type=1400 audit(1798456494.771:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=494 comm="apparmor_parser"
+[    5.516772] audit: type=1400 audit(1798456494.776:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=500 comm="apparmor_parser"
+[    5.675617] kauditd_printk_skb: 99 callbacks suppressed
+[    5.675623] audit: type=1400 audit(1798456494.935:110): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-abort" pid=612 comm="apparmor_parser"
+[    5.677433] audit: type=1400 audit(1798456494.937:111): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-apt" pid=614 comm="apparmor_parser"
+[    5.678080] audit: type=1400 audit(1798456494.938:112): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-checkpackages" pid=615 comm="apparmor_parser"
+[    5.679247] audit: type=1400 audit(1798456494.939:113): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-clean" pid=617 comm="apparmor_parser"
+[    5.679911] audit: type=1400 audit(1798456494.939:114): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-createchroot" pid=618 comm="apparmor_parser"
+[    5.680853] audit: type=1400 audit(1798456494.940:115): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-distupgrade" pid=620 comm="apparmor_parser"
+[    5.681749] audit: type=1400 audit(1798456494.941:116): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-destroychroot" pid=619 comm="apparmor_parser"
+[    5.683410] audit: type=1400 audit(1798456494.943:117): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-shell" pid=622 comm="apparmor_parser"
+[    5.683956] audit: type=1400 audit(1798456494.943:118): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-hold" pid=621 comm="apparmor_parser"
+[    5.685424] audit: type=1400 audit(1798456494.945:119): apparmor="STATUS" operation="profile_load" profile="unconfined" name="sbuild-unhold" pid=623 comm="apparmor_parser"
+[    5.709690] /dev/sr0: Can't lookup blockdev
+[    5.838981] mlx5_core 2c82:00:02.0 enP11394s1: Link up
+[    5.864813] hv_netvsc 7ced8dbb-c422-7ced-8dbb-c4227ced8dbb eth0: Data path switched to VF: enP11394s1
+[    5.865387] mlx5_core 2c82:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    5.885374] 8021q: 802.1Q VLAN Support v1.8
+[    5.939951] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.941004] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    5.941198] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    5.941275] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    5.941281] cfg80211: failed to load regulatory.db
+[    6.298017] hv_netvsc 7ced8dbb-c422-7ced-8dbb-c4227ced8dbb eth0: Data path switched from VF: enP11394s1
+[    6.327329] mlx5_core 2c82:00:02.0 mlx5_0: Port: 1 Link DOWN
+[    7.104655] mlx5_core 2c82:00:02.0 enP11394s1: Link up
+[    7.119587] hv_netvsc 7ced8dbb-c422-7ced-8dbb-c4227ced8dbb eth0: Data path switched to VF: enP11394s1
+[    7.120614] mlx5_core 2c82:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    7.664096] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.617192] EXT4-fs (sda1): resized filesystem to 39031035
+[    8.637063] ephemeral0: Can't lookup blockdev
+[    8.697259] systemd-fstab-generator[1069]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.534120] ephemeral0: Can't lookup blockdev
+[    9.975609] loop0: detected capacity change from 0 to 8
+[   10.222235] NET: Registered PF_QIPCRTR protocol family
+[   10.873091] kauditd_printk_skb: 71 callbacks suppressed
+[   10.873096] audit: type=1400 audit(1798456500.133:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1663 comm="apparmor_parser"
+[   11.179108] systemd-fstab-generator[1857]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.182617] Initializing XFRM netlink socket
+[   11.204034] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.653762] systemd-fstab-generator[2097]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.965577] systemd-fstab-generator[2175]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.290852] systemd-fstab-generator[2253]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.312207] systemd-fstab-generator[2551]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.628615] Adding 3145724k swap on /swapfile.  Priority:-1 extents:15 across:152854528k 
+[   49.134385] hv_balloon: Max. dynamic memory size: 16384 MB
+[  113.066191] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  355.978678] kvm: kvm [3722]: vcpu0, guest rIP: 0xffffffffa0264d95 Unhandled WRMSR(0xc0010007) = 0xffff
+[  397.350774] hrtimer: interrupt took 7003 ns
