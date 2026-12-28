@@ -40,9 +40,9 @@ S=sorted({(re.search(r'journey/(\w+)/s(\d)_',f).groups()) for f in glob.glob(J+'
 A=[]
 with ThreadPoolExecutor(2) as ex:
     for r in ex.map(stage,S): A+=r
-if '--new' in sys.argv:  # only places that are not in hideout_ok.txt (approved by eye): same stage and way, within 2% of the width, similar size
+if '--new' in sys.argv:  # only places that are not in hideout_ok.txt (approved by eye): same stage and way, x within 110 of 1300 (the game picks a random point along the object), similar size
     ok=[l.split() for l in open('docs/tools/hideout_ok.txt') if l.strip()]
-    known=lambda q:any(o[0]==f"{q['w']}{q['s']}" and o[1]==q['way'] and abs(int(o[2])-q['x'])<26 and abs(int(o[3])-q['y'])<26 and .8<q['r']/max(1,int(o[4]))<1.25 for o in ok)
+    known=lambda q:any(o[0]==f"{q['w']}{q['s']}" and o[1]==q['way'] and abs(int(o[2])-q['x'])<110 and abs(int(o[3])-q['y'])<26 and .8<q['r']/max(1,int(o[4]))<1.25 for o in ok)
     A=[r for r in A if not known(r[0])]
 json.dump([a for a,_ in A],open('/tmp/aud/all.json','w')); print(len(S),len(A)); C=8;N=80
 for s in range(0,len(A),N):
