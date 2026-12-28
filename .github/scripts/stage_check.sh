@@ -55,6 +55,13 @@ elif [ "${MODE:-}" = extra ]; then
     adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
     case $t in *:0) sleep 10;; *) sleep 26;; esac
     for k in 1 2 3 4; do snap "${t//:/_}_r${i}_$k"; sleep 5; done
+    read W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' '); [ $W -lt $H ] && { x=$W; W=$H; H=$x; }
+    tap() { adb shell input tap $(($1*W/1200)) $(($2*H/540)); sleep $3; snap "${t//:/_}_tap_$4"; }
+    case $t in
+      Choice:0) tap 378 410 25 a; sleep 20; snap Choice_0_tap_b;;
+      Styles:0) tap 260 130 3 a; tap 480 130 3 b; tap 700 130 3 c;;
+      Worlds:0) tap 1060 32 5 a;  adb shell input keyevent 4; sleep 4; snap Worlds_0_tap_b; tap 650 235 30 c;;
+    esac
     adb shell pidof $PKG > /dev/null || echo "$t CRASH" | tee -a "$OUT/crashes.txt"
   done
 else
