@@ -1,0 +1,18 @@
+=== Candy:3
+Candy:3 REFRESH ok
+Candy:3 ART waited=12516ms
+Candy:3 t=2 WAVE 1/5 start monsters=4
+Candy:3 t=19 HURT wave=1 total=1
+Candy:3 t=27 WAVE 1 done seconds=25 shots=41 hurt=1 fps=6
+Candy:3 t=30 WAVE 2/5 start monsters=6
+Candy:3 t=64 WAVE 2 done seconds=34 shots=65 hurt=0 fps=7
+Candy:3 t=67 WAVE 3/5 start monsters=6
+Candy:3 t=93 WAVE 3 done seconds=25 shots=60 hurt=0 fps=7
+Candy:3 t=97 WAVE 4/5 start monsters=6
+Candy:3 t=103 HURT wave=4 total=2
+Candy:3 t=134 WAVE 4 done seconds=38 shots=65 hurt=1 fps=7
+Candy:3 t=138 WAVE 5/5 start monsters=8
+Candy:3 t=151 HURT wave=5 total=3
+Candy:3 t=160 WAVE 5 done seconds=23 shots=45 hurt=1 fps=7
+Candy:3 t=160 END Won hurtTotal=3
+Candy:3 OK
