@@ -150,7 +150,7 @@ private const val FIRE_SLACK = 0.02f
 private val COOP_SHARED_SFX = setOf(
     Sfx.Telegraph, Sfx.Launch, Sfx.BossRoar, Sfx.Deflect, Sfx.Crack,
     Sfx.Zone, Sfx.EnemyHurt, Sfx.EnemyDie, Sfx.BalloonPop, Sfx.Boom
-)
+) + Sfx.foeSounds
 
 /** כמה זמן נמשך הבהוב האדום כשהשחקן נפגע */
 private const val FLASH_START = 0.55f
@@ -1029,11 +1029,14 @@ fun GameScreen(
                         val telegraphing = fire.telegraphViews.map { it.enemyId }.toSet()
                         val newlyTelegraphing = telegraphing - AttackPose.ids
                         if (newlyTelegraphing.isNotEmpty()) {
-                            soundPlayer.play(if (ArenaDirector.BOSS_ID in newlyTelegraphing) Sfx.BossRoar else Sfx.Telegraph)
+                            // צליל טעינה לפי מה שעומד לצאת (שתי מפלצות עם אותו סוג באותו רגע: פעם אחת)
+                            fire.telegraphViews.filter { it.enemyId in newlyTelegraphing }.map { Sfx.chargeOf(it.kind) }.distinct()
+                                .forEach { soundPlayer.play(it, 0.95f + 0.1f * kotlin.random.Random.nextFloat()) }
                             if (ArenaDirector.BOSS_ID in newlyTelegraphing) shake = max(shake, 0.3f)
                         }
                         if (fire.launchCount != sfxMemo.launches) {
-                            if (fire.launchCount > sfxMemo.launches) soundPlayer.play(Sfx.Launch)
+                            if (fire.launchCount > sfxMemo.launches) fire.launchedKinds.distinct()
+                                .forEach { soundPlayer.play(Sfx.launchOf(it), 0.94f + 0.12f * kotlin.random.Random.nextFloat()) }
                             sfxMemo.launches = fire.launchCount
                         }
                         AttackPose.ids = telegraphing

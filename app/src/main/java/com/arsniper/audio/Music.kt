@@ -15,8 +15,16 @@ import com.arsniper.game.progress.ArenaStyle
  */
 object Music {
 
-    /** קטע התפריטים (מסך ראשי, מפה, חנות) */
-    val MENU = 0
+    /** קטע התפריטים (מסך ראשי, מפה, חנות): Mission Ready, הקובץ res/raw/music_menu.ogg. 0 = הקובץ עוד לא קיים, אין מוזיקה */
+    private fun menuTrack(context: Context): Int = context.resources.getIdentifier("music_menu", "raw", context.packageName)
+
+    /** מוזיקת התפריטים: ממשיכה ברצף במעבר בין מסכים. אווירת העולם נעצרת */
+    fun playMenu(context: Context) {
+        val menu = menuTrack(context)
+        if (menu == 0) { stopTrack(); return }
+        ambience(null, 0)
+        play(context, menu)
+    }
 
     /** קטע הבוס */
     val BOSS = R.raw.music_beast_unleashed

@@ -204,6 +204,9 @@ class EnemyFire(private val random: Random = Random.Default) {
     var launchCount: Int = 0
         private set
 
+    /** סוגי הקליעים שיצאו בעדכון האחרון (לכל סוג צליל משלו) */
+    val launchedKinds = ArrayList<ShotKind>()
+
     /**
      * מקור הירייה לפי הציור (קצה הנשק של המפלצת), אם ידוע: (מזהה המפלצת, מספר הכדור) -> נקודה על המסך.
      * כך רובאי, מכונת ירייה ומסוק יורים מהקנה ולא ממרכז הגוף. null = מרכז הגוף כמו קודם
@@ -262,6 +265,7 @@ class EnemyFire(private val random: Random = Random.Default) {
     }
 
     fun update(dt: Float, enemies: List<Enemy>, director: ArenaDirector): FireOutcome {
+        launchedKinds.clear()
         if (director.phase != ArenaPhase.Fighting) {
             // בין גלים ובסוף: אין קליעים באוויר
             shots.clear()
@@ -430,6 +434,7 @@ class EnemyFire(private val random: Random = Random.Default) {
         if (enemy.id == ArenaDirector.BOSS_ID) bossLaunches++
         // הדרקון אחרי הנחיתה (השלב הכועס): שלושה כדורים במקביל, כל אחד קטן יותר וסופג פגיעה אחת
         val kind = kindFor(enemy.id, foe)
+        launchedKinds.add(kind)
         val harmless = time < (confusedUntil[enemy.id] ?: 0f)
         if (kind == ShotKind.Burst) {
             // צרור: 4 כדורי נותב בהפרש קצר, כל אחד רבע לב. מפלצת מוחלשת יורה פחות כדורים

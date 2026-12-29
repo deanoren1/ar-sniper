@@ -236,7 +236,7 @@ private fun SoundTest() {
         "CHEST" to com.arsniper.audio.Sfx.ChestOpen, "VICTORY" to com.arsniper.audio.Sfx.Victory,
         "DEFEAT" to com.arsniper.audio.Sfx.Defeat, "COUNTDOWN" to com.arsniper.audio.Sfx.CountTick,
         "PAUSE/RESUME" to com.arsniper.audio.Sfx.PauseResume
-    )
+    ) + com.arsniper.audio.Sfx.foeSounds.map { it.name.removePrefix("Foe").replace(Regex("(?<=[a-z])(?=[A-Z])"), " ").uppercase() to it }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedText("SOUND TEST", fontSize = 18.sp, outline = null)
         items.chunked(2).forEach { row ->

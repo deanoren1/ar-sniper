@@ -171,9 +171,13 @@ fun AppNavigation() {
         }
     }
 
-    // בתפריטים אין מוזיקה (Dean לא אהב את קטע התפריטים); במשחק GameScreen בוחר את קטע העולם
+    // בתפריטים: Mission Ready (Dean בחר); בקרב היהלומים אין מוזיקת תפריט; במשחק GameScreen בוחר את קטע העולם
     androidx.compose.runtime.LaunchedEffect(screen) {
-        if (screen != Screen.Game) com.arsniper.audio.Music.stopTrack()
+        when (screen) {
+            Screen.Game -> Unit
+            Screen.CrystalHunt -> com.arsniper.audio.Music.stopTrack()
+            else -> com.arsniper.audio.Music.playMenu(context)
+        }
     }
     when (screen) {
         Screen.Start -> MainMenuScreen(

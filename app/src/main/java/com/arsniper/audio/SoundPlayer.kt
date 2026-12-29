@@ -4,9 +4,16 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
 import com.arsniper.R
+import com.arsniper.game.engine.ShotKind
 
 /** כל האפקטים של המשחק. הקבצים ב-res/raw (חוץ מהירייה, כולם מסונתזים) */
-enum class Sfx(val res: Int, val volume: Float = 1f) {
+enum class Sfx(
+    val res: Int,
+    val volume: Float = 1f,
+    /** שם הקובץ ב-res/raw (כש-res = 0). אם הקובץ עוד לא קיים, מתנגן fallback */
+    val file: String? = null,
+    val fallback: Sfx? = null
+) {
     /** ירייה של השחקן */
     Shot(R.raw.sfx2_s01, 0.85f),
 
@@ -125,7 +132,55 @@ enum class Sfx(val res: Int, val volume: Float = 1f) {
     BossDefeated(R.raw.sfx2_b07, 0.9f),
     MegaBomb(R.raw.sfx2_b10, 0.9f),
     PortalOpen(R.raw.sfx2_b11, 0.8f),
-    NewWorld(R.raw.sfx2_b12, 0.85f)
+    NewWorld(R.raw.sfx2_b12, 0.85f),
+
+    // ירי המפלצות: אפקט לכל סוג קליע (בלי קול של מפלצת), ואפקט טעינה לפניו. הקבצים נטענים לפי שם
+    FoeLaunchOrb(0, 0.7f, "foe_launch_orb", Launch),
+    FoeLaunchBomb(0, 0.7f, "foe_launch_bomb", Launch),
+    FoeLaunchGas(0, 0.7f, "foe_launch_gas", Launch),
+    FoeLaunchRock(0, 0.75f, "foe_launch_rock", Launch),
+    FoeLaunchSpike(0, 0.7f, "foe_launch_spike", Launch),
+    FoeLaunchFire(0, 0.75f, "foe_launch_fire", Launch),
+    FoeLaunchBurst(0, 0.65f, "foe_launch_burst", Launch),
+    FoeLaunchRocket(0, 0.75f, "foe_launch_rocket", Launch),
+    FoeLaunchBoulder(0, 0.85f, "foe_launch_boulder", Launch),
+    FoeChargeEnergy(0, 0.55f, "foe_charge_energy", Telegraph),
+    FoeChargeFuse(0, 0.55f, "foe_charge_fuse", Telegraph),
+    FoeChargeGas(0, 0.55f, "foe_charge_gas", Telegraph),
+    FoeChargeRock(0, 0.55f, "foe_charge_rock", Telegraph),
+    FoeChargeSpikes(0, 0.55f, "foe_charge_spikes", Telegraph),
+    FoeChargeLockOn(0, 0.55f, "foe_charge_lock_on", Telegraph),
+    FoeChargeBossFire(0, 0.8f, "foe_charge_boss_fire", BossRoar);
+
+    companion object {
+        /** הצליל של קליע שיוצא, לפי הסוג שלו */
+        fun launchOf(kind: ShotKind): Sfx = when (kind) {
+            ShotKind.Orb -> FoeLaunchOrb
+            ShotKind.Bomb -> FoeLaunchBomb
+            ShotKind.Gas -> FoeLaunchGas
+            ShotKind.Rock -> FoeLaunchRock
+            ShotKind.Spike -> FoeLaunchSpike
+            ShotKind.Fire -> FoeLaunchFire
+            ShotKind.Burst -> FoeLaunchBurst
+            ShotKind.Rocket -> FoeLaunchRocket
+            ShotKind.Boulder -> FoeLaunchBoulder
+        }
+
+        /** הצליל של ההכנה לירייה (ההבהוב האדום), לפי מה שעומד לצאת. סוג לא ידוע: הצליל הכללי */
+        fun chargeOf(kind: ShotKind?): Sfx = when (kind) {
+            ShotKind.Orb -> FoeChargeEnergy
+            ShotKind.Bomb -> FoeChargeFuse
+            ShotKind.Gas -> FoeChargeGas
+            ShotKind.Rock, ShotKind.Boulder -> FoeChargeRock
+            ShotKind.Spike -> FoeChargeSpikes
+            ShotKind.Burst, ShotKind.Rocket -> FoeChargeLockOn
+            ShotKind.Fire -> FoeChargeBossFire
+            null -> Telegraph
+        }
+
+        /** כל צלילי הירי של המפלצות (המארח שולח אותם גם לשותף) */
+        val foeSounds: List<Sfx> by lazy { values().filter { it.file != null } }
+    }
 }
 
 /** עטיפה ל-SoundPool: טוענת את כל האפקטים ומנגנת אותם בהשהיה נמוכה. */
@@ -149,7 +204,8 @@ class SoundPlayer(context: Context) {
             if (status == 0) synchronized(ready) { ready.add(sampleId) }
         }
         for (sfx in Sfx.values()) {
-            ids[sfx] = soundPool.load(context, sfx.res, 1)
+            val res = if (sfx.file == null) sfx.res else context.resources.getIdentifier(sfx.file, "raw", context.packageName)
+            if (res != 0) ids[sfx] = soundPool.load(context, res, 1)
         }
     }
 
@@ -160,9 +216,15 @@ class SoundPlayer(context: Context) {
     fun play(sfx: Sfx, rate: Float = 1f) {
         onPlay?.invoke(sfx, rate)
         if (!com.arsniper.data.PlayerProfile.soundOn) return
-        val id = ids[sfx] ?: return
+        val id = ids[sfx] ?: return playFallback(sfx, rate)
         val loaded = synchronized(ready) { ready.contains(id) }
         if (loaded) soundPool.play(id, sfx.volume, sfx.volume, 1, 0, rate)
+    }
+
+    private fun playFallback(sfx: Sfx, rate: Float) {
+        val other = sfx.fallback ?: return
+        val id = ids[other] ?: return
+        if (synchronized(ready) { ready.contains(id) }) soundPool.play(id, other.volume, other.volume, 1, 0, rate)
     }
 
     fun playShot() = play(Sfx.Shot)
