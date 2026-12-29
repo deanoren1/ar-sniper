@@ -563,7 +563,8 @@ private const val SMOKE_STEP = 0.034f
 
 /** הקליע המצויר של המפלצת עצמה (ארגז, גריז, בורג, מטבעות...): השובל בציור פונה אל היורה, או סיבוב, או נדנוד */
 private fun DrawScope.drawOwnShot(s: Shot, own: OwnShot, c: Offset, r: Float, p: Float, time: Float) {
-    val k = r * 2.15f / own.dia
+    // הצד הארוך מוגבל, כדי שקליע מוארך (חבית, חץ) לא יהיה גדול מהמפלצת
+    val k = minOf(r * 2.15f / own.dia, r * 2.75f / maxOf(own.image.width, own.image.height))
     val pulse = 0.85f + 0.15f * sin(time * 9f + s.id)
     fun at(t: Float): Offset { val q = s.posAt(t); return Offset(q.x * size.width, q.y * size.height) }
     // הכיוון שממנו הקליע בא, על המסך
