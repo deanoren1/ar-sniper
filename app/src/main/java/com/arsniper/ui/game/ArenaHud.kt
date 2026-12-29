@@ -94,9 +94,9 @@ fun WaveStatus(wave: Int, waves: Int, left: Int, modifier: Modifier = Modifier) 
 /** כמה זמן כל כרזה נמשכת בסך הכול (כניסה + עצירה + יציאה), בשניות */
 fun bannerTotal(title: String): Float = when (title) {
     "BOSS!" -> 2.6f
-    "WAVE CLEAR!" -> 2.0f
+    "WAVE CLEAR!" -> 1.2f
     "ENRAGED!" -> 1.3f
-    else -> 1.6f
+    else -> 1.0f
 }
 
 private fun easeOutBack(t: Float): Float {
@@ -608,8 +608,8 @@ private fun ClearBanner(baseRes: Int, hasHeart: Boolean, age: Float, width: andr
     val aspect = if (hasHeart) 344f / 800f else 341f / 800f
     val stars = arrayOf(floatArrayOf(0.41f, 0.24f, 0.05f), floatArrayOf(0.49f, 0.16f, 0.07f), floatArrayOf(0.57f, 0.24f, 0.05f))
     val heart = floatArrayOf(0.54f, 0.83f, 0.07f)
-    val starTimes = floatArrayOf(0.35f, 0.6f, 0.85f)
-    val heartTime = 1.15f
+    val starTimes = floatArrayOf(0.15f, 0.3f, 0.45f)
+    val heartTime = 0.65f
     Box(modifier = modifier.width(width).height(width * aspect)) {
         Image(
             painter = androidx.compose.ui.res.painterResource(baseRes),
