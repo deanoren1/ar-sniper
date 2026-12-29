@@ -1,5 +1,4 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Ruins:3:shotgun:play
+Ruins:2:smg:play
+Ruins:5:tesla_blaster:play
+Ruins:1:rocket_launcher:play
