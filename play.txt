@@ -1,0 +1,25 @@
+=== Ruins:1:smg:play
+Ruins:1:smg:play REFRESH ok
+Ruins:1 ART waited=26168ms
+Ruins:1 t=1 WAVE 1/5 start monsters=5
+Ruins:1 t=13 HURT wave=1 total=1
+Ruins:1 t=15 HURT wave=1 total=2
+Ruins:1 t=40 WAVE 1 done seconds=39 shots=64 hurt=2 firstSeen=1.5 emptyMax=3.7 fps=8
+Ruins:1 t=43 WAVE 2/5 start monsters=7
+Ruins:1 t=67 HURT wave=2 total=3
+Ruins:1 t=73 WAVE 2 done seconds=30 shots=58 hurt=1 firstSeen=1.1 emptyMax=2.5 fps=8
+Ruins:1 t=75 WAVE 3/5 start monsters=7
+Ruins:1 t=88 HURT wave=3 total=4
+Ruins:1 t=106 WAVE 3 done seconds=30 shots=75 hurt=1 firstSeen=2.5 emptyMax=2.5 fps=8
+Ruins:1 t=108 WAVE 4/5 start monsters=7
+Ruins:1 t=117 HURT wave=4 total=5
+Ruins:1 t=118 HURT wave=4 total=6
+Ruins:1 t=125 HURT wave=4 total=7
+Ruins:1 t=127 HURT wave=4 total=8
+Ruins:1 t=131 HURT wave=4 total=9
+Ruins:1 t=135 HURT wave=4 total=10
+Ruins:1 t=144 WAVE 4 done seconds=36 shots=63 hurt=6 firstSeen=2.1 emptyMax=3.7 fps=9
+Ruins:1 t=146 WAVE 5/5 start monsters=9
+Ruins:1 t=169 WAVE 5 done seconds=23 shots=43 hurt=0 firstSeen=0.7 emptyMax=0.7 fps=9
+Ruins:1 t=169 END Won hurtTotal=10
+Ruins:1:smg:play OK
