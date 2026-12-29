@@ -566,7 +566,7 @@ private fun GameOverPanel(
                         style = GameButtonStyle.Secondary, height = u(109f), fontSize = f(34f), modifier = Modifier.weight(1f)
                     )
                     GameButton(
-                        text = if (ready) (if (reviveCost > 0) "WATCH AD" else "WATCH AD TO REVIVE") else "LOADING AD...",
+                        text = if (ready) (if (reviveCost > 0) "WATCH AD" else "WATCH AD TO REVIVE") else "LOADING",
                         onClick = onAdRevive, enabled = ready, icon = GameIcon.Play,
                         style = GameButtonStyle.Success, height = u(109f), fontSize = f(if (reviveCost > 0) 34f else 42f), modifier = Modifier.weight(1f)
                     )
