@@ -1,5 +1,2 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Volcano:5:tesla_blaster:play
+Volcano:2:portal_gun:play
