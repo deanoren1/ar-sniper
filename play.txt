@@ -1,0 +1,79 @@
+=== Ruins:5:shotgun:play
+Ruins:5:shotgun:play REFRESH ok
+Ruins:5 ART waited=26544ms
+Ruins:5 t=1 WAVE 1/6 start monsters=6
+Ruins:5 t=28 HURT wave=1 total=1
+Ruins:5 t=30 HURT wave=1 total=2
+Ruins:5 t=35 HURT wave=1 total=3
+Ruins:5 t=38 HURT wave=1 total=4
+Ruins:5 t=43 HURT wave=1 total=5
+Ruins:5 t=46 HURT wave=1 total=6
+Ruins:5 t=52 HURT wave=1 total=7
+Ruins:5 t=54 WAVE 1 done seconds=53 shots=69 hurt=7 firstSeen=15.2 emptyMax=15.2 fps=8
+Ruins:5 t=56 WAVE 2/6 start monsters=7
+Ruins:5 t=81 HURT wave=2 total=8
+Ruins:5 t=83 HURT wave=2 total=9
+Ruins:5 t=86 HURT wave=2 total=10
+Ruins:5 t=90 HURT wave=2 total=11
+Ruins:5 t=93 HURT wave=2 total=12
+Ruins:5 t=96 HURT wave=2 total=13
+Ruins:5 t=103 HURT wave=2 total=14
+Ruins:5 t=114 WAVE 2 done seconds=58 shots=76 hurt=7 firstSeen=15.5 emptyMax=15.5 fps=9
+Ruins:5 t=116 WAVE 3/6 start monsters=8
+Ruins:5 t=124 HURT wave=3 total=15
+Ruins:5 t=128 HURT wave=3 total=16
+Ruins:5 t=130 HURT wave=3 total=17
+Ruins:5 t=134 HURT wave=3 total=18
+Ruins:5 t=137 HURT wave=3 total=19
+Ruins:5 t=139 HURT wave=3 total=20
+Ruins:5 t=143 HURT wave=3 total=21
+Ruins:5 t=146 HURT wave=3 total=22
+Ruins:5 t=148 HURT wave=3 total=23
+Ruins:5 t=150 HURT wave=3 total=24
+Ruins:5 t=152 HURT wave=3 total=25
+Ruins:5 t=156 HURT wave=3 total=26
+Ruins:5 t=159 HURT wave=3 total=27
+Ruins:5 t=162 HURT wave=3 total=28
+Ruins:5 t=165 HURT wave=3 total=29
+Ruins:5 t=168 HURT wave=3 total=30
+Ruins:5 t=169 HURT wave=3 total=31
+Ruins:5 t=173 HURT wave=3 total=32
+Ruins:5 t=176 HURT wave=3 total=33
+Ruins:5 t=177 HURT wave=3 total=34
+Ruins:5 t=179 HURT wave=3 total=35
+Ruins:5 t=181 HURT wave=3 total=36
+Ruins:5 t=183 HURT wave=3 total=37
+Ruins:5 t=186 HURT wave=3 total=38
+Ruins:5 t=188 HURT wave=3 total=39
+Ruins:5 t=195 HURT wave=3 total=40
+Ruins:5 t=197 HURT wave=3 total=41
+Ruins:5 t=199 HURT wave=3 total=42
+Ruins:5 t=204 HURT wave=3 total=43
+Ruins:5 t=207 HURT wave=3 total=44
+Ruins:5 t=210 HURT wave=3 total=45
+Ruins:5 t=214 HURT wave=3 total=46
+Ruins:5 t=217 HURT wave=3 total=47
+Ruins:5 t=220 HURT wave=3 total=48
+Ruins:5 t=221 WAVE 3 done seconds=105 shots=120 hurt=34 firstSeen=1.2 emptyMax=1.2 fps=9
+Ruins:5 t=223 WAVE 4/6 start monsters=7
+Ruins:5 t=243 HURT wave=4 total=49
+Ruins:5 t=246 HURT wave=4 total=50
+Ruins:5 t=250 HURT wave=4 total=51
+Ruins:5 t=253 HURT wave=4 total=52
+Ruins:5 t=258 HURT wave=4 total=53
+Ruins:5 t=267 HURT wave=4 total=54
+Ruins:5 t=274 HURT wave=4 total=55
+Ruins:5 t=280 WAVE 4 done seconds=57 shots=75 hurt=7 firstSeen=14.6 emptyMax=14.6 fps=9
+Ruins:5 t=282 WAVE 5/6 start monsters=10
+Ruins:5 t=304 HURT wave=5 total=56
+Ruins:5 t=312 HURT wave=5 total=57
+Ruins:5 t=325 HURT wave=5 total=58
+Ruins:5 t=328 HURT wave=5 total=59
+Ruins:5 t=332 HURT wave=5 total=60
+Ruins:5 t=333 WAVE 5 done seconds=51 shots=63 hurt=5 firstSeen=15.0 emptyMax=15.0 fps=9
+Ruins:5 t=337 WAVE 6/6 start monsters=3 BOSS
+Ruins:5 t=381 HURT wave=6 total=61
+Ruins:5 t=383 HURT wave=6 total=62
+Ruins:5 t=388 WAVE 6 done seconds=51 shots=143 hurt=2 firstSeen=0.4 emptyMax=2.4 fps=9
+Ruins:5 t=388 END Won hurtTotal=62
+Ruins:5:shotgun:play OK
