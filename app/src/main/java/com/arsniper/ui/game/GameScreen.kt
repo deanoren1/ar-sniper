@@ -432,7 +432,7 @@ fun GameScreen(
         val known = MonsterSprites.missingRowsOf(context, style.worldKey)
         director.missingRows = { row -> row in known }
         val ms = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { MonsterSprites.load(context, style.worldKey) }.getOrNull() }
-        fire.kindOverride = { id -> ms?.forEnemy(id)?.shotKind }
+        fire.kindOverride = { id -> com.arsniper.game.engine.ShotKind.Rocket }
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { OwnShots.preload(context, ms) } }
         director.groundOnly = { id -> ms?.forEnemy(id)?.groundOnly == true }
         director.missingRows = { row -> row in known || ms?.missingRows?.contains(row) == true }
