@@ -85,12 +85,7 @@ object ShotStyle {
     fun forArena(key: String): Map<Foe, ShotKind> = when (key) {
         "jungle" -> mapOf(Foe.Dragon to ShotKind.Boulder)
         "military" -> mapOf(Foe.Giant to ShotKind.Rocket, Foe.Hedgehog to ShotKind.Burst)
-        // החייזר (מיכלי חומצה על הגב) יורק חומצה ירוקה כמו תמיד; הרובה עם קו הלייזר רק לקיפוד
-        "cyber" -> mapOf(Foe.Hedgehog to ShotKind.Burst)
-        "industrial" -> mapOf(Foe.Giant to ShotKind.Rocket)
-        "market" -> mapOf(Foe.Hedgehog to ShotKind.Burst)
-        // חלל: הענק המכני יורה טיל, והתותחן (Ray Gunner) יורה קרן עם קו לייזר
-        "space" -> mapOf(Foe.Giant to ShotKind.Rocket, Foe.Alien to ShotKind.Burst)
+        // תעשייה, בזאר, חלל: כל מפלצת יורה את הקליע שמצויר בגיליון שלה (ארגז, חבית, אגרוף...). מי שיש לו נשק: MonsterSprites.SHOT_KINDS
         else -> emptyMap()
     }
 }

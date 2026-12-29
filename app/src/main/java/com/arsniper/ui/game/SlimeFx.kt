@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 
 /** מריחה אחת של סליים על המסך. x, y = מרכז כחלק מהמסך, size = קוטר כחלק מגובה המסך, age = שניות מאז הפגיעה */
-data class SlimeSplat(val variant: Int, val x: Float, val y: Float, val size: Float, val rotation: Float, val age: Float = 0f, val spikes: Boolean = false, val boom: Boolean = false, val fire: Boolean = false, val snow: Boolean = false)
+data class SlimeSplat(val variant: Int, val x: Float, val y: Float, val size: Float, val rotation: Float, val age: Float = 0f, val spikes: Boolean = false, val boom: Boolean = false, val fire: Boolean = false, val snow: Boolean = false, val tint: Color? = null)
 
 /**
  * ירייה של החילזון שפגעה בשחקן: מריחה חצי שקופה על המסך שמטפטפת למטה ונעלמת.
@@ -146,6 +146,18 @@ object SlimeFx {
     }
 }
 
+/** צובע ציור לגוון אחר: הבהירות של הציור (עם מעט ברק) כפול הצבע */
+private fun splatTint(c: Color): androidx.compose.ui.graphics.ColorFilter {
+    val m = FloatArray(20)
+    for ((row, v) in floatArrayOf(c.red, c.green, c.blue).withIndex()) {
+        m[row * 5] = 0.42f * v + 0.06f
+        m[row * 5 + 1] = 0.72f * v + 0.06f
+        m[row * 5 + 2] = 0.3f * v + 0.06f
+    }
+    m[18] = 1f
+    return androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(m))
+}
+
 /**
  * מצייר את המריחות מתחת לכוונת: מסביב לכוונת נחתך חור רך, כדי שאפשר יהיה להמשיך לכוון.
  * crosshair = מיקום הכוונת במסך, כחלק מהמסך.
@@ -195,7 +207,9 @@ fun SlimeSplatOverlay(splats: List<SlimeSplat>, crosshairX: Float, crosshairY: F
                     srcSize = IntSize(cell, image.height),
                     dstOffset = IntOffset((cx - dia / 2f).toInt(), (cy - dia / 2f).toInt()),
                     dstSize = IntSize(dia.toInt().coerceAtLeast(1), dia.toInt().coerceAtLeast(1)),
-                    alpha = a
+                    // בצבע הקליע של המפלצת (גריז, דיו, שוקולד...): אותה מריחה, הבהירות נשארת והגוון מתחלף
+                    alpha = if (sp.tint != null) (a * 1.35f).coerceAtMost(1f) else a,
+                    colorFilter = sp.tint?.let { splatTint(it) }
                 )
             }
         }

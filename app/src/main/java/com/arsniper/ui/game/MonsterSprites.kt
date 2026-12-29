@@ -107,6 +107,8 @@ class MonsterSheet(
     val muzzles: List<androidx.compose.ui.geometry.Offset> = emptyList(),
     /** סוג ירייה שמתאים לציור, כשהוא שונה מהסוג של השורה בעולם */
     val shotKind: com.arsniper.game.engine.ShotKind? = null,
+    /** שם הגיליון (rig2_industrial_2_1), לקליע המצויר של המפלצת הזאת (OwnShots) */
+    val sheetName: String? = null,
     /** יוצאת מהקרקע (אורבים, שלוליות): לא מציצה מאחורי עצמים ולא מחלונות, אחרת היא נראית מרחפת */
     val groundOnly: Boolean = false
 )
@@ -165,6 +167,9 @@ class MonsterSprites private constructor(
     }
 
     /** המפלצת של אויב מסוים: הסוג לפי id % 5 (כדי שהמראה יתאים להתנהגות), והמראה בתוך הסוג קבוע לפי המספר */
+    /** שמות כל הגיליונות של העולם הזה */
+    fun sheetNames(): Set<String> = pools.flatten().mapNotNull { it.sheetName }.toSet()
+
     fun forEnemy(id: Int): MonsterSheet {
         if (id == ArenaDirector.BOSS_ID && boss != null) return boss
         val pool = pools[((id % 5) + 5) % 5]
@@ -408,7 +413,11 @@ class MonsterSprites private constructor(
         /** המסוק יורה צרור מתת-המקלע; החייל הקיפוד (בלי רובה) יורה קוצים */
         private val SHOT_KINDS = mapOf(
             "rig2f_military_1_1" to com.arsniper.game.engine.ShotKind.Burst,
-            "rig2_military_2_0" to com.arsniper.game.engine.ShotKind.Spike
+            "rig2_military_2_0" to com.arsniper.game.engine.ShotKind.Spike,
+            // הרחפן עם המנועים יורה את הטיל שלו; תותח הזנב של חתול הסייבר והתותחן של החלל יורים צרור
+            "rig2f_industrial_4_1" to com.arsniper.game.engine.ShotKind.Rocket,
+            "rig2_cyber_2_1" to com.arsniper.game.engine.ShotKind.Burst,
+            "rig2_space_4_0" to com.arsniper.game.engine.ShotKind.Burst
         )
 
         /** חלק הגובה של הגוף בתא העמידה, בגיליון התמנון (נקודת הייחוס לגודל) */
@@ -593,6 +602,7 @@ class MonsterSprites private constructor(
                 flies = flies,
                 muzzles = MUZZLES[context.resources.getResourceEntryName(id)] ?: emptyList(),
                 shotKind = SHOT_KINDS[context.resources.getResourceEntryName(id)],
+                sheetName = context.resources.getResourceEntryName(id),
                 groundOnly = context.resources.getResourceEntryName(id) in GROUND_ONLY,
                 rig = RigAnim(
                     idleFront = views[0],

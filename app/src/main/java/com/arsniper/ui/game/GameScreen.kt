@@ -433,6 +433,7 @@ fun GameScreen(
         director.missingRows = { row -> row in known }
         val ms = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { MonsterSprites.load(context, style.worldKey) }.getOrNull() }
         fire.kindOverride = { id -> ms?.forEnemy(id)?.shotKind }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { OwnShots.preload(context, ms) } }
         director.groundOnly = { id -> ms?.forEnemy(id)?.groundOnly == true }
         director.missingRows = { row -> row in known || ms?.missingRows?.contains(row) == true }
         // הבוס צועד רק אם יש לו ציורי הליכה, ועוצר כשהוא מתכונן, יורה או נפגע
@@ -1073,12 +1074,15 @@ fun GameScreen(
                                 sfxMemo.damagedThisWave = true
                                 shake = max(shake, 0.7f)
                                 combo.reset()
-                                val orbHit = out.hitKinds.getOrNull(i) == com.arsniper.game.engine.ShotKind.Orb
+                                // מפלצת עם קליע משלה: מה שקורה על המסך (מריחה, אש, פיצוץ, סדק) לפי הקליע שלה
+                                val own = out.hitShooters.getOrNull(i)?.let { OwnShots.of(it) }
+                                val seenKind = OwnShots.impactKind(own, out.hitKinds.getOrNull(i))
+                                val orbHit = seenKind == com.arsniper.game.engine.ShotKind.Orb
                                 // כדור אנרגיה: אפקט סגול במסך, וההבהוב האדום חלש יותר כדי שלא ייווצר ערבוב עכור
                                 flash = if (orbHit) FLASH_START * 0.4f else FLASH_START
                                 if (orbHit) orbImpact = OrbFx.IMPACT_SECONDS
                                 // סליים: מריחה אחת (לפעמים שתיים) חצי שקופה על המסך, והבהוב אדום חלש
-                                val hitKind = out.hitKinds.getOrNull(i)
+                                val hitKind = seenKind
                                 val spikeHit = hitKind == com.arsniper.game.engine.ShotKind.Spike
                                 val boomHit = hitKind == com.arsniper.game.engine.ShotKind.Bomb || hitKind == com.arsniper.game.engine.ShotKind.Rocket
                                 // עולם הקרח: פצצת הבלון היא כדור שלג, אז על המסך מתפוצץ כדור שלג (לא בלון אדום)
@@ -1119,7 +1123,8 @@ fun GameScreen(
                                             else SlimeFx.newSplat(rnd, sx, sy, lineDeg, big = false)
                                         )
                                     }
-                                    slimeSplats = (slimeSplats + fresh).takeLast(4)
+                                    val tint = if (own != null && (own.hit == "splat" || own.hit == "spike")) own.color else null
+                                    slimeSplats = (slimeSplats + (if (tint != null) fresh.map { it.copy(tint = tint) } else fresh)).takeLast(4)
                                 }
                                 // סלע שנזרק בקשת או טיל: הזכוכית נסדקת. פצצה או טיל: הבזק אש על העדשה
                                 val hitPattern = out.hitPatterns.getOrNull(i)
@@ -1255,7 +1260,8 @@ fun GameScreen(
                                         it.id, it.x, it.y, shotKinds[it.kind.coerceIn(0, shotKinds.size - 1)], it.born, it.flight, it.baseRadius, it.maxHp, it.hp, it.harmless,
                                         dx = it.dx,
                                         pattern = shotPatterns[it.pattern.coerceIn(0, shotPatterns.size - 1)],
-                                        growFrom = it.growFrom
+                                        growFrom = it.growFrom,
+                                        shooter = it.shooter
                                     )
                                 },
                                 snap.views.map { TelegraphView(it.x, it.y, it.radius, it.progress, it.enemyId) }

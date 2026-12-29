@@ -40,7 +40,9 @@ class Shot(
     /** עד איזה שלב בדרך (0..1) אי אפשר לפגוע בקליע: הסלע של הבוס בזמן שהוא עולה בקשת */
     val armorUntil: Float = 0f,
     /** נורה ע"י הבוס (לציור הקליע הייחודי של הבוס) */
-    val boss: Boolean = false
+    val boss: Boolean = false,
+    /** מזהה המפלצת שירתה (לציור הקליע שלה, ראו OwnShots). ‎-1 = לא ידוע */
+    val shooter: Int = -1
 ) {
     /** כמה מהדרך עבר (0..1) */
     fun progressAt(time: Float): Float = ((time - born) / flight).coerceIn(0f, 1f)
@@ -129,7 +131,7 @@ class Shot(
         const val BACKFIRE_UNTIL = 0.5f
 
         /** טיל: כמה הוא יוצא הצידה וכמה עולה לפני שהוא פונה אל השחקן */
-        const val ROCKET_SIDE = 0.16f
+        const val ROCKET_SIDE = 0.26f
         const val ROCKET_RISE = 0.2f
 
         /** תנודה לצדדים של כדור מתנודד */
@@ -159,7 +161,9 @@ class FireOutcome(
     val hitSpots: List<Vec2> = emptyList(),
     val hitFrom: List<Vec2> = emptyList(),
     /** לכל פגיעה: דפוס הקליע (סלע בקשת סודק את הזכוכית, פצצה חורכת) */
-    val hitPatterns: List<ShotPattern> = emptyList()
+    val hitPatterns: List<ShotPattern> = emptyList(),
+    /** לכל פגיעה: מזהה המפלצת שירתה */
+    val hitShooters: List<Int> = emptyList()
 )
 
 /**
@@ -358,7 +362,8 @@ class EnemyFire(private val random: Random = Random.Default) {
                         dx = s.dx + side * Shot.across,
                         extra = k > 0 || s.extra,
                         damage = s.damage * 0.5f,
-                        growFrom = grown.coerceIn(0.35f, 0.95f)
+                        growFrom = grown.coerceIn(0.35f, 0.95f),
+                        shooter = s.shooter
                     )
                 )
                 splitCount++
@@ -373,6 +378,7 @@ class EnemyFire(private val random: Random = Random.Default) {
         val hitSpots = ArrayList<Vec2>()
         val hitFrom = ArrayList<Vec2>()
         val hitPatterns = ArrayList<ShotPattern>()
+        val hitShooters = ArrayList<Int>()
         val sIterator = shots.iterator()
         while (sIterator.hasNext()) {
             val s = sIterator.next()
@@ -392,6 +398,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                     hitSpots.add(s.posAt(s.born + s.flight))
                     hitFrom.add(Vec2(s.x, s.y))
                     hitPatterns.add(s.pattern)
+                    hitShooters.add(if (s.boss) -1 else s.shooter)
                 }
                 sIterator.remove()
             }
@@ -412,7 +419,7 @@ class EnemyFire(private val random: Random = Random.Default) {
                 )
             )
         }
-        return FireOutcome(hits, stopped, hitKinds, hitSpots, hitFrom, hitPatterns)
+        return FireOutcome(hits, stopped, hitKinds, hitSpots, hitFrom, hitPatterns, hitShooters)
     }
 
     /** כמה שניות עברו מאז שהמפלצת ירתה לאחרונה (לאנימציית הירייה), או ערך גדול אם לא ירתה */
@@ -452,12 +459,13 @@ class EnemyFire(private val random: Random = Random.Default) {
                     harmless = harmless,
                     dx = (random.nextFloat() - 0.5f) * 0.12f * Shot.across,
                     extra = i > 0,
-                    damage = 1f / BURST_COUNT
+                    damage = 1f / BURST_COUNT,
+                    shooter = enemy.id
                 )
             )
             return
         }
-        val pattern = ShotStyle.patternOf(foe, director.shotTier)
+        val pattern = if (kind == ShotKind.Rocket) ShotPattern.Single else ShotStyle.patternOf(foe, director.shotTier)
         if (pattern == ShotPattern.Fan) {
             // מניפה: שלושה קוצים, האמצעי ישר והצדדיים מעט מהירים יותר. כל אחד שליש לב
             for ((index, spread) in floatArrayOf(0f, -FAN_SPREAD, FAN_SPREAD).withIndex()) shots.add(
@@ -475,7 +483,8 @@ class EnemyFire(private val random: Random = Random.Default) {
                     dx = spread * Shot.across,
                     extra = index > 0,
                     damage = 1f / 3f,
-                    pattern = pattern
+                    pattern = pattern,
+                    shooter = enemy.id
                 )
             )
             return
@@ -533,9 +542,11 @@ class EnemyFire(private val random: Random = Random.Default) {
                 hp = if (triple) 1 else if (kind == ShotKind.Rocket) 2 else if (kind == ShotKind.Boulder) 3 else foe.shotHp,
                 harmless = harmless,
                 boss = enemy.id == ArenaDirector.BOSS_ID,
-                dx = spread * Shot.across,
+                // טיל: נוחת בצד המסך (לצד שאליו הוא יצא) ולא באמצע
+                dx = if (kind == ShotKind.Rocket && !triple) (if ((nextShotId - 1) % 2 == 0) 1f else -1f) * ROCKET_LAND_SIDE * Shot.across else spread * Shot.across,
                 extra = index > 0,
-                pattern = if (triple) ShotPattern.Single else pattern
+                pattern = if (triple) ShotPattern.Single else pattern,
+                shooter = enemy.id
             )
         )
     }
@@ -665,6 +676,9 @@ class EnemyFire(private val random: Random = Random.Default) {
 
         /** טיל: איטי, כדי שיהיה זמן לפגוע בו פעמיים */
         const val ROCKET_FLIGHT = 2.6f
+
+        /** כמה מהאמצע הטיל נוחת (חלק מרוחב המסך, לפני TRAVEL) */
+        const val ROCKET_LAND_SIDE = 0.42f
 
         /** הסלע של הבוס: מאיזה גובה ומרחק מהמרכז הוא יוצא (ברדיוסי בוס), כמה פגיעות, ועד איזה שלב הוא חסין */
         const val BOULDER_HAND_X = 0.9f
