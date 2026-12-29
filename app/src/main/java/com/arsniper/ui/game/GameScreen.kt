@@ -492,6 +492,18 @@ fun GameScreen(
     var diamondsGained by remember { mutableStateOf(0) }
     // מספר ההחייאות בריצה (מותר אחת)
     var revives by remember { mutableStateOf(0) }
+    // החייאה בצפייה בפרסומת: פעם אחת בכל משחק, בנוסף להחייאה ביהלומים (לא במשחק משותף)
+    var adRevived by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(director.phase == ArenaPhase.Lost, adRevived) {
+        if (coop != null || adRevived || com.arsniper.StageTest.play) return@LaunchedEffect
+        // לא מתחרים על המעבד בטעינת הזירה; אם הפסידו לפני כן, או שהטעינה נכשלה, מנסים שוב
+        if (director.phase != ArenaPhase.Lost) kotlinx.coroutines.delay(12_000)
+        repeat(4) {
+            com.arsniper.ads.ReviveAd.prepare(context)
+            kotlinx.coroutines.delay(20_000)
+            if (com.arsniper.ads.ReviveAd.state == com.arsniper.ads.ReviveAd.State.Ready) return@LaunchedEffect
+        }
+    }
     var started by remember { mutableStateOf(false) }
     checkpointRef[0] = {
         if (started && coop == null && director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) {
@@ -857,7 +869,9 @@ fun GameScreen(
             if (sceneContext != null && !style.windowSniper && !windowStage) {
                 engine.windowSniper = true
                 val wins = engine.usableWindowCountOrNull() ?: 0
-                if (wins >= WINDOW_STAGE_MIN) {
+                // תמונה אישית עם מספיק מחבואים אחרים: שלב רגיל (עם מציצים בחלונות וגל חלונות), אחרת המחבואים שהשחקן סידר לא היו בשימוש
+                val covers = sceneContext.spots.count { it.kind != com.arsniper.game.spots.SpotKind.WINDOW }
+                if (wins >= WINDOW_STAGE_MIN && (stage > 0 || covers < WINDOW_STAGE_MAX_COVERS)) {
                     windowStage = true
                     director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES))
                     if (ownWorld) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, windowsOnly = true))).first() }
@@ -2115,13 +2129,19 @@ fun GameScreen(
 
     // החייאה ביהלומים: חוזרים לאותו גל עם 2 לבבות, מחסנית והלם מלאים
     // byGuest (מארח): האורח כבר שילם מהיהלומים שלו. אם ההחייאה לא אפשרית, הוא מקבל החזר
-    fun reviveRun(byGuest: Boolean = false) {
-        if (director.phase != ArenaPhase.Lost || reviveCostNow() <= 0) {
+    // byAd: שולם בצפייה בפרסומת, ולא נחשב להחייאת היהלומים
+    fun reviveRun(byGuest: Boolean = false, byAd: Boolean = false) {
+        if (director.phase != ArenaPhase.Lost || (!byAd && reviveCostNow() <= 0)) {
             if (byGuest) CoopSync.queueRefund()
             return
         }
-        if (!byGuest && !PlayerProfile.spendDiamonds(reviveCostNow())) return
-        revives += 1
+        if (byAd) {
+            if (adRevived) return
+            adRevived = true
+        } else {
+            if (!byGuest && !PlayerProfile.spendDiamonds(reviveCostNow())) return
+            revives += 1
+        }
         if (isHost) CoopSync.queueRevived()
         enemies = emptyList()
         blasts = emptyList()
@@ -2161,6 +2181,7 @@ fun GameScreen(
         bankRun()
         if (isHost) CoopSync.queueRestart()
         revives = 0
+        adRevived = false
         enemies = emptyList()
         blasts = emptyList()
         usedFreeZones.clear()
@@ -2812,6 +2833,8 @@ fun GameScreen(
                 reviveCost = reviveCostNow(),
                 diamonds = PlayerProfile.diamonds,
                 onRevive = { if (isGuest) guestRevive() else reviveRun() },
+                adRevive = if (coop != null || adRevived) null else com.arsniper.ads.ReviveAd.state,
+                onAdRevive = { com.arsniper.ads.ReviveAd.show(context) { reviveRun(byAd = true) } },
                 onRetry = { if (isGuest) CoopSync.sendCommand("retry") else retry() },
                 onMenu = { onExit() },
                 onNext = if (ownWorld) null else onNextArena,
@@ -2884,3 +2907,6 @@ private const val HUD_SCALE = 0.7f
 
 /** מכמה חלונות שמישים תמונה הופכת לשלב חלונות שלם (חלונות מתחת לממשק לא נספרים, לכן 4) */
 private const val WINDOW_STAGE_MIN = 4
+
+/** מכמה מחבואים שאינם חלון תמונה אישית היא כבר לא "שלב חלונות" */
+private const val WINDOW_STAGE_MAX_COVERS = 3

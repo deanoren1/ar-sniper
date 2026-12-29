@@ -109,6 +109,8 @@ dependencies {
     implementation("com.google.ai.edge.litert:litert:2.1.0")
     // משחק משותף: חיבור WebSocket לשרת החדרים
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // פרסומת מתגמלת (צפייה = החייאה), ads/ReviveAd.kt
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
     // בוס הקרח: ניגון סרטוני הבוס (עמידה, הכנה, מתקפות, פגיעות, מוות)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     // Crystal Hunt: Dean's opponents in real-time 3D (glTF models rigged and animated in Blender)

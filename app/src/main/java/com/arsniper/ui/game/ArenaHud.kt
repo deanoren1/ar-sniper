@@ -293,6 +293,9 @@ fun EndOverlay(
     newRecord: Boolean = false,
     /** עולם אישי אחרי ניצחון: להמשיך לאינסופי */
     onKeepGoing: (() -> Unit)? = null,
+    /** החייאה בצפייה בפרסומת: null = לא זמינה (כבר נוצלה), אחרת מצב הטעינה שלה */
+    adRevive: com.arsniper.ads.ReviveAd.State? = null,
+    onAdRevive: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -304,7 +307,7 @@ fun EndOverlay(
         if (!won) GameOverPanel(
             wave = wave, score = score, totalCoins = totalCoins, diamonds = diamonds,
             reviveCost = reviveCost, difficultyTitle = difficultyTitle,
-            onRevive = onRevive, onRetry = onRetry, onMenu = onMenu
+            onRevive = onRevive, onRetry = onRetry, onMenu = onMenu, adRevive = adRevive, onAdRevive = onAdRevive
         )
         if (!won && ownBest >= 0) OwnRecord(ownBest, newRecord, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).width(112.dp))
         if (won) NavyPanel(modifier = Modifier.width(380.dp)) {
@@ -394,6 +397,9 @@ fun EndOverlay(
         }
     }
 }
+
+/** צבע הלוח של GAME OVER מתחת לכפתורים */
+private val PANEL_NAVY = Color(0xFF012269)
 
 /** הציור של גביע העולם האישי */
 fun medalArt(medal: com.arsniper.game.progress.OwnWorld.Medal): Int = when (medal) {
@@ -489,9 +495,13 @@ private fun GameOverPanel(
     difficultyTitle: String?,
     onRevive: () -> Unit,
     onRetry: () -> Unit,
-    onMenu: () -> Unit
+    onMenu: () -> Unit,
+    adRevive: com.arsniper.ads.ReviveAd.State? = null,
+    onAdRevive: () -> Unit = {}
 ) {
-    val canRevive = reviveCost > 0
+    // פרסומת שנכשלה בטעינה לא מוצגת
+    val adOffer = adRevive == com.arsniper.ads.ReviveAd.State.Ready || adRevive == com.arsniper.ads.ReviveAd.State.Loading
+    val canRevive = reviveCost > 0 || adOffer
     val imgH = if (canRevive) 925f else 798f
     val shift = if (canRevive) 0f else -127f
     androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
@@ -543,7 +553,25 @@ private fun GameOverPanel(
                     OutlinedText(difficultyTitle, fontSize = f(28f), color = Color(0xFF2AA8FF), outline = null)
                 }
             }
-            if (canRevive) {
+            if (adOffer) {
+                // שני כפתורים (או אחד רחב) במקום הכפתור המצויר של היהלומים
+                val ready = adRevive == com.arsniper.ads.ReviveAd.State.Ready
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(u(18f)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.offset(x = u(62f), y = u(607f)).size(width = u(829f), height = u(121f)).background(PANEL_NAVY)
+                ) {
+                    if (reviveCost > 0) GameButton(
+                        text = "REVIVE  $reviveCost GEMS", onClick = onRevive, enabled = diamonds >= reviveCost,
+                        style = GameButtonStyle.Secondary, height = u(109f), fontSize = f(34f), modifier = Modifier.weight(1f)
+                    )
+                    GameButton(
+                        text = if (ready) (if (reviveCost > 0) "WATCH AD" else "WATCH AD TO REVIVE") else "LOADING AD...",
+                        onClick = onAdRevive, enabled = ready, icon = GameIcon.Play,
+                        style = GameButtonStyle.Success, height = u(109f), fontSize = f(if (reviveCost > 0) 34f else 42f), modifier = Modifier.weight(1f)
+                    )
+                }
+            } else if (canRevive) {
                 val enabled = diamonds >= reviveCost
                 Box(
                     contentAlignment = Alignment.Center,
