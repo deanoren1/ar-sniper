@@ -412,6 +412,8 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         phaseTimer = if (isBossWave) BOSS_INTRO_SECONDS else INTRO_SECONDS
         spawnCooldown = 0f
         openWait = 0f
+        emptyFor = 0f
+        hidingRefusals = 0
     }
 
     /**
@@ -727,21 +729,25 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
             return enemies
         }
 
+        emptyFor = if (aliveArena == 0) emptyFor + dt else 0f
         // יצירת מפלצת הבאה, בכפוף לתקרת האיום
         spawnCooldown -= dt
         if ((queue.isNotEmpty() || teleportQueue.isNotEmpty()) && spawnCooldown <= 0f) {
             val moving = teleportQueue.firstOrNull()
             val next = if (moving != null) foeOfRow(moving) else queue.first()
             if (aliveArena == 0 || threat + next.threat <= currentWave.maxThreat) {
-                val open = nextNeedsOpen()
+                // אין אף מפלצת על המסך: קודם מנסים דמות שנכנסת בגלוי, ולא מציצה שמתחילה מוסתרת.
+                // וכשהבאה בתור מעופפת סורבה פעמיים ממחבוא, מכניסים אותה בחוץ (קודם ניסו 40 פעם: עד 12 שניות של מסך ריק)
+                val open = nextNeedsOpen() || hidingRefusals >= 2 || (aliveArena == 0 && emptyFor < 0.7f && !engine.windowSniper && !isBossWave)
                 val grown = engine.replenish(enemies, alive + 1, aspect, openOnly = open)
                 val adopted = adopt(grown)
                 // רק כשהמנוע לא מצא לה מקום (ולא כשהיא מחכה שמפלצת הבלונים הקודמת תיפול). ניסיון אחד בכל RETRY_SECONDS
                 if (open && grown.count { it.isAlive } <= alive) {
                     openWait += if (engine.windowSniper) OPEN_WAIT_SECONDS else RETRY_SECONDS
                     // בתמונה הזו אין לה איך להיכנס (חזית בניין בלי רצפה): מפלצת אחרת באה במקומה, והגל ממשיך
-                    if (openWait >= OPEN_WAIT_SECONDS) {
+                    if (openWait >= (if (aliveArena == 0) EMPTY_WAIT_SECONDS else OPEN_WAIT_SECONDS)) {
                         openWait = 0f
+                        hidingRefusals = 0
                         if (teleportQueue.isNotEmpty()) teleportQueue.removeFirst() else queue.removeFirst()
                         queue.addFirst(groundFoe())
                     }
@@ -756,6 +762,9 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
 
     /** כמה זמן הבאה בתור, שחייבת להיכנס בגלוי, לא מצאה מקום */
     private var openWait = 0f
+
+    /** כמה זמן אין אף מפלצת חיה בזמן קרב */
+    private var emptyFor = 0f
 
     /** הבאה בתור לא יכולה להיות במחבוא (מעופפת או מפלצת בלונים), ואין בתור אחרת שיכולה */
     private fun nextNeedsOpen(): Boolean {
@@ -850,7 +859,8 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
                 }
                 hidingRefusals = 0
                 foeById[id] = foe
-                out.add(e.copy(id = id, maxHp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE), hp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE)))
+                // הראשונה על המסך לא מחכה מוסתרת עד 2.5 שניות לפני שהיא מציצה
+                out.add(e.copy(id = id, timer = if (hiding && emptyFor > 0f) minOf(e.timer, 0.3f) else e.timer, maxHp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE), hp = com.arsniper.game.progress.Progression.scaledHp(foe.hp * HP_SCALE)))
                 assigned = true
             } else {
                 out.add(e)
@@ -870,6 +880,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         const val INTRO_SECONDS = 1.0f
         const val BOSS_INTRO_SECONDS = 2.6f
         private const val OPEN_WAIT_SECONDS = 3f
+        private const val EMPTY_WAIT_SECONDS = 1.2f
         const val CLEAR_SECONDS = 1.2f
 
         /** מרווח מינימלי בין יצירת מפלצות, כדי שלא ייכנסו כולן בבת אחת */
