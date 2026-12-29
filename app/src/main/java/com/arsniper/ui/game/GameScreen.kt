@@ -2851,7 +2851,7 @@ fun GameScreen(
                 onKeepGoing = if (ownWorld) ({ director.continueEndless() }) else null,
                 bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus)
                     .joinToString("\n").ifEmpty { null },
-                difficultyTitle = if (ownWorld) null else difficulty.title
+                difficultyTitle = null // אין יותר בחירת קושי: המילה NORMAL במסך הסיום נשארה מהגרסה הישנה
             )
         }
     }

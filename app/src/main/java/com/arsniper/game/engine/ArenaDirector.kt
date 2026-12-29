@@ -930,7 +930,8 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         const val BOSS_WALK_SPEED = 0.055f
 
         /** בוס הפורטל: יותר חיים (אין לו מגן, ויש לו נקודות תורפה של נזק כפול ומשולש) */
-        const val PORTAL_BOSS_HP_SCALE = 2.6f
+        // 30.12: 2.48 יחד עם HP_SPAN 21 = בדיוק 10% יותר חיים לבוס ב-Ruins (Dean אהב אותו וביקש +10%)
+        const val PORTAL_BOSS_HP_SCALE = 2.48f
 
         /** בוס פורטל: כמה שניות בלי מפלצות עזר לפני שמגיעה הבאה (אחת בכל פעם) */
         const val PORTAL_MINION_GAP = 9f
