@@ -60,6 +60,10 @@ object StageBot {
         unhittable.clear(); reported.clear(); realmStage = null; idle = 0f; lastShot = 0f
     }
 
+    private var firstSeen = -1f
+    private var emptyNow = 0f
+    private var emptyMax = 0f
+
     /** כמה זמן מסך הניצחון מוצג (כדי שיצולם) לפני שממשיכים */
     var wonFor = 0f
 
@@ -95,10 +99,10 @@ object StageBot {
         clock += dt; frames++; wantFire = false
         if (director.phase != phase) {
             if (director.phase == ArenaPhase.Fighting) {
-                wave = director.waveIndex; waveStart = clock; waveShots = 0; waveHurt = 0; unhittable.clear()
+                wave = director.waveIndex; waveStart = clock; waveShots = 0; waveHurt = 0; unhittable.clear(); firstSeen = -1f; emptyNow = 0f; emptyMax = 0f
                 log("WAVE ${wave + 1}/${director.waveCount} start monsters=${director.totalInWave}" + (if (director.isBossWave) " BOSS" else "") + (if (director.isWindowWave) " WINDOWS" else ""))
             } else if (phase == ArenaPhase.Fighting) {
-                log("WAVE ${wave + 1} done seconds=${"%.0f".format(clock - waveStart)} shots=$waveShots hurt=$waveHurt fps=${"%.0f".format(frames / clock)}")
+                log("WAVE ${wave + 1} done seconds=${"%.0f".format(clock - waveStart)} shots=$waveShots hurt=$waveHurt firstSeen=${"%.1f".format(firstSeen)} emptyMax=${"%.1f".format(emptyMax)} fps=${"%.0f".format(frames / clock)}")
             }
             phase = director.phase
             if (phase == ArenaPhase.Won && goesOn(director)) log("KEEP GOING after wave ${director.waveIndex + 1}")
@@ -108,6 +112,9 @@ object StageBot {
             }
         }
         if (phase != ArenaPhase.Fighting && !realm.active) return crosshair
+        // כמה זמן אין על המסך אף מפלצת שאפשר לפגוע בה
+        if (enemies.any { it.isAlive && openPoint(it, aspect, scene) != null }) { if (firstSeen < 0f) firstSeen = clock - waveStart; emptyNow = 0f }
+        else { emptyNow += dt; emptyMax = maxOf(emptyMax, emptyNow) }
 
         var key = ""
         var aim: Vec2? = null
