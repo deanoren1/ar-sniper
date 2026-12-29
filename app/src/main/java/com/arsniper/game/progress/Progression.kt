@@ -20,24 +20,26 @@ object Progression {
     const val HEAL_SLOW_FROM = 6
 
     /**
-     * הלחץ גדל מעולם לעולם, ולא רק משלב לשלב: קודם שלב 3 ב-Ruins ירה בדיוק כמו שלב 3 בעולם הראשון.
-     * ירי תכוף ומהיר יותר, עוד מפלצת כל 4 עולמות, ויותר מפלצות ויורים ביחד. בגל הבוס רק הקצב והמהירות
-     */
-    /**
      * שלב 1 בעולם מתקדם לא מתחיל שוב מהגלים של שלב 1 בעולם הראשון (יורה אחד בכל פעם, ירי ישר): Dean גמר כך את Ruins 1
      * עם 3 לבבות ובלי יכולות. כל 3 עולמות מתחילים שלב אחד קדימה. שלב 5 נשאר הבוס, ורק בו יש בוס
      */
     fun stageWaves(style: ArenaStyle, stage: Int): List<com.arsniper.game.engine.WaveSpec> {
         val all = com.arsniper.game.engine.ArenaDirector.STAGE_WAVES
         val world = Journey.indexOf(style).coerceAtLeast(0)
-        val shifted = (stage - 1 + world / 3).coerceAtMost(all.size - 1)
+        val shifted = (stage - 1 + (world / 3).coerceAtMost(2)).coerceAtMost(all.size - 1)
         val waves = if (stage == all.size) all.last() else all[shifted].take(5)
         return pressure(waves, style)
     }
 
+    /**
+     * הלחץ גדל מעולם לעולם, ולא רק משלב לשלב: קודם שלב 3 ב-Ruins ירה בדיוק כמו שלב 3 בעולם הראשון.
+     * ירי תכוף ומהיר יותר, עוד מפלצת כל 4 עולמות, ויותר מפלצות ויורים ביחד. בגל הבוס רק הקצב והמהירות.
+     * אחרי Ruins (עולם 8) העלייה מתמתנת: בעלייה ישרה הרובוט נפגע בעולם האחרון פי 3 יותר, ואי אפשר היה לעמוד בזה
+     */
     fun pressure(waves: List<com.arsniper.game.engine.WaveSpec>, style: ArenaStyle): List<com.arsniper.game.engine.WaveSpec> {
-        val world = Journey.indexOf(style).coerceAtLeast(0)
-        if (world == 0) return waves
+        val index = Journey.indexOf(style).coerceAtLeast(0)
+        if (index == 0) return waves
+        val world = if (index <= 7) index else 7 + (index - 7) * 2 / 5
         val pace = 1f - 0.028f * world
         val speed = 1f - 0.018f * world
         return waves.map { w ->
