@@ -9,12 +9,12 @@ import kotlin.math.sqrt
  * (רמות Armory) כדי להוריד אותן בזמן. Kotlin טהור.
  *
  * מיקום במסע: p = מספר העולם * 5 + (שלב - 1). העולם הראשון שלב 1 = 0, העולם ה-18 שלב 5 = 89.
- * חיים: (1 + p / HP_SPAN)^2 (שלב 90 בערך פי 23), והנזק של נשק: פי 1.11 לכל רמה (רמה 30 בערך פי 21).
+ * חיים: (1 + p / HP_SPAN)^2 (שלב 90 בערך פי 27), והנזק של נשק: פי 1.11 לכל רמה (רמה 30 בערך פי 21).
  * הרמה שמחזיקה את הקצב של ההתחלה: טונדרה 5, ג'ונגל 8, צבאי 13, Ruins 19, סוף המסע 30 (נשק חדש, פי 1.1-1.7, חוסך כמה רמות).
  * קודם זה היה 1.035^p: ב-Ruins מספיקה הייתה רמה 13, ושחקן הגיע לשם עם שלושה נשקים ברמה 20 (Dean, 30.12: "קל מדי").
  */
 object Progression {
-    const val HP_SPAN = 23.5f
+    const val HP_SPAN = 21f
 
     /** מהעולם הזה (הפרק השני) לב חוזר רק אחרי כל גל שני */
     const val HEAL_SLOW_FROM = 6
@@ -23,11 +23,23 @@ object Progression {
      * הלחץ גדל מעולם לעולם, ולא רק משלב לשלב: קודם שלב 3 ב-Ruins ירה בדיוק כמו שלב 3 בעולם הראשון.
      * ירי תכוף ומהיר יותר, עוד מפלצת כל 4 עולמות, ויותר מפלצות ויורים ביחד. בגל הבוס רק הקצב והמהירות
      */
+    /**
+     * שלב 1 בעולם מתקדם לא מתחיל שוב מהגלים של שלב 1 בעולם הראשון (יורה אחד בכל פעם, ירי ישר): Dean גמר כך את Ruins 1
+     * עם 3 לבבות ובלי יכולות. כל 3 עולמות מתחילים שלב אחד קדימה. שלב 5 נשאר הבוס, ורק בו יש בוס
+     */
+    fun stageWaves(style: ArenaStyle, stage: Int): List<com.arsniper.game.engine.WaveSpec> {
+        val all = com.arsniper.game.engine.ArenaDirector.STAGE_WAVES
+        val world = Journey.indexOf(style).coerceAtLeast(0)
+        val shifted = (stage - 1 + world / 3).coerceAtMost(all.size - 1)
+        val waves = if (stage == all.size) all.last() else all[shifted].take(5)
+        return pressure(waves, style)
+    }
+
     fun pressure(waves: List<com.arsniper.game.engine.WaveSpec>, style: ArenaStyle): List<com.arsniper.game.engine.WaveSpec> {
         val world = Journey.indexOf(style).coerceAtLeast(0)
         if (world == 0) return waves
-        val pace = 1f - 0.022f * world
-        val speed = 1f - 0.012f * world
+        val pace = 1f - 0.028f * world
+        val speed = 1f - 0.018f * world
         return waves.map { w ->
             val boss = w.foes.contains(com.arsniper.game.engine.Foe.Dragon)
             com.arsniper.game.engine.WaveSpec(

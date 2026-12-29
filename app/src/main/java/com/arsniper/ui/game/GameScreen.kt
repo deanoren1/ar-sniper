@@ -332,7 +332,7 @@ fun GameScreen(
         ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
             ownWorld -> com.arsniper.game.progress.OwnWorld.WAVES
-            stage in 1..ArenaDirector.STAGE_WAVES.size -> ArenaDirector.STAGE_WAVES[stage - 1].let { if (coop == null) com.arsniper.game.progress.Progression.pressure(it, style) else it }
+            stage in 1..ArenaDirector.STAGE_WAVES.size -> if (coop == null) com.arsniper.game.progress.Progression.stageWaves(style, stage) else ArenaDirector.STAGE_WAVES[stage - 1]
             else -> ArenaDirector.DEFAULT_WAVES
         })).also {
             if (coop == null && !ownWorld && stage > 0 && com.arsniper.game.progress.Journey.indexOf(style) >= com.arsniper.game.progress.Progression.HEAL_SLOW_FROM) it.healEvery = 2
