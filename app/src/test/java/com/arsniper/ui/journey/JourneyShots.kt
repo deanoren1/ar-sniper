@@ -36,7 +36,7 @@ class JourneyShots {
             for (s in 1..3) PlayerProfile.markStageRevealed(ArenaStyle.Tundra, s)
         }
         rule.setContent {
-            WorldJourneyScreen(style = style, onBack = {}, onShop = {}, onPlayStage = {}, onMyPhotos = {}, plainOnly = plainOnly)
+            WorldJourneyScreen(style = style, onBack = {}, onShop = {}, onPlayStage = {}, plainOnly = plainOnly)
         }
         rule.mainClock.advanceTimeBy(3000)
         rule.waitForIdle()
