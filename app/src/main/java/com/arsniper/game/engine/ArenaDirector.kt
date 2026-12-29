@@ -864,10 +864,10 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         const val BOSS_WINDOW_SECONDS = 4f
         const val SHIELD_FAILSAFE_SECONDS = 22f
         const val REVIVE_HEARTS = 2
-        const val INTRO_SECONDS = 1.6f
+        const val INTRO_SECONDS = 1.0f
         const val BOSS_INTRO_SECONDS = 2.6f
         private const val OPEN_WAIT_SECONDS = 3f
-        const val CLEAR_SECONDS = 2.0f
+        const val CLEAR_SECONDS = 1.2f
 
         /** מרווח מינימלי בין יצירת מפלצות, כדי שלא ייכנסו כולן בבת אחת */
         const val SPAWN_GAP_SECONDS = 0.8f
