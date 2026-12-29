@@ -32,7 +32,9 @@ object Music {
     /** הקטע של כל עולם */
     fun forWorld(style: ArenaStyle): Int = when (style) {
         ArenaStyle.Classic, ArenaStyle.Sky -> R.raw.music_mobile_monster_mayhem
-        ArenaStyle.Tundra, ArenaStyle.Space -> R.raw.music_snow_and_space_worlds
+        // Frozen Horde Rush: 29.63 שניות = 16 תיבות (140 BPM) + זמן המעבר, כדי שהחזרה תיפול על הפעמה
+        ArenaStyle.Tundra -> R.raw.music_ice_world
+        ArenaStyle.Space -> R.raw.music_snow_and_space_worlds
         ArenaStyle.Jungle, ArenaStyle.Forest -> R.raw.music_nature_worlds
         ArenaStyle.Cyber, ArenaStyle.Military, ArenaStyle.Industrial, ArenaStyle.Market -> R.raw.music_city_worlds_combat
         ArenaStyle.Volcano, ArenaStyle.Toxic -> R.raw.music_lava_and_toxic_worlds
