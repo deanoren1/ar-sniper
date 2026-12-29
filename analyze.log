@@ -1,0 +1,12 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+in [  1   3 448 448] [('serving_default_output_0_output', (np.int32(1), np.int32(1), np.int32(448), np.int32(448))), ('serving_default_output_1_output', (np.int32(1), np.int32(3), np.int32(448), np.int32(448))), ('serving_default_output_2_output', (np.int32(1), np.int32(150), np.int32(256), np.int32(256)))]
+tile scales [1.0, 0.93, 1.03, 1.03, 1.0, 0.9, 1.08, 1.07]
+ok app/src/main/assets/journey/ruins/s1_world.jpg 640 300 8 top classes [3, 0, 1, 17, 42, 2] depth 0.9116869568824768 9.554156303405762
+tile scales [1.0, 0.9, 1.04, 1.08, 0.94, 0.85, 1.03, 1.03]
+ok app/src/main/assets/journey/ruins/s2_world.jpg 640 304 8 top classes [3, 0, 2, 17, 10, 72] depth 1.3153315782546997 9.66341781616211
+tile scales [1.0, 1.41, 1.41, 1.33, 0.99, 1.42, 1.35, 1.32]
+ok app/src/main/assets/journey/ruins/s3_world.jpg 640 304 8 top classes [1, 3, 2, 4, 0, 69] depth 0.6685653328895569 10.892376899719238
+tile scales [1.0, 1.02, 1.01, 1.02, 1.05, 1.01, 1.04, 1.06]
+ok app/src/main/assets/journey/ruins/s4_world.jpg 640 301 8 top classes [1, 3, 2, 53, 69, 4] depth 0.8930096626281738 7.905156135559082
+tile scales [1.0, 1.04, 0.99, 0.98, 0.95, 1.02, 1.07, 1.02]
+ok app/src/main/assets/journey/ruins/s5_world.jpg 640 305 8 top classes [1, 3, 2, 42, 0, 5] depth 0.9531280994415283 9.62002182006836
