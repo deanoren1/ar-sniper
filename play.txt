@@ -1,0 +1,36 @@
+=== Jungle:5:smg:play
+Jungle:5:smg:play REFRESH ok
+Jungle:5 ART waited=5512ms
+Jungle:5 t=1 WAVE 1/6 start monsters=5
+Jungle:5 t=10 HURT wave=1 total=1
+Jungle:5 t=17 HURT wave=1 total=2
+Jungle:5 t=33 HURT wave=1 total=3
+Jungle:5 t=39 WAVE 1 done seconds=38 shots=50 hurt=3 firstSeen=1.4 emptyMax=4.2 fps=11
+Jungle:5 t=41 WAVE 2/6 start monsters=6
+Jungle:5 t=56 HURT wave=2 total=4
+Jungle:5 t=75 WAVE 2 done seconds=34 shots=65 hurt=1 firstSeen=1.9 emptyMax=2.8 fps=11
+Jungle:5 t=77 WAVE 3/6 start monsters=7
+Jungle:5 t=86 HURT wave=3 total=5
+Jungle:5 t=92 HURT wave=3 total=6
+Jungle:5 t=100 HURT wave=3 total=7
+Jungle:5 t=108 WAVE 3 done seconds=31 shots=58 hurt=3 firstSeen=1.1 emptyMax=2.8 fps=12
+Jungle:5 t=110 WAVE 4/6 start monsters=6
+Jungle:5 t=118 HURT wave=4 total=8
+Jungle:5 t=121 HURT wave=4 total=9
+Jungle:5 t=125 HURT wave=4 total=10
+Jungle:5 t=128 HURT wave=4 total=11
+Jungle:5 t=137 WAVE 4 done seconds=27 shots=50 hurt=4 firstSeen=0.4 emptyMax=2.8 fps=12
+Jungle:5 t=140 WAVE 5/6 start monsters=9
+Jungle:5 t=154 HURT wave=5 total=12
+Jungle:5 t=159 WAVE 5 done seconds=20 shots=38 hurt=1 firstSeen=1.2 emptyMax=1.2 fps=12
+Jungle:5 t=163 WAVE 6/6 start monsters=3 BOSS
+Jungle:5 t=184 HURT wave=6 total=13
+Jungle:5 t=192 HURT wave=6 total=14
+Jungle:5 t=196 HURT wave=6 total=15
+Jungle:5 t=199 HURT wave=6 total=16
+Jungle:5 t=203 HURT wave=6 total=17
+Jungle:5 t=209 HURT wave=6 total=18
+Jungle:5 t=211 HURT wave=6 total=19
+Jungle:5 t=215 WAVE 6 done seconds=52 shots=137 hurt=7 firstSeen=0.3 emptyMax=2.5 fps=12
+Jungle:5 t=215 END Won hurtTotal=19
+Jungle:5:smg:play OK
