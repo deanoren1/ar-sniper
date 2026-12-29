@@ -492,16 +492,26 @@ fun GameScreen(
     var diamondsGained by remember { mutableStateOf(0) }
     // מספר ההחייאות בריצה (מותר אחת)
     var revives by remember { mutableStateOf(0) }
-    // החייאה בצפייה בפרסומת: פעם אחת בכל משחק, בנוסף להחייאה ביהלומים (לא במשחק משותף)
-    var adRevived by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(director.phase == ArenaPhase.Lost, adRevived) {
-        if (coop != null || adRevived || com.arsniper.StageTest.play) return@LaunchedEffect
-        // לא מתחרים על המעבד בטעינת הזירה; אם הפסידו לפני כן, או שהטעינה נכשלה, מנסים שוב
+    // החייאה בצפייה בפרסומת: בכל הפסד, בלי הגבלה (לא במשחק משותף). תמיד יש פרסומת מוכנה או בטעינה
+    val adLifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    LaunchedEffect(director.phase == ArenaPhase.Lost) {
+        if (coop != null || com.arsniper.StageTest.play) return@LaunchedEffect
+        // לא מתחרים על המעבד בטעינת הזירה; אם הפסידו לפני כן, טוענים מיד
         if (director.phase != ArenaPhase.Lost) kotlinx.coroutines.delay(12_000)
-        repeat(4) {
-            com.arsniper.ads.ReviveAd.prepare(context)
-            kotlinx.coroutines.delay(20_000)
-            if (com.arsniper.ads.ReviveAd.state == com.arsniper.ads.ReviveAd.State.Ready) return@LaunchedEffect
+        var fails = 0
+        while (true) {
+            if (adLifecycle.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                com.arsniper.ads.ReviveAd.prepare(context)
+                while (com.arsniper.ads.ReviveAd.state == com.arsniper.ads.ReviveAd.State.Loading) kotlinx.coroutines.delay(500)
+                if (com.arsniper.ads.ReviveAd.state == com.arsniper.ads.ReviveAd.State.Ready) fails = 0
+                else {
+                    // נכשל (אין רשת או אין פרסומת): מנסים שוב אחרי 10, 20, 40 ואז כל 60 שניות
+                    kotlinx.coroutines.delay(minOf(60_000L, 10_000L shl minOf(fails, 3)))
+                    fails++
+                    continue
+                }
+            }
+            kotlinx.coroutines.delay(1_000)
         }
     }
     var started by remember { mutableStateOf(false) }
@@ -2135,10 +2145,7 @@ fun GameScreen(
             if (byGuest) CoopSync.queueRefund()
             return
         }
-        if (byAd) {
-            if (adRevived) return
-            adRevived = true
-        } else {
+        if (!byAd) {
             if (!byGuest && !PlayerProfile.spendDiamonds(reviveCostNow())) return
             revives += 1
         }
@@ -2181,7 +2188,6 @@ fun GameScreen(
         bankRun()
         if (isHost) CoopSync.queueRestart()
         revives = 0
-        adRevived = false
         enemies = emptyList()
         blasts = emptyList()
         usedFreeZones.clear()
@@ -2833,7 +2839,7 @@ fun GameScreen(
                 reviveCost = reviveCostNow(),
                 diamonds = PlayerProfile.diamonds,
                 onRevive = { if (isGuest) guestRevive() else reviveRun() },
-                adRevive = if (coop != null || adRevived) null else com.arsniper.ads.ReviveAd.state,
+                adRevive = if (coop != null) null else com.arsniper.ads.ReviveAd.state,
                 onAdRevive = { com.arsniper.ads.ReviveAd.show(context) { reviveRun(byAd = true) } },
                 onRetry = { if (isGuest) CoopSync.sendCommand("retry") else retry() },
                 onMenu = { onExit() },

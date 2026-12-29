@@ -499,8 +499,8 @@ private fun GameOverPanel(
     adRevive: com.arsniper.ads.ReviveAd.State? = null,
     onAdRevive: () -> Unit = {}
 ) {
-    // פרסומת שנכשלה בטעינה לא מוצגת
-    val adOffer = adRevive == com.arsniper.ads.ReviveAd.State.Ready || adRevive == com.arsniper.ads.ReviveAd.State.Loading
+    // כפתור הפרסומת תמיד מוצג (null = משחק משותף, אין פרסומות)
+    val adOffer = adRevive != null
     val canRevive = reviveCost > 0 || adOffer
     val imgH = if (canRevive) 925f else 798f
     val shift = if (canRevive) 0f else -127f
@@ -566,7 +566,8 @@ private fun GameOverPanel(
                         style = GameButtonStyle.Secondary, height = u(109f), fontSize = f(34f), modifier = Modifier.weight(1f)
                     )
                     GameButton(
-                        text = if (ready) (if (reviveCost > 0) "WATCH AD" else "WATCH AD TO REVIVE") else "LOADING",
+                        text = if (ready) (if (reviveCost > 0) "WATCH AD" else "WATCH AD TO REVIVE")
+                            else if (adRevive == com.arsniper.ads.ReviveAd.State.Loading) "LOADING" else "NO AD NOW",
                         onClick = onAdRevive, enabled = ready, icon = GameIcon.Play,
                         style = GameButtonStyle.Success, height = u(109f), fontSize = f(if (reviveCost > 0) 34f else 42f), modifier = Modifier.weight(1f)
                     )

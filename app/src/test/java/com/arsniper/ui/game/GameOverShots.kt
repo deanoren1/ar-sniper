@@ -33,6 +33,7 @@ class GameOverShots {
     @Test fun both() = shot("over_both", 3, 12, ReviveAd.State.Ready)
     @Test fun adOnly() = shot("over_ad", 0, 12, ReviveAd.State.Ready)
     @Test fun loading() = shot("over_loading", 3, 1, ReviveAd.State.Loading)
+    @Test fun noAd() = shot("over_noad", 3, 12, ReviveAd.State.None)
     @Test fun gemsOnly() = shot("over_gems", 3, 12, null)
     @Test fun none() = shot("over_none", 0, 12, null)
 }
