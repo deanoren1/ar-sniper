@@ -39,9 +39,15 @@ android {
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+            // פרסומות לדוגמה של גוגל: מותר ללחוץ עליהן, בלי סיכון לחשבון AdMob
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            resValue("string", "admob_revive_unit", "ca-app-pub-3940256099942544/5224354917")
         }
         getByName("release") {
             isMinifyEnabled = false
+            // הגרסה לחנות: הפרסומות האמיתיות מחשבון AdMob של SnapBoo
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3981514584507979~4075831866"
+            resValue("string", "admob_revive_unit", "ca-app-pub-3981514584507979/2411608433")
         }
     }
 

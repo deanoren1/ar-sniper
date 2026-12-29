@@ -25,10 +25,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.ARSniper">
 
-        <!-- מזהה האפליקציה לדוגמה של גוגל (פרסומות בדיקה). לפני הפרסום בחנות: המזהה מחשבון AdMob, גם ב-ads/ReviveAd.kt -->
+        <!-- מזהה AdMob נקבע ב-app/build.gradle.kts: debug = פרסומות בדיקה, release = החשבון האמיתי -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${admobAppId}" />
 
         <uses-native-library
             android:name="libOpenCL.so"

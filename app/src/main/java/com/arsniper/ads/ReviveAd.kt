@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.arsniper.R
 import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
@@ -22,12 +23,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * פרסומת מתגמלת: צופים עד הסוף ומקבלים החייאה. נטענת ברקע בזמן המשחק, כדי שתהיה מוכנה ברגע ההפסד.
- * כרגע יחידת הבדיקה הציבורית של גוגל (פרסומת לדוגמה, בלי הכנסה). פרסומות אמיתיות: להחליף את UNIT ואת המזהה במניפסט.
+ * המזהים ב-app/build.gradle.kts: בבנייה הרגילה (debug) פרסומות בדיקה של גוגל, בגרסת החנות (release) הפרסומות האמיתיות.
  * הפרסומות לא מותאמות אישית, ובדירוג תוכן מתאים לנוער.
  */
 object ReviveAd {
-    private const val UNIT = "ca-app-pub-3940256099942544/5224354917"
-
     enum class State { None, Loading, Ready }
 
     var state by mutableStateOf(State.None)
@@ -54,7 +53,7 @@ object ReviveAd {
             }
             val request = AdRequest.Builder()
                 .addNetworkExtrasBundle(AdMobAdapter::class.java, Bundle().apply { putString("npa", "1") }).build()
-            RewardedAd.load(app, UNIT, request, object : RewardedAdLoadCallback() {
+            RewardedAd.load(app, app.getString(R.string.admob_revive_unit), request, object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(loaded: RewardedAd) {
                     ad = loaded
                     loadedAt = System.currentTimeMillis()
