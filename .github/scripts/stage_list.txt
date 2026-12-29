@@ -1,5 +1,4 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Ruins:5:shotgun:play
+Ruins:1:smg:play
+Jungle:5:smg:play
+Cloud:4:smg:play
