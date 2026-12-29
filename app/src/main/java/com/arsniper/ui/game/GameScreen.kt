@@ -765,8 +765,8 @@ fun GameScreen(
                         val worldKey = worldAnalysisKey(key, aiStyle)
                         if (com.arsniper.ml.AiWorldSpots.isCached(context, worldKey)) addWorldPlantSpots(cached, worldKey)
                         else launch { addWorldPlantSpots(cached, worldKey) }
-                    } else if (isGuest) {
-                        // האורח לא יוצר עולמות: משתמש רק במה שהמארח שלח
+                    } else if (isGuest || stage > 0) {
+                        // האורח לא יוצר עולמות: משתמש רק במה שהמארח שלח. גם שלב רשמי במסע אף פעם לא יוצר עולם
                         aiHandled = true
                     } else {
                         aiHandled = true

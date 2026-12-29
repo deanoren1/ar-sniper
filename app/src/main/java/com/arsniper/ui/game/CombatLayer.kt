@@ -493,7 +493,7 @@ private fun DrawScope.drawRocket(s: Shot, time: Float, radiusUnits: Float, art: 
     val rad = Math.toRadians(ang.toDouble()).toFloat()
     val back = Offset(-cos(rad), -sin(rad))
     // עשן: כל נפוחית נשארת במקום שבו הזנב היה, גדלה, עולה מעט ומתפוגגת. שוליים רכים, ואור כתום ליד המנוע
-    val steps = 24
+    val steps = 34
     for (k in steps downTo 1) {
         // נצמד לזמן קבוע, כדי שהנפוחיות יישארו במקומן ולא יחליקו עם הטיל
         val slot = kotlin.math.floor(time / SMOKE_STEP) - k + 1
@@ -505,9 +505,9 @@ private fun DrawScope.drawRocket(s: Shot, time: Float, radiusUnits: Float, art: 
         val seed = slot * 12.9898f + s.id * 4.1f
         val j1 = sin(seed)
         val j2 = sin(seed * 1.7f + 2f)
-        val rr = r * (0.3f + 0.35f * pr) * (0.75f + 1.5f * age) * (1f + 0.18f * j1)
+        val rr = r * (0.32f + 0.38f * pr) * (0.8f + 1.1f * age) * (1f + 0.18f * j1)
         val o = Offset(q.x * size.width + j1 * rr * 0.35f, q.y * size.height + j2 * rr * 0.25f - age * rr * 0.5f)
-        val a = 0.62f * (1f - age) * (1f - age)
+        val a = 0.78f * (1f - age)
         val hot = (1f - age * 5f).coerceIn(0f, 1f)
         val light = androidx.compose.ui.graphics.lerp(Color(0xFFB9B2AC), Color(0xFFFFC27A), hot)
         val dark = androidx.compose.ui.graphics.lerp(Color(0xFF6B6561), Color(0xFFE8662A), hot)
@@ -559,7 +559,7 @@ private fun DrawScope.drawRocket(s: Shot, time: Float, radiusUnits: Float, art: 
     if (s.harmless) drawCircle(Color(0x667F8A93), r * 1.2f, c)
 }
 
-private const val SMOKE_STEP = 0.034f
+private const val SMOKE_STEP = 0.055f
 
 /** הקליע המצויר של המפלצת עצמה (ארגז, גריז, בורג, מטבעות...): השובל בציור פונה אל היורה, או סיבוב, או נדנוד */
 private fun DrawScope.drawOwnShot(s: Shot, own: OwnShot, c: Offset, r: Float, p: Float, time: Float) {

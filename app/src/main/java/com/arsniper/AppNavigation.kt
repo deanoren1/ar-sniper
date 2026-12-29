@@ -69,7 +69,8 @@ fun AppNavigation() {
         if (modeArena) {
             modeArena = false
             val style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
-            com.arsniper.ml.AiWorldWorker.startFor(context, style)
+            // שלב רשמי: העולם שלו מוכן, אף פעם לא יוצרים עולם AI
+            if (journeyStage == 0 && labStage == 0) com.arsniper.ml.AiWorldWorker.startFor(context, style)
             arenaFirst = true
             screen = Screen.Scene
             return
@@ -148,6 +149,12 @@ fun AppNavigation() {
             modeArena = true
             goScene()
         }
+    }
+
+    // המסכים שבהם בוחרים עולם או שלב: arenaFirst שייך רק לטעינת משחק. יציאה באמצע טעינה השאירה אותו דלוק, ואז בחירת
+    // העולם הבא לקחה את התמונה של השלב הקודם ויצרה ממנה עולם AI (קרה לדין: הבוס של INDUSTRIAL בתוך RUINS)
+    androidx.compose.runtime.LaunchedEffect(screen) {
+        if (screen == Screen.Arena || screen == Screen.WorldJourney || screen == Screen.StageLab || screen == Screen.Start) arenaFirst = false
     }
 
     BackHandler(enabled = screen != Screen.Start) {
@@ -268,10 +275,7 @@ fun AppNavigation() {
         Screen.Arena -> ArenaSelectScreen(
             onPick = {
                 arenaIndex = it.ordinal
-                if (arenaFirst) {
-                    com.arsniper.ml.AiWorldWorker.startFor(context, it)
-                    screen = Screen.Scene
-                } else if (mapFromStart && com.arsniper.game.progress.JourneyStages.hasStages(it)) {
+                if (mapFromStart && com.arsniper.game.progress.JourneyStages.hasStages(it)) {
                     screen = Screen.WorldJourney
                 } else if (mapFromStart) {
                     screen = Screen.ArenaMode
@@ -283,7 +287,7 @@ fun AppNavigation() {
             onShop = { fromMain = ""; shopTab = 0; screen = Screen.Shop },
             onArmory = { fromMain = ""; screen = Screen.Armory },
             onMultiplayer = { fromMain = ""; screen = Screen.Multiplayer },
-            onBack = { if (mapFromStart && !arenaFirst) { screen = if (chosenMode == "journey") Screen.ChooseGame else Screen.Start } else { arenaFirst = false; screen = Screen.Play } }
+            onBack = { if (mapFromStart) { screen = if (chosenMode == "journey") Screen.ChooseGame else Screen.Start } else { arenaFirst = false; screen = Screen.Play } }
         )
         Screen.WorldJourney -> com.arsniper.ui.journey.WorldJourneyScreen(
             style = currentStyle(),
