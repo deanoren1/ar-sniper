@@ -1,0 +1,133 @@
+=== Cloud:4:smg:play
+Cloud:4:smg:play REFRESH ok
+Cloud:4 ART waited=7058ms
+Cloud:4 t=1 WAVE 1/5 start monsters=9
+Cloud:4 t=11 HURT wave=1 total=1
+Cloud:4 t=14 HURT wave=1 total=2
+Cloud:4 t=16 HURT wave=1 total=3
+Cloud:4 t=19 HURT wave=1 total=4
+Cloud:4 t=22 HURT wave=1 total=5
+Cloud:4 t=24 HURT wave=1 total=6
+Cloud:4 t=26 HURT wave=1 total=7
+Cloud:4 t=28 HURT wave=1 total=8
+Cloud:4 t=30 HURT wave=1 total=9
+Cloud:4 t=33 HURT wave=1 total=10
+Cloud:4 t=35 HURT wave=1 total=11
+Cloud:4 t=38 HURT wave=1 total=12
+Cloud:4 t=40 HURT wave=1 total=13
+Cloud:4 t=42 HURT wave=1 total=14
+Cloud:4 t=45 HURT wave=1 total=15
+Cloud:4 t=47 HURT wave=1 total=16
+Cloud:4 t=48 HURT wave=1 total=17
+Cloud:4 t=51 HURT wave=1 total=18
+Cloud:4 t=54 HURT wave=1 total=19
+Cloud:4 t=57 HURT wave=1 total=20
+Cloud:4 t=60 HURT wave=1 total=21
+Cloud:4 t=62 HURT wave=1 total=22
+Cloud:4 t=64 HURT wave=1 total=23
+Cloud:4 t=68 HURT wave=1 total=24
+Cloud:4 t=70 HURT wave=1 total=25
+Cloud:4 t=73 HURT wave=1 total=26
+Cloud:4 t=76 HURT wave=1 total=27
+Cloud:4 t=79 HURT wave=1 total=28
+Cloud:4 t=82 HURT wave=1 total=29
+Cloud:4 t=84 HURT wave=1 total=30
+Cloud:4 t=85 HURT wave=1 total=31
+Cloud:4 t=93 HURT wave=1 total=32
+Cloud:4 t=97 HURT wave=1 total=33
+Cloud:4 t=112 WAVE 1 done seconds=111 shots=119 hurt=33 firstSeen=1.4 emptyMax=1.8 fps=7
+Cloud:4 t=114 WAVE 2/5 start monsters=10
+Cloud:4 t=122 HURT wave=2 total=34
+Cloud:4 t=125 HURT wave=2 total=35
+Cloud:4 t=128 HURT wave=2 total=36
+Cloud:4 t=130 HURT wave=2 total=37
+Cloud:4 t=134 HURT wave=2 total=38
+Cloud:4 t=135 HURT wave=2 total=39
+Cloud:4 t=140 HURT wave=2 total=40
+Cloud:4 t=142 HURT wave=2 total=41
+Cloud:4 t=144 HURT wave=2 total=42
+Cloud:4 t=147 HURT wave=2 total=43
+Cloud:4 t=150 HURT wave=2 total=44
+Cloud:4 t=153 HURT wave=2 total=45
+Cloud:4 t=155 HURT wave=2 total=46
+Cloud:4 t=159 HURT wave=2 total=47
+Cloud:4 t=162 HURT wave=2 total=48
+Cloud:4 t=167 HURT wave=2 total=49
+Cloud:4 t=170 HURT wave=2 total=50
+Cloud:4 t=172 HURT wave=2 total=51
+Cloud:4 t=175 HURT wave=2 total=52
+Cloud:4 t=179 HURT wave=2 total=53
+Cloud:4 t=182 HURT wave=2 total=54
+Cloud:4 t=184 HURT wave=2 total=55
+Cloud:4 t=187 HURT wave=2 total=56
+Cloud:4 t=189 HURT wave=2 total=57
+Cloud:4 t=194 HURT wave=2 total=58
+Cloud:4 t=197 HURT wave=2 total=59
+Cloud:4 t=203 HURT wave=2 total=60
+Cloud:4 t=210 WAVE 2 done seconds=95 shots=120 hurt=27 firstSeen=1.2 emptyMax=4.0 fps=8
+Cloud:4 t=212 WAVE 3/5 start monsters=11
+Cloud:4 t=220 HURT wave=3 total=61
+Cloud:4 t=223 HURT wave=3 total=62
+Cloud:4 t=227 HURT wave=3 total=63
+Cloud:4 t=229 HURT wave=3 total=64
+Cloud:4 t=232 HURT wave=3 total=65
+Cloud:4 t=234 HURT wave=3 total=66
+Cloud:4 t=237 HURT wave=3 total=67
+Cloud:4 t=240 HURT wave=3 total=68
+Cloud:4 t=242 HURT wave=3 total=69
+Cloud:4 t=244 HURT wave=3 total=70
+Cloud:4 t=247 HURT wave=3 total=71
+Cloud:4 t=249 HURT wave=3 total=72
+Cloud:4 t=251 HURT wave=3 total=73
+Cloud:4 t=253 HURT wave=3 total=74
+Cloud:4 t=256 HURT wave=3 total=75
+Cloud:4 t=258 HURT wave=3 total=76
+Cloud:4 t=260 HURT wave=3 total=77
+Cloud:4 t=263 HURT wave=3 total=78
+Cloud:4 t=267 HURT wave=3 total=79
+Cloud:4 t=269 HURT wave=3 total=80
+Cloud:4 t=271 HURT wave=3 total=81
+Cloud:4 t=273 HURT wave=3 total=82
+Cloud:4 t=274 HURT wave=3 total=83
+Cloud:4 t=276 HURT wave=3 total=84
+Cloud:4 t=278 HURT wave=3 total=85
+Cloud:4 t=281 HURT wave=3 total=86
+Cloud:4 t=286 HURT wave=3 total=87
+Cloud:4 t=289 HURT wave=3 total=88
+Cloud:4 t=295 HURT wave=3 total=89
+Cloud:4 t=297 HURT wave=3 total=90
+Cloud:4 t=299 HURT wave=3 total=91
+Cloud:4 t=304 HURT wave=3 total=92
+Cloud:4 t=307 HURT wave=3 total=93
+Cloud:4 t=311 HURT wave=3 total=94
+Cloud:4 t=316 WAVE 3 done seconds=105 shots=131 hurt=34 firstSeen=1.0 emptyMax=3.5 fps=8
+Cloud:4 t=318 WAVE 4/5 start monsters=10
+Cloud:4 t=327 HURT wave=4 total=95
+Cloud:4 t=331 HURT wave=4 total=96
+Cloud:4 t=333 HURT wave=4 total=97
+Cloud:4 t=335 HURT wave=4 total=98
+Cloud:4 t=337 HURT wave=4 total=99
+Cloud:4 t=341 HURT wave=4 total=100
+Cloud:4 t=344 HURT wave=4 total=101
+Cloud:4 t=346 HURT wave=4 total=102
+Cloud:4 t=349 HURT wave=4 total=103
+Cloud:4 t=352 HURT wave=4 total=104
+Cloud:4 t=355 HURT wave=4 total=105
+Cloud:4 t=357 HURT wave=4 total=106
+Cloud:4 t=360 HURT wave=4 total=107
+Cloud:4 t=362 HURT wave=4 total=108
+Cloud:4 t=365 HURT wave=4 total=109
+Cloud:4 t=370 HURT wave=4 total=110
+Cloud:4 t=372 HURT wave=4 total=111
+Cloud:4 t=377 HURT wave=4 total=112
+Cloud:4 t=379 HURT wave=4 total=113
+Cloud:4 t=381 HURT wave=4 total=114
+Cloud:4 t=390 WAVE 4 done seconds=71 shots=100 hurt=20 firstSeen=1.2 emptyMax=3.0 fps=9
+Cloud:4 t=392 WAVE 5/5 start monsters=13
+Cloud:4 t=409 HURT wave=5 total=115
+Cloud:4 t=413 HURT wave=5 total=116
+Cloud:4 t=415 HURT wave=5 total=117
+Cloud:4 t=424 HURT wave=5 total=118
+Cloud:4 t=425 WAVE 5 done seconds=33 shots=59 hurt=4 firstSeen=1.2 emptyMax=2.3 fps=9
+Cloud:4 t=425 END Won hurtTotal=118
+Cloud:4:smg:play OK
