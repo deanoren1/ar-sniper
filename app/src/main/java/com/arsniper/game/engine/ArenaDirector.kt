@@ -199,6 +199,9 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
     var phaseTimer: Float = 0f
         private set
 
+    /** לב חוזר אחרי כל כמה גלים (1 = אחרי כל גל) */
+    var healEvery: Int = 1
+
     /** האם בהפסקה האחרונה חזר לב (להצגה בכרזה) */
     var healedOnClear: Boolean = false
         private set
@@ -718,7 +721,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
                 phase = ArenaPhase.Clear
                 phaseTimer = CLEAR_SECONDS
                 pendingBonus += CLEAR_BONUS * (waveIndex + 1)
-                healedOnClear = hearts < MAX_HEARTS
+                healedOnClear = hearts < MAX_HEARTS && (waveIndex + 1) % healEvery == 0
                 if (healedOnClear) hearts += 1
             }
             return enemies

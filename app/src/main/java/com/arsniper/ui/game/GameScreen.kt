@@ -332,9 +332,11 @@ fun GameScreen(
         ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
             ownWorld -> com.arsniper.game.progress.OwnWorld.WAVES
-            stage in 1..ArenaDirector.STAGE_WAVES.size -> ArenaDirector.STAGE_WAVES[stage - 1]
+            stage in 1..ArenaDirector.STAGE_WAVES.size -> ArenaDirector.STAGE_WAVES[stage - 1].let { if (coop == null) com.arsniper.game.progress.Progression.pressure(it, style) else it }
             else -> ArenaDirector.DEFAULT_WAVES
-        }))
+        })).also {
+            if (coop == null && !ownWorld && stage > 0 && com.arsniper.game.progress.Journey.indexOf(style) >= com.arsniper.game.progress.Progression.HEAL_SLOW_FROM) it.healEvery = 2
+        }
     }
     if (ownWorld && director.endless == null && !(com.arsniper.StageTest.own && director.waveIndex >= 9)) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, style.windowSniper))).first() }
     if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = com.arsniper.game.progress.Progression.ownWorld(gunPower, if (it % 5 == 4) it - 4 else it) } // הבוס כבר ארוך: הוא מקבל את החיים של תחילת הבלוק שלו
@@ -610,7 +612,7 @@ fun GameScreen(
             if (e.isAlive) {
                 seenAlive.add(e.id)
             } else if (e.id in seenAlive && rewarded.add(e.id)) {
-                val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, com.arsniper.game.progress.Progression.baseHp(e.maxHp))
+                val r = com.arsniper.game.progress.Economy.kill(e.id == ArenaDirector.BOSS_ID, com.arsniper.game.progress.Progression.baseHp(e.maxHp) / ArenaDirector.HP_SCALE)
                 // פרופיל: XP לפי סוג המפלצת (כמו המטבעות הבסיסיים), ומונה הריגות
                 if (coop == null) PlayerProfile.addXp(
                     if (e.id == ArenaDirector.BOSS_ID) 100

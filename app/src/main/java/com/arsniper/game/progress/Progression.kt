@@ -9,11 +9,40 @@ import kotlin.math.sqrt
  * (רמות Armory) כדי להוריד אותן בזמן. Kotlin טהור.
  *
  * מיקום במסע: p = מספר העולם * 5 + (שלב - 1). העולם הראשון שלב 1 = 0, העולם ה-18 שלב 5 = 89.
- * חיים: פי HP_GROWTH^p (שלב 90 בערך פי 21). נזק נשק: פי DAMAGE_GROWTH לכל רמה (רמה 30 בערך פי 21),
- * כך שבערך כל 3 שלבים צריך עוד רמה אחת, ונשק חדש (פי 1.1-1.7) קופץ כמה רמות קדימה.
+ * חיים: (1 + p / HP_SPAN)^2 (שלב 90 בערך פי 23), והנזק של נשק: פי 1.11 לכל רמה (רמה 30 בערך פי 21).
+ * הרמה שמחזיקה את הקצב של ההתחלה: טונדרה 5, ג'ונגל 8, צבאי 13, Ruins 19, סוף המסע 30 (נשק חדש, פי 1.1-1.7, חוסך כמה רמות).
+ * קודם זה היה 1.035^p: ב-Ruins מספיקה הייתה רמה 13, ושחקן הגיע לשם עם שלושה נשקים ברמה 20 (Dean, 30.12: "קל מדי").
  */
 object Progression {
-    const val HP_GROWTH = 1.035f
+    const val HP_SPAN = 23.5f
+
+    /** מהעולם הזה (הפרק השני) לב חוזר רק אחרי כל גל שני */
+    const val HEAL_SLOW_FROM = 6
+
+    /**
+     * הלחץ גדל מעולם לעולם, ולא רק משלב לשלב: קודם שלב 3 ב-Ruins ירה בדיוק כמו שלב 3 בעולם הראשון.
+     * ירי תכוף ומהיר יותר, עוד מפלצת כל 4 עולמות, ויותר מפלצות ויורים ביחד. בגל הבוס רק הקצב והמהירות
+     */
+    fun pressure(waves: List<com.arsniper.game.engine.WaveSpec>, style: ArenaStyle): List<com.arsniper.game.engine.WaveSpec> {
+        val world = Journey.indexOf(style).coerceAtLeast(0)
+        if (world == 0) return waves
+        val pace = 1f - 0.022f * world
+        val speed = 1f - 0.012f * world
+        return waves.map { w ->
+            val boss = w.foes.contains(com.arsniper.game.engine.Foe.Dragon)
+            com.arsniper.game.engine.WaveSpec(
+                foes = if (boss) w.foes else w.foes + List(world / 4) { w.foes[it % w.foes.size] },
+                maxThreat = if (boss) w.maxThreat else (w.maxThreat + world / 5).coerceAtMost(10),
+                maxAttacks = if (boss) w.maxAttacks else (w.maxAttacks + world / 6).coerceAtMost(4),
+                cooldownMin = w.cooldownMin * pace,
+                cooldownMax = w.cooldownMax * pace,
+                flightScale = w.flightScale * speed,
+                windows = w.windows,
+                tier = w.tier,
+                windowsFallback = w.windowsFallback
+            )
+        }
+    }
 
     /** המכפיל של המשחק הנוכחי (נקבע כשהמשחק מתחיל; 1 = בלי התקדמות, למשל במשחק משותף) */
     @Volatile var current: Float = 1f
@@ -25,7 +54,7 @@ object Progression {
         return world * JourneyStages.COUNT + s
     }
 
-    fun hpMultiplier(style: ArenaStyle, stage: Int): Float = HP_GROWTH.pow(position(style, stage))
+    fun hpMultiplier(style: ArenaStyle, stage: Int): Float = (1f + position(style, stage) / HP_SPAN).pow(2)
 
     /**
      * עולם שהשחקן יצר (לא שלב במסע): המפלצות נמדדות מול הנשק שלו ולא מול מקום העולם במפה. קודם ג'ונגל אישי היה
