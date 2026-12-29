@@ -885,7 +885,7 @@ fun GameScreen(
                 val covers = sceneContext.spots.count { it.kind != com.arsniper.game.spots.SpotKind.WINDOW }
                 if (wins >= WINDOW_STAGE_MIN && (stage > 0 || covers < WINDOW_STAGE_MAX_COVERS)) {
                     windowStage = true
-                    director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES))
+                    director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES.let { if (stage > 0 && coop == null) com.arsniper.game.progress.Progression.pressure(it, style) else it }))
                     if (ownWorld) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, windowsOnly = true))).first() }
                 } else {
                     engine.windowSniper = director.isWindowWave
