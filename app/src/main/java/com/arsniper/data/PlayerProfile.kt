@@ -463,7 +463,14 @@ object PlayerProfile {
         )
         val item = com.arsniper.game.progress.Armory.item(armoryWeapon) ?: return base
         if (item.base != id) return base
-        val lvl = armoryLevel(item.id)
+        return withItem(base, item, armoryLevel(item.id))
+    }
+
+    /** הנתונים של נשק מהחנות ברמה מסוימת, בלי קשר למה שיש לשחקן (לרובוטים) */
+    fun statsOf(item: com.arsniper.game.progress.ArmoryItem, level: Int): WeaponStats? =
+        item.base?.let { withItem(Catalog.stats(Catalog.spec(it), 1, 1, 1), item, level) }
+
+    private fun withItem(base: WeaponStats, item: com.arsniper.game.progress.ArmoryItem, lvl: Int): WeaponStats {
         val A = com.arsniper.game.progress.Armory
         return WeaponStats(
             damage = base.damage * item.damage * A.levelDamage(lvl),

@@ -17,7 +17,7 @@ if [ "${MODE:-}" = play ]; then
     t=${T[$i]}; n=${t//:/_}; adb shell am force-stop $PKG; echo "=== $t" >> "$OUT/play.txt"
     # a phone that already played this stage: its saved painting is replaced by another picture, and the game must restore the app's own
     w=$(echo "${t%%:*}" | tr A-Z a-z); s=$(echo "$t" | cut -d: -f2); art=app/src/main/assets/journey/$w/s${s}_world.jpg
-    if [ -f "$art" ]; then
+    if [ -f "$art" ] && [[ $t != *=* ]]; then
       adb shell run-as $PKG rm -rf files/ai_world   # an earlier stage on this phone leaves its own painting there
       adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1; sleep 15; adb shell am force-stop $PKG
       stale=$(adb shell run-as $PKG ls -t files/ai_world | tr -d '\r' | grep -E '^[^.]+\.jpg$' | head -1)
@@ -25,15 +25,18 @@ if [ "${MODE:-}" = play ]; then
       before=$(adb shell run-as $PKG md5sum files/ai_world/$stale | cut -c1-32)
     fi
     from=$(wc -l < "$OUT/logcat.txt")
-    adb shell am start -n $PKG/.MainActivity --es stagetest $t:play > /dev/null 2>&1
-    if [ -f "$art" ]; then
+    adb shell am start -n $PKG/.MainActivity --es stagetest $(case $t in *:play:*) echo $t;; *) echo $t:play;; esac) > /dev/null 2>&1
+    if [ -f "$art" ] && [[ $t != *=* ]]; then
       sleep 15; after=$(adb shell run-as $PKG md5sum files/ai_world/$stale | cut -c1-32); want=$(md5sum "$art" | cut -c1-32)
       [ "$after" = "$want" ] && [ "$before" != "$want" ] && echo "$t REFRESH ok" >> "$OUT/play.txt" || echo "$t REFRESH FAILED $stale before=$before after=$after want=$want" >> "$OUT/play.txt"
     fi
     state=TIMEOUT
-    for k in $(seq 1 $(case $t in *:own*) echo 90;; *) echo 40;; esac)); do
+    for k in $(seq 1 $(case $t in *:own*|*=*) echo 90;; *) echo 40;; esac)); do
       sleep 10
-      case $t in *:*:*) snap "${n}_w$(printf %02d $k)";; esac
+      if [[ $t == *home=1* ]] && [ $((k % 5)) -eq 4 ]; then
+        adb shell input keyevent KEYCODE_HOME; sleep 6; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; echo "$t HOME and back k=$k" >> "$OUT/play.txt"
+      fi
+      case $t in *=*) ;; *:*:*) snap "${n}_w$(printf %02d $k)";; esac
       [ $((k % 3)) -eq 0 ] && snap "${n}_$(printf %02d $k)"
       if tail -n +$from "$OUT/logcat.txt" | grep -q "SNAPBOT.* END "; then state=OK; sleep 4; snap "${n}_end"; break; fi
       if [ $k -gt 1 ] && ! adb shell pidof $PKG > /dev/null; then state=CRASH; echo "$t CRASH" | tee -a "$OUT/crashes.txt"; break; fi

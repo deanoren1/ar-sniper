@@ -20,6 +20,18 @@ object StageTest {
     /** Tundra:3:own:play = התמונה של השלב כעולם אישי: 5 גלים, ואז השחקן האוטומטי ממשיך עד גל 10 */
     @Volatile var own: Boolean = false
 
+    /**
+     * אפשרויות לניסוי, בסוף השורה אחרי play:  Ruins:1:smg:play:lvl=20:ab=bomb:skill=human
+     *  lvl=N      הנזק, המחסנית והטעינה האמיתיים של הנשק ברמה הזאת (בלי זה: נשק התחלתי עם נזק שמותאם לשלב)
+     *  ab=...     none, all או שם אחד (shock shield bomb turret freeze heal timeslow), מהגל הראשון. abl=N רמת היכולת
+     *  skill=...  child, human או robot (ברירת המחדל): זמן תגובה, מהירות ודיוק
+     */
+    @Volatile var opts: Map<String, String> = emptyMap()
+    val level: Int? get() = opts["lvl"]?.toIntOrNull()
+    val ability: String? get() = opts["ab"]
+    val abilityLevel: Int get() = opts["abl"]?.toIntOrNull() ?: 1
+    val skill: String get() = opts["skill"] ?: "robot"
+
     val on: Boolean get() = world != null
 
     fun read(intent: android.content.Intent?) {
@@ -30,6 +42,7 @@ object StageTest {
         own = parts.getOrNull(2) == "own"
         boss = parts.getOrNull(2) == "boss"
         weapon = parts.getOrNull(2)?.takeIf { p -> com.arsniper.game.progress.WeaponId.entries.any { it.name == p } || com.arsniper.game.progress.Armory.item(p) != null }
+        opts = parts.filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
         play = parts.getOrNull(2) == "play" || parts.getOrNull(3) == "play"
     }
 }

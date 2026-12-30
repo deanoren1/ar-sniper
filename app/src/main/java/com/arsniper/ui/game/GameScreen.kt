@@ -276,7 +276,7 @@ fun GameScreen(
     // הרובוט: שם של נשק מהחנות (smg) או של צורת ירי (Spread)
     val testItem = remember { com.arsniper.StageTest.weapon?.let { com.arsniper.game.progress.Armory.item(it) } }
     val equippedId = remember { testItem?.base ?: com.arsniper.StageTest.weapon?.let { com.arsniper.game.progress.WeaponId.valueOf(it) } ?: PlayerProfile.equipped }
-    val stats = remember { PlayerProfile.equippedStats() }
+    val stats = remember { com.arsniper.StageTest.level?.let { l -> testItem?.let { PlayerProfile.statsOf(it, l) } } ?: PlayerProfile.equippedStats() }
     val weapon = remember { Weapon(stats.magazine, stats.reloadSeconds) }
     // הפניה לפונקציית הירי, כדי שלולאת המשחק תוכל לירות ברצף כשמחזיקים את הכפתור (Auto Gun)
     val fireRef = remember { arrayOfNulls<() -> Unit>(1) }
@@ -301,7 +301,8 @@ fun GameScreen(
         com.arsniper.game.engine.WorldClock.reset()
         com.arsniper.game.engine.AbilityRun.Kind.entries.filter {
             it == com.arsniper.game.engine.AbilityRun.Kind.Shock || (coop == null && (com.arsniper.StageTest.play || PlayerProfile.ownsItem(it.id)))
-        }.map { com.arsniper.game.engine.AbilityRun(it, PlayerProfile.armoryLevel(it.id)) }
+        }.filter { k -> com.arsniper.StageTest.ability.let { a -> a == null || a == "all" || k.id == "ab_$a" || (a == "none" && k == com.arsniper.game.engine.AbilityRun.Kind.Shock) } }
+        .map { com.arsniper.game.engine.AbilityRun(it, if (com.arsniper.StageTest.play) com.arsniper.StageTest.abilityLevel else PlayerProfile.armoryLevel(it.id)) }
     }
     var abilityIndex by remember { mutableStateOf(if (com.arsniper.StageTest.play) (stage + style.ordinal) % abilities.size else abilities.indexOfFirst { it.kind.id == PlayerProfile.armoryAbility }.coerceAtLeast(0)) }
     var abilitySwitchedAt by remember { mutableStateOf(0L) }
@@ -925,7 +926,8 @@ fun GameScreen(
                     showToast("RESUMED  WAVE ${cp.wave + 1}")
                 }
             }
-            if (com.arsniper.StageTest.play) { StageBot.reset(); BotCamera.reset(); BotGfx.reset(); director.onTestHurt = { StageBot.hurt() } }
+            if (com.arsniper.StageTest.play) { StageBot.reset(); BotCamera.reset(); BotGfx.reset(); director.onTestHurt = { StageBot.hurt() }
+                StageBot.healEvery = director.healEvery; StageBot.autoGap = if (com.arsniper.StageTest.level != null && stats.autoRate > 0f) 1f / stats.autoRate else 0f }
             started = true
         }
     }
@@ -1473,7 +1475,7 @@ fun GameScreen(
                         System.nanoTime() - turretTracer.lookedAt > 120_000_000L) abilityRefs[2]?.invoke()
                     if (abilityBooms.isNotEmpty() && now - abilityBooms.last().bornNanos > 1_000_000_000L) abilityBooms = emptyList()
                     // הבדיקה האוטומטית מפעילה את כולן בזו אחר זו, רק מהגל החמישי: לפני כן מודדים את המשחק הרגיל (גל 4 נראה קל מדי רק בגלל היכולות)
-                    if (com.arsniper.StageTest.play && !com.arsniper.StageTest.own && director.waveIndex >= 4 && director.phase == ArenaPhase.Fighting && !realm.active &&
+                    if (com.arsniper.StageTest.play && !com.arsniper.StageTest.own && com.arsniper.StageTest.ability != "none" && (director.waveIndex >= 4 || com.arsniper.StageTest.ability != null) && director.phase == ArenaPhase.Fighting && !realm.active &&
                         enemies.count { it.isAlive } >= 2 && abilities.none { it.active || it.sinceUse < 2f } && now - shockStart > 2_000_000_000L
                     ) abilityRefs[1]?.invoke()
                     // ירי רצוף בהחזקת הכפתור (נשק עם autoRate)
@@ -1991,7 +1993,7 @@ fun GameScreen(
         for (offset in offsets) {
             val rolled = Catalog.rollDamage(stats.damage, kotlin.random.Random.nextFloat())
             // השחקן האוטומטי משחק עם נשק התחלתי: בעולם מתקדם נותנים לו נזק של שחקן שכבר שדרג, אחרת הגלים לא נגמרים
-            val dmg = if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
+            val dmg = if (com.arsniper.StageTest.play && com.arsniper.StageTest.level == null) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
             // הפיזור נמדד במסך: בפנורמה (רחבה מהמסך) הוא חלק קטן יותר מהרוחב
             val spreadX = offset * Shot.across
             if (isGuest) {
@@ -2030,7 +2032,7 @@ fun GameScreen(
         if (com.arsniper.StageTest.play && turretTracer.shots % 3 == 0) BotCamera.wide(context, "TurretShot", quick = true)
         soundPlayer.play(Sfx.TurretShot)
         val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
-        shootAt(target.first, if (com.arsniper.StageTest.play) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
+        shootAt(target.first, if (com.arsniper.StageTest.play && com.arsniper.StageTest.level == null) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
     }
 
     // הפצצה: פיצוץ על כל מפלצת גלויה, וכל הקליעים באוויר נמחקים
@@ -2079,7 +2081,7 @@ fun GameScreen(
         if (director.phase != ArenaPhase.Fighting || director.bossDying || !run.ready) return
         // מול הבוס בעולם שלו עובדים רק המגן והלב
         if (realm.active && run.kind != com.arsniper.game.engine.AbilityRun.Kind.Shield && run.kind != com.arsniper.game.engine.AbilityRun.Kind.Heal) return
-        if (run.kind == com.arsniper.game.engine.AbilityRun.Kind.Heal && director.hearts >= ArenaDirector.MAX_HEARTS && !com.arsniper.StageTest.play) {
+        if (run.kind == com.arsniper.game.engine.AbilityRun.Kind.Heal && (if (com.arsniper.StageTest.play) com.arsniper.StageTest.ability != null && StageBot.hearts >= ArenaDirector.MAX_HEARTS else director.hearts >= ArenaDirector.MAX_HEARTS)) {
             // לא מבזבזים את הלב כשהחיים מלאים
             showToast("HEARTS ARE FULL")
             return
@@ -2093,7 +2095,7 @@ fun GameScreen(
             com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombShare)
             com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.TurretLand); showToast("AUTO TURRET") }
             com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Freeze); showToast("FREEZE") }
-            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); soundPlayer.play(Sfx.Heal); showToast("+1 HEART") }
+            com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); if (com.arsniper.StageTest.play) StageBot.heal(); soundPlayer.play(Sfx.Heal); showToast("+1 HEART") }
             com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.TimeSlow); showToast("TIME SLOW") }
         }
     }

@@ -23,10 +23,24 @@ import kotlin.random.Random
  */
 object StageBot {
     private const val TAG = "SNAPBOT"
-    private const val REACTION = 0.28f
-    private const val SPEED = 1.5f
-    private const val SHOT_GAP = 0.24f
-    private const val ERROR = 0.012f
+    // robot = כמעט מושלם, human = שחקן רגיל בטלפון, child = ילד
+    private val REACTION get() = when (StageTest.skill) { "child" -> 0.65f; "human" -> 0.42f; else -> 0.28f }
+    private val SPEED get() = when (StageTest.skill) { "child" -> 0.75f; "human" -> 1.05f; else -> 1.5f }
+    private val ERROR get() = when (StageTest.skill) { "child" -> 0.035f; "human" -> 0.022f; else -> 0.012f }
+    private val SHOT_GAP get() = if (autoGap > 0f) autoGap else when (StageTest.skill) { "child" -> 0.45f; "human" -> 0.32f; else -> 0.24f }
+
+    /** נשק אוטומטי: מחזיקים את הכפתור, וזה הקצב שלו */
+    var autoGap = 0f
+
+    /** לבבות כאילו: הרובוט לא נפסל באמת, אבל רושמים מתי שחקן היה נפסל (DEATH) וממשיכים כאילו חזר לחיים */
+    var hearts = ArenaDirector.MAX_HEARTS
+        private set
+    private var deaths = 0
+    private var firstDeath = 0
+    var healEvery = 1
+
+    /** לב שחזר מיכולת הריפוי */
+    fun heal() { hearts = (hearts + 1).coerceAtMost(ArenaDirector.MAX_HEARTS) }
 
     /** מפלצת שעל המסך כל כך הרבה זמן ואי אפשר לפגוע בה באף נקודה = תקועה */
     private const val STUCK_SECONDS = 25f
@@ -58,6 +72,7 @@ object StageBot {
     fun reset() {
         clock = 0f; frames = 0; phase = null; wave = -1; waveShots = 0; waveHurt = 0; totalHurt = 0; ended = false
         unhittable.clear(); reported.clear(); realmStage = null; idle = 0f; lastShot = 0f
+        hearts = ArenaDirector.MAX_HEARTS; deaths = 0; firstDeath = 0
     }
 
     private var firstSeen = -1f
@@ -71,7 +86,9 @@ object StageBot {
     fun goesOn(director: ArenaDirector): Boolean = com.arsniper.StageTest.own && director.waveIndex < 9
 
     /** קליע פגע בשחקן (נקרא במקום הורדת לב) */
-    fun hurt() { waveHurt++; totalHurt++; log("HURT wave=${wave + 1} total=$totalHurt") }
+    fun hurt() { waveHurt++; totalHurt++; log("HURT wave=${wave + 1} total=$totalHurt")
+        if (--hearts <= 0) { deaths++; if (firstDeath == 0) firstDeath = wave + 1; log("DEATH wave=${wave + 1} deaths=$deaths"); hearts = 2 }
+    }
 
     /** הנקודה הכי קרובה למרכז הגוף שירייה בה באמת פוגעת, או null */
     fun openPoint(e: Enemy, aspect: Float, scene: SceneContext?): Vec2? {
@@ -102,13 +119,14 @@ object StageBot {
                 wave = director.waveIndex; waveStart = clock; waveShots = 0; waveHurt = 0; unhittable.clear(); firstSeen = -1f; emptyNow = 0f; emptyMax = 0f
                 log("WAVE ${wave + 1}/${director.waveCount} start monsters=${director.totalInWave}" + (if (director.isBossWave) " BOSS" else "") + (if (director.isWindowWave) " WINDOWS" else ""))
             } else if (phase == ArenaPhase.Fighting) {
-                log("WAVE ${wave + 1} done seconds=${"%.0f".format(clock - waveStart)} shots=$waveShots hurt=$waveHurt firstSeen=${"%.1f".format(firstSeen)} emptyMax=${"%.1f".format(emptyMax)} fps=${"%.0f".format(frames / clock)}")
+                log("WAVE ${wave + 1} done seconds=${"%.0f".format(clock - waveStart)} shots=$waveShots hurt=$waveHurt firstSeen=${"%.1f".format(firstSeen)} emptyMax=${"%.1f".format(emptyMax)} fps=${"%.0f".format(frames / clock)} hearts=$hearts mem=${android.os.Debug.getNativeHeapAllocatedSize() / 1048576 + (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576}MB")
+                if ((wave + 1) % healEvery == 0) heal()
             }
             phase = director.phase
             if (phase == ArenaPhase.Won && goesOn(director)) log("KEEP GOING after wave ${director.waveIndex + 1}")
             else if (!ended && (phase == ArenaPhase.Won || phase == ArenaPhase.Lost)) {
                 ended = true
-                log("END $phase hurtTotal=$totalHurt")
+                log("END $phase hurtTotal=$totalHurt deaths=$deaths firstDeath=$firstDeath seconds=${"%.0f".format(clock)} opts=${StageTest.weapon}:${StageTest.opts}")
             }
         }
         if (phase != ArenaPhase.Fighting && !realm.active) return crosshair
