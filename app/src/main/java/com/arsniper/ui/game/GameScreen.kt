@@ -2908,7 +2908,7 @@ private const val WEAPON_LENGTH = 0.42f
 private const val WEAPON_HALF_WIDTH = 0.09f
 
 /** שקיפות הרובה כשמפלצת מאחוריו */
-private const val WEAPON_SEE_THROUGH_ALPHA = 0.3f
+private const val WEAPON_SEE_THROUGH_ALPHA = 0.55f
 
 /** גודל הלבבות, המטבעות והיהלומים במשחק (70% מהגודל המקורי) */
 private const val HUD_SCALE = 0.7f
