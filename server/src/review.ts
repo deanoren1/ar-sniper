@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid #8fb0ff}</style></head><body><main>
 <div class="why" id="why"></div><div class="nav"><button id="back">חזרה לקודמת</button><button id="skip">דילוג</button></div></div>
 <div id="grid"></div><p id="msg">טוען...</p></main><script>
 var W={Classic:"קלאסי",Tundra:"טונדרה",Jungle:"ג'ונגל",Cyber:"סייברפאנק",Military:"בסיס צבאי",Volcano:"הר געש",Industrial:"מחסן תעשייתי",Ruins:"חורבות",Underwater:"מתחת למים",Space:"חלל",Market:"שוק",Forest:"יער",Candy:"ממתקים",Desert:"מדבר",Haunted:"עולם רדוף",Crystal:"מערת קריסטל",Pirate:"פיראטים",Cloud:"עננים",Lab:"תמונת ניסוי"};
-var P={rise:"עולה מאחורי עצם",side:"מציצה מהצד",window:"בחלון או בדלת",behind:"עוברת מאחורי עצם",walk:"הולכת על הרצפה"};
+var P={rise:"עולה מאחורי עצם",side:"מציצה מהצד",window:"בחלון או בדלת",behind:"הולכת ליד עצם",walk:"הולכת על הרצפה"};
 var Y={float:"מרחפת או לא על הרצפה",cut:"חתוכה לא טוב",size:"גדולה או קטנה מדי",nothide:"לא באמת מסתתרת",through:"נראית דרך העצם",unseen:"לא רואים אותה",other:"משהו אחר"};
 var all=[],tab=0,i=0,past=[],$=function(x){return document.getElementById(x)};
 function label(k){var a=k.split("_");return (W[a[0]]||a[0])+" "+a[1]+", "+(P[a[2].replace(/[0-9]/g,"")]||"")}
@@ -98,5 +98,5 @@ $("ok").onclick=function(){mark("good")};$("skip").onclick=function(){i++;draw()
 $("back").onclick=function(){var o=past.pop();if(!o)return;o.v="";i=wait().indexOf(o);vote(o,"")};
 Object.keys(Y).forEach(function(y){var b=document.createElement("button");b.textContent=Y[y];b.onclick=function(){mark(y)};$("why").appendChild(b)});
 [0,1,2].forEach(function(n){$("t"+n).onclick=function(){tab=n;draw()}});
-fetch("/review/list").then(function(r){return r.json()}).then(function(l){all=l.sort(function(a,b){return a.k<b.k?-1:1});draw()}).catch(function(){$("msg").textContent="הטעינה נכשלה. רענן את הדף."});
+fetch("/review/list").then(function(r){return r.json()}).then(function(l){all=l.sort(function(a,b){var x=/behind|walk/.test(a.k),y=/behind|walk/.test(b.k);return x!=y?(x?1:-1):a.k<b.k?-1:1});draw()}).catch(function(){$("msg").textContent="הטעינה נכשלה. רענן את הדף."});
 </script></body></html>`;
