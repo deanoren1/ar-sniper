@@ -89,7 +89,7 @@ object Armory {
         ArmoryItem("ab_turret", ArmoryTab.Abilities, "AUTO TURRET", "Shoots for you", 2500, rarity = Rarity.Rare),
         ArmoryItem("ab_freeze", ArmoryTab.Abilities, "FREEZE", "Stops monsters 3s", 3000, rarity = Rarity.Epic),
         ArmoryItem("ab_heal", ArmoryTab.Abilities, "HEAL", "Restores a heart", 3500, rarity = Rarity.Epic),
-        ArmoryItem("ab_timeslow", ArmoryTab.Abilities, "TIME SLOW", "Slows the world 5s", 4000, rarity = Rarity.Legendary)
+        ArmoryItem("ab_timeslow", ArmoryTab.Abilities, "TIME SLOW", "Slows the world 8s", 4000, rarity = Rarity.Legendary)
     )
 
     fun tab(t: ArmoryTab) = items.filter { it.tab == t }
