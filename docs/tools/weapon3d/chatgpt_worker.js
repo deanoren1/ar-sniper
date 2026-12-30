@@ -30,11 +30,11 @@ while(!window._stop){try{
   let s=null;for(let i=0;i<60;i++){s=[...ed().closest('form').querySelectorAll('button')].find(b=>/^(Send|שלח)/.test(b.getAttribute('aria-label')||''));if(s&&!s.disabled)break;await sleep(1000)}
   if(!s||s.disabled){L('no send');delete localStorage['_sbq_'+j.n];await sleep(10000);continue}
   s.click();const t0=Date.now();let done=0,quiet=0;await sleep(15000);
-  while(Date.now()-t0<7*60000){const p=pics(),lb=[...M().querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||''),fin=lb.some(x=>/Copy image|Like this image/.test(x))||p.length>1;
+  while(Date.now()-t0<10*3600000){localStorage['_sbq_'+j.n]=Date.now();const p=pics(),lb=[...M().querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||''),fin=lb.some(x=>/Copy image|Like this image/.test(x))||p.length>1;
     if(p.length){quiet++;if((fin&&quiet>=2)||quiet>=12){const b=await (await fetch(p[p.length-1].src)).blob();await put(j.n,b);done=1;L('done '+j.n+' '+b.size+' '+Math.round((Date.now()-t0)/1000)+'s');break}}
-    else if(/Image generation failed|limit reached|מגבל/i.test(M().innerText.split('1536x1024.').pop())){if(++quiet>=5)break}else quiet=0;await sleep(4000)}
+    else if(/Image generation failed|limit reached|out of images|not enough usage|מגבל|מכס/i.test(M().innerText.split('1536x1024.').pop())){if(++quiet>=5)break}else quiet=0;await sleep(4000)}
   if(!done){const all=M().innerText,tx=all.slice(all.lastIndexOf('1536x1024.')+10).slice(0,500);window._fail=tx;
-    const m=tx.match(/(\d+)\s*(דקות|minutes?)/i),h=tx.match(/(\d+)\s*(שעות|hours?)/i),lim=/limit|מגבל|reset|מתאפס|מתחדש/i.test(tx);
+    const m=tx.match(/(\d+)\s*(דקות|minutes?)/i),h=tx.match(/(\d+)\s*(שעות|hours?)/i),lim=/limit|out of images|not enough usage|מגבל|מכס|reset|מתאפס|מתחדש/i.test(tx);
     if(lim){const w=h?30:(m?Math.min(+m[1]+1,30):10);localStorage._sb_until=Date.now()+w*60000;localStorage._sb_quota=tx;L('limit '+w+'m')}
     else{localStorage['_sbt_'+j.n]=+(localStorage['_sbt_'+j.n]||0)+1;L('fail '+j.n)}
     delete localStorage['_sbq_'+j.n];await sleep(5000)}
