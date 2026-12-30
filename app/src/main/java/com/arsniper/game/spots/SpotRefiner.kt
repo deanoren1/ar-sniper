@@ -11,7 +11,9 @@ class GuideImage(
     val width: Int,
     val height: Int,
     val gray: ByteArray,
-    val scale: Int
+    val scale: Int,
+    /** הצבעים (ARGB) באותה רזולוציה, ל-EdgeTightener. בלי צבעים: רק הליטוש הישן */
+    val rgb: IntArray? = null
 )
 
 /**
@@ -80,12 +82,15 @@ object SpotRefiner {
         val softPrior = MaskTools.boxFilter(prior, fw, fh, s)
         val filtered = MaskTools.guidedFilter(guideValues, softPrior, fw, fh, GUIDE_RADIUS, GUIDE_EPS)
 
+        val tight = EdgeTightener.tighten(spot, guide, gx0, gy0, cw, ch)
         val alpha = ByteArray(fw * fh)
         for (y in 0 until fh) {
             val coarseRow = (y / s) * cw
             for (x in 0 until fw) {
                 val cell = coarseRow + x / s
+                val exact = if (tight != null) tight[y * fw + x] else Float.NaN
                 val value = when {
+                    !exact.isNaN() -> exact
                     sureInside[cell] -> 1f
                     !maybeInside[cell] -> 0f
                     else -> {

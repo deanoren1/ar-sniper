@@ -11,7 +11,7 @@ import javax.imageio.ImageIO
 fun guideOf(path: String, w: Int, h: Int, s: Int): GuideImage {
     val g = java.awt.image.BufferedImage(w, h, 1); g.createGraphics().drawImage(ImageIO.read(File(path)), 0, 0, w, h, null)
     val px = g.getRGB(0, 0, w, h, null, 0, w)
-    return GuideImage(w, h, ByteArray(w * h) { val p = px[it]; ((((p shr 16) and 255) * 299 + ((p shr 8) and 255) * 587 + (p and 255) * 114) / 1000).toByte() }, s)
+    return GuideImage(w, h, ByteArray(w * h) { val p = px[it]; ((((p shr 16) and 255) * 299 + ((p shr 8) and 255) * 587 + (p and 255) * 114) / 1000).toByte() }, s, if (System.getenv("OLD") != null) null else px)
 }
 
 fun main(a: Array<String>) {
@@ -29,6 +29,7 @@ fun main(a: Array<String>) {
     val e = GameEngine(); e.configure(sc); e.strictSpots = true
     val m = e.javaClass.declaredMethods.first { it.name == "spawnAtSpot" }; m.isAccessible = true
     val sy = sc.mapper.photoY(1f) - sc.mapper.photoY(0f)
+    System.err.println("spots " + sc.spots.map { "${it.id}:${Ade20kClasses.name(it.classIndex)}:${it.coverOnly}:${it.cellCount}" })
     for (q in sc.spots) if (q.cellCount > 0 && !q.coverOnly) {
         val seen = HashSet<String>()
         for (k in 0 until 60) {
@@ -37,7 +38,8 @@ fun main(a: Array<String>) {
             if (!seen.add(way + (x.peekPos.x * 12).toInt())) continue
             if (seen.size > 4) break
             println("SPOT ${q.id} $way ${sc.mapper.photoX(x.peekPos.x)} ${sc.mapper.photoY(x.peekPos.y)} ${x.radius * sy} ${if (q.userMarked) "M" else "a"} ${Ade20kClasses.name(q.classIndex).replace(' ', '_')} ${q.cellX} ${q.cellY} ${q.maskWidth} ${q.maskHeight} ${q.gridWidth} ${q.gridHeight}")
-            if (seen.size == 1) { val b = StringBuilder(); for (c in q.mask) b.append(if (c) '1' else '0'); println("MASK ${q.id} $b") }
+            if (seen.size == 1) { println("ALPHA ${q.id} ${q.drawX} ${q.drawY} ${q.drawWidth} ${q.drawHeight} ${q.drawScale} " + java.util.Base64.getEncoder().encodeToString(q.drawAlpha())); val b = StringBuilder(); for (c in q.mask) b.append(if (c) '1' else '0'); println("MASK ${q.id} $b") }
         }
     }
+    e.javaClass.declaredFields.filter { it.name == "coverFail" }.forEach { it.isAccessible = true; System.err.println("fail " + (it.get(e) as IntArray).toList()) }
 }

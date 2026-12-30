@@ -1262,7 +1262,7 @@ private fun buildGuide(photo: Bitmap, gridWidth: Int, gridHeight: Int): GuideIma
         val b = color and 0xFF
         gray[i] = ((r * 299 + g * 587 + b * 114) / 1000).toByte()
     }
-    return GuideImage(width, height, gray, REFINE_SCALE)
+    return GuideImage(width, height, gray, REFINE_SCALE, pixels)
 }
 
 /**

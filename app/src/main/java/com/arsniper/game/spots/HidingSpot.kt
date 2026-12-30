@@ -86,8 +86,33 @@ data class HidingSpot(
         return mask[localY * maskWidth + localX]
     }
 
+    /** הקצה הצדדי בשורה מסוימת (מנורמל), לפי המסכה המלוטשת אם יש. fromLeft = הקצה השמאלי. null אם אין שם עצם */
+    fun rowEdge(ny: Float, fromLeft: Boolean): Float? {
+        val a = alpha
+        if (a != null) {
+            val y = (ny * gridHeight * alphaScale).toInt() - alphaY
+            if (y !in 0 until alphaHeight) return null
+            val line = if (fromLeft) 0 until alphaWidth else alphaWidth - 1 downTo 0
+            val x = line.firstOrNull { (a[y * alphaWidth + it].toInt() and 0xFF) >= 128 } ?: return null
+            return (alphaX + if (fromLeft) x else x + 1).toFloat() / (gridWidth * alphaScale)
+        }
+        val y = (ny * gridHeight).toInt() - cellY
+        if (y !in 0 until maskHeight) return null
+        val line = if (fromLeft) 0 until maskWidth else maskWidth - 1 downTo 0
+        val x = line.firstOrNull { mask[y * maskWidth + it] } ?: return null
+        return (cellX + if (fromLeft) x else x + 1).toFloat() / gridWidth
+    }
+
     /** הקצה העליון של העצם בעמודה מסוימת (מנורמל), או null אם אין שם עצם */
     fun columnTop(nx: Float): Float? {
+        val a = alpha
+        if (a != null) {
+            // לפי הקצה המלוטש, שבו המפלצת באמת נחתכת
+            val x = (nx * gridWidth * alphaScale).toInt() - alphaX
+            if (x in 0 until alphaWidth) for (y in 0 until alphaHeight) {
+                if ((a[y * alphaWidth + x].toInt() and 0xFF) >= 128) return (alphaY + y).toFloat() / (gridHeight * alphaScale)
+            }
+        }
         val localX = ((nx * gridWidth).toInt() - cellX).coerceIn(0, maskWidth - 1)
         for (localY in 0 until maskHeight) {
             if (mask[localY * maskWidth + localX]) {

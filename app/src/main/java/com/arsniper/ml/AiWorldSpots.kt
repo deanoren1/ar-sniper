@@ -125,6 +125,6 @@ object AiWorldSpots {
             val c = pixels[i]
             gray[i] = ((((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000).toByte()
         }
-        return GuideImage(width, height, gray, REFINE_SCALE)
+        return GuideImage(width, height, gray, REFINE_SCALE, pixels)
     }
 }

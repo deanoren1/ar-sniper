@@ -936,7 +936,8 @@ class GameEngine(
                 // המפלצת נכנסת בחלון: אם החלון קטן (רחוק) היא קטנה בהתאם, וצריך זום כדי לפגוע בה
                 val h = r * FIGURE_HEIGHT_RADII
                 if (h < SNIPER_MIN_HEIGHT || h > SPOT_MAX_HEIGHT) return null
-            } else if (!sizeOk(r)) {
+            } else if (!sizeOk(r) || (!spot.manual && r < AUTO_WINDOW_MIN_RADIUS)) {
+                // חלון קטן ורחוק שזוהה לבד: הקצה שלו לא מדויק מספיק, והמפלצת נחתכה על הקיר ולא באדן
                 return null
             }
             // האדם צריך להיכנס בחלון: רואים רק את החלק העליון (עד המותניים), כמו מי שמציץ מבפנים
@@ -1153,18 +1154,14 @@ class GameEngine(
 
     /** הקצה הצדדי של העצם (x בעולם) בשורות שבהן נמצא הגוף: החציון, או null אם העצם לא מכסה את רוב הגובה הזה */
     private fun edgeAtBody(spot: HidingSpot, ctx: SceneContext, y0: Float, y1: Float, outward: Float): Float? {
-        val edges = ArrayList<Int>()
+        val edges = ArrayList<Float>()
         val rows = 9
         for (i in 0 until rows) {
-            val row = (ctx.mapper.photoY(y0 + (y1 - y0) * i / (rows - 1)) * spot.gridHeight).toInt() - spot.cellY
-            if (row !in 0 until spot.maskHeight) continue
-            val line = if (outward < 0f) 0 until spot.maskWidth else spot.maskWidth - 1 downTo 0
-            val x = line.firstOrNull { spot.mask[row * spot.maskWidth + it] } ?: continue
-            edges.add(if (outward < 0f) x else x + 1)
+            edges.add(spot.rowEdge(ctx.mapper.photoY(y0 + (y1 - y0) * i / (rows - 1)), outward < 0f) ?: continue)
         }
         if (edges.size * 3 < rows * 2) return null
         edges.sort()
-        return ctx.mapper.worldX((spot.cellX + edges[edges.size / 2]).toFloat() / spot.gridWidth)
+        return ctx.mapper.worldX(edges[edges.size / 2])
     }
 
     /** מציץ מהצד של עצם גבוה, בקצה נקי */
@@ -1247,6 +1244,8 @@ class GameEngine(
         r: Float,
         widthInHeights: Float
     ): Enemy? {
+        // הר באופק או שורת מושבים: אין "מאחור" שאפשר לעמוד בו, והמפלצת נראתה תלויה באוויר (סימונים של Dean, 30.12)
+        if (!spot.userMarked && farOrSeatLabels[spot.classIndex and 0xFF]) return rej(11)
         // מיטה, כרית, שמיכה: משטח רך ושטוח שפונה למצלמה. דמות שעולה מתוכו נראית מעוותת, גם אם העצם סומן ביד
         if (softLabels[spot.classIndex and 0xFF]) return rej(11)
         // מדרגות: אין "מאחור", הדמות נחתכה בקו ישר מעל מדרגה. עצם שסומן ביד נשאר (סימון של ארגז על מדרגות)
@@ -1262,7 +1261,27 @@ class GameEngine(
         val inset = max(halfPhoto, min(halfPhoto * 1.6f, (spot.maxX - spot.minX) * 0.45f))
         val lo = spot.minX + inset
         val hi = spot.maxX - inset
-        val nx = if (lo < hi) lo + (hi - lo) * random.nextFloat() else (spot.minX + spot.maxX) / 2f
+        var nx = if (lo < hi) lo + (hi - lo) * random.nextFloat() else (spot.minX + spot.maxX) / 2f
+        // הקצה העליון צריך להיות פחות או יותר ישר לכל רוחב הגוף. בפינה של ערימת ארגזים או בגב כורסה משופע צד אחד
+        // של המפלצת נחתך והשני בלט. מנסים כמה מקומות לאורך העצם, ואם אין מקום כזה בעצם שזוהה לבד: לא עולים מאחוריו
+        val quarter = 0.65f * (mapper.photoX(0.5f + r / aspect) - mapper.photoX(0.5f))
+        val slack = RISE_FLAT_RADII * (mapper.photoY(0.5f + r) - mapper.photoY(0.5f))
+        fun flat(x: Float): Boolean {
+            val mid = spot.columnTop(x) ?: return false
+            return floatArrayOf(-1f, -0.6f, 0.6f, 1f).all { k ->
+                val at = x + k * quarter
+                val top = if (at in spot.minX..spot.maxX) spot.columnTop(at) else null
+                top != null && kotlin.math.abs(top - mid) <= slack
+            }
+        }
+        if (!flat(nx)) {
+            var found = false
+            if (lo < hi) for (i in 0 until RISE_TRIES) {
+                val x = lo + (hi - lo) * random.nextFloat()
+                if (flat(x)) { nx = x; found = true; break }
+            }
+            if (!found && strictSpots && !spot.userMarked) return rej(7)
+        }
         val topPhoto = spot.columnTop(nx) ?: return rej(4)
         val bottomPhoto = spot.columnBottom(nx) ?: return rej(4)
         val objTop = mapper.worldY(topPhoto)
@@ -1896,6 +1915,15 @@ class GameEngine(
 
         /** מפלצת שנפלה קרוב מזה לקצה המסך נגררת פנימה */
         private const val GROUNDED_EDGE = 0.07f
+
+        /** כמה מותר לקצה העליון של העצם לעלות או לרדת מתחת לגוף, ברדיוסים */
+        private const val RISE_FLAT_RADII = 0.6f
+        private const val RISE_TRIES = 24
+        private const val AUTO_WINDOW_MIN_RADIUS = 0.042f
+
+        private val farOrSeatLabels = BooleanArray(256).also { t ->
+            for (n in listOf("mountain", "hill", "seat")) Ade20kClasses.NAMES.indexOf(n).let { if (it >= 0) t[it] = true }
+        }
 
         private val stairLabels = BooleanArray(256).also { t ->
             for (n in listOf("stairs", "stairway", "step")) Ade20kClasses.NAMES.indexOf(n).let { if (it >= 0) t[it] = true }

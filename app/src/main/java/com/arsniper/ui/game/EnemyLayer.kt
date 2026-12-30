@@ -298,9 +298,11 @@ fun EnemyLayer(
                     drawHealthBar(monsterBox(sprites.sheetFor(enemy, item.dead), drawCenter, radius), enemy, radius, true)
                 }
             } else if (isPeeker && spot != null && scene != null) {
-                val mask = maskCache.getOrPut(spot.id) { buildMask(spot) }
                 // אדם שעולה מאחורי עצם נמוך (תנועה אנכית): נחתך בקצה התחתון של העצם
                 val rising = isPeeker && enemy.hidePos.y != enemy.peekPos.y
+                // מי שעולה מאחורי שולחן או ארגז פתוח: מתחת לקצה לא רואים ממנו כלום. קודם זרועות ורגליים בצבצו בין הרגליים של השולחן
+                val mask = if (rising) maskCache.getOrPut(-1 - spot.id) { buildMask(spot, fillDown = true) }
+                else maskCache.getOrPut(spot.id) { buildMask(spot) }
                 // נחתך בקו הרגליים שלו כשהוא חשוף (הקרקע שמאחורי העצם): כשהוא שוקע כדי להסתתר, החלק שיורד מתחת לקרקע
                 // לא נראה. קודם החיתוך היה בתחתית הגבוהה ביותר של העצם לרוחב הדמות, ובעצם עם רווח מתחת (ספסל)
                 // זה היה קו המושב: הדמות נחתכה בקו ישר באוויר, גם מעבר לקצה הספסל
@@ -767,7 +769,7 @@ private fun DrawScope.drawMonster(
         val high = (groundLift / (r * 2.5f)).coerceIn(0f, 1f)
         drawGroundShadow(
             cx, feetY + groundLift - r * 0.02f, shadowWidth * (1f - 0.45f * high), r * 0.42f * (1f - 0.45f * high),
-            0.62f * alpha * (0.6f + 0.4f * shade.coerceIn(0.55f, 1f)) * (1f - 0.5f * high)
+            0.8f * alpha * (0.6f + 0.4f * shade.coerceIn(0.55f, 1f)) * (1f - 0.5f * high)
         )
     }
 
@@ -1151,10 +1153,17 @@ private const val DEPTH_BUCKET_STEP = 0.04f
  * מסכת הציור של עצם. עם maxDepth: רק הפיקסלים של העצם שעומקם קטן ממנו (קרובים יותר מהדמות) נשארים,
  * והשאר שקופים, כך שחלק רחוק של אותו עצם לא חותך את הדמות. לבן עם אלפא רכה (אחרי ליטוש הקצוות).
  */
-private fun buildMask(spot: HidingSpot, analysis: com.arsniper.ml.SceneAnalysis? = null, maxDepth: Float = Float.NaN): ImageBitmap {
+private fun buildMask(spot: HidingSpot, analysis: com.arsniper.ml.SceneAnalysis? = null, maxDepth: Float = Float.NaN, fillDown: Boolean = false): ImageBitmap {
     val filter = analysis != null && maxDepth.isFinite()
     // drawAlpha מחזיר את המסכה המלוטשת עצמה: מעתיקים לפני שמוחקים בה
-    val source = if (filter) spot.drawAlpha().copyOf() else spot.drawAlpha()
+    val source = if (filter || fillDown) spot.drawAlpha().copyOf() else spot.drawAlpha()
+    if (fillDown) for (x in 0 until spot.drawWidth) {
+        var below = false
+        for (y in 0 until spot.drawHeight) {
+            val i = y * spot.drawWidth + x
+            if (below) source[i] = -1 else if ((source[i].toInt() and 0xFF) >= 200) below = true
+        }
+    }
     if (analysis != null && filter) {
         val s = spot.drawScale
         for (y in 0 until spot.drawHeight) {
@@ -1313,7 +1322,7 @@ private fun DrawScope.drawGroundShadow(cx: Float, cy: Float, width: Float, heigh
         drawCircle(
             brush = androidx.compose.ui.graphics.Brush.radialGradient(
                 0f to Color.Black.copy(alpha = a),
-                0.55f to Color.Black.copy(alpha = a * 0.55f),
+                0.6f to Color.Black.copy(alpha = a * 0.7f),
                 1f to Color.Transparent,
                 center = Offset.Zero,
                 radius = width / 2f

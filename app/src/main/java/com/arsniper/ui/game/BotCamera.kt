@@ -28,10 +28,12 @@ object BotCamera {
 
     private val taken = HashMap<String, Int>()
     private val steady = HashMap<Int, Int>()
+    private val walked = HashSet<Int>()
+    private val walkOf = HashMap<Int, String>()
     private var held = 0
     private var busy = false
 
-    fun reset() { taken.clear(); steady.clear(); held = 0; busy = false }
+    fun reset() { taken.clear(); steady.clear(); walked.clear(); walkOf.clear(); held = 0; busy = false }
 
     private fun placeOf(e: Enemy, scene: SceneContext?): String? {
         val spot = e.spot
@@ -41,7 +43,20 @@ object BotCamera {
             return "$way${spot.id}"
         }
         if (e.kind != EnemyKind.Open || scene == null) return null
-        return Occlusion.nearerSpots(scene, e).firstOrNull()?.let { "behind${it.id}" } ?: if (StageTest.photo) (1..3).map { "walk$it" }.firstOrNull { taken[it] == null } else null
+        // באמצע קפיצה פנימה היא באמת באוויר, וזו לא טעות
+        if (e.leap > 0f) return null
+        if (!StageTest.photo) return Occlusion.nearerSpots(scene, e).firstOrNull()?.let { "behind${it.id}" }
+        // לדף הבדיקה: "מאחורי עצם" רק כשהוא באמת מסתיר חלק ממנה, ותמונה אחת לכל מפלצת שהולכת
+        val near = Occlusion.nearerSpots(scene, e)
+        val limit = Occlusion.depthLimit(Occlusion.feetDepth(scene, e))
+        val aspect = scene.mapper.screenAspect
+        val hidden = (0..19).count { i ->
+            Occlusion.coveredBy(scene, e, near, e.position.x + (i % 5 - 2) * 0.35f * e.radius / aspect, e.position.y + (0.7f - 0.5f * (i / 5)) * e.radius, limit)
+        }
+        if (hidden >= 18) return null
+        if (hidden >= 4) return near.firstOrNull()?.let { "behind${it.id}" }
+        if (!walked.add(e.id) && walkOf[e.id] == null) return null
+        return walkOf.getOrPut(e.id) { "walk${walkOf.size + 1}" }.takeIf { walkOf.size <= 3 }
     }
 
     /** נקרא בכל פריים. true = יש מפלצת שעוד לא צולמה, ולא יורים עד שהיא מצולמת */
