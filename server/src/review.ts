@@ -1,5 +1,5 @@
 /**
- * /review: הרובוטים (‏.github/workflows/robots.yml, כל שעתיים) מעלים לכאן תקריב של כל מפלצת במחבוא, ו-Dean מסמן טוב / לא טוב.
+ * /review: הרובוטים (‏.github/workflows/robots.yml, בסיבובים) מעלים לכאן תקריב של כל מפלצת במחבוא, ו-Dean מסמן טוב / לא טוב.
  * R2: review/img/<key> (התמונה), review/vote/<key> (הסימון, במטא-דאטה). מקום שסומן לא מצולם שוב עד שמאפסים אותו.
  */
 interface ReviewEnv { WORLDS: R2Bucket; ADMIN_KEY?: string }
@@ -88,7 +88,7 @@ function draw(){var w=wait(),g=all.filter(function(o){return o.v=="good"}),b=all
  [0,1,2].forEach(function(n){$("t"+n).className=n==tab?"on":""});
  var one=tab==0&&w.length>0;$("one").hidden=!one;$("grid").innerHTML="";$("msg").textContent="";
  if(one){if(i>=w.length)i=0;var o=w[i];$("pic").src=src(o);$("name").textContent=label(o.k);$("back").disabled=!past.length;$("back").style.opacity=past.length?1:.4;if(w[i+1])new Image().src=src(w[i+1])}
- else if(tab==0)$("msg").textContent=all.length?"סיימת הכול. הרובוטים מוסיפים תמונות כל שעתיים.":"עוד אין תמונות. הסבב הראשון של הרובוטים בדרך.";
+ else if(tab==0)$("msg").textContent=all.length?"סיימת הכול. כשהרובוטים יצלמו עוד, זה יופיע כאן.":"עוד אין תמונות. הסבב הראשון של הרובוטים בדרך.";
  else (tab==1?b:g).forEach(function(o){var c=document.createElement("button"),m=document.createElement("img");m.loading="lazy";m.src=src(o);m.alt="";c.appendChild(m);
   c.appendChild(document.createTextNode(label(o.k)+(bad(o)?": "+Y[o.v]:"")));c.title="להחזיר לבדיקה";c.onclick=function(){vote(o,"")};$("grid").appendChild(c)});
  if(tab&&$("grid").children.length)$("msg").textContent="נגיעה בתמונה מחזירה אותה לבדיקה."}

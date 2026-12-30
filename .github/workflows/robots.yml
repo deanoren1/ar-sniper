@@ -1,37 +1,20 @@
 name: Robots (photos of every hiding place, for /review)
 
-# כל שעתיים 6 רובוטים משחקים 30 שלבים (הבאים בתור) ומעלים תקריב של כל מפלצת במחבוא ל-snapboo-front.pages.dev/review
+# סיבוב מלא: 6 רובוטים מצלמים 30 שלבים בסבב, וכל סבב מפעיל את הבא (round) עד שכל השלבים והתמונות של המעבדה צולמו.
+# (השעון של GitHub, schedule, לא הופעל אף פעם בפרויקט הזה.) להתחיל סיבוב חדש: gh workflow run robots.yml --ref main
 on:
-  schedule:
-    # GitHub מדלג לפעמים על שעות מתוזמנות: מנסים כל 20 דקות, ו-gate מוודא שעברו שעתיים מהסבב הקודם
-    - cron: "7,27,47 * * * *"
   workflow_dispatch:
+    inputs:
+      round: { description: "0..7", default: "0" }
   push:
     branches: ['photos/**']
 
+permissions:
+  contents: read
+  actions: write
 
 jobs:
-  gate:
-    runs-on: ubuntu-latest
-    outputs: { go: "${{ steps.g.outputs.go }}" }
-    steps:
-      - id: g
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          go=yes
-          if [ "${{ github.event_name }}" = schedule ]; then
-            r=$(( $(date +%s) / 7200 ))
-            # בכל חלון של שעתיים סבב אחד: קובץ קטן (artifact) הוא הסימון שהסבב כבר יצא
-            if gh api "repos/${{ github.repository }}/actions/artifacts?name=round-$r" --jq .total_count | grep -qv '^0$'; then go=no; fi
-          fi
-          echo "go=$go" >> "$GITHUB_OUTPUT"; date > round.txt; echo "r=$(( $(date +%s) / 7200 ))" >> "$GITHUB_OUTPUT"
-      - if: steps.g.outputs.go == 'yes' && github.event_name == 'schedule'
-        uses: actions/upload-artifact@v4
-        with: { name: "round-${{ steps.g.outputs.r }}", path: round.txt, retention-days: 1 }
-
   apk:
-    needs: gate
-    if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -75,6 +58,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           ADMIN_KEY: ${{ secrets.SNAPBOO_ADMIN }}
+          ROUND: ${{ inputs.round }}
         with:
           api-level: 33
           arch: x86_64
@@ -87,3 +71,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics
           disable-animations: true
           script: bash .github/scripts/robot_photos.sh app-debug.apk ${{ matrix.shard }} 6
+
+  next:
+    needs: play
+    if: always() && github.event_name == 'workflow_dispatch' && fromJSON(inputs.round || '0') < 7
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run robots.yml -R "${{ github.repository }}" --ref main -f round=$(( ${{ inputs.round || 0 }} + 1 ))

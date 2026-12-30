@@ -6,14 +6,14 @@ adb install -r -g "$1" > /dev/null || { echo "INSTALL FAILED"; exit 1; }
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 [ -f .github/scripts/photo_list.txt ] && mapfile -t T < .github/scripts/photo_list.txt || mapfile -t T < <(python3 - <<'P'
-import glob,re,time
+import glob,os,re
 W='Ruins Classic Tundra Jungle Cyber Military Volcano Industrial Underwater Space Market Forest Candy Desert Haunted Crystal Pirate Cloud'.split()
 O=[f'{w}:{s}' for w in W for s in range(1,6)]
 L=[f'Lab:{n}' for n in sorted({int(re.search(r'/s(\d+)_photo',p)[1]) for p in glob.glob('app/src/main/assets/journey/lab/s*_photo.jpg')}) if n<600]
-# official and lab photos in turns, the line moves on every round (2 hours)
+# official and lab photos in turns, the line moves on every round
 A=[x for p in zip(O+O,L) for x in p]+O[len(L):] if len(L)>len(O) else [x for p in zip(O,L+L) for x in p]
-A=list(dict.fromkeys(A)); r=int(time.time()//7200)*30
-print('\n'.join(A[(r+i)%len(A)] for i in range(30)))
+A=list(dict.fromkeys(A)); r=int(os.environ.get('ROUND') or 0)*30
+print('\n'.join(A[r:r+30]))
 P
 )
 echo "all: ${T[*]}"
