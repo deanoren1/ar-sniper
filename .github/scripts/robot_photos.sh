@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # robot_photos.sh <apk> <shard> <shards>: plays the next stages in line (5 for each robot) and uploads a close-up of every hiding place to /review
 set -u
+# an emulator that stops answering must not hold the robot for an hour
+adb() { timeout 90 adb "$@"; }
 SH=$2; N=$3; PKG=com.arsniper; EACH=5; DIR=/sdcard/Android/data/$PKG/files/botshots
 adb install -r -g "$1" > /dev/null || { echo "INSTALL FAILED"; exit 1; }
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
