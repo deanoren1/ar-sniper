@@ -1338,6 +1338,8 @@ class GameEngine(
             val objDepth = spot.depth
             if (depths.isNotEmpty() && objDepth.isFinite() && objDepth > 0f) {
                 depths.sort()
+                // סל שעומד מתחת לשולחן: מעליו יש משטח באותו מרחק, והמפלצת צוירה עליו כאילו הוא שקוף
+                if (depths[depths.size * 3 / 10] < objDepth * 1.06f) return rej(11)
                 val behind = depths[depths.size / 2]
                 if (behind - objDepth < max(RISE_MIN_GAP_METERS, RISE_MIN_GAP_RATIO * objDepth)) return rej(11)
             }
