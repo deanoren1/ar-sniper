@@ -1,5 +1,2 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Ruins:3:gravity_gun:play
+Market:3:smg:play
