@@ -2448,6 +2448,9 @@ fun GameScreen(
             bossCenterY = camera.center.y
         )
 
+        val tundraHud = TUNDRA_HUD_FRAME && style == ArenaStyle.Tundra && themed != null
+        val hud = !com.arsniper.StageTest.photo
+        if (hud) {
         // מריחות הסליים של החילזון: מעל העולם ומתחת לכוונת
         SlimeSplatOverlay(splats = slimeSplats, crosshairX = crosshairOnScreen.x, crosshairY = crosshairOnScreen.y, world = style.worldKey)
         LensImpactOverlay(impacts = lensImpacts, nowNanos = frameNanos)
@@ -2505,7 +2508,6 @@ fun GameScreen(
             }
         }
 
-        val tundraHud = TUNDRA_HUD_FRAME && style == ArenaStyle.Tundra && themed != null
         if (tundraHud) {
             TundraHudFrame(
                 currency = { CurrencyBar(coins = runCoins, diamonds = PlayerProfile.diamonds, scale = HUD_SCALE) },
@@ -2587,6 +2589,7 @@ fun GameScreen(
                 .padding(start = 16.dp, top = 84.dp)
         )
 
+        }
         val coopLine = if (coop != null) {
             val mine = if (isHost) scoreBy[0] else scoreBy[1]
             val other = if (isHost) scoreBy[1] else scoreBy[0]
@@ -2594,6 +2597,7 @@ fun GameScreen(
         } else {
             null
         }
+        if (hud) {
         if (coopLine != null) {
             OutlinedText(
                 coopLine,
@@ -2800,8 +2804,10 @@ fun GameScreen(
             )
         }
 
+        }
+
         // הבהוב אדום כשנפגעים
-        DamageFlash(alpha = flash)
+        if (hud) DamageFlash(alpha = flash)
         if (orbImpact > 0f) OrbImpactOverlay(age = OrbFx.IMPACT_SECONDS - orbImpact)
 
         if (aiOverlay) {

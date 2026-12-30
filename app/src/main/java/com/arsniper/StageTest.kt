@@ -30,6 +30,8 @@ object StageTest {
     val level: Int? get() = opts["lvl"]?.toIntOrNull()
     val ability: String? get() = opts["ab"]
     val abilityLevel: Int get() = opts["abl"]?.toIntOrNull() ?: 1
+    /** photo=1: בלי כפתורים ונשק על המסך, ותקריב אחד של כל מקום, לדף הבדיקה /review */
+    val photo: Boolean get() = opts["photo"] == "1"
     val skill: String get() = opts["skill"] ?: "robot"
 
     val on: Boolean get() = world != null

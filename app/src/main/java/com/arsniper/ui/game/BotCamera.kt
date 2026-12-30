@@ -41,7 +41,7 @@ object BotCamera {
             return "$way${spot.id}"
         }
         if (e.kind != EnemyKind.Open || scene == null) return null
-        return Occlusion.nearerSpots(scene, e).firstOrNull()?.let { "behind${it.id}" }
+        return Occlusion.nearerSpots(scene, e).firstOrNull()?.let { "behind${it.id}" } ?: if (StageTest.photo) (1..3).map { "walk$it" }.firstOrNull { taken[it] == null } else null
     }
 
     /** נקרא בכל פריים. true = יש מפלצת שעוד לא צולמה, ולא יורים עד שהיא מצולמת */
@@ -54,37 +54,48 @@ object BotCamera {
         for (e in enemies) {
             if (!e.isAlive) continue
             val place = placeOf(e, scene)
-            if (place == null || (taken[place] ?: 0) >= (if (place.startsWith("behind")) 1 else PER_PLACE)) { steady.remove(e.id); continue }
+            if (place == null || (taken[place] ?: 0) >= (if (StageTest.photo || place.startsWith("behind")) 1 else PER_PLACE)) { steady.remove(e.id); continue }
             val at = toScreen(e.position)
             if (at.x !in 0.04f..0.96f || at.y !in 0.04f..0.98f) continue
             val n = (steady[e.id] ?: 0) + 1
             steady[e.id] = n
             if (n < STEADY_FRAMES || busy) return hold()
-            val half = (HALF_VIEW_RADII * e.radius * zoom * h).toInt().coerceIn(60, h / 2)
+            val half = ((if (StageTest.photo) 3.6f else HALF_VIEW_RADII) * e.radius * zoom * h).toInt().coerceIn(60, h / 2)
             val cx = (at.x * w).toInt().coerceIn(half, w - half)
             val cy = (at.y * h).toInt().coerceIn(half, h - half)
-            shoot(context, window, Rect(cx - half, cy - half, cx + half, cy + half), place)
+            shoot(context, window, Rect(cx - half, cy - half, cx + half, cy + half), place, nameOf(place, e))
             return hold()
         }
         held = 0
         return false
     }
 
+    /** בדף הבדיקה המקום נקרא לפי הנקודה בתמונה (באלפיות) ולא לפי מספר המחבוא, שמשתנה כשהניתוח משתנה */
+    private fun nameOf(place: String, e: Enemy): String? {
+        if (!StageTest.photo) return null
+        if (place.startsWith("walk")) return place
+        val p = e.spot?.takeIf { !place.startsWith("behind") }?.let { e.peekPos } ?: e.position
+        // מי שעובר מאחורי עצם נתפס כל פעם בנקודה אחרת: מעגלים, כדי שאותו מקום לא יחזור לדף שוב ושוב
+        val step = if (place.startsWith("behind")) 80 else 20
+        fun r(v: Float) = ((v * 1000).toInt().coerceIn(0, 999) / step) * step
+        return "${place.trimEnd { it.isDigit() }}_x${r(p.x)}y${r(p.y)}"
+    }
+
     /** לא מחכים לנצח: מפלצת שלא הצלחנו לצלם לא עוצרת את הבדיקה */
     private fun hold(): Boolean { held++; return held % (HOLD_FRAMES * 3) < HOLD_FRAMES }
 
-    private fun shoot(context: Context, window: android.view.Window, area: Rect, place: String) {
+    private fun shoot(context: Context, window: android.view.Window, area: Rect, place: String, name: String? = null) {
         busy = true
         val count = (taken[place] ?: 0) + 1
         taken[place] = count
-        val out = Bitmap.createBitmap(320, 320, Bitmap.Config.ARGB_8888)
+        val out = Bitmap.createBitmap(if (StageTest.photo) 480 else 320, if (StageTest.photo) 480 else 320, Bitmap.Config.ARGB_8888)
         try {
             PixelCopy.request(window, area, out, { result ->
                 busy = false
                 if (result == PixelCopy.SUCCESS) Thread {
                     try {
                         val dir = File(context.getExternalFilesDir(null), "botshots").apply { mkdirs() }
-                        File(dir, "${StageTest.world}_${StageTest.stage}_${place}_$count.jpg").outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+                        File(dir, "${StageTest.world}_${StageTest.stage}_${name ?: "${place}_$count"}.jpg").outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 88, it) }
                     } catch (_: Exception) {
                     }
                 }.start()

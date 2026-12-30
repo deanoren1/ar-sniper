@@ -16,6 +16,7 @@
  * שליחת הטקסט "ping" מחזירה "pong".
  */
 
+import { reviewApi } from "./review";
 import { LAB_HTML } from "./lab";
 import { PRIVACY_HTML, CONTACT_EMAIL } from "./privacy";
 import { ADMIN_HTML } from "./admin";
@@ -855,6 +856,7 @@ export default {
     }
 
     if (url.pathname === "/restyle") return restyle(request, env);
+    if (url.pathname === "/review" || url.pathname.startsWith("/review/")) return reviewApi(request, env, url);
     if (url.pathname === "/admin") return env.ADMIN_KEY ? new Response(ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }) : new Response("Not found", { status: 404 });
     if (url.pathname.startsWith("/admin/api/")) return adminApi(request, env, url);
     if (url.pathname.startsWith("/worlds/")) return worldsApi(request, env, url);
