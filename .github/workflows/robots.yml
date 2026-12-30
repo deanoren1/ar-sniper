@@ -3,15 +3,35 @@ name: Robots (photos of every hiding place, for /review)
 # כל שעתיים 6 רובוטים משחקים 30 שלבים (הבאים בתור) ומעלים תקריב של כל מפלצת במחבוא ל-snapboo-front.pages.dev/review
 on:
   schedule:
-    - cron: "17 */2 * * *"
+    # GitHub מדלג לפעמים על שעות מתוזמנות: מנסים כל 20 דקות, ו-gate מוודא שעברו שעתיים מהסבב הקודם
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
   push:
     branches: ['photos/**']
 
-concurrency: robots
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs: { go: "${{ steps.g.outputs.go }}" }
+    steps:
+      - id: g
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          go=yes
+          if [ "${{ github.event_name }}" = schedule ]; then
+            r=$(( $(date +%s) / 7200 ))
+            # בכל חלון של שעתיים סבב אחד: קובץ קטן (artifact) הוא הסימון שהסבב כבר יצא
+            if gh api "repos/${{ github.repository }}/actions/artifacts?name=round-$r" --jq .total_count | grep -qv '^0$'; then go=no; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"; date > round.txt; echo "r=$(( $(date +%s) / 7200 ))" >> "$GITHUB_OUTPUT"
+      - if: steps.g.outputs.go == 'yes' && github.event_name == 'schedule'
+        uses: actions/upload-artifact@v4
+        with: { name: "round-${{ steps.g.outputs.r }}", path: round.txt, retention-days: 1 }
+
   apk:
+    needs: gate
+    if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -26,11 +46,18 @@ jobs:
           curl -fsSL --retry 8 --retry-all-errors -o app/src/main/res/font/oxanium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/oxanium/Oxanium%5Bwght%5D.ttf"
           curl -fsSL --retry 8 --retry-all-errors -o app/src/main/res/font/lilita_one.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf"
       - run: gradle assembleDebug -PemulatorAbi
+      - name: Forget the pictures that were fixed (photos/ branch only)
+        if: github.event_name == 'push'
+        env: { ADMIN_KEY: "${{ secrets.SNAPBOO_ADMIN }}" }
+        run: |
+          [ -f .github/scripts/reset_list.txt ] || exit 0
+          while read -r k; do [ -n "$k" ] && curl -sS -o /dev/null -w "$k %{http_code}\n" -X POST -H "x-admin: $ADMIN_KEY" "https://snapboo-front.pages.dev/review/reset?key=$k"; done < .github/scripts/reset_list.txt
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: app/build/outputs/apk/debug/app-debug.apk, retention-days: 1, compression-level: 0 }
 
   play:
     needs: apk
+    concurrency: "robots-${{ matrix.shard }}"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

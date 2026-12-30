@@ -82,7 +82,8 @@ object SceneSession {
         // "חלון" שהתחתית שלו קרובה לרצפה הוא דלת (דלת זכוכית, דלת עם סורג): לא חלון למפלצות
         val found = (byClass + extraWindows).filter { it.kind != com.arsniper.game.spots.SpotKind.WINDOW || !isDoorLike(analysis, it) }
         this.autoSpots = if (guide != null) {
-            found.map { SpotRefiner.refine(it, guide) }
+            // במקביל: ההצמדה לקצה האמיתי לומדת צבעים סביב כל עצם, ועשרים עצמים בזה אחר זה מאריכים את הטעינה
+            found.parallelStream().map { SpotRefiner.refine(it, guide) }.toArray().map { it as HidingSpot }
         } else {
             found
         }
@@ -384,11 +385,10 @@ object SceneSession {
     /** מלטש מחדש את קצוות המחבואים (לא חלונות, לא אלה שנוספו מה-AI) לפי תמונת עולם ה-AI. מחזיר כמה לוטשו */
     fun refineEdges(aiGuide: GuideImage?): Int {
         if (aiGuide == null) return 0
-        var n = 0
-        spots = spots.map { spot ->
-            if (spot.kind != com.arsniper.game.spots.SpotKind.COVER || extraSpots.any { it.id == spot.id }) spot
-            else { n++; SpotRefiner.refine(spot, aiGuide) }
-        }
+        val extra = extraSpots.map { it.id }.toSet()
+        fun mine(spot: HidingSpot) = spot.kind == com.arsniper.game.spots.SpotKind.COVER && spot.id !in extra
+        val n = spots.count { mine(it) }
+        spots = spots.parallelStream().map { if (mine(it)) SpotRefiner.refine(it, aiGuide) else it }.toArray().map { it as HidingSpot }
         return n
     }
 

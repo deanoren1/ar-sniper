@@ -5,7 +5,7 @@ SH=$2; N=$3; PKG=com.arsniper; EACH=5; DIR=/sdcard/Android/data/$PKG/files/botsh
 adb install -r -g "$1" > /dev/null || { echo "INSTALL FAILED"; exit 1; }
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
-mapfile -t T < <(python3 - <<'P'
+[ -f .github/scripts/photo_list.txt ] && mapfile -t T < .github/scripts/photo_list.txt || mapfile -t T < <(python3 - <<'P'
 import glob,re,time
 W='Ruins Classic Tundra Jungle Cyber Military Volcano Industrial Underwater Space Market Forest Candy Desert Haunted Crystal Pirate Cloud'.split()
 O=[f'{w}:{s}' for w in W for s in range(1,6)]
