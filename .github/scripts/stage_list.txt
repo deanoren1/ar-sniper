@@ -1,5 +1,6 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Ruins:3:shield_projector:play:lvl=20:ab=all:skill=human
+Market:3:drone_launcher:play:lvl=24:ab=all:skill=human
+Classic:4:drone_launcher:play:lvl=3:ab=all:skill=human
+Space:3:shield_projector:play:lvl=22:ab=all:skill=human
+Tundra:4:drone_launcher:play
+Jungle:3:shield_projector:play
