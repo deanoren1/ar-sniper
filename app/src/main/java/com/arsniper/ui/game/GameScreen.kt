@@ -336,7 +336,7 @@ fun GameScreen(
             stage in 1..ArenaDirector.STAGE_WAVES.size -> if (coop == null) com.arsniper.game.progress.Progression.stageWaves(style, stage) else ArenaDirector.STAGE_WAVES[stage - 1]
             else -> ArenaDirector.DEFAULT_WAVES
         })).also {
-            if (coop == null && !ownWorld && stage > 0 && com.arsniper.game.progress.Journey.indexOf(style) >= com.arsniper.game.progress.Progression.HEAL_SLOW_FROM) it.healEvery = 2
+            if (coop == null && !ownWorld && stage > 0 && com.arsniper.game.progress.Journey.indexOf(style) >= com.arsniper.game.progress.Progression.HEAL_SLOW_FROM && !com.arsniper.game.progress.Progression.oldRules) it.healEvery = 2
         }
     }
     if (ownWorld && director.endless == null && !(com.arsniper.StageTest.own && director.waveIndex >= 9)) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, style.windowSniper))).first() }

@@ -16,6 +16,9 @@ import kotlin.math.sqrt
 object Progression {
     const val HP_SPAN = 21f
 
+    /** בדיקה בלבד (rules=old): הקושי שהיה עד 30.12, זה ש-Dean שיחק בו ותיאר. כך מכיילים את הרובוט שיהיה חזק כמוהו */
+    @Volatile var oldRules = false
+
     /** מהעולם הזה (הפרק השני) לב חוזר רק אחרי כל גל שני */
     const val HEAL_SLOW_FROM = 6
 
@@ -25,6 +28,7 @@ object Progression {
      */
     fun stageWaves(style: ArenaStyle, stage: Int): List<com.arsniper.game.engine.WaveSpec> {
         val all = com.arsniper.game.engine.ArenaDirector.STAGE_WAVES
+        if (oldRules) return all[(stage - 1).coerceIn(0, all.size - 1)]
         val world = Journey.indexOf(style).coerceAtLeast(0)
         val shifted = (stage - 1 + (world / 3).coerceAtMost(2)).coerceAtMost(all.size - 1)
         val waves = if (stage == all.size) all.last() else all[shifted].take(5)
@@ -68,7 +72,8 @@ object Progression {
         return world * JourneyStages.COUNT + s
     }
 
-    fun hpMultiplier(style: ArenaStyle, stage: Int): Float = (1f + position(style, stage) / HP_SPAN).pow(2)
+    fun hpMultiplier(style: ArenaStyle, stage: Int): Float =
+        if (oldRules) 1.035f.pow(position(style, stage)) else (1f + position(style, stage) / HP_SPAN).pow(2)
 
     /**
      * עולם שהשחקן יצר (לא שלב במסע): המפלצות נמדדות מול הנשק שלו ולא מול מקום העולם במפה. קודם ג'ונגל אישי היה

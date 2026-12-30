@@ -44,6 +44,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // משחק שנפתח מכפתור "פתיחה" של ההתקנה, ואז חזרה אליו מהאייקון: אנדרואיד פותח עותק שני מעל הראשון, והזיכרון
+        // גדל ב-120MB בכל חזרה (הרובוטים, 30.12). העותק המיותר נסגר, והמשחק הקיים ממשיך מאותה נקודה
+        if (!isTaskRoot && intent?.action == android.content.Intent.ACTION_MAIN && intent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER)) {
+            finish()
+            return
+        }
 
         // מסך מלא: מסתיר את סרגלי המערכת (נחשפים בהחלקה)
         WindowCompat.setDecorFitsSystemWindows(window, false)
