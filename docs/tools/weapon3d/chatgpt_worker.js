@@ -26,7 +26,9 @@ while(!window._stop){try{
   const F=ed().closest('form');const inp=[...F.querySelectorAll('input[type=file]')].find(i=>i.id!=='sbin'&&i.accept===''&&i.multiple);
   const dt=new DataTransfer();for(const n of [j.n,...j.refs])dt.items.add(new File([await get('in_'+n)],n,{type:'image/webp'}));
   inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));await sleep(14000);
-  ed().focus();document.execCommand('selectAll');document.execCommand('insertText',false,j.prompt);await sleep(1500);
+  const shut=async()=>{for(let i=0;i<8;i++){const D=[...document.querySelectorAll('[role=dialog]')].filter(d=>d.offsetWidth>0).pop();if(!D)return;const c=[...D.querySelectorAll('button')].find(b=>/close|סגור|סגיר/i.test(b.getAttribute('aria-label')||''));if(c)c.click();await sleep(1200)}};
+  let typed=0;for(let i=0;i<5&&!typed;i++){await shut();ed().focus();await sleep(300);if(!ed().contains(document.activeElement)&&document.activeElement!==ed())continue;document.execCommand('selectAll');document.execCommand('insertText',false,j.prompt);await sleep(1500);typed=ed().innerText.includes('1536x1024')}
+  await shut();if(!typed){L('not typed');delete localStorage['_sbq_'+j.n];await sleep(8000);continue}
   let s=null;for(let i=0;i<60;i++){s=[...ed().closest('form').querySelectorAll('button')].find(b=>/^(Send|שלח)/.test(b.getAttribute('aria-label')||''));if(s&&!s.disabled)break;await sleep(1000)}
   if(!s||s.disabled){L('no send');delete localStorage['_sbq_'+j.n];await sleep(10000);continue}
   s.click();const t0=Date.now();let done=0,quiet=0;await sleep(15000);
