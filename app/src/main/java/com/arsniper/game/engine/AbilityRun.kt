@@ -21,7 +21,7 @@ class AbilityRun(val kind: Kind, private val level: Int) {
         }
     }
 
-    val duration: Float = kind.seconds * (1f + 0.02f * (level - 1))
+    val duration: Float = secondsOf(kind) * (1f + 0.02f * (level - 1))
     val cooldown: Float = cooldownAt(kind, level)
 
     /** איזה חלק מהחיים המלאים הפצצה מורידה. מפלצת קטנה (עד BOMB_SMALL_HP חיים בסיסיים) מתה תמיד */
@@ -88,10 +88,15 @@ class AbilityRun(val kind: Kind, private val level: Int) {
     fun reset() { charge = cooldown; left = 0f; sinceUse = 999f }
 
     companion object {
+        /** ניסוי של הרובוטים (bal=new): איזון מוצע ליכולות החלשות, עוד לא במשחק */
+        @Volatile var newBalance = false
+        fun secondsOf(kind: Kind): Float = if (!newBalance) kind.seconds else when (kind) { Kind.Shield -> 7f; Kind.Freeze -> 5f; Kind.TimeSlow -> 8f; else -> kind.seconds }
+        private fun baseCooldown(kind: Kind): Float = if (!newBalance) kind.cooldown else when (kind) { Kind.Shield -> 28f; Kind.Freeze -> 32f; Kind.TimeSlow -> 30f; Kind.Heal -> 40f; else -> kind.cooldown }
+
         const val SLOW_SPEED = 0.35f
         const val BOMB_SMALL_HP = 4
         private const val TURRET_GAP = 0.45f
-        fun cooldownAt(kind: Kind, level: Int): Float = kind.cooldown * (1f - 0.015f * (level - 1)).coerceAtLeast(0.6f)
+        fun cooldownAt(kind: Kind, level: Int): Float = baseCooldown(kind) * (1f - 0.015f * (level - 1)).coerceAtLeast(0.6f)
     }
 }
 
