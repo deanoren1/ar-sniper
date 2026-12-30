@@ -19,6 +19,11 @@ object Progression {
     /** בדיקה בלבד (rules=old): הקושי שהיה עד 30.12, זה ש-Dean שיחק בו ותיאר. כך מכיילים את הרובוט שיהיה חזק כמוהו */
     @Volatile var oldRules = false
 
+    /** הערכים שאפשר לכוון מהרובוטים (hp=, shift=, pr=): קצב החיים, כמה שלבים קדימה, וחוזק הלחץ */
+    @Volatile var span = HP_SPAN
+    @Volatile var shiftMax = 2
+    @Volatile var press = 1f
+
     /** מהעולם הזה (הפרק השני) לב חוזר רק אחרי כל גל שני */
     const val HEAL_SLOW_FROM = 6
 
@@ -30,7 +35,7 @@ object Progression {
         val all = com.arsniper.game.engine.ArenaDirector.STAGE_WAVES
         if (oldRules) return all[(stage - 1).coerceIn(0, all.size - 1)]
         val world = Journey.indexOf(style).coerceAtLeast(0)
-        val shifted = (stage - 1 + (world / 3).coerceAtMost(2)).coerceAtMost(all.size - 1)
+        val shifted = (stage - 1 + (world / 3).coerceAtMost(shiftMax)).coerceAtMost(all.size - 1)
         val waves = if (stage == all.size) all.last() else all[shifted].take(5)
         return pressure(waves, style)
     }
@@ -44,14 +49,14 @@ object Progression {
         val index = Journey.indexOf(style).coerceAtLeast(0)
         if (index == 0) return waves
         val world = if (index <= 7) index else 7 + (index - 7) * 2 / 5
-        val pace = 1f - 0.028f * world
-        val speed = 1f - 0.018f * world
+        val pace = 1f - 0.028f * world * press
+        val speed = 1f - 0.018f * world * press
         return waves.map { w ->
             val boss = w.foes.contains(com.arsniper.game.engine.Foe.Dragon)
             com.arsniper.game.engine.WaveSpec(
-                foes = if (boss) w.foes else w.foes + List(world / 4) { w.foes[it % w.foes.size] },
-                maxThreat = if (boss) w.maxThreat else (w.maxThreat + world / 5).coerceAtMost(10),
-                maxAttacks = if (boss) w.maxAttacks else (w.maxAttacks + world / 6).coerceAtMost(4),
+                foes = if (boss) w.foes else w.foes + List((world * press).toInt() / 4) { w.foes[it % w.foes.size] },
+                maxThreat = if (boss) w.maxThreat else (w.maxThreat + (world * press).toInt() / 5).coerceAtMost(10),
+                maxAttacks = if (boss) w.maxAttacks else (w.maxAttacks + (world * press).toInt() / 6).coerceAtMost(4),
                 cooldownMin = w.cooldownMin * pace,
                 cooldownMax = w.cooldownMax * pace,
                 flightScale = w.flightScale * speed,
@@ -73,7 +78,7 @@ object Progression {
     }
 
     fun hpMultiplier(style: ArenaStyle, stage: Int): Float =
-        if (oldRules) 1.035f.pow(position(style, stage)) else (1f + position(style, stage) / HP_SPAN).pow(2)
+        if (oldRules) 1.035f.pow(position(style, stage)) else (1f + position(style, stage) / span).pow(2)
 
     /**
      * עולם שהשחקן יצר (לא שלב במסע): המפלצות נמדדות מול הנשק שלו ולא מול מקום העולם במפה. קודם ג'ונגל אישי היה

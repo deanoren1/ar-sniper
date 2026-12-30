@@ -44,6 +44,9 @@ object StageTest {
         weapon = parts.getOrNull(2)?.takeIf { p -> com.arsniper.game.progress.WeaponId.entries.any { it.name == p } || com.arsniper.game.progress.Armory.item(p) != null }
         opts = parts.filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
         com.arsniper.game.progress.Progression.oldRules = opts["rules"] == "old"
+        opts["hp"]?.toFloatOrNull()?.let { com.arsniper.game.progress.Progression.span = it }
+        opts["shift"]?.toIntOrNull()?.let { com.arsniper.game.progress.Progression.shiftMax = it }
+        opts["pr"]?.toFloatOrNull()?.let { com.arsniper.game.progress.Progression.press = it }
         play = parts.getOrNull(2) == "play" || parts.getOrNull(3) == "play"
     }
 }
