@@ -1,5 +1,9 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Ruins:3:smg:play:lvl=20:ab=all:skill=human
+Industrial:1:smg:play:lvl=20:ab=all:skill=human
+Military:5:smg:play:lvl=12:ab=all:skill=human
+Haunted:3:smg:play:lvl=25:ab=all:skill=human
+Lab:249:smg:play:ab=all
+Lab:154:smg:play:ab=all
+Lab:229:smg:play:ab=all
+Volcano:4:smg:play:lvl=16:ab=all:skill=human
+Classic:1:smg:play:lvl=1:ab=none:skill=human
