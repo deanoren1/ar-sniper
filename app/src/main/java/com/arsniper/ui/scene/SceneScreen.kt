@@ -918,7 +918,7 @@ fun SceneScreen(
         )
 
         if (busy || samState == 1 || samBusy) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            CircularProgressIndicator(color = Color(0xFFFFC52E), modifier = Modifier.align(Alignment.Center))
         }
 
         Column(

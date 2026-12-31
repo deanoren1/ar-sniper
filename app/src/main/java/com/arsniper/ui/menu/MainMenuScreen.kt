@@ -139,14 +139,14 @@ fun MainMenuScreen(
             // the monsters hang on their balloons and move a little
             val midW = maxWidth - left - right - colL - colR
             val bob by rememberInfiniteTransition(label = "bob").animateFloat(-1f, 1f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "bob")
-            val monW = minOf(midW + u * 60f, u * 850f)
+            val monW = minOf(midW + u * 60f, u * 1030f)
             val playW = minOf(midW - u * 20f, u * 640f)
             val playH = playW * (235f / 900f)
             val logoRoom = maxWidth - (left + u * 452f + u * 16f) * 2f
             val logoW = minOf(logoRoom, u * 600f)
             Image(
                 painterResource(R.drawable.hub_monsters), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 42f + playH * 0.92f + maxOf(u * 0f, maxHeight - u * 960f) * 0.4f).width(monW).height(monW * (911f / 1494f))
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 42f + playH * 0.92f + maxOf(u * 0f, maxHeight - u * 960f) * 0.4f).width(monW).height(monW * (790f / 1602f))
                     .graphicsLayer { translationY = bob * u.toPx() * 7f }
             )
             Image(painterResource(R.drawable.cg_logo), "SnapBoo", contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopCenter).padding(top = top).size(logoW, logoW * (177f / 708f)))

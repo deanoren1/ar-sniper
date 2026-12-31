@@ -155,9 +155,11 @@ fun AbilityButton(
     }
 }
 
-/** לאן הצריח מכוון ומתי ירה, במסך (0..1). הזווית מתקדמת בציור: 0 שמאלה, 90 אל תוך השלב, 180 ימינה */
+/** לאן הצריח מכוון ומתי ירה, בעולם (0..1). הזווית מתקדמת בציור: 0 שמאלה, 90 אל תוך השלב, 180 ימינה */
 class TurretTracer {
     var x = 0f; var y = 0f; var at = 0L
+    /** where it stands in the world, and how tall it is there (part of the world height): it lands once and does not follow the camera */
+    var place = com.arsniper.game.model.Vec2(0.36f, 0.86f); var tall = 0.25f
     var aimX = 0f; var aimY = 0f; var aimed = false; var aimedAt = 0L; var lookedAt = 0L
     var shots = 0
     internal var angle = 120f
@@ -266,7 +268,7 @@ private val CENTER = floatArrayOf(0.51f, 0.505f, 0.5f)
 /** מה שרואים על המסך מעל הזירה ומאחורי הרובה: כיפת המגן, הצריח, טבעת הריפוי, גל השוק ומסגרת האור */
 @Composable
 fun AbilityEffect(
-    runs: List<AbilityRun>, tracer: TurretTracer, blockedAt: Long, shockStart: Long, nowNanos: Long, modifier: Modifier = Modifier
+    runs: List<AbilityRun>, tracer: TurretTracer, blockedAt: Long, shockStart: Long, nowNanos: Long, camera: com.arsniper.game.model.GameCamera, modifier: Modifier = Modifier
 ) {
     val shock = (nowNanos - shockStart) / 1e9f
     val shocking = shockStart != 0L && shock in 0f..1.1f
@@ -279,7 +281,7 @@ fun AbilityEffect(
                 AbilityRun.Kind.Shield -> if (run.active) AbilityArt.shield?.let { drawShield(it, run, fade, time, (nowNanos - blockedAt) / 1e9f) }
                 AbilityRun.Kind.Freeze -> if (run.active) edgeLight(glow(run.kind), 0.5f * fade)
                 AbilityRun.Kind.TimeSlow -> if (run.active) edgeLight(glow(run.kind), 0.42f * fade)
-                AbilityRun.Kind.Turret -> if (run.active) AbilityArt.turret?.let { drawTurret(it, run, tracer, nowNanos) }
+                AbilityRun.Kind.Turret -> if (run.active) AbilityArt.turret?.let { drawTurret(it, run, tracer, nowNanos, camera) }
                 AbilityRun.Kind.Heal -> if (run.sinceUse < HEAL_SECONDS) drawHeal(run.sinceUse, time)
                 else -> {}
             }
@@ -313,14 +315,16 @@ private fun DrawScope.drawShield(image: ImageBitmap, run: AbilityRun, fade: Floa
     if (hit > 0f) drawImage(image, dstOffset = at, dstSize = dst, alpha = hit * 0.8f, blendMode = androidx.compose.ui.graphics.BlendMode.Plus)
 }
 
-private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: TurretTracer, nowNanos: Long) {
-    val k = size.height * 0.4f / TurretSprite.TALL
-    // בצד שמאל, בין הג'ויסטיק לרובה: שם היד והרובה של השחקן לא מסתירים אותו לשום כיוון
-    val cx = size.width * 0.3f
-    val feet = size.height * 0.965f
+private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: TurretTracer, nowNanos: Long, camera: com.arsniper.game.model.GameCamera) {
+    // it stands on the floor of the arena: the camera passes by it, like by everything else in the photo
+    fun onScreen(x: Float, y: Float) = camera.worldToScreen(com.arsniper.game.model.Vec2(x, y)).let { Offset(it.x * size.width, it.y * size.height) }
+    val k = size.height * camera.zoom * tracer.tall / TurretSprite.TALL
+    val stand = onScreen(tracer.place.x, tracer.place.y)
+    val cx = stand.x
+    val feet = stand.y
     // נוחת מלמעלה עם קפיצה קטנה, ובסוף מתקפל לרצפה
     val enter = (run.sinceUse / 0.45f).coerceIn(0f, 1f)
-    val drop = if (enter < 0.62f) (1f - (enter / 0.62f) * (enter / 0.62f)) * feet else abs(sin((enter - 0.62f) / 0.38f * Math.PI.toFloat())) * size.height * 0.03f
+    val drop = if (enter < 0.62f) (1f - (enter / 0.62f) * (enter / 0.62f)) * feet.coerceAtLeast(size.height * 0.4f) else abs(sin((enter - 0.62f) / 0.38f * Math.PI.toFloat())) * size.height * 0.03f
     val leave = (run.left / 0.35f).coerceIn(0f, 1f)
     val base = Offset(cx, feet - drop)
     val pivot = Offset(cx, base.y - TurretSprite.FEET * k * leave)
@@ -330,7 +334,7 @@ private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: Tu
     val center = pivot + TurretSprite.body * k
     val seen = tracer.aimed && nowNanos - tracer.aimedAt < 900_000_000L
     val want = if (seen) {
-        val d = Offset(tracer.aimX * size.width, tracer.aimY * size.height) - center
+        val d = onScreen(tracer.aimX, tracer.aimY) - center
         Math.toDegrees(kotlin.math.atan2(-d.y.toDouble(), -d.x.toDouble())).toFloat().let { if (it < -90f) it + 360f else it }.coerceIn(-8f, 188f)
     } else 105f + 35f * sin(run.sinceUse * 1.7f)
     tracer.angle += (want - tracer.angle) * (1f - kotlin.math.exp(-dt * if (seen) 16f else 5f))
@@ -379,7 +383,7 @@ private fun DrawScope.drawTurret(sheet: ImageBitmap, run: AbilityRun, tracer: Tu
     val t = Math.toRadians(tilt.toDouble())
     val turned = Offset((local.x * cos(t) - local.y * sin(t)).toFloat(), (local.x * sin(t) + local.y * cos(t)).toFloat())
     val muzzle = center + Offset(turned.x * side, turned.y)
-    val target = Offset(tracer.x * size.width, tracer.y * size.height)
+    val target = onScreen(tracer.x, tracer.y)
     val path = target - muzzle
     val far = path.getDistance().coerceAtLeast(1f)
     val across = Offset(-path.y / far, path.x / far)

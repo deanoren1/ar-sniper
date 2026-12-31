@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.arsniper.data.PlayerProfile
+import com.arsniper.game.progress.TeamRules
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
@@ -32,7 +33,9 @@ object RoomSync {
     /** [seen]: last sign of life from the lobby; [at]: last score from the game; [left]: gone from the room */
     data class Player(
         val id: Int, val name: String = "Player", val avatar: Int = 1, val team: Int = 0, val seen: Long = 0L,
-        val score: Int = 0, val hearts: Int = 3, val wave: Int = 1, val done: Boolean = false, val at: Long = 0L, val left: Boolean = false
+        val score: Int = 0, val hearts: Int = 3, val wave: Int = 1, val done: Boolean = false, val at: Long = 0L, val left: Boolean = false,
+        /** the strength of the weapon in his hand (1 = the first rifle) */
+        val gun: Float = 1f
     )
 
     var mode by mutableStateOf(Mode.Coop)
@@ -43,6 +46,13 @@ object RoomSync {
     /** guest: the world that the host has chosen (its name, and the style for the picture) */
     var world by mutableStateOf("")
     var worldStyle by mutableStateOf("")
+
+    /** CO-OP, the host's choice: how many waves (0 = endless) and how hard, compared with the players' weapons */
+    var waves by mutableStateOf(5)
+    var level by mutableStateOf(TeamRules.Level.Normal)
+    /** the rules of the game that has started, the same on every phone */
+    @Volatile var match = TeamRules.Setup()
+    fun setup() = TeamRules.Setup(waves, level, present().associate { it.id to it.gun } + (CoopClient.myId to PlayerProfile.gunPower()))
 
     private val ready = ConcurrentHashMap.newKeySet<Int>()
     @Volatile var go = false
@@ -58,11 +68,11 @@ object RoomSync {
 
     fun sendPresence(worldTitle: String = "", style: String = "") {
         if (isHost) { world = worldTitle; worldStyle = style }
-        val o = JSONObject().put("t", "rp").put("i", CoopClient.myId).put("n", PlayerProfile.playerName).put("a", PlayerProfile.avatar)
+        val o = JSONObject().put("t", "rp").put("i", CoopClient.myId).put("n", PlayerProfile.playerName).put("a", PlayerProfile.avatar).put("g", PlayerProfile.gunPower().toDouble())
         if (isHost) {
             val tm = JSONObject().put("${CoopClient.myId}", myTeam)
             for (p in others.values.filter { !it.left }) tm.put("${p.id}", p.team)
-            o.put("m", mode.name).put("tm", tm).put("w", worldTitle).put("ws", style)
+            o.put("m", mode.name).put("tm", tm).put("w", worldTitle).put("ws", style).put("wv", waves).put("lv", level.name)
         }
         CoopClient.sendText(o.toString())
     }
@@ -133,10 +143,11 @@ object RoomSync {
                     val red = others.values.count { !it.left && it.team == 1 } + (if (myTeam == 1) 1 else 0)
                     others[id] = Player(id, team = if (blue > red) 1 else 0)
                 }
-                others[id] = (others[id] ?: Player(id)).copy(name = j.optString("n", "Player").take(PlayerProfile.MAX_NAME), avatar = j.optInt("a", 1), seen = now(), left = false)
+                others[id] = (others[id] ?: Player(id)).copy(name = j.optString("n", "Player").take(PlayerProfile.MAX_NAME), avatar = j.optInt("a", 1), gun = j.optDouble("g", 1.0).toFloat().coerceIn(0.5f, 100f), seen = now(), left = false)
                 if (!isHost && j.has("m")) {
                     Mode.values().firstOrNull { it.name == j.optString("m") }?.let { if (it != mode) mode = it }
                     world = j.optString("w"); worldStyle = j.optString("ws")
+                    waves = j.optInt("wv", 5); level = TeamRules.Level.values().firstOrNull { it.name == j.optString("lv") } ?: TeamRules.Level.Normal
                     val tm = j.optJSONObject("tm") ?: return
                     for (k in tm.keys()) {
                         val pid = k.toIntOrNull() ?: continue

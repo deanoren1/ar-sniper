@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -77,13 +78,23 @@ fun PopupLayer(modifier: Modifier = Modifier, dim: Color = Color(0xB3081028), co
     }
 }
 
+/** a popup that is taller than the screen gets smaller as a whole, instead of squeezing its last row */
+private fun Modifier.shrinkToFit(): Modifier = this.layout { child, c ->
+    val p = child.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+    val room = c.maxHeight * 0.985f
+    val k = if (c.hasBoundedHeight && p.height > room) room / p.height else 1f
+    layout((p.width * k).toInt(), (p.height * k).toInt()) {
+        p.placeWithLayer(0, 0) { scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f) }
+    }
+}
+
 /** the panel with its title crest. [width] and [crestW] are in units; the content is a centred column */
 @Composable
 fun CrestPopup(m: ShopMetrics, crest: Crest, title: String, width: Float, modifier: Modifier = Modifier, crestW: Float = 520f, gap: Float = 20f, content: @Composable ColumnScope.() -> Unit) {
     val u = m.u
     val ch = crestW / crest.aspect
     val above = ch * 0.56f
-    Box(modifier.width(u * width), contentAlignment = Alignment.TopCenter) {
+    Box(modifier.shrinkToFit().width(u * width), contentAlignment = Alignment.TopCenter) {
         SystemPanel(m, Modifier.padding(top = u * above).fillMaxWidth()) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * gap),
@@ -191,7 +202,7 @@ internal fun GameDialogCard(
     enabled: Boolean = true, onClose: (() -> Unit)? = null, body: @Composable ColumnScope.(ShopMetrics) -> Unit = {}
 ) = PopupLayer(dim = Color(0x99050C26)) { m ->
     val u = m.u
-    SystemPanel(m, Modifier.width(u * 1120f)) {
+    SystemPanel(m, Modifier.shrinkToFit().width(u * 1120f)) {
         Column(Modifier.fillMaxWidth().padding(u * 36f), verticalArrangement = Arrangement.spacedBy(u * 28f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 30f)) {
                 Image(painterResource(art), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * 190f))

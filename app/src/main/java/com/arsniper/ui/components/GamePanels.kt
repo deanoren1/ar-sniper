@@ -144,7 +144,7 @@ fun ScreenHeader(
         GradientTitle(title, fontSize = 38.sp)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             if (onBack != null) {
-                GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
+                com.arsniper.ui.components.BackButton(onClick = onBack)
             } else {
                 Spacer(Modifier.width(56.dp))
             }

@@ -245,7 +245,7 @@ fun ArenaModeScreen(
             // שורה עליונה: חזרה, כוכבים, שם העולם, מטבעות
             Box(Modifier.fillMaxWidth().height(topH).padding(horizontal = 10.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterStart)) {
-                    GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = 38.dp)
+                    com.arsniper.ui.components.BackButton(onClick = onBack, size = 44.dp)
                     val maxStars = 3 * com.arsniper.game.progress.Journey.worlds.count { it.style != null && !it.style.testMode }
                     OutlinedText(
                         "★ ${PlayerProfile.totalStars}/$maxStars", fontSize = 15.sp, color = Color.White, outline = null,
@@ -435,8 +435,7 @@ fun ArenaModeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 androidx.activity.compose.BackHandler { showPhotos = false }
-                GameIconButton(
-                    icon = GameIcon.Back, onClick = { showPhotos = false }, style = GameButtonStyle.Primary, size = 36.dp,
+                com.arsniper.ui.components.BackButton(onClick = { showPhotos = false }, size = 44.dp,
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
                 )
                 Column(

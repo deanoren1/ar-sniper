@@ -234,7 +234,7 @@ fun ArenaSelectScreen(
                 .align(Alignment.TopStart)
                 .padding(start = maxOf(margin, safeL), top = maxOf(margin, insets.calculateTopPadding()))
         ) {
-            GameIconButton(GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = maxOf(unit * 110f, 40.dp))
+            com.arsniper.ui.components.BackButton(onClick = onBack)
             StarCounter(total = total, max = Journey.maxStars, unit = unit)
         }
         Row(

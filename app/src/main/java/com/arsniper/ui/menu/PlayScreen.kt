@@ -86,7 +86,7 @@ fun PlayScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val u: Dp = minOf(maxWidth / 1500f, maxHeight / 875f)
             Box(Modifier.fillMaxWidth().padding(horizontal = u * 40f, vertical = u * 16f).height(u * 100f)) {
-                GameIconButton(GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = u * 92f, modifier = Modifier.align(Alignment.CenterStart))
+                com.arsniper.ui.components.BackButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart))
                 OutlinedText("NEW PHOTO", fontSize = (u.value * 60f).sp, outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center))
                 androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = PlayerProfile.aiTickets, modifier = Modifier.align(Alignment.CenterEnd)) }
             }

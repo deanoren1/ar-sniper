@@ -97,7 +97,7 @@ fun SystemScreen(
                     // back button and counters as they always were on the menu screens (Dean, 31 Dec): the yellow tile, plain coins and gems
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = m.gutter)) {
                         CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) {
-                            GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
+                            com.arsniper.ui.components.BackButton(onClick = onBack)
                         }
                         Spacer(Modifier.width(m.u * 26f))
                         SystemTitle(title, m.headerH, icon)

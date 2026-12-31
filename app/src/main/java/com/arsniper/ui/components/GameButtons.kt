@@ -127,6 +127,11 @@ fun GameButton(
 }
 
 /** כפתור ריבועי עם אייקון בלבד (הגדרות, חנות, חזרה...) */
+/** THE back button, on every screen: yellow, the same arrow (Dean, 31 Dec). [size]: smaller only where the header is low */
+@Composable
+fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 52.dp) =
+    GameIconButton(GameIcon.Back, onClick = onClick, modifier = modifier, style = GameButtonStyle.Primary, size = size)
+
 @Composable
 fun GameIconButton(
     icon: GameIcon,

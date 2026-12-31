@@ -109,7 +109,7 @@ fun TrophyRoadScreen(onBack: () -> Unit, onShop: (() -> Unit)? = null, modifier:
                 Image(painterResource(R.drawable.hub_road_title), "Trophy Road", contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 8f).height(u * 236f))
                 CompositionLocalProvider(LocalGameFont provides GameType.Family) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = u * 14f).fillMaxWidth().height(56.dp).padding(horizontal = m.gutter)) {
-                        GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
+                        com.arsniper.ui.components.BackButton(onClick = onBack)
                         Spacer(Modifier.weight(1f))
                         CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, onPlus = onShop)
                     }
