@@ -55,6 +55,31 @@ elif [ "${MODE:-}" = extra ]; then
   for i in "${!T[@]}"; do
     [ $((i % N)) -eq "$SH" ] || continue
     t=${T[$i]}; adb shell am force-stop $PKG
+    if [[ $t == Multi:* ]]; then
+      pip install -q websockets 2>&1 | tail -1
+      read W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -Fx '{print ($1>$2?$1:$2),($1>$2?$2:$1)}')
+      tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); sleep ${3:-3}; }
+      M=${t#Multi:}; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
+      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; tap 546 638; tap 880 680; snap ${M}_01multi
+      code() { grep -oE "SNAPROOM.*: [A-Z0-9]{5} host" "$OUT/logcat.txt" | tail -1 | grep -oE "[A-Z0-9]{5} host" | cut -c1-5; }
+      F=.github/scripts/fake_player.py
+      case $M in
+        time) tap 590 754; tap 434 880 8; C=$(code); python3 $F guest $C Noa 100 > "$OUT/fake1.txt" 2>&1 & sleep 1 ;;
+        team) tap 750 880 8; C=$(code); for x in Noa Itai Maya; do python3 $F guest $C $x 60 > "$OUT/fake_$x.txt" 2>&1 & sleep 2; done ;;
+        coop) tap 115 880 8; C=$(code); for x in Noa Itai; do python3 $F guest $C $x 60 > "$OUT/fake_$x.txt" 2>&1 & sleep 2; done ;;
+        join) K=$(sha1sum app/src/main/assets/journey/jungle/s1_photo.jpg | cut -c1-40); python3 $F host Endless 50 v1-$K 2 > "$OUT/fakehost.txt" 2>&1 & sleep 8; C=$(cat /tmp/fakecode)
+          tap 575 880 5; for q in $(python3 -c "
+R=[('23456789',150,504),('ABCDEFGHJKM',111,677),('NPQRSTUVWXYZ',71,849)]
+for c in '$C':
+  for r,x,y in R:
+    if c in r: print(f'{int(x+78*r.index(c))},{y}')"); do tap ${q%,*} ${q#*,} 1; done; snap join_02code; tap 664 302 5 ;;
+      esac
+      echo "code $C" >> "$OUT/tour.txt"; sleep 6; snap ${M}_03room
+      [ $M != join ] && { tap 860 880 4; snap ${M}_04start; }
+      for k in $(seq 1 $([ $M = coop ] && echo 14 || echo 30)); do for q in 1 2 3 4 5 6; do adb shell input tap $((W*868/1000)) $((H*805/1000)); done; sleep 5; snap ${M}_05game_$(printf %02d $k); done
+      if [ $M = coop ]; then adb shell input keyevent BACK; sleep 2; snap coop_06pause; else tap 500 880 8; snap ${M}_06room; fi
+      adb shell pidof $PKG > /dev/null || echo "$t CRASH" | tee -a "$OUT/crashes.txt"; continue
+    fi
     adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
     case $t in *:0) sleep 10;; *) sleep 26;; esac
     for k in 1 2 3 4; do snap "${t//:/_}_r${i}_$k"; sleep 5; done
