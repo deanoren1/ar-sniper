@@ -6,9 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -67,7 +64,7 @@ internal fun worldIcon(style: ArenaStyle): Int? = when (style) {
     else -> null
 }
 
-/** רוחב הרשימה (מוגדלת עד קרוב לתחתית: 628/430 * 506 ≈ 745) */
+/** the width of the category list */
 private const val PANEL_W = 506f
 
 /** שם קצר בשורה, כדי שהמספר ייכנס (Frozen Tundra → Frozen) */
@@ -109,7 +106,6 @@ internal fun MyWorldsGallery(
 ) {
     val context = LocalContext.current
     var filter by remember { mutableStateOf(initialFilter) }
-    var listTop by remember { mutableStateOf(0) }
 
     // תמונות הקלאסי מוצגות ככרטיסים כמו העולמות (סגנון Classic, מפתח photo:)
     val photoWorlds = photos.map { SavedWorld(it, it, ArenaStyle.Classic, "photo:" + it.name) }
@@ -136,28 +132,9 @@ internal fun MyWorldsGallery(
             // beyond or short of the design's 1895 goes to the world cards, so nothing letterboxes
             val unit: Dp = minOf(maxWidth / 1300f, maxHeight / 875f)
             val vw = maxWidth / unit
-            // החלקה על הרשימה משמאל גוללת את הקטגוריות; העולמות מימין גוללים בעצמם (הגלילה שלהם קודמת)
             val density = androidx.compose.ui.platform.LocalDensity.current
-            val rowStep = with(density) { (unit * 94f).toPx() }
-            val panelRight = with(density) { (unit * 562f).toPx() }
             Box(
-                Modifier.size(unit * vw, unit * 875f).pointerInput(categories.size) {
-                    var dx = 0f
-                    var dy = 0f
-                    var onList = false
-                    detectDragGestures(
-                        onDragStart = { o -> dx = 0f; dy = 0f; onList = o.x < panelRight }
-                    ) { change, amount ->
-                        change.consume()
-                        dx += amount.x
-                        dy += amount.y
-                        if (onList) {
-                            // שורה אחת לכל גרירה של גובה שורה
-                            while (dy <= -rowStep) { dy += rowStep; if (listTop + 5 < categories.size) listTop++ }
-                            while (dy >= rowStep) { dy -= rowStep; if (listTop > 0) listTop-- }
-                        }
-                    }
-                }
+                Modifier.size(unit * vw, unit * 875f)
             ) {
                 fun Modifier.at(x: Float, y: Float, w: Float, h: Float) =
                     this.then(Modifier.padding(start = unit * x, top = unit * y).size(unit * w, unit * h))
@@ -173,63 +150,47 @@ internal fun MyWorldsGallery(
                 ) { OutlinedText("+ CREATE", fontSize = (unit.value * 44f).sp, color = Color.White, outlineWidth = 8f, maxLines = 1) }
                 PressImage(R.drawable.wm_gal_back, Modifier.at(48f, 6f, 106f, 98f)) { onBack() }
 
-                // רשימת הקטגוריות: 5 שורות בכל פעם
-                Image(painterResource(R.drawable.wm_gal_panel), null, contentScale = ContentScale.FillBounds, modifier = Modifier.at(52f, 112f, PANEL_W, PANEL_W * 628f / 430f))
-                // הרשימה מוגדלת עד קרוב לתחתית המסך (אותן 5 שורות, גדולות יותר)
-                val k = PANEL_W / 414f
-                // החיצים קטנים (ציורים נפרדים, הפאנל בלי חיצים ובלי שורות אפויות), השורות גבוהות ורחבות יותר
-                val rowYs = listOf(74f, 168f, 262f, 356f, 450f)
-                for (i in 0 until 5) {
-                    val c = categories.getOrNull(listTop + i)
-                    val x = 52f + 24f * k
-                    val y = 112f + rowYs[i] * k
-                    val w = 330f * k
-                    val h = 86f * k
-                    if (c == null) continue
-                    val selected = c == filter
-                    PressImage(if (selected) R.drawable.wm_gal_row_on else R.drawable.wm_gal_row, Modifier.at(x, y, w, h)) { filter = c }
-                    val (icon, label) = when (c) {
-                        "all" -> R.drawable.wm_icon_all to "All (${all.size})"
-                        "fav" -> R.drawable.wm_fav_on to "Favorites (${all.count { it.key in favorites }})"
-                        is ArenaStyle -> worldIcon(c) to "${shortTitle(c)} (${all.count { it.style == c }})"
-                        else -> null to ""
+                // the categories (Dean, 31 Dec): a blue frame, no arrows, the chosen row is gold, big icons. The list itself scrolls
+                val panelTop = 112f
+                val panelH = 875f - panelTop - 18f
+                val corner = RoundedCornerShape(unit * 56f)
+                Box(
+                    Modifier.at(52f, panelTop, PANEL_W, panelH)
+                        .background(Color(0xFF04103A), corner).padding(unit * 4f)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF7FD0FF), Color(0xFF2B7BF5), Color(0xFF1F62E8))), RoundedCornerShape(unit * 52f)).padding(unit * 9f)
+                        .background(Color(0xFF0B2A86), RoundedCornerShape(unit * 44f)).padding(unit * 5f)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF14104E), Color(0xFF090836))), RoundedCornerShape(unit * 40f))
+                ) {
+                    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    // five whole rows and a piece of the sixth: it is clear that there is more, without arrows
+                    val rowH = 116f
+                    androidx.compose.foundation.lazy.LazyColumn(
+                        state = listState, verticalArrangement = Arrangement.spacedBy(unit * 12f),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = unit * 20f),
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(unit * 40f)).padding(start = unit * 20f, end = unit * 30f)
+                    ) {
+                        items(categories.size) { i ->
+                            val c = categories[i]
+                            val selected = c == filter
+                            val (icon, label) = when (c) {
+                                "all" -> R.drawable.wm_icon_all to "All (${all.size})"
+                                "fav" -> R.drawable.wm_fav_on to "Favorites (${all.count { it.key in favorites }})"
+                                is ArenaStyle -> worldIcon(c) to "${shortTitle(c)} (${all.count { it.style == c }})"
+                                else -> null to ""
+                            }
+                            CategoryRow(unit, rowH, icon, label, selected) { filter = c }
+                        }
                     }
-                    // הסמל בתוך הכפתור (לא חורג מהקצה המעוגל)
-                    if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.at(x + h * 0.26f, y + h * 0.17f, h * 0.66f, h * 0.66f))
-                    OutlinedText(
-                        label, fontSize = (unit.value * 36f).sp, color = Color.White, outlineWidth = 6f,
-                        modifier = Modifier.at(x + h * 0.98f, y, w - h * 0.98f - 18f, h).wrapContentSize(Alignment.Center)
-                    )
-                }
-                // חיצים של הרשימה
-                // פס הגלילה: הסמן זז לפי המקום ברשימה, ואפשר לגרור אותו או ללחוץ על הפס
-                run {
-                    val n = categories.size
-                    val trackTop = 108f
-                    val trackLen = 402f
-                    val thumbLen = if (n <= 5) trackLen else maxOf(80f, trackLen * 5f / n)
-                    val frac = if (n <= 5) 0f else listTop.toFloat() / (n - 5)
-                    val thumbTop = trackTop + (trackLen - thumbLen) * frac
-                    Image(
-                        painterResource(R.drawable.wm_gal_thumb), null, contentScale = ContentScale.FillBounds,
-                        modifier = Modifier.at(52f + 352f * k, 112f + thumbTop * k, 44f * k, thumbLen * k)
-                    )
-                    val trackPx = with(density) { (unit * trackLen * k).toPx() }
-                    fun jump(y: Float) {
-                        if (n <= 5) return
-                        val t = ((y / trackPx) * trackLen - thumbLen / 2f) / (trackLen - thumbLen)
-                        listTop = Math.round(t.coerceIn(0f, 1f) * (n - 5))
+                    // a thin bar shows the place in the list
+                    val info = listState.layoutInfo
+                    val seen = info.visibleItemsInfo.size.coerceAtLeast(1)
+                    if (listState.canScrollForward || listState.canScrollBackward) {
+                        val track = panelH - 36f - 60f
+                        val len = track * seen / categories.size
+                        val frac = (listState.firstVisibleItemIndex + listState.firstVisibleItemScrollOffset / with(density) { (unit * (rowH + 12f)).toPx() }) / (categories.size - panelH / (rowH + 12f)).coerceAtLeast(1f)
+                        Box(Modifier.align(Alignment.TopEnd).padding(end = unit * 10f, top = unit * (30f + (track - len) * frac.coerceIn(0f, 1f))).size(unit * 9f, unit * len).background(Color(0xFF6FD0FF), RoundedCornerShape(50)))
                     }
-                    Box(
-                        Modifier.at(52f + 340f * k, 112f + trackTop * k, 68f * k, trackLen * k)
-                            .pointerInput(n) { detectTapGestures { jump(it.y) } }
-                            .pointerInput(n) { detectDragGestures(onDragStart = { jump(it.y) }) { change, _ -> change.consume(); jump(change.position.y) } }
-                    )
                 }
-                val arrowS = 50f
-                val arrowX = 52f + 190f * k - arrowS / 2f
-                PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 14f * k, arrowS, arrowS).graphicsLayer { rotationZ = 90f; alpha = if (listTop > 0) 1f else 0.4f }) { if (listTop > 0) listTop-- }
-                PressImage(R.drawable.wm_gal_prev, Modifier.at(arrowX, 112f + 548f * k, arrowS, arrowS).graphicsLayer { rotationZ = -90f; alpha = if (listTop + 5 < categories.size) 1f else 0.4f }) { if (listTop + 5 < categories.size) listTop++ }
 
                 // העולמות: שתי עמודות, גלילה למעלה ולמטה
                 // הכרטיסים גדולים ככל האפשר: כל הרוחב שמימין לרשימה (החיצים עברו לשורת הנקודות למטה)
@@ -335,6 +296,28 @@ internal fun MyWorldsGallery(
                         .background(Color(0xCCB98CFF), RoundedCornerShape(50)))
                 }
             }
+        }
+    }
+}
+
+/** one category: a pill, navy with a blue rim, or gold when it is the chosen one */
+@Composable
+private fun CategoryRow(unit: Dp, h: Float, icon: Int?, label: String, selected: Boolean, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val pill = RoundedCornerShape(50)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.size(unit * (PANEL_W - 36f - 50f), unit * h)
+            .graphicsLayer { val s = if (pressed) 0.96f else 1f; scaleX = s; scaleY = s }
+            .background(Color(0xFF050B30), pill).padding(unit * 3f)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(if (selected) listOf(Color(0xFFFFE97A), Color(0xFFFFB21A)) else listOf(Color(0xFF3FA8FF), Color(0xFF1B55D8))), pill).padding(unit * 5f)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(if (selected) listOf(Color(0xFFFFC21E), Color(0xFFFF9A0A)) else listOf(Color(0xFF122B86), Color(0xFF0A164E))), pill)
+            .clickable(interactionSource = src, indication = null, onClick = onClick).padding(start = unit * 24f, end = unit * 22f)
+    ) {
+        if (icon != null) Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(unit * h * 0.74f))
+        BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            OutlinedText(label, fontSize = com.arsniper.ui.shop.fitFont(label, unit * 42f, maxWidth - unit * 12f), color = Color.White, outlineWidth = 7f, maxLines = 1, tight = true)
         }
     }
 }

@@ -1,5 +1,10 @@
 package com.arsniper.ui.menu
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.arsniper.ui.shop.tsp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,31 +40,38 @@ import com.arsniper.ui.theme.ResponsiveBox
 fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Unit, onSceneDebug: () -> Unit, onCoop: () -> Unit = {}, onStageLab: () -> Unit = {}, modifier: Modifier = Modifier) {
     PlayerProfile.revision.hashCode()
     val context = androidx.compose.ui.platform.LocalContext.current
-    ResponsiveBox(modifier = modifier.background(GameColors.Navy900)) { ui ->
-        com.arsniper.ui.components.MenuBackdrop()
-        Column(modifier = Modifier.padding(ui.dp(14f))) {
-            ScreenHeader(title = "SETTINGS", onBack = onBack)
-            Spacer(Modifier.height(ui.dp(16f)))
-            Box(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter
-            ) {
-                NavyPanel(modifier = Modifier.widthIn(max = ui.dp(460f))) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(ui.dp(14f)),
-                        modifier = Modifier.padding(ui.dp(18f))
-                    ) {
-                        SettingRow("UNLOCK ALL WORLDS (TEST)", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
-                        SettingRow("MUSIC", PlayerProfile.musicOn) { PlayerProfile.musicOn = it; com.arsniper.audio.Music.setEnabled(context, it) }
-                        SettingRow("SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
-                        SettingRow("VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
-                        SettingRow("GYRO AIMING", PlayerProfile.gyroAim) { PlayerProfile.gyroAim = it }
-                        if (PlayerProfile.gyroAim) GyroSensitivityRow()
-                        OutlinedText(
-                            "Turn the phone to aim in the normal arena. The joystick still works. Panorama arenas always use the gyro.",
-                            fontSize = 12.sp, color = GameColors.Ice, outline = null
-                        )
-                        SettingRow("FPS METER (DEBUG)", PlayerProfile.fpsMeter) { PlayerProfile.fpsMeter = it }
+    com.arsniper.ui.components.SystemScreen(
+        "SETTINGS", PlayerProfile.coins, PlayerProfile.diamonds, onBack, modifier,
+        icon = com.arsniper.R.drawable.hi_gear, art = com.arsniper.R.drawable.hub_soft_bg
+    ) { m ->
+        val u = m.u
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 26f), modifier = Modifier.fillMaxSize().padding(horizontal = u * 20f)) {
+            // the player's settings
+            com.arsniper.ui.components.SystemPanel(m, Modifier.weight(1.1f).fillMaxHeight()) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(u * 16f),
+                    modifier = Modifier.fillMaxSize().padding(u * 26f).clip(RoundedCornerShape(u * 30f)).verticalScroll(rememberScrollState())
+                ) {
+                    SettingRow(m, "MUSIC", PlayerProfile.musicOn) { PlayerProfile.musicOn = it; com.arsniper.audio.Music.setEnabled(context, it) }
+                    SettingRow(m, "SOUND EFFECTS", PlayerProfile.soundOn) { PlayerProfile.soundOn = it }
+                    SettingRow(m, "VIBRATION", PlayerProfile.vibrationOn) { PlayerProfile.vibrationOn = it }
+                    SettingRow(m, "GYRO AIMING", PlayerProfile.gyroAim) { PlayerProfile.gyroAim = it }
+                    if (PlayerProfile.gyroAim) com.arsniper.ui.components.SystemCard(m, Modifier.fillMaxWidth()) { Box(Modifier.padding(horizontal = u * 26f, vertical = u * 14f)) { GyroSensitivityRow() } }
+                    OutlinedText(
+                        "Turn the phone to aim in the normal arena. The joystick still works. Panorama arenas always use the gyro.",
+                        fontSize = (u * 30f).tsp(), color = com.arsniper.ui.components.Ds.Muted, outline = null, tight = true
+                    )
+                }
+            }
+            // tests and creator tools
+            com.arsniper.ui.components.SystemPanel(m, Modifier.weight(1f).fillMaxHeight()) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(u * 16f),
+                    modifier = Modifier.fillMaxSize().padding(u * 26f).clip(RoundedCornerShape(u * 30f)).verticalScroll(rememberScrollState())
+                ) {
+                    OutlinedText("CREATOR TOOLS", fontSize = (u * 40f).tsp(), color = com.arsniper.ui.components.Ds.Gold, maxLines = 1, tight = true)
+                    SettingRow(m, "UNLOCK ALL WORLDS", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
+                    SettingRow(m, "FPS METER", PlayerProfile.fpsMeter) { PlayerProfile.fpsMeter = it }
                         OwnerKeyField()
                         GameButton(
                             text = "SCENE ANALYSIS (DEBUG)",
@@ -179,17 +191,15 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                 }
             }
         }
-    }
 }
 
 @Composable
-private fun SettingRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        OutlinedText(label, fontSize = 20.sp, outline = null, modifier = Modifier.weight(1f))
-        GameToggle(checked = checked, onChange = onChange)
+private fun SettingRow(m: com.arsniper.ui.shop.ShopMetrics, label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    com.arsniper.ui.components.SystemCard(m, Modifier.fillMaxWidth().height(m.u * 104f)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(horizontal = m.u * 28f)) {
+            OutlinedText(label, fontSize = (m.u * 40f).tsp(), maxLines = 1, tight = true, modifier = Modifier.weight(1f))
+            Toggle(m, checked) { onChange(!checked) }
+        }
     }
 }
 

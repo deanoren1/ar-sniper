@@ -620,6 +620,7 @@ fun GameScreen(
                     else if (com.arsniper.game.progress.Progression.baseHp(e.maxHp) >= 5) 10 else 5
                 )
                 PlayerProfile.addKill()
+                if (e.id == ArenaDirector.BOSS_ID) com.arsniper.data.PlayerHub.addBoss()
                 gainCoins(com.arsniper.game.progress.Progression.scaledCoins(r.coins))
                 if (r.gemChance > 0f && kotlin.random.Random.nextFloat() < r.gemChance) {
                     PlayerProfile.addDiamonds(1)
@@ -636,11 +637,19 @@ fun GameScreen(
         val delta = total - sfxMemo.banked
         if (delta > 0) {
             PlayerProfile.addCoins(delta)
+            com.arsniper.data.PlayerHub.addGameCoins(delta)
             sfxMemo.banked = total
         }
     }
     DisposableEffect(Unit) {
         onDispose { bankRun() }
+    }
+    // play time for the profile: counted while the battle runs, kept every 10 seconds
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(10_000)
+            if (started && !paused && !inBackground[0]) com.arsniper.data.PlayerHub.addPlaySeconds(10)
+        }
     }
 
     // עולם אישי: גל הושלם. שומרים שיא מיד (גם אם יוצאים באמצע הגל הבא), וגביע חדש נותן מטבעות פעם אחת
@@ -1221,6 +1230,7 @@ fun GameScreen(
                                         PlayerProfile.addXp(xpGain)
                                         showToast(if (tr > 0) "+$tr TROPHIES   +$xpGain XP" else "+$xpGain XP")
                                         PlayerProfile.recordStageStars(style, stage, director.stars)
+                                        com.arsniper.data.PlayerHub.stageResult(true)
                                         if (stage == com.arsniper.game.progress.JourneyStages.BOSS) {
                                             // עולם שנפתח במסע פותח גם את הסגנון שלו ליצירה מתמונות
                                             val styles = com.arsniper.game.progress.ArenaStyle.values().filter { com.arsniper.ml.AiWorld.serverStyle(it) != null }
@@ -1238,6 +1248,7 @@ fun GameScreen(
                                     if (stage > 0 && coop == null && !sfxMemo.trophyLoss) {
                                         sfxMemo.trophyLoss = true
                                         PlayerProfile.addTrophies(if (stage == com.arsniper.game.progress.JourneyStages.BOSS) -2 else -1)
+                                        com.arsniper.data.PlayerHub.stageResult(false)
                                     }
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Lose)

@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
         }
 
         com.arsniper.data.PlayerProfile.init(this)
+        com.arsniper.data.PlayerHub.start(java.io.File(filesDir, "ai_world").listFiles()?.count { it.extension == "jpg" } ?: 0)
         StageTest.read(intent)
 
         // התראה "העולם מוכן" כשהיצירה ברקע מסתיימת (אנדרואיד 13+)

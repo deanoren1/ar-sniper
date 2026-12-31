@@ -1,5 +1,8 @@
 package com.arsniper.ui.components
 
+import androidx.compose.ui.zIndex
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.offset
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -77,12 +81,16 @@ object Ds {
 @Composable
 fun SystemScreen(
     title: String, coins: Int, diamonds: Int, onBack: () -> Unit, modifier: Modifier = Modifier,
+    /** an icon before the title, and a picture behind the screen (REWARDS, MESSAGES, DAILY QUESTS); null = the navy backdrop */
+    @DrawableRes icon: Int? = null, @DrawableRes art: Int? = null,
+    /** the green + after the counters; null = no + */
+    onShop: (() -> Unit)? = null,
     overlay: @Composable BoxScope.(ShopMetrics) -> Unit = {},
     content: @Composable (ShopMetrics) -> Unit
 ) {
     CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
         Box(modifier.fillMaxSize()) {
-            SystemBackdrop()
+            if (art == null) SystemBackdrop() else Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             ShopSafeArea { m ->
                 Column(Modifier.fillMaxSize()) {
                     Spacer(Modifier.height(m.u * 14f))
@@ -92,9 +100,9 @@ fun SystemScreen(
                             GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
                         }
                         Spacer(Modifier.width(m.u * 26f))
-                        SystemTitle(title, m.headerH)
+                        SystemTitle(title, m.headerH, icon)
                         Spacer(Modifier.weight(1f))
-                        CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(coins, diamonds) }
+                        CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(coins, diamonds, onPlus = onShop) }
                     }
                     Spacer(Modifier.height(m.u * 20f))
                     Box(Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)) { content(m) }
@@ -105,18 +113,24 @@ fun SystemScreen(
     }
 }
 
-/** the title pill: the shape of the ARMORY title, navy with a gold rim and gold letters */
+/** the screen title (Dean's mockups, 31 Dec): big white letters; with an [icon] they sit on a navy plate that fades to the right */
 @Composable
-fun SystemTitle(title: String, hh: Dp) {
+fun SystemTitle(title: String, hh: Dp, @DrawableRes icon: Int? = null) {
     val k = hh / 104f
-    val shape = RoundedCornerShape(k * 40f)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.height(hh * 0.78f)
-            .background(Brush.verticalGradient(listOf(Color(0xFF17326F), Color(0xFF0A1840))), shape)
-            .border(k * 4f, Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)), shape)
-            .padding(horizontal = k * 52f)
-    ) { OutlinedText(title, fontSize = (k * 52f).tsp(), color = Ds.Gold, maxLines = 1, tight = true) }
+    if (icon == null) {
+        OutlinedText(title, fontSize = (k * 74f).tsp(), outlineWidth = 10f, maxLines = 1, tight = true)
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(icon), null, modifier = Modifier.size(k * 100f).graphicsLayer { translationX = k.toPx() * 14f }.zIndex(1f))
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier.height(k * 82f)
+                .background(Brush.verticalGradient(listOf(Color(0xFF123A8C), Color(0xFF0A1F56))), RoundedCornerShape(topEnd = k * 40f, bottomEnd = k * 40f))
+                .border(k * 3f, Color(0xFF061436), RoundedCornerShape(topEnd = k * 40f, bottomEnd = k * 40f))
+                .padding(start = k * 34f, end = k * 46f)
+        ) { OutlinedText(title, fontSize = (k * 62f).tsp(), outlineWidth = 9f, maxLines = 1, tight = true) }
+    }
 }
 
 /** navy gradient with one light line under the header */
@@ -180,7 +194,10 @@ fun SystemTab(m: ShopMetrics, text: String, @DrawableRes icon: Int, selected: Bo
         androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
         val tw = maxWidth - h * 0.78f
         Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(h * 0.62f))
+        Image(
+            painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(h * 0.62f),
+            colorFilter = if (selected) androidx.compose.ui.graphics.ColorFilter.tint(Ds.DarkText) else null
+        )
         Spacer(Modifier.width(h * 0.16f))
         OutlinedText(
             text, fontSize = fitFont(text, h * 0.44f, tw), color = if (selected) Ds.DarkText else Color.White,
@@ -207,8 +224,7 @@ fun GreenButton(m: ShopMetrics, text: String, width: Dp, height: Dp, modifier: M
 
 /** progress bar with its label inside: gold for trophies, green for XP. [badge] sits on the left end */
 @Composable
-fun LabelBar(m: ShopMetrics, fraction: Float, label: String, gold: Boolean, modifier: Modifier, badge: @Composable (Dp) -> Unit) {
-    val h = m.u * 74f
+fun LabelBar(m: ShopMetrics, fraction: Float, label: String, gold: Boolean, modifier: Modifier, h: Dp = m.u * 74f, badge: @Composable (Dp) -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(modifier.height(h).clip(shape).background(Ds.Well).border(m.u * 4f, Ds.Border, shape)) {
         Row(Modifier.fillMaxSize().padding(m.u * 7f)) {
@@ -246,3 +262,88 @@ fun Modifier.fadeRight(width: Dp, on: () -> Boolean): Modifier = this
             blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
         )
     }
+
+/** the yellow action button of the mockups (VIEW ROAD, CLAIM on the road): dark letters or white ones on gold */
+@Composable
+fun GoldButton(m: ShopMetrics, text: String, width: Dp, height: Dp, modifier: Modifier = Modifier, dark: Boolean = true, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(height * 0.46f)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(width, height).softGlow(Ds.Gold, height * 0.46f)
+            .background(Color(0xFF7A3B00), shape).padding(bottom = height * 0.08f)
+            .background(Brush.verticalGradient(listOf(Ds.GoldTop, Color(0xFFFFB81F), Ds.GoldBottom)), shape)
+            .border(m.u * 4f, Color(0xFFFFF0A8), shape)
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
+    ) {
+        OutlinedText(
+            text, fontSize = fitFont(text, height * 0.5f, width * 0.86f), color = if (dark) Color(0xFF2A1400) else Color.White,
+            outline = if (dark) null else Color(0xFF5A2600), maxLines = 1, tight = true
+        )
+    }
+}
+
+/** the blue action button (GO, OPEN) */
+@Composable
+fun BlueButton(m: ShopMetrics, text: String, width: Dp, height: Dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(height * 0.42f)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(width, height).background(Color(0xFF0A2A6B), shape).padding(bottom = height * 0.08f)
+            .background(Brush.verticalGradient(listOf(Color(0xFF5CC0FF), Color(0xFF1668E8))), shape)
+            .border(m.u * 3f, Color(0xFFA6E0FF), shape)
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
+    ) { OutlinedText(text, fontSize = fitFont(text, height * 0.52f, width * 0.86f), maxLines = 1, tight = true) }
+}
+
+/** the red "!" that says something waits here */
+@Composable
+fun AlertDot(size: Dp, modifier: Modifier = Modifier, text: String = "!") {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(size).background(Color(0xFF3A0008), CircleShape).padding(size * 0.03f).background(Color.White, CircleShape).padding(size * 0.07f)
+            .background(Brush.verticalGradient(listOf(Color(0xFFFF5A5A), Color(0xFFD3101E))), CircleShape)
+    ) { OutlinedText(text, fontSize = (size * 0.6f).tsp(), outline = null, maxLines = 1, tight = true) }
+}
+
+/** a round green check */
+@Composable
+fun CheckDot(size: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val r = this.size.width / 2f
+        drawCircle(Color(0xFF06331A), r)
+        drawCircle(Brush.verticalGradient(listOf(Color(0xFF4CE070), Color(0xFF15A336))), r * 0.88f)
+        val p = Path().apply { moveTo(r * 0.58f, r * 1.02f); lineTo(r * 0.88f, r * 1.32f); lineTo(r * 1.42f, r * 0.7f) }
+        drawPath(p, Color.White, style = Stroke(width = r * 0.24f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    }
+}
+
+/** a bar with its text in the middle: green for quests, gold for goals */
+@Composable
+fun MiniBar(m: ShopMetrics, fraction: Float, label: String, height: Dp, modifier: Modifier = Modifier, gold: Boolean = false) {
+    val shape = RoundedCornerShape(50)
+    Box(modifier.height(height).clip(shape).background(Color(0xFF071233)).border(m.u * 3f, Color(0xFF0A1B4A), shape), contentAlignment = Alignment.CenterStart) {
+        if (fraction > 0f) Box(
+            Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0.06f, 1f)).padding(m.u * 4f)
+                .background(Brush.verticalGradient(if (gold) listOf(Ds.GoldTop, Ds.GoldBottom) else listOf(Ds.GreenTop, Ds.GreenBottom)), shape)
+        )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { OutlinedText(label, fontSize = (height * 0.62f).tsp(), maxLines = 1, tight = true) }
+    }
+}
+
+/** a small choice pill (sub tabs): gold with dark letters when chosen */
+@Composable
+fun SmallTab(m: ShopMetrics, text: String, selected: Boolean, modifier: Modifier, height: Dp = m.u * 70f, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.height(height)
+            .background(if (selected) Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)) else Brush.verticalGradient(listOf(Color(0xFF1B3A7C), Color(0xFF0E1F4C))), shape)
+            .border(m.u * 4f, if (selected) Color(0xFFFFF3B0) else Ds.Border, shape)
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
+    ) {
+        OutlinedText(
+            text, fontSize = fitFont(text, height * 0.46f, maxWidth - height * 0.5f), color = if (selected) Ds.DarkText else Color.White,
+            outline = if (selected) null else Color(0xFF0A1230), maxLines = 1, tight = true
+        )
+    }
+}

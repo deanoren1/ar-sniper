@@ -54,6 +54,7 @@ class AiWorldWorker(private val ctx: Context, params: WorkerParameters) : Corout
         val bmp = BitmapFactory.decodeFile(src.absolutePath) ?: return refund(paid, payKey)
         val made = AiWorld.createWorld(ctx, key, style, bmp)
         return if (made != null) {
+            com.arsniper.data.PlayerHub.addAiWorld()
             notifyReady()
             Result.success()
         } else if (runAttemptCount < 1 && !AiWorld.lastError.contains("limit", true) && !AiWorld.lastError.contains("budget", true)) {

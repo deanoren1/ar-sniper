@@ -35,6 +35,12 @@ object PlayerProfile {
         revision++
     }
 
+    // raw access for PlayerHub (same file on the phone, same redraw)
+    internal fun int(key: String, default: Int = 0): Int = getInt(key, default).also { revision.hashCode() }
+    internal fun setInt(key: String, value: Int) = putInt(key, value)
+    internal fun str(key: String): String = (prefs?.getString(key, "") ?: "").also { revision.hashCode() }
+    internal fun setStr(key: String, value: String) { prefs?.edit()?.putString(key, value)?.apply(); revision++ }
+
     private fun getInt(key: String, default: Int = 0): Int = prefs?.getInt(key, default) ?: default
 
     private fun putInt(key: String, value: Int) {
@@ -58,7 +64,7 @@ object PlayerProfile {
     fun resetWorldProgress() {
         val p = prefs ?: return
         val e = p.edit()
-        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_", "own_")
+        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_", "own_", "hub_log", "hub_streak", "hub_best_streak", "hub_bosses")
         for (k in p.all.keys) if (prefixes.any { k.startsWith(it) }) e.remove(k)
         e.apply()
         revision++
@@ -182,6 +188,7 @@ object PlayerProfile {
         putInt("p_xp", xp + amount)
         val after = xpLevel().first
         for (l in before + 1..after) addCoins(50 * l)
+        if (after > before) PlayerHub.onLevel(after)
         return after - before
     }
 
@@ -195,7 +202,7 @@ object PlayerProfile {
         if (delta == 0) return
         val cur = (trophies + delta).coerceAtLeast(0)
         putInt("tr_cur", cur)
-        if (cur > trophiesBest) putInt("tr_best", cur)
+        if (cur > trophiesBest) { putInt("tr_best", cur); PlayerHub.onTier(cur) }
     }
 
     /** פעם אחת בלבד לכל מפתח (בונוס בוס, השלמת עולם): true אם עכשיו נוצל */
@@ -217,14 +224,14 @@ object PlayerProfile {
     fun tierOf(t: Int): Tier = TIERS.last { t >= it.from }
 
     /** Trophy Road: פרסים לפי שיא הגביעים; פרס שנפתח נשאר לתמיד (צריך לאסוף) */
-    class RoadReward(val at: Int, val title: String, val coins: Int = 0, val item: String? = null, val flag: String? = null)
+    class RoadReward(val at: Int, val title: String, val coins: Int = 0, val item: String? = null, val flag: String? = null, val cards: Int = 0)
     val ROAD = listOf(
         RoadReward(50, "500 COINS", coins = 500),
         RoadReward(100, "PROFILE FRAME", flag = "frame_gold"),
         RoadReward(200, "NEW WEAPON: SMG", item = "smg"),
         RoadReward(300, "1,000 COINS", coins = 1000),
         RoadReward(500, "JUNGLE SKIN", item = "skin_jungle"),
-        RoadReward(750, "SHOT EFFECT", flag = "shot_fx"),
+        RoadReward(750, "3 AI CARDS", cards = 3),
         RoadReward(1000, "MASTER TITLE", flag = "title_master"),
         RoadReward(1500, "RARE WEAPON: ROCKET POD", item = "rocket_pod"),
         RoadReward(2000, "CHAMPION SKIN", item = "skin_galaxy")
@@ -238,6 +245,8 @@ object PlayerProfile {
         if (r.coins > 0) addCoins(r.coins)
         r.item?.let { putInt("arm_own_$it", 1) }
         r.flag?.let { putInt("flag_$it", 1) }
+        if (r.cards > 0) addTickets(r.cards)
+        PlayerHub.claimed("Trophy Road: " + r.title.substringAfter(": ").lowercase().replaceFirstChar { it.uppercase() }, coins = r.coins)
         return true
     }
     /** כל הכוכבים שנאספו בשלבי המסע */
@@ -367,6 +376,7 @@ object PlayerProfile {
         prefs?.edit()?.putStringSet("claimed_goals", set)?.apply()
         if (goal.reward.coins > 0) addCoins(goal.reward.coins)
         if (goal.reward.gems > 0) addDiamonds(goal.reward.gems)
+        PlayerHub.claimed(goal.title, goal.reward.coins, goal.reward.gems)
         revision++
         return true
     }
@@ -553,7 +563,7 @@ object PlayerProfile {
 
     fun recordStageStars(style: ArenaStyle, stage: Int, stars: Int) {
         val value = stars.coerceIn(0, 3)
-        if (value > stageStars(style, stage)) putInt("stage_stars_${style.name}_$stage", value)
+        if (value > stageStars(style, stage)) { putInt("stage_stars_${style.name}_$stage", value); PlayerHub.onStars(totalStageStars()) }
     }
 
     /** האם כבר הוצגה החשיפה של עולם ה-AI בעיגול של השלב (אחרי הסיום הראשון) */
@@ -577,7 +587,9 @@ object PlayerProfile {
     /** שומר רק אם התוצאה טובה מהקודמת */
     fun recordStars(style: ArenaStyle, stars: Int) {
         val value = stars.coerceIn(0, 3)
+        val first = starsOf(style) == 0 && value > 0
         if (value > starsOf(style)) putInt("arena_stars_${style.name}", value)
+        if (first) PlayerHub.onWorldDone(style)
     }
 
     /**
