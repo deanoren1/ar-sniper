@@ -82,10 +82,10 @@ internal fun StatTile(m: ShopMetrics, @DrawableRes icon: Int, label: String, val
     SystemCard(m, modifier) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = m.u * 12f, vertical = m.u * 8f), contentAlignment = Alignment.Center) {
             val w = maxWidth
-            val h = minOf(maxHeight, m.u * 170f)
-            val ic = h * 0.42f
+            val h = minOf(maxHeight, m.u * 180f)
+            val ic = h * 0.5f
             val lines = label.split('\n')
-            val fs = lines.minOf { fitFont(it, h * 0.17f, w - ic - m.u * 14f).value }
+            val fs = lines.minOf { fitFont(it, h * 0.2f, w - ic - m.u * 14f).value }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(icon), null, modifier = Modifier.size(ic))
@@ -94,7 +94,7 @@ internal fun StatTile(m: ShopMetrics, @DrawableRes icon: Int, label: String, val
                         for (l in lines) OutlinedText(l, fontSize = fs.sp, outlineWidth = 5f, maxLines = 1, tight = true)
                     }
                 }
-                OutlinedText(value, fontSize = fitFont(value, h * 0.32f, w), maxLines = 1, tight = true)
+                OutlinedText(value, fontSize = fitFont(value, h * 0.4f, w), maxLines = 1, tight = true)
             }
         }
     }
@@ -108,7 +108,7 @@ internal fun OverviewTab(m: ShopMetrics, onRoad: () -> Unit, onArmory: () -> Uni
     val hidden = !PlayerProfile.showStats
     fun v(s: String) = if (hidden) "•••" else s
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(u * 18f)) {
-        RoadBanner(m, Modifier.fillMaxWidth().weight(1.22f), onRoad)
+        RoadBanner(m, Modifier.fillMaxWidth().weight(1.32f), onRoad)
         Row(horizontalArrangement = Arrangement.spacedBy(u * 16f), modifier = Modifier.fillMaxWidth().weight(0.95f)) {
             StatTile(m, R.drawable.hi_target, "BATTLES\nPLAYED", v(num(PlayerProfile.gamesPlayed)), Modifier.weight(1f).fillMaxHeight())
             StatTile(m, R.drawable.arm_star, "TOTAL\nSTARS", v(num(PlayerProfile.totalStageStars())), Modifier.weight(1f).fillMaxHeight())
@@ -184,27 +184,31 @@ private fun RoadBanner(m: ShopMetrics, modifier: Modifier, onRoad: () -> Unit) {
 private fun Loadout(m: ShopMetrics, modifier: Modifier, onArmory: () -> Unit) {
     val u = m.u
     SystemCard(m, modifier.clickable(remember { MutableInteractionSource() }, null, onClick = onArmory)) {
-        Column(Modifier.fillMaxSize().padding(horizontal = u * 20f, vertical = u * 14f)) {
-            val gun = PlayerProfile.armoryWeapon
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedText("LOADOUT", fontSize = (u * 34f).tsp(), maxLines = 1, tight = true)
-                Spacer(Modifier.width(u * 18f))
-                OutlinedText(Armory.item(gun)?.title ?: "", fontSize = (u * 28f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
-            }
-            Spacer(Modifier.height(u * 10f))
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                val h = maxHeight
-                val tile = minOf(h, (maxWidth - u * 32f) * 0.27f)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 16f), modifier = Modifier.fillMaxSize()) {
-                    val shape = RoundedCornerShape(u * 24f)
-                    Box(Modifier.weight(1f).fillMaxHeight().background(Brush.verticalGradient(listOf(Color(0xFF6A2BD8), Color(0xFF32107E))), shape).border(u * 3f, Color(0xFF9A6BFF), shape)) {
-                        val art = drawableId("arm_w_$gun")
-                        if (art != 0) Image(painterResource(art), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(u * 8f))
-                        OutlinedText("Lv. ${PlayerProfile.armoryLevel(gun)}", fontSize = (u * 34f).tsp(), maxLines = 1, tight = true, modifier = Modifier.align(Alignment.BottomEnd).padding(end = u * 14f, bottom = u * 6f))
+        val gun = PlayerProfile.armoryWeapon
+        BoxWithConstraints(Modifier.fillMaxSize().padding(u * 14f)) {
+            val h = maxHeight
+            val tile = minOf(h, (maxWidth - u * 28f) * 0.26f)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 14f), modifier = Modifier.fillMaxSize()) {
+                val shape = RoundedCornerShape(u * 24f)
+                // the gun fills its tile; its name and level stand on the left
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFF32107E), Color(0xFF7A35E8), Color(0xFF4A1BA8))), shape).border(u * 3f, Color(0xFF9A6BFF), shape)) {
+                    val w = maxWidth
+                    val art = drawableId("arm_w_$gun")
+                    val wide = w > h * 1.9f
+                    if (art != 0) Image(
+                        painterResource(art), null, contentScale = ContentScale.Fit, alignment = if (wide) Alignment.CenterEnd else Alignment.TopCenter,
+                        modifier = Modifier.fillMaxSize().padding(start = u * 8f, end = u * 10f, top = u * 6f, bottom = if (wide) u * 6f else h * 0.24f)
+                    )
+                    Column(Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomStart).padding(start = u * 16f, bottom = if (wide) u * 0f else u * 6f)) {
+                        val room = if (wide) w - h * 1.5f else w - u * 24f
+                        if (wide) OutlinedText("LOADOUT", fontSize = fitFont("LOADOUT", u * 34f, room), maxLines = 1, tight = true)
+                        val t = Armory.item(gun)?.title ?: ""
+                        if (wide) for (l in t.split(' ')) OutlinedText(l, fontSize = fitFont(l, u * 26f, room), color = Color(0xFFE0D0FF), outline = null, maxLines = 1, tight = true)
+                        OutlinedText("Lv. ${PlayerProfile.armoryLevel(gun)}", fontSize = (u * 34f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
                     }
-                    Slot(m, "ABILITY", PlayerProfile.armoryAbility, tile)
-                    Slot(m, "SKIN", PlayerProfile.armorySkin, tile)
                 }
+                Slot(m, "ABILITY", PlayerProfile.armoryAbility, tile)
+                Slot(m, "SKIN", PlayerProfile.armorySkin, tile)
             }
         }
     }
@@ -333,7 +337,7 @@ internal fun JourneyTab(m: ShopMetrics, initialSub: Int) {
 @Composable
 private fun JournalRow(m: ShopMetrics, e: PlayerHub.Entry, first: Boolean, last: Boolean) {
     val u = m.u
-    val h = u * 124f
+    val h = u * 104f
     val st = ArenaStyle.values().firstOrNull { it.name == e.arg }
     val (title, text) = when (e.type) {
         "world" -> "${st?.let { worldName(it) } ?: e.arg} unlocked" to "A new world is open for you!"
@@ -344,7 +348,7 @@ private fun JournalRow(m: ShopMetrics, e: PlayerHub.Entry, first: Boolean, last:
         "level" -> "Level ${e.arg}" to "You reached player level ${e.arg}!"
         else -> e.arg to ""
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(h + u * 12f)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(h + u * 10f)) {
         // the green line of the story
         Box(Modifier.width(u * 74f).fillMaxHeight(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
@@ -377,7 +381,7 @@ private fun JournalRow(m: ShopMetrics, e: PlayerHub.Entry, first: Boolean, last:
                 BoxWithConstraints(Modifier.weight(1f)) {
                     val w = maxWidth
                     Column {
-                        OutlinedText(title, fontSize = fitFont(title, u * 40f, w), maxLines = 1, tight = true)
+                        OutlinedText(title, fontSize = fitFont(title, u * 38f, w), maxLines = 1, tight = true)
                         OutlinedText(text, fontSize = fitFont(text, u * 28f, w), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
                     }
                 }

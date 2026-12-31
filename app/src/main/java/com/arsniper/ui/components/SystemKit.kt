@@ -93,7 +93,7 @@ fun SystemScreen(
             if (art == null) SystemBackdrop() else Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             ShopSafeArea { m ->
                 Column(Modifier.fillMaxSize()) {
-                    Spacer(Modifier.height(m.u * 14f))
+                    Spacer(Modifier.height(m.u * 8f))
                     // back button and counters as they always were on the menu screens (Dean, 31 Dec): the yellow tile, plain coins and gems
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = m.gutter)) {
                         CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) {
@@ -104,7 +104,7 @@ fun SystemScreen(
                         Spacer(Modifier.weight(1f))
                         CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(coins, diamonds, onPlus = onShop) }
                     }
-                    Spacer(Modifier.height(m.u * 20f))
+                    Spacer(Modifier.height(m.u * 10f))
                     Box(Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)) { content(m) }
                 }
                 overlay(m)
@@ -189,16 +189,17 @@ fun SystemTab(m: ShopMetrics, text: String, @DrawableRes icon: Int, selected: Bo
             )
             .border(m.u * 4f, if (selected) Color(0xFFFFF3B0) else Ds.Border, shape)
             .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
-            .padding(horizontal = h * 0.3f)
+            .padding(horizontal = h * 0.16f)
     ) {
         androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
-        val tw = maxWidth - h * 0.78f
+        val ic = minOf(h * 0.62f, maxWidth * 0.26f)
+        val tw = maxWidth - ic - h * 0.12f
         Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
-            painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(h * 0.62f),
+            painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(ic),
             colorFilter = if (selected) androidx.compose.ui.graphics.ColorFilter.tint(Ds.DarkText) else null
         )
-        Spacer(Modifier.width(h * 0.16f))
+        Spacer(Modifier.width(h * 0.12f))
         OutlinedText(
             text, fontSize = fitFont(text, h * 0.44f, tw), color = if (selected) Ds.DarkText else Color.White,
             outline = if (selected) null else Color(0xFF0A1230), maxLines = 1, tight = true
@@ -237,8 +238,8 @@ fun LabelBar(m: ShopMetrics, fraction: Float, label: String, gold: Boolean, modi
             }
         }
         Box(Modifier.fillMaxHeight().width(h * 1.0f), contentAlignment = Alignment.Center) { badge(h * 0.72f) }
-        Box(Modifier.fillMaxSize().padding(start = h * 1.0f, end = h * 0.3f), contentAlignment = Alignment.Center) {
-            OutlinedText(label, fontSize = (h * 0.46f).tsp(), maxLines = 1, tight = true)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(start = h * 1.0f, end = h * 0.3f), contentAlignment = Alignment.Center) {
+            OutlinedText(label, fontSize = fitFont(label, h * 0.5f, maxWidth), maxLines = 1, tight = true)
         }
     }
 }
@@ -323,8 +324,8 @@ fun MiniBar(m: ShopMetrics, fraction: Float, label: String, height: Dp, modifier
     val shape = RoundedCornerShape(50)
     Box(modifier.height(height).clip(shape).background(Color(0xFF071233)).border(m.u * 3f, Color(0xFF0A1B4A), shape), contentAlignment = Alignment.CenterStart) {
         if (fraction > 0f) Box(
-            Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0.06f, 1f)).padding(m.u * 4f)
-                .background(Brush.verticalGradient(if (gold) listOf(Ds.GoldTop, Ds.GoldBottom) else listOf(Ds.GreenTop, Ds.GreenBottom)), shape)
+            Modifier.fillMaxSize().padding(m.u * 5f).clip(shape).fillMaxWidth(fraction.coerceIn(0.05f, 1f))
+                .background(Brush.verticalGradient(if (gold) listOf(Ds.GoldTop, Ds.GoldBottom) else listOf(Ds.GreenTop, Ds.GreenBottom)), RoundedCornerShape(topEnd = m.u * 8f, bottomEnd = m.u * 8f))
         )
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { OutlinedText(label, fontSize = (height * 0.62f).tsp(), maxLines = 1, tight = true) }
     }

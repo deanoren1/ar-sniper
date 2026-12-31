@@ -93,20 +93,20 @@ fun TrophyRoadScreen(onBack: () -> Unit, onShop: (() -> Unit)? = null, modifier:
             ShopSafeArea { m ->
                 val u = m.u
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(u * 226f))
+                    Spacer(Modifier.height(u * 246f))
                     OutlinedText("Earn trophies in the journey and unlock awesome rewards!", fontSize = (u * 32f).tsp(), maxLines = 1, tight = true)
-                    Spacer(Modifier.height(u * 16f))
+                    Spacer(Modifier.height(u * 6f))
                     Road(m, state, Modifier.fillMaxWidth().weight(1f))
-                    Spacer(Modifier.height(u * 14f))
-                    Row(horizontalArrangement = Arrangement.spacedBy(u * 44f), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(u * 122f)) {
+                    Spacer(Modifier.height(u * 4f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(u * 44f), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(u * 116f)) {
                         val (f, t) = trophyBar()
                         LabelBar(m, f, "$t TROPHIES", gold = true, modifier = Modifier.width(m.w * 0.37f), h = u * 92f) { h -> Image(painterResource(R.drawable.trophy_gold), null, modifier = Modifier.size(h * 1.16f)) }
                         NextReward(m) { i -> scope.launch { state.animateScrollToItem(maxOf(0, i - 1)) } }
                     }
-                    Spacer(Modifier.height(m.gutter + u * 8f))
+                    Spacer(Modifier.height(m.gutter))
                 }
                 // the header lies over the picture: back, the painted title in the middle, the counters
-                Image(painterResource(R.drawable.hub_road_title), "Trophy Road", contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 10f).height(u * 212f))
+                Image(painterResource(R.drawable.hub_road_title), "Trophy Road", contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 8f).height(u * 236f))
                 CompositionLocalProvider(LocalGameFont provides GameType.Family) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = u * 14f).fillMaxWidth().height(56.dp).padding(horizontal = m.gutter)) {
                         GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
@@ -159,7 +159,7 @@ private fun Road(m: ShopMetrics, state: androidx.compose.foundation.lazy.LazyLis
         // about five and a half cards: the cut one shows that the road goes on. On wide phones the cards keep their shape
         val lineH = u * 122f
         val ch = maxHeight - lineH - u * 26f
-        val cw = minOf((maxWidth - side - gap * 5f) / 5.4f, ch * 0.78f)
+        val cw = minOf((maxWidth - side - gap * 5f) / 5.4f, ch * 0.82f)
         LazyRow(state = state, contentPadding = PaddingValues(horizontal = side), modifier = Modifier.fillMaxSize()) {
             items(road.size) { i ->
                 val r = road[i]
@@ -180,14 +180,14 @@ private fun Road(m: ShopMetrics, state: androidx.compose.foundation.lazy.LazyLis
                                 .background(
                                     if (ready) Brush.radialGradient(listOf(Color(0xFFC88A1E), Color(0xFF3A2A50), Color(0xFF17204A)))
                                     else if (claimed) Brush.verticalGradient(listOf(Color(0xF0105050), Color(0xF00A2E48)))
-                                    else Brush.verticalGradient(listOf(Color(0xF0123478), Color(0xF0081C4C))), shape
+                                    else Brush.verticalGradient(listOf(Color(0xF0143C8C), Color(0xF00A2258))), shape
                                 )
-                                .border(u * (if (ready) 9f else 5f), rim, shape).padding(horizontal = u * 14f, vertical = u * 16f)
+                                .border(u * (if (ready) 9f else 5f), rim, shape).padding(horizontal = u * 12f, vertical = u * 13f)
                         ) {
                             Image(painterResource(rewardArt(r)), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().weight(1f))
                             val lines = rewardLines(r.title)
                             val fs = lines.minOf { l -> fitFont(l, u * 38f, cw - u * 34f).value }
-                            Box(Modifier.height(u * 92f), contentAlignment = Alignment.Center) {
+                            Box(Modifier.height(u * 84f), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) { for (l in lines) OutlinedText(l, fontSize = fs.sp, maxLines = 1, tight = true) }
                             }
                             Spacer(Modifier.height(u * 6f))

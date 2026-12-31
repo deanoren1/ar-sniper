@@ -246,7 +246,7 @@ object PlayerProfile {
         r.item?.let { putInt("arm_own_$it", 1) }
         r.flag?.let { putInt("flag_$it", 1) }
         if (r.cards > 0) addTickets(r.cards)
-        PlayerHub.claimed("Trophy Road: " + r.title.substringAfter(": ").lowercase().replaceFirstChar { it.uppercase() }, coins = r.coins)
+        PlayerHub.claimed("Trophy Road: " + r.title.substringAfter(": "), coins = r.coins)
         return true
     }
     /** כל הכוכבים שנאספו בשלבי המסע */

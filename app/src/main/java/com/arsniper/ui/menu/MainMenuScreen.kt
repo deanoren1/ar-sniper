@@ -143,7 +143,7 @@ fun MainMenuScreen(
             val logoW = minOf(logoRoom, u * 600f)
             Image(
                 painterResource(R.drawable.hub_monsters), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 42f + playH * 0.92f).width(monW).height(monW * (911f / 1494f))
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 42f + playH * 0.92f + maxOf(u * 0f, maxHeight - u * 960f) * 0.4f).width(monW).height(monW * (911f / 1494f))
                     .graphicsLayer { translationY = bob * u.toPx() * 7f }
             )
             Image(painterResource(R.drawable.cg_logo), "SnapBoo", contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopCenter).padding(top = top).size(logoW, logoW * (177f / 708f)))
@@ -202,14 +202,14 @@ private fun MenuTile(u: Dp, @DrawableRes icon: Int, title: String, sub: String?,
     Box(modifier.press(onClick)) {
         BoxWithConstraints(Modifier.fillMaxSize().plate(u, u * 40f)) {
             val h = maxHeight
-            val ic = minOf(h * 0.82f, u * 96f)
-            val tw = maxWidth - ic - u * 52f
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = u * 18f, end = u * 18f)) {
+            val ic = minOf(h * 0.88f, u * 104f)
+            val tw = maxWidth - ic - u * 44f
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = u * 14f, end = u * 14f)) {
                 Image(painterResource(icon), null, modifier = Modifier.size(ic))
                 Spacer(Modifier.width(u * 14f))
                 Column(Modifier.weight(1f)) {
-                    OutlinedText(title, fontSize = fitFont(title, u * 40f, tw), outlineWidth = 7f, maxLines = 1, tight = true)
-                    if (sub != null) OutlinedText(sub, fontSize = fitFont(sub, u * 22f, tw), color = Color(0xFFBFDCFF), outline = null, maxLines = 1, tight = true)
+                    OutlinedText(title, fontSize = fitFont(title, u * 45f, tw), outlineWidth = 7f, maxLines = 1, tight = true)
+                    if (sub != null) OutlinedText(sub, fontSize = fitFont(sub, u * 25f, tw), color = Color(0xFFBFDCFF), outline = null, maxLines = 1, tight = true)
                 }
             }
         }

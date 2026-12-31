@@ -71,7 +71,7 @@ fun MultiplayerScreen(onBack: () -> Unit, onCoop: () -> Unit, onCrystalHunt: () 
         Column(Modifier.fillMaxSize().padding(horizontal = u * 20f), verticalArrangement = Arrangement.spacedBy(u * 22f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(u * 26f), modifier = Modifier.fillMaxWidth().weight(1f)) {
                 ModeCard(m, "CO-OP", "Two phones, one team against the monsters", R.drawable.hub_monsters, listOf(Color(0xFF2A8CFF), Color(0xFF0B2C78)), Modifier.weight(1f), onCoop)
-                ModeCard(m, "CRYSTAL HUNT", "1 against 1: who collects more crystals?", R.drawable.hunt_purple_float, listOf(Color(0xFF9A55FF), Color(0xFF35108A)), Modifier.weight(1f), onCrystalHunt)
+                ModeCard(m, "CRYSTAL HUNT", "1 against 1: who collects more crystals?", R.drawable.hub_crystals, listOf(Color(0xFF9A55FF), Color(0xFF35108A)), Modifier.weight(1f), onCrystalHunt)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(u * 20f), modifier = Modifier.fillMaxWidth().height(u * 150f)) {
                 for ((t, ic) in listOf("TEAM DEATHMATCH" to R.drawable.hi_blaster, "BOSS RACE" to R.drawable.hi_boss, "CAPTURE THE FLAG" to R.drawable.ds_ic_flag)) SystemCard(m, Modifier.weight(1f).fillMaxHeight()) {

@@ -80,7 +80,7 @@ private fun HubRow(
             .background(Brush.verticalGradient(if (purple) listOf(Color(0xFF3B2490), Color(0xFF1D1158)) else listOf(Color(0xFF12397F), Color(0xFF0A1F50))), shape)
             .border(u * 5f, if (gold) Ds.Gold else if (purple) Color(0xFF9A62F5) else Color(0xFF3F92F0), shape).padding(horizontal = u * 24f)
     ) {
-        Image(painterResource(icon), null, modifier = Modifier.size(height * 0.78f))
+        Image(painterResource(icon), null, modifier = Modifier.size(minOf(height * 0.86f, u * 170f)))
         Spacer(Modifier.width(u * 26f))
         BoxWithConstraints(Modifier.weight(1f)) {
             val w = maxWidth
