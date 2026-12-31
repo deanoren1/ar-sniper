@@ -24,7 +24,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** the screens over a battle (victory, defeat, pause, banners) and the ones before it (photo, styles, loading). Written by a script: keep one line per shot */
+/** the screens over a battle (victory, defeat, pause, banners) and the ones before it (photo, styles, loading). Written by a script: one line per shot */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
