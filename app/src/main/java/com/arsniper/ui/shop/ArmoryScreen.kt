@@ -111,7 +111,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}, initialTab:
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
                                 // שבע יכולות: ארבע בשורה
                                 val cols = if (items.size > 6) 4 else 3
-                                val g = gridCells(maxWidth, maxHeight, cols, 2, gap = m.u * 12f, minAspect = if (cols == 4) 0.62f else 0.78f, maxAspect = 1.35f)
+                                val g = gridCells(maxWidth, maxHeight, cols, 2, gap = m.u * 12f, minAspect = if (cols == 4) 0.46f else 0.62f, maxAspect = 1.35f)
                                 items.take(cols * 2).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
@@ -254,21 +254,8 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
             OutlinedText("/", fontSize = (u * 40f).tsp(), color = Color(0xFF6A5AB0), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 12f))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                // two balanced lines, split at the space nearest the middle, both at one size that fits
-                val words = tagline.split(' ')
-                var best = 1
-                var bestDiff = Int.MAX_VALUE
-                for (i in 1 until words.size) {
-                    val d = kotlin.math.abs(words.take(i).joinToString(" ").length - words.drop(i).joinToString(" ").length)
-                    if (d < bestDiff) { bestDiff = d; best = i }
-                }
-                val l1 = words.take(best).joinToString(" ")
-                val l2 = words.drop(best).joinToString(" ")
-                val fs = minOf(fitFont(l1, u * 28f, maxWidth).value, fitFont(l2, u * 28f, maxWidth).value).sp
-                Column {
-                    OutlinedText(l1, fontSize = fs, color = Color(0xFFE6DCFF), maxLines = 1, tight = true)
-                    OutlinedText(l2, fontSize = fs, color = Color(0xFFE6DCFF), maxLines = 1, tight = true)
-                }
+                // one line: the bar is wide and low
+                OutlinedText(tagline, fontSize = fitFont(tagline, u * 38f, maxWidth), color = Color(0xFFE6DCFF), maxLines = 1, tight = true)
             }
         }
     }
@@ -342,7 +329,7 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
             // the art takes all the height the name and stars leave, keeping its proportions
             Image(
                 painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxWidth(if (item.tab == ArmoryTab.Abilities) 0.88f else 1f).weight(1f)
             )
             Spacer(Modifier.height(cu * 4f))
             val name = titleCase(item.title)

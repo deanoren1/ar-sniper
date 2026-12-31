@@ -112,4 +112,7 @@ class ShopShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun armory_abilities_a54() = shot("armory_abilities_a54") { ArmoryScreen(onBack = {}, initialTab = com.arsniper.game.progress.ArmoryTab.Abilities) }
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun armory_abilities_16x10() = shot("armory_abilities_16x10") { ArmoryScreen(onBack = {}, initialTab = com.arsniper.game.progress.ArmoryTab.Abilities) }
 }
