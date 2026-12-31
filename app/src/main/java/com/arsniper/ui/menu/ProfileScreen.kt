@@ -162,7 +162,7 @@ private fun PlayerCard(m: ShopMetrics, modifier: Modifier, onAvatar: () -> Unit,
             Spacer(Modifier.height(u * 14f))
             val top = tier.to
             LabelBar(
-                m, if (top == null) 1f else (tr - tier.from).toFloat() / (top - tier.from),
+                m, if (top == null) 1f else tr.toFloat() / top,
                 if (top == null) "$tr TROPHIES" else "$tr / $top TROPHIES", gold = true, modifier = Modifier.fillMaxWidth()
             ) { h -> Image(painterResource(R.drawable.trophy_gold), null, modifier = Modifier.size(h)) }
             Spacer(Modifier.height(u * 14f))

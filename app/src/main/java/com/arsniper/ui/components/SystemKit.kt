@@ -88,7 +88,7 @@ fun SystemScreen(
                     Spacer(Modifier.height(m.u * 10f))
                     ShopHeader(
                         m, onBack, coins, diamonds, 0, onCoins = onShop, onDiamonds = onShop, onAi = null,
-                        titleAlignment = Alignment.CenterStart, showAi = false
+                        titleAlignment = Alignment.CenterStart, showAi = false, navy = true
                     ) { hh -> SystemTitle(title, hh) }
                     Spacer(Modifier.height(m.u * 22f))
                     Box(Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)) { content(m) }
@@ -171,12 +171,17 @@ fun SystemTab(m: ShopMetrics, text: String, @DrawableRes icon: Int, selected: Bo
             .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
             .padding(horizontal = h * 0.3f)
     ) {
+        androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val tw = maxWidth - h * 0.78f
+        Row(verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(h * 0.62f))
         Spacer(Modifier.width(h * 0.16f))
         OutlinedText(
-            text, fontSize = (h * 0.44f).tsp(), color = if (selected) Ds.DarkText else Color.White,
+            text, fontSize = fitFont(text, h * 0.44f, tw), color = if (selected) Ds.DarkText else Color.White,
             outline = if (selected) null else Color(0xFF0A1230), maxLines = 1, tight = true
         )
+        }
+        }
     }
 }
 
@@ -219,8 +224,8 @@ fun LabelBar(m: ShopMetrics, fraction: Float, label: String, gold: Boolean, modi
 /** the soft halo allowed on the selected tab and on green actions */
 fun Modifier.softGlow(color: Color, corner: Dp): Modifier = drawBehind {
     val c = corner.toPx()
-    for ((g, a) in listOf(9.dp to 0.07f, 6.dp to 0.11f, 3.dp to 0.18f)) {
-        val e = g.toPx()
-        drawRoundRect(color.copy(alpha = a), Offset(-e, -e), Size(size.width + 2 * e, size.height + 2 * e), CornerRadius(c + e))
+    for (i in 14 downTo 1) {
+        val e = i * 0.6f * 1.dp.toPx()
+        drawRoundRect(color.copy(alpha = 0.035f), Offset(-e, -e), Size(size.width + 2 * e, size.height + 2 * e), CornerRadius(c + e))
     }
 }

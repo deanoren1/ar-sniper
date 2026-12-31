@@ -84,12 +84,12 @@ fun GlowFrame(modifier: Modifier, corner: Dp, @DrawableRes res: Int = R.drawable
 
 /** one currency pill of the top bar (as in the shop designs): icon, amount, green + */
 @Composable
-fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, modifier: Modifier, onPlus: (() -> Unit)?) {
+fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, modifier: Modifier, onPlus: (() -> Unit)?, navy: Boolean = false) {
     val shape = RoundedCornerShape(unit * 33f)
     Box(
         modifier
-            .background(Brush.verticalGradient(listOf(Color(0xFF1C1650), Color(0xFF0A0828))), shape)
-            .border(unit * 3f, Brush.verticalGradient(listOf(Color(0xFF6A58E0), Color(0xFF2E2390))), shape)
+            .background(Brush.verticalGradient(if (navy) listOf(Color(0xFF17326F), Color(0xFF0A1840)) else listOf(Color(0xFF1C1650), Color(0xFF0A0828))), shape)
+            .border(unit * 3f, Brush.verticalGradient(if (navy) listOf(Color(0xFF5BB0FF), Color(0xFF2B6FD0)) else listOf(Color(0xFF6A58E0), Color(0xFF2E2390))), shape)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = unit * 6f, end = unit * 6f)) {
             icon(Modifier.size(unit * 58f))
@@ -290,6 +290,8 @@ fun ShopHeader(
     titleAlignment: Alignment = Alignment.Center,
     /** the AI-credits pill: only in the money shop (Dean), not in ARMORY */
     showAi: Boolean = true,
+    /** blue pills on the navy system screens, purple in the shops */
+    navy: Boolean = false,
     title: @Composable (titleH: Dp) -> Unit
 ) {
     val hh = m.headerH
@@ -305,9 +307,9 @@ fun ShopHeader(
         Spacer(Modifier.width(bu * 22f))
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = titleAlignment) { title(hh) }
         Spacer(Modifier.width(bu * 14f))
-        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pillH / 66f, Modifier.size(bu * 232f, pillH), onCoins)
+        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pillH / 66f, Modifier.size(bu * 232f, pillH), onCoins, navy)
         Spacer(Modifier.width(bu * 14f))
-        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pillH / 66f, Modifier.size(bu * 214f, pillH), onDiamonds)
+        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pillH / 66f, Modifier.size(bu * 214f, pillH), onDiamonds, navy)
         if (showAi) {
             Spacer(Modifier.width(bu * 14f))
             CurrencyPill({ AiChip(pillH / 66f, it) }, ai, pillH / 66f, Modifier.size(bu * 196f, pillH), onAi)
