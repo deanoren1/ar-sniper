@@ -12,6 +12,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.foundation.clickable
 import com.arsniper.ads.ReviveAd
 import com.arsniper.data.PlayerProfile
 import com.arsniper.game.progress.ArenaStyle
@@ -138,4 +140,24 @@ class EndShots {
     @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun hunt_4x3() = shot("hunt", "4x3")
     @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun choice_16x10() = shot("choice", "16x10")
     @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun choice_4x3() = shot("choice", "4x3")
+
+    /** the menu click: once for a press on a button, never for a press on nothing, a switched-off button or a battle */
+    @Test fun menu_clicks() {
+        val u = com.arsniper.audio.UiSound
+        rule.setContent {
+            Box(with(u) { Modifier.fillMaxSize().menuClicks() }) {
+                androidx.compose.foundation.layout.Row {
+                    androidx.compose.material3.Text("ON", modifier = Modifier.clickable { })
+                    androidx.compose.material3.Text("OFF", modifier = Modifier.clickable(enabled = false) { })
+                    androidx.compose.material3.Text("PLAIN")
+                }
+            }
+        }
+        fun tap(t: String): Int { val b = u.clicks; rule.onAllNodesWithText(t)[0].performTouchInput { down(center); up() }; rule.waitForIdle(); return u.clicks - b }
+        u.menus = true
+        org.junit.Assert.assertEquals(listOf(1, 0, 0), listOf(tap("ON"), tap("OFF"), tap("PLAIN")))
+        u.menus = false
+        org.junit.Assert.assertEquals(0, tap("ON"))
+        u.menus = true
+    }
 }

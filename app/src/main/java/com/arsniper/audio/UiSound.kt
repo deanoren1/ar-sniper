@@ -20,6 +20,8 @@ object UiSound {
     /** false in a battle: FIRE, the joystick and the abilities have their own sounds */
     @Volatile var menus = true
     private var last = 0L
+    /** how many clicks were asked for (tests) */
+    internal var clicks = 0
 
     fun init(context: Context) {
         if (pool != null) return
@@ -32,6 +34,7 @@ object UiSound {
 
     /** a click, unless this same press already made a sound of its own */
     fun click() {
+        clicks++
         if (android.os.SystemClock.uptimeMillis() - last > 120) play(Sfx.UiClick)
     }
 
