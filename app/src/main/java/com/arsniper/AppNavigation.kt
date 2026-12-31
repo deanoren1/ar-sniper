@@ -199,6 +199,7 @@ fun AppNavigation() {
 
     // בתפריטים: Mission Ready (Dean בחר); בקרב היהלומים אין מוזיקת תפריט; במשחק GameScreen בוחר את קטע העולם
     androidx.compose.runtime.LaunchedEffect(screen) {
+        com.arsniper.audio.UiSound.menus = screen != Screen.Game && screen != Screen.CrystalHunt
         when (screen) {
             Screen.Game -> Unit
             Screen.CrystalHunt -> com.arsniper.audio.Music.stopTrack()

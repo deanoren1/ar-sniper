@@ -525,10 +525,10 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
             }
             Spacer(Modifier.height(pu * 12f))
             val upgrade = {
-                if (PlayerProfile.upgradeItem(item.id)) onMessage("${titleCase(item.title)} upgraded to Lv.${level + 1}")
+                if (PlayerProfile.upgradeItem(item.id)) { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.UpgradeOk); onMessage("${titleCase(item.title)} upgraded to Lv.${level + 1}") }
                 else { onMessage("Not enough coins"); onGetCurrency() }
             }
-            val equip = { PlayerProfile.equipItem(item.id); onMessage("${titleCase(item.title)} equipped") }
+            val equip = { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.WeaponSelect); PlayerProfile.equipItem(item.id); onMessage("${titleCase(item.title)} equipped") }
             val priceIcon = if (item.diamonds > 0) R.drawable.ui_icon_gem else R.drawable.ui_icon_coin
             val priceText = if (item.diamonds > 0) "%,d".format(item.diamonds) else if (item.coins == 0) "FREE" else "%,d".format(item.coins)
             // bottom row: cost box (left) + action button (right), as in the reference

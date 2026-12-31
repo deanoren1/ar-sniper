@@ -84,7 +84,7 @@ private fun ToggleRow(m: ShopMetrics, label: String, checked: Boolean, onChange:
     SystemCard(m, Modifier.fillMaxWidth().height(m.u * 100f)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(horizontal = m.u * 26f)) {
             OutlinedText(label, fontSize = (m.u * 42f).tsp(), maxLines = 1, tight = true, modifier = Modifier.weight(1f))
-            GameToggle(checked = checked, onChange = onChange)
+            GameToggle(checked = checked, onChange = { onChange(it); com.arsniper.audio.UiSound.click() })
         }
     }
 }

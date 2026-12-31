@@ -116,7 +116,7 @@ fun PopButton(
             .then(if (color == PopColor.Green && enabled) Modifier.softGlow(Color(0xFF35D65C), h * 0.32f) else Modifier)
             .background(color.ledge, shape).padding(bottom = h * 0.07f)
             .background(Brush.verticalGradient(listOf(color.top, color.bottom)), shape).border(u * 4f, color.rim, shape)
-            .clickable(src, null, enabled = enabled, onClick = onClick)
+            .clickable(src, null, enabled = enabled) { com.arsniper.audio.UiSound.click(); onClick() }
     ) {
         val bw = maxWidth
         val ic = h * 0.5f

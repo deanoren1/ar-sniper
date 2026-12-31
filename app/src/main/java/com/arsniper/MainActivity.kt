@@ -1,6 +1,7 @@
 package com.arsniper
 
 import android.os.Bundle
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -102,7 +103,8 @@ class MainActivity : ComponentActivity() {
               androidx.compose.material3.ProvideTextStyle(
                 androidx.compose.ui.text.TextStyle(fontFamily = com.arsniper.ui.theme.GameType.Family)
               ) {
-                AppNavigation()
+                com.arsniper.audio.UiSound.init(this@MainActivity)
+                androidx.compose.foundation.layout.Box(with(com.arsniper.audio.UiSound) { androidx.compose.ui.Modifier.fillMaxSize().menuClicks() }, propagateMinConstraints = true) { AppNavigation() }
                 // עדכון מתוך המשחק: גרסה חדשה מ-main
                 if (!StageTest.on) com.arsniper.update.UpdateDialog()
                 var crashText by androidx.compose.runtime.remember { mutableStateOf(lastCrash) }

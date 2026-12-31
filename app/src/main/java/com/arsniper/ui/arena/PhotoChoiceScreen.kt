@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -107,7 +108,7 @@ fun PhotoChoiceScreen(
             fun f(px: Float) = (u.value * px).sp
             Box(Modifier.fillMaxWidth().padding(horizontal = u * 40f, vertical = u * 16f).height(u * 100f)) {
                 GameIconButton(GameIcon.Back, onClick = { if (pickStyle && !startWithStyles) pickStyle = false else onBack() }, style = GameButtonStyle.Primary, size = u * 92f, modifier = Modifier.align(Alignment.CenterStart))
-                OutlinedText(if (pickStyle) "CHOOSE A STYLE" else "HOW DO YOU WANT TO PLAY?", fontSize = f(54f), outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center))
+                OutlinedText(if (pickStyle) "CHOOSE A STYLE" else "HOW DO YOU WANT TO PLAY?", fontSize = f(if (this@BoxWithConstraints.maxWidth / u < 1700f && !pickStyle) 44f else 54f), outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center).offset(x = u * (if (this@BoxWithConstraints.maxWidth / u < 1700f && !pickStyle) -60f else 0f)))
                 androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = tickets, modifier = Modifier.align(Alignment.CenterEnd)) }
             }
             if (!pickStyle) {
