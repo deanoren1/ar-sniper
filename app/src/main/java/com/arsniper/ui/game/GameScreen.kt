@@ -2046,19 +2046,17 @@ fun GameScreen(
     }
     fireRef[0] = { fireNow() }
 
-    // הצריח: ירייה על המפלצת הגלויה הקרובה ביותר לכוונת, דרך אותה פגיעה כמו של הנשק (ניקוד, פרסים, נקודות תורפה)
-    fun turretTarget(): Pair<Vec2, Vec2>? {
+    // הצריח עצמאי: יורה על המפלצת הגלויה הקרובה אליו (לא לכוונת), גם כשהשחקן מסתכל לצד אחר, דרך אותה פגיעה כמו של הנשק
+    fun turretTarget(): Vec2? {
         val scene = engine.currentScene
-        return Hover.lifted(enemies, nowSeconds()).filter { it.isAlive }.mapNotNull { e ->
-            StageBot.openPoint(e, aspect, scene)?.let { p ->
-                val s = latestCamera.worldToScreen(p)
-                if (s.x in 0.02f..0.98f && s.y in 0.02f..0.98f) p to s else null
-            }
-        }.minByOrNull { (p, _) -> kotlin.math.hypot((p.x - crosshair.x) * aspect, p.y - crosshair.y) }
+        val at = turretTracer.place
+        return Hover.lifted(enemies, nowSeconds()).filter { it.isAlive }
+            .sortedBy { kotlin.math.hypot((it.position.x - at.x) * aspect, it.position.y - at.y) }
+            .firstNotNullOfOrNull { StageBot.openPoint(it, aspect, scene) }
     }
-    fun turretAim(target: Pair<Vec2, Vec2>?) {
-        turretTracer.aimX = (target ?: return).second.x
-        turretTracer.aimY = target.second.y
+    fun turretAim(target: Vec2?) {
+        turretTracer.aimX = (target ?: return).x
+        turretTracer.aimY = target.y
         turretTracer.aimed = true
         turretTracer.aimedAt = System.nanoTime()
     }
@@ -2067,13 +2065,14 @@ fun GameScreen(
         val target = turretTarget() ?: return
         turretAim(target)
         turretTracer.shots++
-        turretTracer.x = target.second.x
-        turretTracer.y = target.second.y
+        turretTracer.x = target.x
+        turretTracer.y = target.y
         turretTracer.at = System.nanoTime()
         if (com.arsniper.StageTest.play && turretTracer.shots % 3 == 0) BotCamera.wide(context, "TurretShot", quick = true)
         soundPlayer.play(Sfx.TurretShot)
         val rolled = max(1, Catalog.rollDamage(stats.damage * run.turretPower, kotlin.random.Random.nextFloat()))
-        shootAt(target.first, if (com.arsniper.StageTest.play && com.arsniper.StageTest.level == null) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled)
+        val hit = if (com.arsniper.StageTest.play && com.arsniper.StageTest.level == null) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
+        if (isGuest) CoopSync.sendFire(target.x, target.y, hit) else shootAt(target, hit)
     }
 
     // הפצצה: פיצוץ על כל מפלצת גלויה, וכל הקליעים באוויר נמחקים
@@ -2134,7 +2133,13 @@ fun GameScreen(
             com.arsniper.game.engine.AbilityRun.Kind.Shock -> {}
             com.arsniper.game.engine.AbilityRun.Kind.Shield -> { soundPlayer.play(Sfx.ShieldUp); showToast("SHIELD") }
             com.arsniper.game.engine.AbilityRun.Kind.Bomb -> bombBlast(run.bombShare)
-            com.arsniper.game.engine.AbilityRun.Kind.Turret -> { soundPlayer.play(Sfx.TurretLand); showToast("AUTO TURRET") }
+            com.arsniper.game.engine.AbilityRun.Kind.Turret -> {
+                turretTracer.place = engine.turretSpot(latestCamera, aspect)
+                turretTracer.tall = engine.turretHeight(turretTracer.place.y)
+                turretTracer.aimed = false
+                turretTracer.at = 0L
+                soundPlayer.play(Sfx.TurretLand); showToast("AUTO TURRET")
+            }
             com.arsniper.game.engine.AbilityRun.Kind.Freeze -> { soundPlayer.play(Sfx.Freeze); showToast("FREEZE") }
             com.arsniper.game.engine.AbilityRun.Kind.Heal -> { director.heal(); if (com.arsniper.StageTest.play) StageBot.heal(); soundPlayer.play(Sfx.Heal); showToast("+1 HEART") }
             com.arsniper.game.engine.AbilityRun.Kind.TimeSlow -> { soundPlayer.play(Sfx.TimeSlow); showToast("TIME SLOW") }
@@ -2720,7 +2725,7 @@ fun GameScreen(
         )
 
         // האפקטים של היכולות: מעל הזירה, מאחורי הרובה והכפתורים
-        AbilityEffect(abilities, turretTracer, shieldBlockedAt, shockStart, frameNanos)
+        AbilityEffect(abilities, turretTracer, shieldBlockedAt, shockStart, frameNanos, latestCamera)
 
         // הרובה בתחתית המסך (בלי מגע), ומד הכדורים מעל כפתור הירי
         if (weaponArt != null) {

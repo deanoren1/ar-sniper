@@ -1809,6 +1809,33 @@ class GameEngine(
         return max(ctx.mapper.heightToWorld(photoHeight) / FIGURE_HEIGHT_RADII, MIN_WALK_RADIUS)
     }
 
+    /** how tall the auto turret is (part of the world height) when it stands at [feetWorldY]: a bit lower than a monster there */
+    fun turretHeight(feetWorldY: Float): Float = (radiusForFeet(feetWorldY) * FIGURE_HEIGHT_RADII * 0.95f).coerceIn(0.13f, 0.3f)
+
+    /**
+     * Where the auto turret lands: a real piece of floor that is on the screen now, wide enough for its legs, close to the
+     * player's side and clear of the joystick (left) and of the gun (right). From then on it stays there.
+     */
+    fun turretSpot(camera: com.arsniper.game.model.GameCamera, aspect: Float): Vec2 {
+        fun world(sx: Float, sy: Float) = Vec2((sx - 0.5f) * camera.viewFraction / camera.zoom + camera.center.x, (sy - 0.5f) / camera.zoom + camera.center.y)
+        val wish = world(0.36f, 0.86f).let { Vec2(it.x.coerceIn(0.03f, 0.97f), it.y.coerceIn(0.1f, 0.96f)) }
+        val ctx = scene ?: return wish
+        var best: Vec2? = null
+        var bestD = Float.MAX_VALUE
+        for (iy in 0..18) for (ix in 0..26) {
+            val sx = 0.2f + ix * 0.02f
+            val sy = 0.52f + iy * 0.02f
+            val w = world(sx, sy)
+            if (w.x !in 0.03f..0.97f || w.y !in 0.1f..0.96f) continue
+            val half = turretHeight(w.y) * 0.3f / aspect
+            val stands = (-2..2).count { ctx.isWalkable(w.x + half * it / 2f, w.y) }
+            if (stands < 4) continue
+            val d = kotlin.math.hypot((sx - 0.36f) * 1.2f, sy - 0.86f) + (5 - stands) * 0.05f
+            if (d < bestD) { bestD = d; best = w }
+        }
+        return best ?: wish
+    }
+
     /** שורת אבחון קצרה להצגה במשחק: מודל הקרקע ומספר הדמויות לפי סוג */
     fun debugInfo(enemies: List<Enemy>): String {
         val open = enemies.count { it.kind == EnemyKind.Open && it.isAlive }
