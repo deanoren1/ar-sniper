@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.arena.GalleryShots" tests="59" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:48:04.185Z" hostname="ip-10-0-132-113" time="28.806">
+  <properties/>
+  <testcase name="rewards_goals_a54" classname="com.arsniper.ui.arena.GalleryShots" time="6.199"/>
+  <testcase name="quests_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.652"/>
+  <testcase name="profile_story_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.687"/>
+  <testcase name="choose_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.389"/>
+  <testcase name="choose_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.405"/>
+  <testcase name="settings_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.315"/>
+  <testcase name="gallery_a54_scrolled" classname="com.arsniper.ui.arena.GalleryShots" time="0.826"/>
+  <testcase name="world_journey_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.943"/>
+  <testcase name="profile_stats_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.616"/>
+  <testcase name="custom_color_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.358"/>
+  <testcase name="profile_stats_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.392"/>
+  <testcase name="messages_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.346"/>
+  <testcase name="custom_badge_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.365"/>
+  <testcase name="multi_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.393"/>
+  <testcase name="custom_title_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.349"/>
+  <testcase name="road_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.327"/>
+  <testcase name="road_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.308"/>
+  <testcase name="road_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.327"/>
+  <testcase name="profile_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.289"/>
+  <testcase name="profile_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.545"/>
+  <testcase name="custom_avatar_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.428"/>
+  <testcase name="choose_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.313"/>
+  <testcase name="choose_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.731"/>
+  <testcase name="road_4x3" classname="com.arsniper.ui.arena.GalleryShots" time="0.288"/>
+  <testcase name="road_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.446"/>
+  <testcase name="home_4x3" classname="com.arsniper.ui.arena.GalleryShots" time="0.329"/>
+  <testcase name="home_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.593"/>
+  <testcase name="quests_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.224"/>
+  <testcase name="home_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.725"/>
+  <testcase name="profile_new_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.38"/>
+  <testcase name="multi_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.237"/>
+  <testcase name="rewards_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.241"/>
+  <testcase name="profile_4x3" classname="com.arsniper.ui.arena.GalleryShots" time="0.278"/>
+  <testcase name="profile_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.392"/>
+  <testcase name="settings_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.276"/>
+  <testcase name="quests_4x3" classname="com.arsniper.ui.arena.GalleryShots" time="0.186"/>
+  <testcase name="quests_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.362"/>
+  <testcase name="gallery_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.278"/>
+  <testcase name="home_new_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.494"/>
+  <testcase name="profile_worlds_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.323"/>
+  <testcase name="rewards_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.348"/>
+  <testcase name="messages_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.184"/>
+  <testcase name="profile_story_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.293"/>
+  <testcase name="home_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.32"/>
+  <testcase name="profile_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.245"/>
+  <testcase name="profile_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.238"/>
+  <testcase name="quests_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.182"/>
+  <testcase name="quests_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.198"/>
+  <testcase name="custom_avatar_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.258"/>
+  <testcase name="custom_frame_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.31"/>
+  <testcase name="world_full_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.541"/>
+  <testcase name="road_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.524"/>
+  <testcase name="rewards_history_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.306"/>
+  <testcase name="road_new_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.334"/>
+  <testcase name="choose_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.518"/>
+  <testcase name="gallery_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.335"/>
+  <testcase name="home_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.302"/>
+  <testcase name="home_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.34"/>
+  <testcase name="gallery_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.464"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
