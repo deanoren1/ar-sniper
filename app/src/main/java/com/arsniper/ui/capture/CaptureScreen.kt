@@ -63,7 +63,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -143,11 +142,11 @@ internal fun PermissionContent(
     Box(modifier.fillMaxSize()) {
         com.arsniper.ui.components.SystemBackdrop()
         com.arsniper.ui.components.PhotoOverlay { m ->
-            com.arsniper.ui.components.BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = m.u * 48f, top = m.u * 44f))
+            com.arsniper.ui.components.BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = m.u * 30f, top = m.u * 24f))
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(m.u * 36f), modifier = Modifier.align(Alignment.Center)) {
                 com.arsniper.ui.components.ToolArt(com.arsniper.R.drawable.hi_camera, m.u * 220f)
                 com.arsniper.ui.components.PhotoMessage(m, "THE GAME NEEDS YOUR CAMERA", "To turn a photo of your place into an arena")
-                com.arsniper.ui.components.PopButton(m, "ALLOW CAMERA", com.arsniper.ui.components.PopColor.Green, Modifier.width(m.u * 520f), height = 124f, onClick = onRequest)
+                com.arsniper.ui.components.PhotoMainButton(m, "ALLOW CAMERA", 620f, onClick = onRequest)
             }
         }
     }

@@ -31,14 +31,12 @@ import androidx.compose.ui.unit.sp
 import com.arsniper.pano.HeadingTracker
 import com.arsniper.pano.PanoramaStore
 import com.arsniper.pano.wrapAngle
-import androidx.compose.foundation.layout.width
 import com.arsniper.ui.components.BackButton
 import com.arsniper.ui.components.GameSpinner
 import com.arsniper.ui.components.PhotoMessage
 import com.arsniper.ui.components.PhotoOverlay
 import com.arsniper.ui.components.PhotoTool
-import com.arsniper.ui.components.PopButton
-import com.arsniper.ui.components.PopColor
+import com.arsniper.ui.components.PhotoMainButton
 import com.arsniper.ui.components.ToolArt
 import com.arsniper.ui.components.GameIcon
 import kotlinx.coroutines.Dispatchers
@@ -132,12 +130,12 @@ fun PanoViewScreen(onBack: () -> Unit, onPlay: () -> Unit = {}, modifier: Modifi
 @Composable
 internal fun PanoOverlay(is360: Boolean, gyro: Boolean, ready: Boolean, preparing: Boolean, onBack: () -> Unit, onGyro: () -> Unit, onPlay: () -> Unit) = PhotoOverlay { m ->
     val u = m.u
-    BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = u * 48f, top = u * 44f))
-    PhotoMessage(m, if (is360) "YOUR 360\u00B0 ARENA" else "YOUR 180\u00B0 ARENA", if (gyro) "Turn with the phone to look around" else "Drag to look around", Modifier.align(Alignment.TopCenter).padding(top = u * 40f), width = 760f)
-    Box(Modifier.align(Alignment.TopEnd).padding(end = u * 48f, top = u * 44f)) {
+    BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = u * 30f, top = u * 24f))
+    PhotoMessage(m, if (is360) "YOUR 360\u00B0 ARENA" else "YOUR 180\u00B0 ARENA", if (gyro) "Turn with the phone to look around" else "Drag to look around", Modifier.align(Alignment.TopCenter).padding(top = u * 22f), width = 760f)
+    Box(Modifier.align(Alignment.TopEnd).padding(end = u * 30f, top = u * 24f)) {
         PhotoTool(m, if (gyro) "GYRO ON" else "GYRO OFF", selected = gyro, onClick = onGyro) { ToolArt(com.arsniper.R.drawable.hi_arc, it) }
     }
     if (!ready || preparing) GameSpinner(m, Modifier.align(Alignment.Center), size = 200f)
-    PopButton(m, if (preparing) "GETTING READY..." else "PLAY", PopColor.Green, Modifier.align(Alignment.BottomCenter).padding(bottom = u * 54f).width(u * 460f), height = 136f,
+    PhotoMainButton(m, if (preparing) "GETTING READY..." else "PLAY", 460f, Modifier.align(Alignment.BottomCenter).padding(bottom = u * 30f),
         icon = if (preparing) null else GameIcon.Play, enabled = ready && !preparing, onClick = onPlay)
 }

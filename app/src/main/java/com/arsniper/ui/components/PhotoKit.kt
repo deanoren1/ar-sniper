@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,6 +49,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.arsniper.ui.shop.ShopMetrics
 import com.arsniper.ui.shop.fitFont
 import com.arsniper.ui.shop.shopMetrics
@@ -56,7 +58,7 @@ import com.arsniper.ui.theme.GameType
 
 /*
  * The screens that show the player's own photo full screen: the camera, the check after the capture and the panorama view.
- * The photo stays the hero: a slim blue rim with gold corners, one message pill on top, tools at the bottom.
+ * The photo stays the hero (ChatGPT's design): no frame, one blue message on top, round tools with a name plate, one green button.
  */
 
 /** everything that lies over the photo; does not block touches between the buttons */
@@ -65,79 +67,107 @@ fun PhotoOverlay(content: @Composable BoxScope.(ShopMetrics) -> Unit) {
     CompositionLocalProvider(LocalGameFont provides GameType.Display) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val m = shopMetrics(maxWidth, maxHeight)
-            PhotoFrame(m)
             content(m)
         }
     }
 }
 
-/** the rim: navy outside, blue line, gold corners */
-@Composable
-private fun PhotoFrame(m: ShopMetrics) = Canvas(Modifier.fillMaxSize()) {
-    val t = m.u.toPx() * 20f
-    val r = m.u.toPx() * 54f
-    val inner = RoundRect(Rect(t, t, size.width - t, size.height - t), CornerRadius(r))
-    val ring = Path().apply { fillType = PathFillType.EvenOdd; addRect(Rect(Offset.Zero, size)); addRoundRect(inner) }
-    drawPath(ring, Brush.verticalGradient(listOf(Ds.CardTop, Ds.PanelBottom)))
-    val line = m.u.toPx() * 7f
-    drawRoundRect(Color(0xFF050B1C), Offset(t, t), Size(size.width - 2 * t, size.height - 2 * t), CornerRadius(r), style = Stroke(line * 2f))
-    drawRoundRect(Ds.Border, Offset(t, t), Size(size.width - 2 * t, size.height - 2 * t), CornerRadius(r), style = Stroke(line))
-    val arm = m.u.toPx() * 70f
-    for (cx in 0..1) for (cy in 0..1) {
-        val x = if (cx == 0) t else size.width - t
-        val y = if (cy == 0) t else size.height - t
-        val dx = if (cx == 0) 1f else -1f
-        val dy = if (cy == 0) 1f else -1f
-        val p = Path().apply {
-            moveTo(x, y + dy * (r + arm)); lineTo(x, y + dy * r)
-            quadraticTo(x, y, x + dx * r, y); lineTo(x + dx * (r + arm), y)
-        }
-        drawPath(p, Color(0xFF050B1C), style = Stroke(line * 2.8f, cap = StrokeCap.Round))
-        drawPath(p, Ds.Gold, style = Stroke(line * 1.7f, cap = StrokeCap.Round))
-    }
-}
+/** the blue plate of these screens: bright blue inside, light rim, dark edge so it reads over any photo */
+fun Modifier.photoPlate(m: ShopMetrics, shape: androidx.compose.ui.graphics.Shape): Modifier = this
+    .background(PlateEdge, shape).padding(m.u * 5f)
+    .background(Brush.verticalGradient(listOf(Color(0xFF1E57B8), Color(0xFF0D2C78))), shape).border(m.u * 6f, Color(0xFF56AEFF), shape)
+
+private val PlateEdge = Color(0xFF07123A)
 
 /** the message on top: one short line, and a smaller one under it */
 @Composable
 fun PhotoMessage(m: ShopMetrics, title: String, sub: String? = null, modifier: Modifier = Modifier, width: Float = 900f, color: Color = Color.White) {
     val u = m.u
-    val shape = RoundedCornerShape(u * 40f)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-        modifier = modifier.width(u * width).background(Brush.verticalGradient(listOf(Ds.PanelTop.copy(alpha = 0.94f), Ds.PanelBottom.copy(alpha = 0.94f))), shape)
-            .border(u * 5f, Ds.Border, shape).padding(horizontal = u * 36f, vertical = u * 16f)
+        modifier = modifier.width(u * width).photoPlate(m, RoundedCornerShape(u * 52f)).padding(horizontal = u * 40f, vertical = u * 16f)
     ) {
-        OutlinedText(title, fontSize = fitFont(title, u * 44f, u * (width - 80f)), color = color, maxLines = 1, tight = true, textAlign = TextAlign.Center)
-        if (sub != null) OutlinedText(sub, fontSize = fitFont(sub, u * 32f, u * (width - 80f)), color = Color(0xFFCFE0FF), outline = null, maxLines = 1, tight = true, textAlign = TextAlign.Center)
+        OutlinedText(title, fontSize = fitFont(title, u * 44f, u * (width - 100f)), color = color, maxLines = 1, tight = true, textAlign = TextAlign.Center)
+        if (sub != null) OutlinedText(sub, fontSize = fitFont(sub, u * 32f, u * (width - 100f)), color = Color(0xFFCFE0FF), outline = null, maxLines = 1, tight = true, textAlign = TextAlign.Center)
     }
 }
 
-/** the tray of tools at the bottom left */
+/** the row of tools at the bottom left */
 @Composable
-fun PhotoTools(m: ShopMetrics, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    val shape = RoundedCornerShape(m.u * 44f)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(m.u * 14f),
-        modifier = modifier.background(Brush.verticalGradient(listOf(Ds.PanelTop.copy(alpha = 0.94f), Ds.PanelBottom.copy(alpha = 0.94f))), shape)
-            .border(m.u * 5f, Ds.Border, shape).padding(m.u * 16f),
-        content = content
-    )
-}
+fun PhotoTools(m: ShopMetrics, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
+    Row(horizontalArrangement = Arrangement.spacedBy(m.u * 12f), modifier = modifier, content = content)
 
-/** one tool: a picture and its name; gold = in use now */
+/** one round tool with its name on a plate; red with a gold ring = in use now */
 @Composable
 fun PhotoTool(m: ShopMetrics, label: String, selected: Boolean = false, enabled: Boolean = true, onClick: () -> Unit, icon: @Composable (Dp) -> Unit) {
     val u = m.u
-    val shape = RoundedCornerShape(u * 30f)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * 4f, Alignment.CenterVertically),
-        modifier = Modifier.size(u * 142f, u * 136f).alpha(if (enabled) 1f else 0.45f)
-            .background(if (selected) Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)) else Brush.verticalGradient(listOf(Color(0xFF3E9BF5), Color(0xFF1558C8))), shape)
-            .border(u * 4f, if (selected) Color(0xFFFFF3B0) else Color(0xFFA6E0FF), shape)
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier.size(u * 158f, u * 184f).alpha(if (enabled) 1f else 0.5f)
             .clickable(remember { MutableInteractionSource() }, null, enabled = enabled) { com.arsniper.audio.UiSound.click(); onClick() }
     ) {
-        icon(u * 72f)
-        OutlinedText(label, fontSize = fitFont(label, u * 32f, u * 128f), maxLines = 1, tight = true)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(u * 148f).background(PlateEdge, CircleShape).padding(u * 5f)
+                .background(Brush.verticalGradient(if (selected) listOf(Color(0xFFFF6A5E), Color(0xFFCF1F26)) else listOf(Color(0xFF2F86EE), Color(0xFF0F3FA8))), CircleShape)
+                .border(u * 8f, if (selected) Ds.Gold else Color(0xFF56AEFF), CircleShape)
+        ) { icon(u * 82f) }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.align(Alignment.BottomCenter).size(u * 158f, u * 54f).background(PlateEdge, RoundedCornerShape(u * 24f)).padding(u * 4f)
+                .background(Color(0xFF12398F), RoundedCornerShape(u * 21f)).border(u * 4f, Color(0xFF56AEFF), RoundedCornerShape(u * 21f))
+        ) { OutlinedText(label, fontSize = fitFont(label, u * 32f, u * 130f), maxLines = 1, tight = true) }
+    }
+}
+
+/** the green button of these screens, in a blue ring */
+@Composable
+fun PhotoMainButton(m: ShopMetrics, text: String, width: Float, modifier: Modifier = Modifier, icon: GameIcon? = null, enabled: Boolean = true, onClick: () -> Unit) {
+    val u = m.u
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(u * width, u * 160f).alpha(if (enabled) 1f else 0.55f).photoPlate(m, CircleShape).padding(u * 13f)
+            .background(Color(0xFF0B5A18), CircleShape).padding(bottom = u * 8f)
+            .background(Brush.verticalGradient(listOf(Ds.GreenTop, Ds.GreenBottom)), CircleShape).border(u * 4f, Color(0xFFC2FF9E), CircleShape)
+            .clickable(remember { MutableInteractionSource() }, null, enabled = enabled) { com.arsniper.audio.UiSound.click(); onClick() }
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 16f)) {
+            if (icon != null) IconGlyph(icon, size = u * 66f)
+            OutlinedText(text, fontSize = fitFont(text, u * 66f, u * (width - 90f - if (icon != null) 82f else 0f)), maxLines = 1, tight = true)
+        }
+    }
+}
+
+/** the square button on the right that matches the yellow back button on the left */
+@Composable
+fun PhotoSquare(m: ShopMetrics, selected: Boolean, modifier: Modifier = Modifier, color: PopColor = PopColor.Blue, onClick: () -> Unit, icon: @Composable (Dp) -> Unit) {
+    val shape = RoundedCornerShape(13.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(52.dp).background(PlateEdge, shape).padding(2.dp)
+            .background(if (selected) Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)) else Brush.verticalGradient(listOf(color.top, color.bottom)), shape)
+            .border(1.5.dp, if (selected) Color(0xFFFFF3B0) else color.rim, shape)
+            .clickable(remember { MutableInteractionSource() }, null) { com.arsniper.audio.UiSound.click(); onClick() }
+    ) { icon(32.dp) }
+}
+
+@Composable
+fun CameraToolIcon(size: Dp, retake: Boolean = false) = Canvas(Modifier.size(size)) {
+    val w = this.size.width
+    val body = Path().apply {
+        addRoundRect(RoundRect(Rect(w * 0.08f, w * 0.28f, w * 0.92f, w * 0.84f), CornerRadius(w * 0.12f)))
+        addRoundRect(RoundRect(Rect(w * 0.32f, w * 0.14f, w * 0.68f, w * 0.4f), CornerRadius(w * 0.08f)))
+    }
+    drawPath(body, Ink, style = Stroke(w * 0.12f, join = StrokeJoin.Round))
+    drawPath(body, Color.White)
+    val c = Offset(w * 0.5f, w * 0.56f)
+    if (!retake) {
+        drawCircle(Ink, w * 0.2f, c)
+        drawCircle(Color.White, w * 0.12f, c)
+    } else {
+        drawArc(Ink, -20f, 280f, false, Offset(c.x - w * 0.15f, c.y - w * 0.15f), Size(w * 0.3f, w * 0.3f), style = Stroke(w * 0.075f, cap = StrokeCap.Round))
+        val tip = Path().apply { moveTo(w * 0.72f, w * 0.38f); lineTo(w * 0.74f, w * 0.58f); lineTo(w * 0.55f, w * 0.52f); close() }
+        drawPath(tip, Ink)
     }
 }
 
@@ -191,7 +221,7 @@ fun BrushToolIcon(size: Dp) = Canvas(Modifier.size(size)) {
         if (grow > 0f) drawPath(p, tip, style = Stroke(grow, join = StrokeJoin.Round))
     }
     part(w * 0.12f, Ink, Ink)
-    part(0f, Color.White, Color(0xFFFF4B45))
+    part(0f, Color.White, Color(0xFFFFE3A0))
 }
 
 @Composable

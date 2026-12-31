@@ -41,7 +41,10 @@ import com.arsniper.ui.components.MiniBar
 import com.arsniper.ui.components.OutlinedText
 import com.arsniper.ui.components.PhotoMessage
 import com.arsniper.ui.components.PhotoOverlay
-import com.arsniper.ui.components.PhotoTool
+import com.arsniper.ui.components.CameraToolIcon
+import com.arsniper.ui.components.PhotoSquare
+import com.arsniper.ui.components.PopColor
+import com.arsniper.ui.components.photoPlate
 import com.arsniper.ui.shop.ShopMetrics
 import com.arsniper.ui.shop.fitFont
 
@@ -69,21 +72,14 @@ fun CameraOverlay(ui: CameraUi, onBack: () -> Unit, onStop: () -> Unit, onMode: 
         val u = m.u
         if (!ui.running && !ui.stitching && !ui.error) FocusMarks(m)
 
-        if (ui.running) Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 48f, top = u * 44f).size(u * 124f)
-                .background(Brush.verticalGradient(listOf(Color(0xFFFF6A5E), Color(0xFFCF1F26))), RoundedCornerShape(u * 32f)).border(u * 4f, Color(0xFFFFB9A8), RoundedCornerShape(u * 32f))
-                .clickable(remember { MutableInteractionSource() }, null, onClick = onStop)
-        ) { IconGlyph(GameIcon.Close, size = u * 60f) }
-        else BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = u * 48f, top = u * 44f))
-
-        if (ui.mode == 0 && !ui.running) Box(Modifier.align(Alignment.TopEnd).padding(end = u * 48f, top = u * 44f)) {
-            PhotoTool(m, if (ui.flash) "ON" else "OFF", selected = ui.flash, onClick = onFlash) { FlashToolIcon(it, ui.flash) }
-        }
+        val left = Modifier.align(Alignment.TopStart).padding(start = u * 30f, top = u * 24f)
+        if (ui.running) PhotoSquare(m, false, left, PopColor.Red, onStop) { IconGlyph(GameIcon.Close, size = it * 0.8f) }
+        else BackButton(onBack, left)
+        if (ui.mode == 0 && !ui.running) PhotoSquare(m, ui.flash, Modifier.align(Alignment.TopEnd).padding(end = u * 30f, top = u * 24f), onClick = onFlash) { FlashToolIcon(it, ui.flash) }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * 14f),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 44f)
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 22f)
         ) {
             when {
                 ui.error -> PhotoMessage(m, "THE CAMERA DID NOT OPEN", "Close other apps that use it and try again")
@@ -95,7 +91,7 @@ fun CameraOverlay(ui: CameraUi, onBack: () -> Unit, onStop: () -> Unit, onMode: 
                 else -> {
                     if (ui.panorama) Row(
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 10f),
-                        modifier = Modifier.background(Brush.verticalGradient(listOf(Ds.PanelTop.copy(alpha = 0.94f), Ds.PanelBottom.copy(alpha = 0.94f))), CircleShape).border(u * 5f, Ds.Border, CircleShape).padding(u * 13f)
+                        modifier = Modifier.photoPlate(m, CircleShape).padding(u * 12f)
                     ) {
                         ModeTab(m, "PHOTO", R.drawable.hi_photo, ui.mode == 0) { onMode(0) }
                         ModeTab(m, "180\u00B0", R.drawable.hi_arc, ui.mode == 1) { onMode(1) }
@@ -116,7 +112,7 @@ fun CameraOverlay(ui: CameraUi, onBack: () -> Unit, onStop: () -> Unit, onMode: 
         if (ui.stitching) GameSpinner(m, Modifier.align(Alignment.Center), size = 200f, art = R.drawable.hi_photo)
         if (ui.level != null) Image(painterResource(ui.level), null, modifier = Modifier.align(Alignment.CenterStart).padding(start = u * 60f).height(u * 250f))
 
-        if (!ui.error && !ui.stitching) Shutter(m, ui.running, ui.canShoot, Modifier.align(Alignment.BottomCenter).padding(bottom = u * 50f), onShoot)
+        if (!ui.error && !ui.stitching) Shutter(m, ui.running, ui.canShoot, Modifier.align(Alignment.BottomCenter).padding(bottom = u * 24f), onShoot)
     }
 }
 
@@ -125,31 +121,30 @@ private fun ModeTab(m: ShopMetrics, label: String, art: Int, selected: Boolean, 
     val u = m.u
     Row(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 10f, Alignment.CenterHorizontally),
-        modifier = Modifier.size(u * 236f, u * 92f)
-            .background(if (selected) Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)) else Brush.verticalGradient(listOf(Ds.CardTop, Ds.CardBottom)), CircleShape)
-            .border(u * 4f, if (selected) Color(0xFFFFF3B0) else Ds.Border, CircleShape)
+        modifier = Modifier.size(u * 250f, u * 96f)
+            .background(if (selected) Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)) else Brush.verticalGradient(listOf(Color(0xFF17479F), Color(0xFF0C2868))), CircleShape)
+            .border(u * 4f, if (selected) Color(0xFFFFF3B0) else Color(0xFF3D86DE), CircleShape)
             .clickable(remember { MutableInteractionSource() }, null) { com.arsniper.audio.UiSound.click(); onClick() }
     ) {
-        Image(painterResource(art), null, modifier = Modifier.size(u * 58f))
-        OutlinedText(label, fontSize = fitFont(label, u * 40f, u * 130f), maxLines = 1, tight = true)
+        Image(painterResource(art), null, modifier = Modifier.size(u * 62f))
+        OutlinedText(label, fontSize = fitFont(label, u * 44f, u * 140f), maxLines = 1, tight = true)
     }
 }
 
-/** the capture button: gold in a blue ring; a red square while a panorama is being swept */
+/** the capture button: green with a camera; a red square while a panorama is being swept */
 @Composable
 private fun Shutter(m: ShopMetrics, running: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val u = m.u
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.size(u * 196f).alpha(if (enabled) 1f else 0.5f)
-            .background(Brush.verticalGradient(listOf(Ds.PanelTop, Ds.PanelBottom)), CircleShape).border(u * 12f, Ds.Border, CircleShape)
+        modifier = modifier.size(u * 236f).alpha(if (enabled) 1f else 0.5f).photoPlate(m, CircleShape).padding(u * 16f)
+            .background(if (running) Color(0xFF6B0C12) else Color(0xFF0B5A18), CircleShape).padding(bottom = u * 9f)
+            .background(Brush.verticalGradient(if (running) listOf(Color(0xFFFF6A5E), Color(0xFFCF1F26)) else listOf(Ds.GreenTop, Ds.GreenBottom)), CircleShape)
+            .border(u * 5f, if (running) Color(0xFFFFB9A8) else Color(0xFFC2FF9E), CircleShape)
             .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, onClick = onClick)
     ) {
-        if (running) Box(Modifier.size(u * 78f).background(Brush.verticalGradient(listOf(Color(0xFFFF6A5E), Color(0xFFCF1F26))), RoundedCornerShape(u * 16f)).border(u * 4f, Color(0xFFFFB9A8), RoundedCornerShape(u * 16f)))
-        else Box(
-            Modifier.size(u * 142f).background(Color(0xFF7A3B00), CircleShape).padding(bottom = u * 7f)
-                .background(Brush.verticalGradient(listOf(Ds.GoldTop, Ds.GoldBottom)), CircleShape).border(u * 5f, Color(0xFFFFF0A8), CircleShape)
-        )
+        if (running) Box(Modifier.size(u * 74f).background(Color(0xFF08153A), RoundedCornerShape(u * 18f)).padding(u * 6f).background(Color.White, RoundedCornerShape(u * 13f)))
+        else CameraToolIcon(u * 124f)
     }
 }
 
@@ -164,8 +159,8 @@ private fun FocusMarks(m: ShopMetrics) = Canvas(Modifier.fillMaxSize()) {
     val r = m.u.toPx() * 26f
     fun mark(x: Float, y: Float, dx: Float, dy: Float) {
         val p = Path().apply { moveTo(x, y + dy * len); lineTo(x, y + dy * r); quadraticTo(x, y, x + dx * r, y); lineTo(x + dx * len, y) }
-        drawPath(p, Color(0x99050B1C), style = Stroke(m.u.toPx() * 15f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(p, Color.White, style = Stroke(m.u.toPx() * 8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(p, Color(0xFF14306E), style = Stroke(m.u.toPx() * 24f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(p, Color.White, style = Stroke(m.u.toPx() * 12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
     mark(left, top, 1f, 1f); mark(left + bw, top, -1f, 1f); mark(left, top + bh, 1f, -1f); mark(left + bw, top + bh, -1f, -1f)
 }
