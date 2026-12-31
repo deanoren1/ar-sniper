@@ -57,6 +57,7 @@ object RoomSync {
     // ---- lobby ----
 
     fun sendPresence(worldTitle: String = "", style: String = "") {
+        if (isHost) { world = worldTitle; worldStyle = style }
         val o = JSONObject().put("t", "rp").put("i", CoopClient.myId).put("n", PlayerProfile.playerName).put("a", PlayerProfile.avatar)
         if (isHost) {
             val tm = JSONObject().put("${CoopClient.myId}", myTeam)
@@ -68,6 +69,9 @@ object RoomSync {
 
     /** changes to the other team: the host at once, a guest asks the host */
     fun switchTeam() { if (isHost) { myTeam = 1 - myTeam; sendPresence(world, worldStyle) } else CoopClient.sendText("{\"t\":\"rt\",\"i\":${CoopClient.myId}}") }
+
+    /** host: moves another player */
+    fun switchTeam(id: Int) { others[id]?.let { others[id] = it.copy(team = 1 - it.team); sendPresence(world, worldStyle) } }
 
     /** in the lobby now, and not still in the last game */
     fun here(p: Player) = !p.left && now() - p.seen < 6000L

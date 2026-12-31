@@ -259,19 +259,23 @@ fun CoopScreen(
                     }
                 } else if (!host) GuestView(m)
                 else Column(Modifier.fillMaxSize().padding(horizontal = u * 30f, vertical = u * 18f)) {
+                    // squarer screens: the whole row gets smaller together
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val k = minOf(1f, maxWidth / (u * 1480f))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         if (!roomMode.coop && !roomMode.teams) {
                             // the games of VERSUS
-                            SmallTab(m, "ENDLESS WAVES", roomMode == RoomSync.Mode.Endless, Modifier.width(u * 260f), u * 70f) { RoomSync.mode = RoomSync.Mode.Endless }
+                            SmallTab(m, "ENDLESS WAVES", roomMode == RoomSync.Mode.Endless, Modifier.width(u * 260f * k), u * 70f * k) { RoomSync.mode = RoomSync.Mode.Endless }
                             Spacer(Modifier.width(u * 10f))
-                            SmallTab(m, "TIME ATTACK", roomMode == RoomSync.Mode.Time, Modifier.width(u * 230f), u * 70f) { RoomSync.mode = RoomSync.Mode.Time }
+                            SmallTab(m, "TIME ATTACK", roomMode == RoomSync.Mode.Time, Modifier.width(u * 230f * k), u * 70f * k) { RoomSync.mode = RoomSync.Mode.Time }
                             Spacer(Modifier.width(u * 10f))
-                            SmallTab(m, "CRYSTAL HUNT", false, Modifier.width(u * 230f), u * 70f, onCrystalHunt)
+                            SmallTab(m, "CRYSTAL HUNT", false, Modifier.width(u * 230f * k), u * 70f * k, onCrystalHunt)
                         } else OutlinedText("SELECT WORLD", fontSize = (u * 54f).tsp(), maxLines = 1, tight = true)
                         Spacer(Modifier.weight(1f))
-                        WorldTab(m, R.drawable.hi_photo, "MY WORLDS", tab == 0) { tab = 0 }
+                        WorldTab(m, k, R.drawable.hi_photo, "MY WORLDS", tab == 0) { tab = 0 }
                         Spacer(Modifier.width(u * 10f))
-                        WorldTab(m, R.drawable.hi_globe, "ALL WORLDS", tab == 1) { tab = 1 }
+                        WorldTab(m, k, R.drawable.hi_globe, "ALL WORLDS", tab == 1) { tab = 1 }
+                    }
                     }
                     Spacer(Modifier.height(u * 14f))
                     Worlds(
@@ -329,8 +333,8 @@ private fun RoomPanel(m: ShopMetrics, modifier: Modifier, content: @Composable B
 }
 
 @Composable
-private fun WorldTab(m: ShopMetrics, @DrawableRes icon: Int, text: String, on: Boolean, onClick: () -> Unit) {
-    val u = m.u
+private fun WorldTab(m: ShopMetrics, k: Float, @DrawableRes icon: Int, text: String, on: Boolean, onClick: () -> Unit) {
+    val u = m.u * k
     val shape = RoundedCornerShape(50)
     Row(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
@@ -361,7 +365,7 @@ private fun Worlds(
         val arrow = u * 64f
         val room = maxWidth - arrow * 2f
         // whole tiles only: as many as fit in their natural shape
-        val cols = (room / (h * 1.1f)).toInt().coerceIn(2, 5)
+        val cols = (room / (h * 0.94f)).toInt().coerceIn(3, 5)
         val w = (room - gap * (cols - 1)) / cols
         val pages = (n + cols - 1) / cols
         val page = if (!state.canScrollForward) pages - 1 else (state.firstVisibleItemIndex + cols / 2) / cols
@@ -488,9 +492,9 @@ private fun RoomBar(m: ShopMetrics, host: Boolean, clock: Int, note: String, bad
                 } else Column {
                     Row(horizontalArrangement = Arrangement.spacedBy(u * 16f)) {
                         PlayerChip(m, PlayerProfile.avatar, "You", if (RoomSync.mode.teams) RoomSync.myTeam else -1) { if (RoomSync.mode.teams) RoomSync.switchTeam() }
-                        for (p in here) PlayerChip(m, p.avatar, p.name, if (RoomSync.mode.teams) p.team else -1) {}
+                        for (p in here) PlayerChip(m, p.avatar, p.name, if (RoomSync.mode.teams) p.team else -1) { if (host && RoomSync.mode.teams) RoomSync.switchTeam(p.id) }
                     }
-                    val t = note.ifEmpty { missing ?: if (host) "Everybody is here" else if (RoomSync.mode.teams) "Tap your picture to change the team" else "Ready" }
+                    val t = note.ifEmpty { missing?.let { if (host && it.startsWith("Teams")) "Teams must be equal: tap a player to move" else it } ?: if (host) "Everybody is here" else if (RoomSync.mode.teams) "Tap your picture to change teams" else "Ready" }
                     OutlinedText(t, fontSize = (u * 27f).tsp(), color = if (bad) Color(0xFFFF9A9A) else Ds.Muted, outline = null, maxLines = 1, tight = true)
                 }
             }
