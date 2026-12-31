@@ -122,8 +122,9 @@ internal fun OverviewTab(m: ShopMetrics, onRoad: () -> Unit, onArmory: () -> Uni
                 val done = Goals.all.count { PlayerProfile.isClaimed(it) || PlayerProfile.canClaim(it) }
                 BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = u * 20f, vertical = u * 14f)) {
                     val h = maxHeight
+                    val w = maxWidth
                     Column(Modifier.fillMaxSize()) {
-                        OutlinedText("ACHIEVEMENTS", fontSize = fitFont("ACHIEVEMENTS", u * 34f, maxWidth), maxLines = 1, tight = true)
+                        OutlinedText("ACHIEVEMENTS", fontSize = fitFont("ACHIEVEMENTS", u * 34f, w), maxLines = 1, tight = true)
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().weight(1f)) {
                             Image(painterResource(R.drawable.hi_laurel), null, modifier = Modifier.size(minOf(h * 0.68f, u * 136f)))
                             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { OutlinedText("$done / ${Goals.all.size}", fontSize = (u * 50f).tsp(), maxLines = 1, tight = true) }
