@@ -60,7 +60,7 @@ elif [ "${MODE:-}" = extra ]; then
       read W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -Fx '{print ($1>$2?$1:$2),($1>$2?$2:$1)}')
       tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); sleep ${3:-3}; }
       M=${t#Multi:}; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
-      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; snap ${M}_00update; tap 360 600 1; tap 360 640 1; tap 360 680 1; sleep 2; snap ${M}_00home; tap 880 680; snap ${M}_01multi
+      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; snap ${M}_00update; tap 360 600 1; tap 360 640 1; tap 360 680 1; sleep 2; snap ${M}_00home; sleep 1; snap ${M}_00home2; adb shell settings get global animator_duration_scale >> "$OUT/tour.txt"; adb shell ls -la /data/data/$PKG/files/ >> "$OUT/tour.txt" 2>&1; adb shell run-as $PKG ls -la files >> "$OUT/tour.txt" 2>&1; tap 880 680; snap ${M}_01multi
       code() { grep -oE "SNAPROOM.*: [A-Z0-9]{5} host" "$OUT/logcat.txt" | tail -1 | grep -oE "[A-Z0-9]{5} host" | cut -c1-5; }
       F=.github/scripts/fake_player.py
       case $M in

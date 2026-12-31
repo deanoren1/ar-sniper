@@ -1,6 +1,2 @@
-Multi:coop
-Multi:joinco
-Jungle:2:smg:play:ab=turret
-Classic:3:smg:play:ab=turret
-Tundra:1:smg:play:ab=turret
-Remove:1
+Multi:time
+Ruins:1:smg:play
