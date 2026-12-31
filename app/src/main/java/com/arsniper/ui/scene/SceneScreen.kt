@@ -1319,7 +1319,7 @@ private fun buildSpotsLegend(spots: List<HidingSpot>): List<String> {
 
 /** מסך הסריקה לשחקן: תמונת טעינה, פס התקדמות וסטטוס. אין כפתורים: הסריקה ממשיכה למשחק לבד */
 @Composable
-private fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
+internal fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
     // זמני שלבים: מתי התחיל כל שלב (לפי תחילת הסטטוס), כדי לראות מה לוקח הכי הרבה זמן
     val startMs = androidx.compose.runtime.remember { System.currentTimeMillis() }
     val stages = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateListOf<String>() }

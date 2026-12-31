@@ -94,7 +94,7 @@ import kotlin.math.sin
 private enum class HuntPhase { Lobby, Waiting, Battle, Result }
 
 /** ציורים של הקרב. נטען לפי שם, כדי שקוד יעבוד גם לפני שכל הציורים בפנים (ואז מצויר משהו פשוט) */
-private class HuntArt(private val context: Context) {
+internal class HuntArt(private val context: Context) {
     private fun load(name: String): ImageBitmap? {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
         if (id == 0) return null
@@ -817,7 +817,7 @@ private fun HpBar(hp: Int, color: Color, modifier: Modifier) {
 }
 
 @Composable
-private fun HuntLobby(
+internal fun HuntLobby(
     art: HuntArt,
     waiting: Boolean,
     code: String,
@@ -873,6 +873,13 @@ private fun HuntLobby(
     }
 }
 
+
+/** screenshots only */
+@Composable
+internal fun HuntShots() {
+    val context = LocalContext.current
+    HuntLobby(remember { HuntArt(context) }, false, "", "", "", {}, {}, {}, {}, {}, {}, {})
+}
 
 private class BotShotFx(val fromX: Float, val fromY: Float, val born: Float, val bot: Int)
 
