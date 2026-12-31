@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsniper.R
 import com.arsniper.data.PlayerProfile
+import com.arsniper.ui.components.AddCurrencyButton
+import com.arsniper.ui.components.CurrencyItem
 import com.arsniper.ui.components.GameButton
 import com.arsniper.ui.components.GameIcon
 import com.arsniper.ui.components.GameIconButton
@@ -58,7 +60,7 @@ private const val CARD_RATIO = 1300f / 308f
  * CHOOSE YOUR GAME: נפתח אחרי PLAY במסך הראשי.
  * שמאל: WORLD JOURNEY (הכרטיס הגדול). ימין: CLASSIC, RANDOM, MY WORLDS. מעל: הלוגו והכותרת.
  * כל כרטיס הוא תמונה אחת שלמה ולחיצה על כל השטח שלו (כולל PLAY שבתוך WORLD JOURNEY) פותחת את המצב.
- * כפתור החזרה והמונים זהים ל-PROFILE ול-ARMORY. כל המידות יחסיות לגובה המסך, והקבוצה מוקטנת אם המסך צר.
+ * המונים ו-+ זהים למסך הראשי. כל המידות יחסיות לגובה המסך, והקבוצה מוקטנת אם המסך צר.
  */
 @Composable
 fun ChooseGameScreen(
@@ -90,13 +92,15 @@ fun ChooseGameScreen(
         val safeL = insets.calculateLeftPadding(dir)
         val safeR = insets.calculateRightPadding(dir)
         // אותה יחידה כמו במסך הראשי (קנבס 2560x1180), כדי שהמונים ו-+ יהיו באותו גודל בדיוק
-        val margin = maxOf(h * 0.024f, 10.dp)
+        // אותה יחידה כמו במסך הראשי (קנבס 2560x1180), כדי שהמונים ו-+ יהיו באותו גודל בדיוק
+        val unit = h / 1180f
+        val margin = maxOf(unit * 28f, 10.dp)
+        val backSize = maxOf(unit * 110f, 40.dp)
 
         // לוגו משמאל לכותרת, באמצע בין כפתור החזרה למונים (המונים מימין, לכן הקבוצה מוזזת מעט שמאלה).
         // הכותרת והכרטיסים יחד ממורכזים לגובה: אותו מרווח מעליהם ומתחתם
-        val bu = h * 0.11f / 104f
-        val headL = maxOf(margin, safeL) + bu * (112f + 22f)
-        val headR = maxOf(margin, safeR) + bu * (232f + 214f + 14f + 22f)
+        val headL = maxOf(margin, safeL) + backSize + 8.dp
+        val headR = maxOf(unit * 28f, safeR) + 196.dp
         val headW = w - headL - headR
         // לוגו וכותרת חולקים את המקום שבין כפתור החזרה למונים
         val logoGap = h * 0.02f
@@ -190,19 +194,22 @@ fun ChooseGameScreen(
             modifier = Modifier.offset(x = groupX, y = titleY + (titleH - logoH) / 2).requiredSize(logoW, logoH)
         )
 
-        // כפתור חזרה ומונים: אותם רכיבים ואותם מקומות כמו ב-PROFILE וב-ARMORY (docs/DESIGN_SYSTEM.md)
-        androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().offset(y = titleY + titleH / 2 - bu * 35f)
-                    .padding(start = maxOf(margin, safeL), end = maxOf(margin, safeR))
-            ) {
-                com.arsniper.ui.shop.ShopBackButton(bu, onBack)
-                Spacer(Modifier.weight(1f))
-                com.arsniper.ui.shop.CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), "Coins", modifier = it) }, PlayerProfile.coins, bu, Modifier.size(bu * 232f, bu * 66f), onShop, navy = true)
-                Spacer(Modifier.size(bu * 14f))
-                com.arsniper.ui.shop.CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), "Gems", modifier = it) }, PlayerProfile.diamonds, bu, Modifier.size(bu * 214f, bu * 66f), onShop, navy = true)
-            }
+        // כפתור חזרה בפינה השמאלית העליונה
+        GameIconButton(
+            GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = backSize,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = maxOf(margin, safeL), top = maxOf(margin, insets.calculateTopPadding()))
+        )
+        // מטבעות, יהלומים ו-+: כמו במסך הראשי
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(unit * 24f),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = maxOf(unit * 28f, insets.calculateTopPadding()), end = maxOf(unit * 28f, safeR))
+        ) {
+            CurrencyItem(R.drawable.ui_icon_coin, PlayerProfile.coins, "Coins", unit)
+            CurrencyItem(R.drawable.ui_icon_gem, PlayerProfile.diamonds, "Gems", unit)
+            AddCurrencyButton(onClick = onShop, unit = unit)
         }
     }
 }

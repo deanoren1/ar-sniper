@@ -67,14 +67,14 @@ import com.arsniper.ui.theme.GameColors
  * כסף = שניים, זהב = שלושה), וסטטיסטיקות שאפשר להסתיר.
  */
 @Composable
-fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onShop: (() -> Unit)? = null, initialTab: Int = 0) {
+fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, initialTab: Int = 0) {
     PlayerProfile.revision.hashCode()
     var tab by remember { mutableStateOf(initialTab) }
     var pickAvatar by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf(false) }
 
     SystemScreen(
-        "PROFILE", PlayerProfile.coins, PlayerProfile.diamonds, onBack, onShop, modifier,
+        "PROFILE", PlayerProfile.coins, PlayerProfile.diamonds, onBack, modifier,
         overlay = { m -> if (pickAvatar) AvatarPicker(m) { pickAvatar = false } }
     ) { m ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(m.gutter)) {

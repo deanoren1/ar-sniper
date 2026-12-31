@@ -85,7 +85,7 @@ class GalleryShots {
         if (claimed) for (i in 0..2) com.arsniper.data.PlayerProfile.claimRoad(i)
         rule.setContent {
             if (name.startsWith("choose")) com.arsniper.ui.menu.ChooseGameScreen(onBack = {}, onJourney = {}, onClassic = {}, onRandom = {}, onMyWorlds = {}, onShop = {})
-            else if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, onShop = {}, initialTab = tab)
+            else if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, initialTab = tab)
             else com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})
         }
         rule.mainClock.advanceTimeBy(1500)

@@ -41,7 +41,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.arsniper.ui.shop.ShopHeader
 import com.arsniper.ui.shop.ShopMetrics
 import com.arsniper.ui.shop.ShopSafeArea
 import com.arsniper.ui.shop.fitFont
@@ -77,8 +76,7 @@ object Ds {
 /** a system screen: navy background, the shared header (back, title pill, currency pills) and the content under it */
 @Composable
 fun SystemScreen(
-    title: String, coins: Int, diamonds: Int, onBack: () -> Unit, onShop: (() -> Unit)?,
-    modifier: Modifier = Modifier,
+    title: String, coins: Int, diamonds: Int, onBack: () -> Unit, modifier: Modifier = Modifier,
     overlay: @Composable BoxScope.(ShopMetrics) -> Unit = {},
     content: @Composable (ShopMetrics) -> Unit
 ) {
@@ -87,12 +85,18 @@ fun SystemScreen(
             SystemBackdrop()
             ShopSafeArea { m ->
                 Column(Modifier.fillMaxSize()) {
-                    Spacer(Modifier.height(m.u * 10f))
-                    ShopHeader(
-                        m, onBack, coins, diamonds, 0, onCoins = onShop, onDiamonds = onShop, onAi = null,
-                        titleAlignment = Alignment.CenterStart, showAi = false, navy = true
-                    ) { hh -> SystemTitle(title, hh) }
-                    Spacer(Modifier.height(m.u * 22f))
+                    Spacer(Modifier.height(m.u * 14f))
+                    // back button and counters as they always were on the menu screens (Dean, 31 Dec): the yellow tile, plain coins and gems
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = m.gutter)) {
+                        CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) {
+                            GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
+                        }
+                        Spacer(Modifier.width(m.u * 26f))
+                        SystemTitle(title, m.headerH)
+                        Spacer(Modifier.weight(1f))
+                        CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(coins, diamonds) }
+                    }
+                    Spacer(Modifier.height(m.u * 20f))
                     Box(Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter, bottom = m.gutter)) { content(m) }
                 }
                 overlay(m)
@@ -124,8 +128,8 @@ fun SystemBackdrop() {
         val h = size.height
         val w = size.width
         val line = Path().apply {
-            moveTo(0f, h * 0.137f); lineTo(w * 0.31f, h * 0.137f); lineTo(w * 0.335f, h * 0.1f)
-            lineTo(w * 0.655f, h * 0.1f); lineTo(w * 0.68f, h * 0.137f); lineTo(w, h * 0.137f)
+            moveTo(0f, h * 0.168f); lineTo(w * 0.31f, h * 0.168f); lineTo(w * 0.335f, h * 0.13f)
+            lineTo(w * 0.655f, h * 0.13f); lineTo(w * 0.68f, h * 0.168f); lineTo(w, h * 0.168f)
         }
         val above = Path().apply { addPath(line); lineTo(w, 0f); lineTo(0f, 0f); close() }
         drawPath(above, Color(0x55040F33))
