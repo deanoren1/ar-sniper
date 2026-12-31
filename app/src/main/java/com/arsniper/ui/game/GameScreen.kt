@@ -416,6 +416,10 @@ fun GameScreen(
     fun scaled(points: Int): Int = (points * difficulty.rewardScale).roundToInt()
     val context0 = LocalContext.current
     var photoBonus by remember { mutableStateOf<String?>(null) }
+    // what this battle changed, for the end screen: trophies, XP and a world that opened
+    var endTrophies by remember { mutableStateOf(0) }
+    var endXp by remember { mutableStateOf(0) }
+    var endOpened by remember { mutableStateOf<String?>(null) }
 
     // בונוס "זירה חדשה": פעם אחת לכל תמונה, בסיום הקרב הראשון עליה
     fun photoBonusOnEnd() {
@@ -677,35 +681,13 @@ fun GameScreen(
     var playAnyway by remember { mutableStateOf(false) }
     var noRoomInfo by remember { mutableStateOf("") }
     if (noRoom) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = {},
-            title = { androidx.compose.material3.Text(if (style.windowSniper) "Not enough windows" else "No room for monsters") },
-            text = {
-                // הטקסט (עם שורת האבחון) ארוך ממסך לרוחב: גלילה, כדי שאפשר יהיה לקרוא את כל המספרים
-                androidx.compose.material3.Text(
-                    modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
-                    text = (if (style.windowSniper) {
-                        "Window sniping needs a photo with at least 2 windows the monsters can peek from.\n" +
-                            "Take a photo facing a building with several windows (or a room with windows).\n" +
-                            "Or play anyway: monsters will appear in random places."
-                    } else {
-                        "This photo has no floor or hiding places the monsters can use.\n" +
-                            "Take a new photo with a visible floor or ground and a few objects (a table, a door, plants).\n" +
-                            "Or play anyway: monsters will appear in random places."
-                    }) +
-                        (if (noRoomInfo.isNotEmpty()) "\n\n$noRoomInfo" else "")
-                )
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { playAnyway = true; noRoom = false }) {
-                    androidx.compose.material3.Text("PLAY ANYWAY")
-                }
-            },
-            confirmButton = {
-                androidx.compose.material3.Button(onClick = onExit) {
-                    androidx.compose.material3.Text("RETAKE")
-                }
-            }
+        com.arsniper.ui.components.GameDialog(
+            title = if (style.windowSniper) "NOT ENOUGH WINDOWS" else "NO ROOM FOR MONSTERS",
+            text = (if (style.windowSniper) "Window sniping needs a photo with at least 2 windows the monsters can peek from. Take a photo facing a building with several windows."
+                else "Monsters found no floor or hiding places here. Take a photo with a visible floor and a few objects: a table, a door, plants.") +
+                "\nOr play anyway: monsters will appear in random places." + (if (noRoomInfo.isNotEmpty()) "\n\n$noRoomInfo" else ""),
+            art = com.arsniper.R.drawable.hi_sad, cancelable = false,
+            dismiss = "PLAY ANYWAY", onDismiss = { playAnyway = true; noRoom = false }, confirm = "NEW PHOTO", onConfirm = onExit
         )
     }
 
@@ -1248,7 +1230,9 @@ fun GameScreen(
                                         }
                                         PlayerProfile.addTrophies(tr)
                                         PlayerProfile.addXp(xpGain)
-                                        showToast(if (tr > 0) "+$tr TROPHIES   +$xpGain XP" else "+$xpGain XP")
+                                        endTrophies = tr; endXp = xpGain
+                                        val openNow = { com.arsniper.game.progress.Journey.worlds.indices.filter { com.arsniper.game.progress.Journey.isUnlocked(it, { st -> PlayerProfile.starsOf(st) }, PlayerProfile.totalStars) } }
+                                        val openBefore = openNow()
                                         PlayerProfile.recordStageStars(style, stage, director.stars)
                                         com.arsniper.data.PlayerHub.stageResult(true)
                                         if (stage == com.arsniper.game.progress.JourneyStages.BOSS) {
@@ -1256,6 +1240,7 @@ fun GameScreen(
                                             val styles = com.arsniper.game.progress.ArenaStyle.values().filter { com.arsniper.ml.AiWorld.serverStyle(it) != null }
                                             val before = styles.filter { PlayerProfile.canCreateStyle(it) }
                                             PlayerProfile.recordStars(style, director.stars)
+                                            endOpened = (openNow() - openBefore.toSet()).mapNotNull { com.arsniper.game.progress.Journey.worlds[it].style }.firstOrNull { it != style && !it.testMode }?.title?.let { "NEW WORLD OPEN: ${it.uppercase()}" }
                                             styles.firstOrNull { it !in before && PlayerProfile.canCreateStyle(it) }?.let { showToast("NEW AI STYLE: ${it.title}") }
                                         }
                                     }
@@ -1269,7 +1254,8 @@ fun GameScreen(
                                     // כישלון בשלב במסע: -1 גביע (בוס: -2), פעם אחת לכל ניסיון
                                     if (stage > 0 && coop == null && !sfxMemo.trophyLoss) {
                                         sfxMemo.trophyLoss = true
-                                        PlayerProfile.addTrophies(if (stage == com.arsniper.game.progress.JourneyStages.BOSS) -2 else -1)
+                                        endTrophies = if (stage == com.arsniper.game.progress.JourneyStages.BOSS) -2 else -1
+                                        PlayerProfile.addTrophies(endTrophies)
                                         com.arsniper.data.PlayerHub.stageResult(false)
                                     }
                                     PlayerProfile.clearCheckpoint()
@@ -2921,9 +2907,10 @@ fun GameScreen(
                 ownBest = if (ownWorld) PlayerProfile.ownBest(ownId) else -1,
                 newRecord = ownStart[1] == 1,
                 onKeepGoing = if (ownWorld) ({ director.continueEndless() }) else null,
-                bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus)
-                    .joinToString("\n").ifEmpty { null },
-                difficultyTitle = null // אין יותר בחירת קושי: המילה NORMAL במסך הסיום נשארה מהגרסה הישנה
+                nextLabel = if (stage in 1 until com.arsniper.game.progress.JourneyStages.BOSS) "NEXT STAGE" else "WORLD MAP",
+                trophies = endTrophies, xp = endXp,
+                bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus, endOpened)
+                    .joinToString("   ·   ").ifEmpty { null }
             )
         }
     }

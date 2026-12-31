@@ -71,6 +71,7 @@ import com.arsniper.game.hunt.HuntState
 import com.arsniper.game.model.Vec2
 import com.arsniper.ui.components.GameButton
 import com.arsniper.ui.components.OutlinedText
+import com.arsniper.ui.shop.tsp
 import com.arsniper.audio.SoundPlayer
 import com.arsniper.game.engine.ShotResult
 import com.arsniper.game.engine.Weapon
@@ -94,7 +95,7 @@ import kotlin.math.sin
 private enum class HuntPhase { Lobby, Waiting, Battle, Result }
 
 /** ציורים של הקרב. נטען לפי שם, כדי שקוד יעבוד גם לפני שכל הציורים בפנים (ואז מצויר משהו פשוט) */
-private class HuntArt(private val context: Context) {
+internal class HuntArt(private val context: Context) {
     private fun load(name: String): ImageBitmap? {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
         if (id == 0) return null
@@ -137,7 +138,7 @@ private class HuntArt(private val context: Context) {
     val shotRed = load("hunt_shot_red")
 }
 
-private class BotSprite(val img: ImageBitmap, val top: Float, val feet: Float)
+internal class BotSprite(val img: ImageBitmap, val top: Float, val feet: Float)
 
 private const val SPAWN_FRAMES = 16
 private const val FLOAT_FRAMES = 10
@@ -549,27 +550,23 @@ fun CrystalHuntScreen(onBack: () -> Unit) {
             HuntPhase.Result -> {
                 val m = match
                 if (art.arena != null) Image(art.arena, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Color(0xAA060318)))
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    OutlinedText(result, fontSize = 56.sp, color = if (result == "DEFEAT") Color(0xFFFF6A6A) else Color(0xFFFFE066))
-                    if (m != null) {
-                        Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedText("${m.myScore}", fontSize = 44.sp, color = if (m.iAmHost) Color(0xFF5AB8FF) else Color(0xFFFF6A5A))
-                            OutlinedText("  :  ", fontSize = 36.sp)
-                            OutlinedText("${m.opScore}", fontSize = 44.sp, color = if (m.iAmHost) Color(0xFFFF6A5A) else Color(0xFF5AB8FF))
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedText("+$reward COINS", fontSize = 24.sp, color = Color(0xFFFFD34A))
-                    Spacer(Modifier.height(18.dp))
-                    GameButton("BACK", onClick = onBack, style = GameButtonStyle.Primary, height = 52.dp, modifier = Modifier.width(220.dp))
-                }
+                HuntResult(result, m?.myScore ?: 0, m?.opScore ?: 0, if (botsMode) "MONSTERS" else "RIVAL", reward, onBack)
             }
         }
+    }
+}
+
+/** the end of a hunt, in the popup family */
+@Composable
+internal fun HuntResult(result: String, mine: Int, theirs: Int, rival: String, reward: Int, onBack: () -> Unit) = com.arsniper.ui.components.PopupLayer { m ->
+    val crest = when (result) { "DEFEAT" -> com.arsniper.ui.components.Crest.Lose; "DRAW" -> com.arsniper.ui.components.Crest.Versus; else -> com.arsniper.ui.components.Crest.Win }
+    com.arsniper.ui.components.CrestPopup(m, crest, result, width = 860f, crestW = 580f) {
+        Row(horizontalArrangement = Arrangement.spacedBy(m.u * 18f)) {
+            com.arsniper.ui.components.RewardTile(m, com.arsniper.R.drawable.hi_target, "$mine", "YOU", Modifier.weight(1f))
+            com.arsniper.ui.components.RewardTile(m, com.arsniper.R.drawable.hi_monster, "$theirs", rival, Modifier.weight(1f))
+            if (reward > 0) com.arsniper.ui.components.RewardTile(m, com.arsniper.R.drawable.shop_coin2, "+$reward", "COINS", Modifier.weight(1f))
+        }
+        com.arsniper.ui.components.PopButton(m, "BACK", com.arsniper.ui.components.PopColor.Green, Modifier.fillMaxWidth(), onClick = onBack)
     }
 }
 
@@ -817,7 +814,7 @@ private fun HpBar(hp: Int, color: Color, modifier: Modifier) {
 }
 
 @Composable
-private fun HuntLobby(
+internal fun HuntLobby(
     art: HuntArt,
     waiting: Boolean,
     code: String,
@@ -833,46 +830,76 @@ private fun HuntLobby(
 ) {
     Box(Modifier.fillMaxSize()) {
         if (art.arena != null) Image(art.arena, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Color(0x99060318)))
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxSize().padding(16.dp)
-        ) {
-            OutlinedText("CRYSTAL HUNT", fontSize = 46.sp, color = Color(0xFFE6B8FF))
-            OutlinedText("DUEL 1 VS 1 · 3 MINUTES", fontSize = 16.sp, color = Color(0xFFB8E8FF), outline = null)
-            Spacer(Modifier.height(18.dp))
-            if (waiting) {
-                if (code.isNotEmpty()) OutlinedText("ROOM  $code", fontSize = 40.sp, color = Color(0xFFFFE066))
-                OutlinedText(status.ifEmpty { "Connecting..." }, fontSize = 15.sp, outline = null)
-                OutlinedText("Waiting for the other player...", fontSize = 15.sp, color = Color(0xFFB8C4E0), outline = null)
-                Spacer(Modifier.height(14.dp))
-                GameButton("CANCEL", onClick = onCancel, style = GameButtonStyle.Danger, height = 46.dp, fontSize = 18.sp, modifier = Modifier.width(200.dp))
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GameButton("CREATE ROOM", onClick = onCreate, style = GameButtonStyle.Success, height = 54.dp, fontSize = 20.sp, modifier = Modifier.width(240.dp))
-                    OutlinedTextField(
-                        value = joinCode, onValueChange = onJoinCode, singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 22.sp, textAlign = TextAlign.Center),
-                        placeholder = { Text("CODE", color = Color(0xFF8090B0), fontSize = 18.sp) },
-                        modifier = Modifier.width(140.dp)
-                    )
-                    GameButton("JOIN", onClick = onJoin, enabled = joinCode.length >= 4, style = GameButtonStyle.Primary, height = 54.dp, fontSize = 20.sp, modifier = Modifier.width(140.dp))
+        Box(Modifier.fillMaxSize().background(Color(0x66081028)))
+        androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+            com.arsniper.ui.shop.ShopSafeArea { m ->
+                val u = m.u
+                fun sz(v: Float) = u * v
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().padding(horizontal = m.gutter, vertical = u * 8f)) {
+                    Box(Modifier.fillMaxWidth().height(maxOf(60.dp, u * 116f)), contentAlignment = Alignment.CenterStart) {
+                        androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) {
+                            com.arsniper.ui.components.GameIconButton(com.arsniper.ui.components.GameIcon.Back, onClick = if (waiting) onCancel else onBack, style = GameButtonStyle.Primary, size = 56.dp)
+                        }
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { com.arsniper.ui.components.SystemTitle("CRYSTAL HUNT", u * 124f, com.arsniper.R.drawable.hi_target) }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (waiting) com.arsniper.ui.components.SystemPanel(m, Modifier.width(u * 900f)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * 20f), modifier = Modifier.fillMaxWidth().padding(u * 36f)) {
+                            if (code.isNotEmpty()) OutlinedText("ROOM  $code", fontSize = sz(84f).tsp(), color = com.arsniper.ui.components.Ds.Gold, maxLines = 1, tight = true)
+                            OutlinedText(status.ifEmpty { "Connecting..." }, fontSize = sz(36f).tsp(), textAlign = TextAlign.Center)
+                            OutlinedText("Waiting for the other player...", fontSize = sz(34f).tsp(), color = com.arsniper.ui.components.Ds.Muted, outline = null)
+                            com.arsniper.ui.components.PopButton(m, "CANCEL", com.arsniper.ui.components.PopColor.Red, Modifier.width(u * 420f), onClick = onCancel)
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(u * 28f), modifier = Modifier.width(minOf(u * 1500f, m.w - m.gutter * 2))) {
+                            HuntCard(m, "1 VS 1", "3 minutes, the higher score wins", Modifier.weight(1f)) {
+                                com.arsniper.ui.components.PopButton(m, "CREATE ROOM", com.arsniper.ui.components.PopColor.Green, Modifier.fillMaxWidth(), 116f, art = com.arsniper.R.drawable.hi_create, onClick = onCreate)
+                                Row(horizontalArrangement = Arrangement.spacedBy(u * 16f), verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = joinCode, onValueChange = onJoinCode, singleLine = true,
+                                        textStyle = TextStyle(color = Color.White, fontSize = 20.sp, textAlign = TextAlign.Center),
+                                        placeholder = { Text("CODE", color = Color(0xFFAFC4E9), fontSize = 18.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                            unfocusedContainerColor = Color(0xFF0A1738), focusedContainerColor = Color(0xFF0A1738), unfocusedBorderColor = Color(0xFF398DEB), focusedBorderColor = Color(0xFFFFC52E)
+                                        ),
+                                        shape = RoundedCornerShape(u * 30f), modifier = Modifier.weight(1f)
+                                    )
+                                    com.arsniper.ui.components.PopButton(m, "JOIN", com.arsniper.ui.components.PopColor.Blue, Modifier.weight(1f), 116f, art = com.arsniper.R.drawable.hi_join, enabled = joinCode.length >= 4, onClick = onJoin)
+                                }
+                            }
+                            HuntCard(m, "VS MONSTERS", "Beat the monster team to the crystals", Modifier.weight(1f)) {
+                                com.arsniper.ui.components.PopButton(m, "PLAY SOLO", com.arsniper.ui.components.PopColor.Green, Modifier.fillMaxWidth(), 116f, art = com.arsniper.R.drawable.hi_person, onClick = onSolo)
+                                com.arsniper.ui.components.PopButton(m, "TEAM ROOM (2)", com.arsniper.ui.components.PopColor.Blue, Modifier.fillMaxWidth(), 116f, art = com.arsniper.R.drawable.hi_friends, onClick = onTeam)
+                            }
+                        }
+                        Spacer(Modifier.height(u * 24f))
+                        OutlinedText(
+                            "Shoot crystals: blue +1 · purple +2 · orange +5 · rainbow +10 · big crystal +15. Hit your rival's monster: KO +3.", fontSize = sz(29f).tsp(), outline = null, textAlign = TextAlign.Center,
+                            modifier = Modifier.background(Color(0xB3081230), RoundedCornerShape(50)).padding(horizontal = u * 28f, vertical = u * 10f)
+                        )
+                    }
+                    Spacer(Modifier.weight(1.3f))
                 }
-                Spacer(Modifier.height(10.dp))
-                OutlinedText("VS MONSTERS", fontSize = 20.sp, color = Color(0xFFFFB0A0))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    GameButton("SOLO", onClick = onSolo, style = GameButtonStyle.Danger, height = 50.dp, fontSize = 19.sp, modifier = Modifier.width(200.dp))
-                    GameButton("TEAM ROOM (2)", onClick = onTeam, style = GameButtonStyle.Danger, height = 50.dp, fontSize = 19.sp, modifier = Modifier.width(240.dp))
-                }
-                Spacer(Modifier.height(12.dp))
-                OutlinedText("Shoot crystals: blue +1 · purple +2 · orange +5 · rainbow +10 · big crystal +15. Hit your rival's monster: KO +3.", fontSize = 13.sp, color = Color(0xFFD8E0F8), outline = null, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(14.dp))
-                GameButton("BACK", onClick = onBack, style = GameButtonStyle.Secondary, height = 44.dp, fontSize = 16.sp, modifier = Modifier.width(160.dp))
             }
         }
     }
 }
 
+@Composable
+private fun HuntCard(m: com.arsniper.ui.shop.ShopMetrics, title: String, note: String, modifier: Modifier, content: @Composable () -> Unit) = com.arsniper.ui.components.SystemPanel(m, modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(m.u * 20f), modifier = Modifier.fillMaxWidth().padding(m.u * 32f)) {
+        OutlinedText(title, fontSize = (m.u * 64f).tsp(), color = com.arsniper.ui.components.Ds.Gold, maxLines = 1, tight = true)
+        OutlinedText(note, fontSize = (m.u * 30f).tsp(), color = com.arsniper.ui.components.Ds.Muted, outline = null, maxLines = 1, tight = true)
+        content()
+    }
+}
+
+/** screenshots only */
+@Composable
+internal fun HuntShots() {
+    val context = LocalContext.current
+    HuntLobby(remember { HuntArt(context) }, false, "", "", "", {}, {}, {}, {}, {}, {}, {})
+}
 
 private class BotShotFx(val fromX: Float, val fromY: Float, val born: Float, val bot: Int)
 

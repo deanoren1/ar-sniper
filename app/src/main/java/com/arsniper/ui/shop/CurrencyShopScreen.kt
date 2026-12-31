@@ -103,7 +103,7 @@ fun CurrencyShopScreen(onBack: () -> Unit, onArmory: () -> Unit, modifier: Modif
     PlayerProfile.revision.hashCode()
 
     androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
-    Box(modifier.fillMaxSize().background(Color(0xFF120A2E))) {
+    Box(modifier.fillMaxSize().background(Color(0xFF0A192E))) {
         Image(painterResource(R.drawable.shop_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
         ShopSafeArea { m ->
@@ -171,7 +171,7 @@ private fun ShopPanel(tab: Int, onBuy: () -> Unit) {
                 val pileW = maxWidth * 0.2f
                 Box(
                     Modifier.align(Alignment.Center).fillMaxWidth(0.62f).fillMaxHeight().background(
-                        Brush.radialGradient(listOf(Color(0x99B05CFF), Color(0x33B05CFF), Color.Transparent))
+                        Brush.radialGradient(listOf(Color(0x995C9BFF), Color(0x335C9BFF), Color.Transparent))
                     )
                 )
                 Image(painterResource(headArt), null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
@@ -255,7 +255,7 @@ private fun BundleTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () 
         }
         p.badge?.let {
             Image(painterResource(it), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.TopEnd).offset(cu * 10f, cu * -20f).size(cu * 160f, cu * 70f))
+                modifier = Modifier.align(Alignment.TopEnd).offset(cu * 10f, cu * 54f).size(cu * 140f, cu * 62f))
         }
     }
 }

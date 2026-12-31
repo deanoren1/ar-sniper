@@ -20,3 +20,10 @@ Order of work: PROFILE, then GOALS, SETTINGS, MULTIPLAYER, then SHOP / ARMORY (l
 - Every number shown is real (`PlayerHub`). A locked item says how to open it.
 - Check every screen with `GalleryShots` on A54, 16:10, 16:9, 21:9, tablet and 4:3.
 - AI cards are never a reward: a new player has 2, all others are bought (Dean, 31 Dec 2026).
+
+## v3 (31 Dec 2026, Dean: "compare all screens again, also stage end, victory, defeat")
+- Over a battle: `PopupKit.CrestPopup` (navy panel, blue rim, winged crest). Victory = gold/blue crest, defeat = cracked skull on red, pause = blue gear, versus = blasters on purple. Green = go on, blue = second choice, red = leave / delete. The two revives are equal in size.
+- Every question or notice: `GameDialog`. No Material AlertDialog anywhere.
+- SHOP and ARMORY are blue now (this replaces "shop screens: purple"). Purple stays for premium: AI tickets, epic rarity, TROPHY ROAD.
+- Loading shows one line on a plate; step timings only in tests.
+- Sounds: `UiSound`. Every button in the menus clicks by itself (listener at the root); in a battle and in dialogs PopButton clicks. EQUIP and UPGRADE have their own sound.

@@ -127,21 +127,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (confirmWorlds) {
-                            androidx.compose.material3.AlertDialog(
-                                onDismissRequest = { confirmWorlds = false },
-                                title = { androidx.compose.material3.Text("Start the worlds over?") },
-                                text = { androidx.compose.material3.Text("All stars, stages and opened worlds go back to the start, like a new player. Coins, gems and weapons stay. This cannot be undone.") },
-                                confirmButton = {
-                                    androidx.compose.material3.TextButton(onClick = { PlayerProfile.resetWorldProgress(); confirmWorlds = false }) {
-                                        androidx.compose.material3.Text("RESET")
-                                    }
-                                },
-                                dismissButton = {
-                                    androidx.compose.material3.TextButton(onClick = { confirmWorlds = false }) {
-                                        androidx.compose.material3.Text("CANCEL")
-                                    }
-                                }
-                            )
+                            com.arsniper.ui.components.GameDialog("START THE WORLDS OVER?", "All stars, stages and opened worlds go back to the start, like a new player. Coins, gems and weapons stay. This cannot be undone.", "RESET", { PlayerProfile.resetWorldProgress(); confirmWorlds = false }, com.arsniper.R.drawable.hi_trash, danger = true, onDismiss = { confirmWorlds = false })
                         }
                         // כלי יוצר: כל הנשקים לרמה הבסיסית, לבדיקת ההתקדמות
                         var confirmWeapons by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -154,38 +140,10 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (confirmWeapons) {
-                            androidx.compose.material3.AlertDialog(
-                                onDismissRequest = { confirmWeapons = false },
-                                title = { androidx.compose.material3.Text("Reset all weapon levels?") },
-                                text = { androidx.compose.material3.Text("Every weapon and ability goes back to Lv.1. Weapons you bought stay yours. This cannot be undone.") },
-                                confirmButton = {
-                                    androidx.compose.material3.TextButton(onClick = { PlayerProfile.resetWeaponLevels(); confirmWeapons = false }) {
-                                        androidx.compose.material3.Text("RESET")
-                                    }
-                                },
-                                dismissButton = {
-                                    androidx.compose.material3.TextButton(onClick = { confirmWeapons = false }) {
-                                        androidx.compose.material3.Text("CANCEL")
-                                    }
-                                }
-                            )
+                            com.arsniper.ui.components.GameDialog("RESET ALL WEAPON LEVELS?", "Every weapon and ability goes back to Lv.1. Weapons you bought stay yours. This cannot be undone.", "RESET", { PlayerProfile.resetWeaponLevels(); confirmWeapons = false }, com.arsniper.R.drawable.hi_trash, danger = true, onDismiss = { confirmWeapons = false })
                         }
                         if (confirmReset) {
-                            androidx.compose.material3.AlertDialog(
-                                onDismissRequest = { confirmReset = false },
-                                title = { androidx.compose.material3.Text("Reset coins and gems?") },
-                                text = { androidx.compose.material3.Text("Your coins (${PlayerProfile.coins}) and gems (${PlayerProfile.diamonds}) will be set to 0. Weapons and upgrades you already bought stay. This cannot be undone.") },
-                                confirmButton = {
-                                    androidx.compose.material3.TextButton(onClick = { PlayerProfile.resetCurrency(); confirmReset = false }) {
-                                        androidx.compose.material3.Text("RESET")
-                                    }
-                                },
-                                dismissButton = {
-                                    androidx.compose.material3.TextButton(onClick = { confirmReset = false }) {
-                                        androidx.compose.material3.Text("CANCEL")
-                                    }
-                                }
-                            )
+                            com.arsniper.ui.components.GameDialog("RESET COINS AND GEMS?", "Your coins (${PlayerProfile.coins}) and gems (${PlayerProfile.diamonds}) will be set to 0. Weapons and upgrades you already bought stay. This cannot be undone.", "RESET", { PlayerProfile.resetCurrency(); confirmReset = false }, com.arsniper.R.drawable.hi_trash, danger = true, onDismiss = { confirmReset = false })
                         }
                     }
                 }

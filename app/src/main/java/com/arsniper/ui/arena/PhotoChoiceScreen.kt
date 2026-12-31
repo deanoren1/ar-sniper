@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -98,7 +99,8 @@ fun PhotoChoiceScreen(
     val ready = remember(key) { styles.filter { isReady(context, key, it) }.toSet() }
 
     androidx.activity.compose.BackHandler { if (pickStyle && !startWithStyles) pickStyle = false else onBack() }
-    Box(Modifier.fillMaxSize().background(Color(0xFF120A2A))) {
+    androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0A172A))) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color(0x66081028)))
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -106,8 +108,8 @@ fun PhotoChoiceScreen(
             fun f(px: Float) = (u.value * px).sp
             Box(Modifier.fillMaxWidth().padding(horizontal = u * 40f, vertical = u * 16f).height(u * 100f)) {
                 GameIconButton(GameIcon.Back, onClick = { if (pickStyle && !startWithStyles) pickStyle = false else onBack() }, style = GameButtonStyle.Primary, size = u * 92f, modifier = Modifier.align(Alignment.CenterStart))
-                OutlinedText(if (pickStyle) "CHOOSE A STYLE" else "HOW DO YOU WANT TO PLAY?", fontSize = f(54f), outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center))
-                CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = tickets, modifier = Modifier.align(Alignment.CenterEnd))
+                OutlinedText(if (pickStyle) "CHOOSE A STYLE" else "HOW DO YOU WANT TO PLAY?", fontSize = f(if (this@BoxWithConstraints.maxWidth / u < 1700f && !pickStyle) 44f else 54f), outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center).offset(x = u * (if (this@BoxWithConstraints.maxWidth / u < 1700f && !pickStyle) -60f else 0f)))
+                androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = tickets, modifier = Modifier.align(Alignment.CenterEnd)) }
             }
             if (!pickStyle) {
                 Row(
@@ -159,6 +161,7 @@ fun PhotoChoiceScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -184,7 +187,7 @@ private fun Choice(u: Dp, title: String, note: String, colors: List<Color>, pict
     val h = w * 530f / 972f
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(u * w)) {
         Box(Modifier.size(u * w, u * h).clickable(onClick = onClick)) {
-            Box(Modifier.fillMaxSize().padding(u * 24f).clip(RoundedCornerShape(u * 32f)).background(Color(0xFF1A0B36))) { picture() }
+            Box(Modifier.fillMaxSize().padding(u * 24f).clip(RoundedCornerShape(u * 32f)).background(Color(0xFF0B1D36))) { picture() }
             Image(painterResource(R.drawable.wm_gal_frame), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
         }
         OutlinedText(title, fontSize = (u.value * 50f).sp, outlineWidth = 9f, maxLines = 1)
@@ -199,19 +202,21 @@ private fun StyleTile(u: Dp, style: ArenaStyle, selected: Boolean, ready: Boolea
     val shape = RoundedCornerShape(u * 26f)
     val art = WORLD_EXAMPLES.getOrNull(Journey.indexOf(style))
     Box(
-        Modifier.size(u * 343f, u * 158f).clip(shape).background(Color(0xFF1A0B36)).clickable(onClick = onClick)
-            .border(u * (if (selected) 9f else 4f), if (selected) Color(0xFFFFE04A) else Color(0xFF9A5CFF), shape)
+        Modifier.size(u * 343f, u * 176f).clip(shape).background(Color(0xFF0B1D36)).clickable(onClick = onClick)
+            .border(u * (if (selected) 9f else 4f), if (selected) Color(0xFFFFE04A) else Color(0xFF5C9EFF), shape)
     ) {
-        if (art != null) Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(if (open || ready) 1f else 0.35f))
-        OutlinedText(style.title, fontSize = (u.value * 28f).sp, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 8f))
+        if (art != null) Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(if (open || ready) 1f else 0.55f))
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Color(0xB3081230)).padding(top = u * 8f, bottom = u * 4f), contentAlignment = Alignment.Center) {
+            OutlinedText(style.title, fontSize = (u.value * 30f).sp, maxLines = 1)
+        }
         if (ready) OutlinedText(
             "READY  ·  FREE", fontSize = (u.value * 24f).sp, outline = null, maxLines = 1,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 14f).clip(RoundedCornerShape(50)).background(Color(0xFF16A234)).padding(horizontal = u * 16f, vertical = u * 2f)
         ) else if (open) Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 12f).clip(RoundedCornerShape(50)).background(Color(0xDD3A0A78)).padding(horizontal = u * 14f, vertical = u * 2f)
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 12f).clip(RoundedCornerShape(50)).background(Color(0xDD0A3678)).padding(horizontal = u * 14f, vertical = u * 2f)
         ) { Price(u, 23f) }
-        else IconGlyph(GameIcon.Lock, size = u * 60f, tint = Color.White, modifier = Modifier.align(Alignment.Center))
+        else Image(painterResource(R.drawable.hi_lock), "locked", modifier = Modifier.align(Alignment.Center).padding(top = u * 34f).size(u * 84f))
     }
 }
 

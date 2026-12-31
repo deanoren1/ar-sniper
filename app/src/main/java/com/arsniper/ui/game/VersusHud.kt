@@ -61,6 +61,11 @@ import com.arsniper.ui.components.LabelBar
 import com.arsniper.ui.components.OutlinedText
 import com.arsniper.ui.components.SmallTab
 import com.arsniper.ui.components.SystemCard
+import com.arsniper.ui.components.Crest
+import com.arsniper.ui.components.CrestPopup
+import com.arsniper.ui.components.PopButton
+import com.arsniper.ui.components.PopColor
+import com.arsniper.ui.components.PopupLayer
 import com.arsniper.ui.components.SystemPanel
 import com.arsniper.ui.menu.AvatarCircle
 import com.arsniper.ui.menu.num
@@ -137,34 +142,30 @@ internal fun VersusResult(score: Int, wave: Int, coins: Int, onExit: () -> Unit)
         PlayerProfile.recordRun(o > 0, wave, coins)
         final = true
     }
-    CompositionLocalProvider(LocalGameFont provides GameType.Display) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xCC050C26)).clickable(remember { MutableInteractionSource() }, null) {}, contentAlignment = Alignment.Center) {
-            val m = shopMetrics(maxWidth, maxHeight)
-            val u = m.u
-            val o = RoomSync.outcome(rows)
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * 18f)) {
-                val t = if (!final) "FINISHED!" else if (o > 0) (if (RoomSync.mode.teams) "YOUR TEAM WINS!" else "YOU WIN!") else if (o == 0) "DRAW!" else if (RoomSync.mode.teams) "THE OTHER TEAM WINS" else "${rows.first().name} WINS"
-                OutlinedText(t, fontSize = (u * 92f).tsp(), color = if (final && o < 0) Color.White else Ds.Gold, outlineWidth = 12f, maxLines = 1, tight = true)
-                SystemPanel(m, Modifier.width(u * 1040f), gold = final && o > 0) {
-                    Column(Modifier.fillMaxWidth().padding(u * 26f), verticalArrangement = Arrangement.spacedBy(u * 12f)) {
-                        if (RoomSync.mode.teams) Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
-                            for (team in 0..1) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u * 12f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Image(painterResource(if (team == 0) R.drawable.hi_blue else R.drawable.hi_red), null, modifier = Modifier.size(u * 84f))
-                                    Spacer(Modifier.width(u * 14f))
-                                    OutlinedText(num(RoomSync.teamScore(rows, team)), fontSize = (u * 62f).tsp(), color = teamColor(team), maxLines = 1, tight = true)
-                                }
-                                for (r in rows.filter { it.team == team }) ResultRow(m, 0, r)
-                            }
-                        } else rows.forEachIndexed { i, r -> ResultRow(m, i + 1, r) }
+    PopupLayer { m ->
+        val u = m.u
+        val o = RoomSync.outcome(rows)
+        val t = if (!final) "FINISHED!" else if (o > 0) (if (RoomSync.mode.teams) "YOUR TEAM WINS!" else "YOU WIN!") else if (o == 0) "DRAW!" else if (RoomSync.mode.teams) "THE OTHER TEAM WINS" else "${rows.first().name} WINS"
+        CrestPopup(m, if (!final || o == 0) Crest.Versus else if (o > 0) Crest.Win else Crest.Lose, t, width = 1100f, crestW = 480f, gap = 14f) {
+            if (RoomSync.mode.teams) Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
+                for (team in 0..1) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u * 12f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(if (team == 0) R.drawable.hi_blue else R.drawable.hi_red), null, modifier = Modifier.size(u * 84f))
+                        Spacer(Modifier.width(u * 14f))
+                        OutlinedText(num(RoomSync.teamScore(rows, team)), fontSize = (u * 62f).tsp(), color = teamColor(team), maxLines = 1, tight = true)
                     }
+                    for (r in rows.filter { it.team == team }) ResultRow(m, 0, r)
                 }
-                if (final) Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedText("+$prize", fontSize = (u * 48f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
-                    Spacer(Modifier.width(u * 10f))
-                    Image(painterResource(R.drawable.ui_icon_coin), "coins", modifier = Modifier.size(u * 56f))
-                } else OutlinedText(if (RoomSync.othersDone()) "Counting the scores..." else "The others are still playing...", fontSize = (u * 38f).tsp(), color = Ds.Muted, maxLines = 1, tight = true)
-                GreenButton(m, if (final) "BACK TO THE ROOM" else "LEAVE", u * 520f, u * 104f, onClick = onExit)
+            } else rows.forEachIndexed { i, r -> ResultRow(m, i + 1, r) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 24f)) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (final) Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedText("+$prize", fontSize = (u * 60f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
+                        Spacer(Modifier.width(u * 12f))
+                        Image(painterResource(R.drawable.ui_icon_coin), "coins", modifier = Modifier.size(u * 70f))
+                    } else OutlinedText(if (RoomSync.othersDone()) "Counting the scores..." else "The others are still playing...", fontSize = (u * 34f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
+                }
+                PopButton(m, if (final) "BACK TO THE ROOM" else "LEAVE", if (final) PopColor.Green else PopColor.Blue, Modifier.weight(1f), 104f, onClick = onExit)
             }
         }
     }
@@ -173,10 +174,10 @@ internal fun VersusResult(score: Int, wave: Int, coins: Int, onExit: () -> Unit)
 @Composable
 private fun ResultRow(m: ShopMetrics, place: Int, r: RoomSync.Row) {
     val u = m.u
-    SystemCard(m, Modifier.fillMaxWidth().height(u * 96f), selected = r.me) {
+    SystemCard(m, Modifier.fillMaxWidth().height(u * 88f), selected = r.me) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(horizontal = u * 20f)) {
             if (place > 0) { OutlinedText("$place", fontSize = (u * 48f).tsp(), color = Ds.Gold, maxLines = 1, tight = true); Spacer(Modifier.width(u * 20f)) }
-            AvatarCircle(r.avatar, u * 78f, framed = false)
+            AvatarCircle(r.avatar, u * 72f, framed = false)
             Spacer(Modifier.width(u * 18f))
             BoxWithConstraints(Modifier.weight(1f)) { OutlinedText(r.name, fontSize = fitFont(r.name, u * 42f, maxWidth), maxLines = 1, tight = true) }
             if (r.left) OutlinedText("left", fontSize = (u * 32f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)

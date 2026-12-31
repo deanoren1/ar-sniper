@@ -32,6 +32,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsniper.ui.components.GameButton
 import com.arsniper.ui.components.OutlinedText
+import com.arsniper.ui.components.CheckDot
+import com.arsniper.ui.components.Ds
+import com.arsniper.ui.components.GameIcon
+import com.arsniper.ui.components.MiniBar
+import com.arsniper.ui.components.PopButton
+import com.arsniper.ui.components.PopColor
+import com.arsniper.ui.components.PopupLayer
+import com.arsniper.ui.components.SystemPanel
+import com.arsniper.ui.shop.tsp
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import com.arsniper.ui.theme.GameButtonStyle
 import com.arsniper.ui.theme.GameColors
 import kotlin.math.exp
@@ -51,57 +63,32 @@ fun AiWorldProgress(
     LaunchedEffect(Unit) {
         val start = System.nanoTime()
         while (true) {
-            androidx.compose.runtime.withFrameMillis { }
+            kotlinx.coroutines.delay(100)
             seconds = (System.nanoTime() - start) / 1e9f
         }
     }
     val progress = 0.95f * (1f - exp(-seconds / 25f))
-    val steps = listOf(
-        "Analyzing photo..." to true,
-        "Applying $styleTitle style..." to (progress > 0.15f),
-        "Generating world..." to false
-    )
-    Box(
-        modifier = modifier.fillMaxSize().background(Color(0xF2050B1C)).clickable(enabled = false) {},
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth(0.62f)
-        ) {
-            OutlinedText("CREATING AI WORLD", fontSize = 24.sp, color = Color.White, outlineWidth = 10f)
-            Box(
-                modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(14.dp))
-                    .border(2.dp, Color(0xFF2F8BFF), RoundedCornerShape(14.dp)).background(Color(0x55000000))
-            ) {
-                if (photo != null) Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                for ((text, done) in steps) {
-                    OutlinedText(
-                        (if (done) "✓  " else "○  ") + text,
-                        fontSize = 14.sp,
-                        color = if (done) GameColors.Green else GameColors.Ice,
-                        outline = null
-                    )
+    val steps = listOf("Reading your photo" to true, "Painting it in $styleTitle style" to (progress > 0.15f), "Building the world" to false)
+    PopupLayer(modifier, Color(0xD9050B1C)) { m ->
+        val u = m.u
+        SystemPanel(m, Modifier.width(u * 1280f)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u * 24f), modifier = Modifier.fillMaxWidth().padding(u * 36f)) {
+                OutlinedText("CREATING YOUR AI WORLD", fontSize = (u * 66f).tsp(), color = Ds.Gold, outlineWidth = 10f, maxLines = 1, tight = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(u * 30f), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.weight(1.1f).height(u * 330f).clip(RoundedCornerShape(u * 30f)).background(Ds.Well).border(u * 5f, Ds.Border, RoundedCornerShape(u * 30f))
+                    ) { if (photo != null) Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u * 26f)) {
+                        for ((text, done) in steps) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 18f)) {
+                            if (done) CheckDot(u * 56f) else Box(Modifier.size(u * 56f).background(Ds.Well, RoundedCornerShape(50)).border(u * 5f, Ds.Border, RoundedCornerShape(50)))
+                            OutlinedText(text, fontSize = (u * 35f).tsp(), color = if (done) Color.White else Ds.Muted, maxLines = 2)
+                        }
+                    }
                 }
+                MiniBar(m, progress, "${(progress * 100).toInt()}%", u * 66f, Modifier.fillMaxWidth())
+                PopButton(m, "PLAY NOW", PopColor.Green, Modifier.width(u * 520f), icon = GameIcon.Play, onClick = onPlayNow)
+                OutlinedText("The new world appears in the arena when it is ready", fontSize = (u * 30f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
             }
-            Box(
-                modifier = Modifier.fillMaxWidth().height(18.dp).clip(RoundedCornerShape(9.dp))
-                    .background(Color(0xFF0A1D50)).border(2.dp, Color(0xFF2F8BFF), RoundedCornerShape(9.dp))
-            ) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Color(0xFF2FCB5B)))
-            }
-            OutlinedText("${(progress * 100).toInt()}%", fontSize = 14.sp, color = Color.White, outline = null)
-            GameButton(
-                text = "PLAY NOW",
-                onClick = onPlayNow,
-                style = GameButtonStyle.Secondary,
-                height = 40.dp,
-                fontSize = 16.sp
-            )
-            OutlinedText("The new world appears in the arena when it is ready", fontSize = 11.sp, color = GameColors.Ice, outline = null)
         }
     }
 }

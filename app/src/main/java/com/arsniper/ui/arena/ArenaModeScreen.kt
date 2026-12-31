@@ -421,16 +421,10 @@ fun ArenaModeScreen(
         }
 
         if (outOfTickets) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { outOfTickets = false },
-                title = { androidx.compose.material3.Text("Out of AI tickets") },
-                text = { androidx.compose.material3.Text("Every new AI world uses one ticket. Get more tickets in the shop, or play the official world, RANDOM and your saved worlds for free.") },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = { outOfTickets = false; onShop() }) { androidx.compose.material3.Text("SHOP") }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { outOfTickets = false }) { androidx.compose.material3.Text("CLOSE") }
-                }
+            com.arsniper.ui.components.GameDialog(
+                "OUT OF AI TICKETS", "Every new AI world uses one ticket. Get more tickets in the shop, or play the official world, RANDOM and your saved worlds for free.",
+                "SHOP", { outOfTickets = false; onShop() },
+                com.arsniper.R.drawable.hi_cards, danger = false, dismiss = "CLOSE", onDismiss = { outOfTickets = false }
             )
         }
 
@@ -448,7 +442,7 @@ fun ArenaModeScreen(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.clickable(enabled = false) {}
+                    modifier = Modifier.then(with(com.arsniper.audio.UiSound) { Modifier.blockTaps() })
                 ) {
                     OutlinedText("MY PHOTOS", fontSize = 24.sp, color = Color.White, outlineWidth = 10f)
                     androidx.compose.foundation.lazy.LazyRow(
@@ -462,7 +456,7 @@ fun ArenaModeScreen(
                                 modifier = Modifier
                                     .size(width = 230.dp, height = 140.dp)
                                     .clip(RoundedCornerShape(16.dp))
-                                    .border(3.dp, Color(0xFF8E4DFF), RoundedCornerShape(16.dp))
+                                    .border(3.dp, Color(0xFF398DEB), RoundedCornerShape(16.dp))
                                     .background(Color(0x55000000))
                                     .clickable { showPhotos = false; onUseLast(f) }
                             ) {
@@ -483,21 +477,15 @@ fun ArenaModeScreen(
             }
         }
         confirmDeletePhoto?.let { f ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { confirmDeletePhoto = null },
-                title = { androidx.compose.material3.Text("Delete this photo?") },
-                text = { androidx.compose.material3.Text("The photo will be removed from the game on this device and cannot be recovered. Photos in your phone gallery are not affected.") },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+            com.arsniper.ui.components.GameDialog(
+                "DELETE THIS PHOTO?", "The photo will be removed from the game on this device and cannot be recovered. Photos in your phone gallery are not affected.",
+                "DELETE", {
                         confirmDeletePhoto = null
                         PhotoLibrary.delete(f)
                         photosRevision++
                         if (classicPhotos.size <= 1) showPhotos = false
-                    }) { androidx.compose.material3.Text("DELETE") }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { confirmDeletePhoto = null }) { androidx.compose.material3.Text("CANCEL") }
-                }
+                    },
+                com.arsniper.R.drawable.hi_trash, danger = true, dismiss = "CANCEL", onDismiss = { confirmDeletePhoto = null }
             )
         }
 
@@ -545,18 +533,10 @@ fun ArenaModeScreen(
         }
         confirmDelete?.let { w ->
             val sharedId = CommunityState.sharedId(context, w.key)
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { confirmDelete = null },
-                title = { androidx.compose.material3.Text("Delete this world?") },
-                text = {
-                    androidx.compose.material3.Text(
-                        "The AI world will be deleted from this device and cannot be recovered." +
-                            (if (sharedId != null) " It will also be removed from the community." else "") +
-                            " Your original photo stays in your library."
-                    )
-                },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+            com.arsniper.ui.components.GameDialog(
+                "DELETE THIS WORLD?", "The AI world will be deleted from this device and cannot be recovered." +
+                    (if (sharedId != null) " It will also be removed from the community." else "") + " Your original photo stays in your library.",
+                "DELETE", {
                         confirmDelete = null
                         scope.launch {
                             if (sharedId != null) {
@@ -569,43 +549,33 @@ fun ArenaModeScreen(
                             worldsRevision++
                             message = "World deleted"
                         }
-                    }) { androidx.compose.material3.Text("DELETE") }
-                },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmDelete = null }) { androidx.compose.material3.Text("CANCEL") } }
+                    },
+                com.arsniper.R.drawable.hi_trash, danger = true, dismiss = "CANCEL", onDismiss = { confirmDelete = null }
             )
         }
         confirmReport?.let { id ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { confirmReport = null },
-                title = { androidx.compose.material3.Text("Report this world?") },
-                text = { androidx.compose.material3.Text("Report inappropriate or unsafe content. You can also block its creator so you never see their worlds again.") },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+            com.arsniper.ui.components.GameDialog(
+                "REPORT THIS WORLD?", "Report inappropriate or unsafe content. You can also block its creator so you never see their worlds again.",
+                "REPORT AND BLOCK", {
                         confirmReport = null
                         scope.launch {
                             val ok = withContext(Dispatchers.IO) { CommunityWorlds.report(context, id, block = true) }
                             message = if (ok) "Thanks. The world was reported and its creator blocked" else "Could not report, try again"
                         }
-                    }) { androidx.compose.material3.Text("REPORT & BLOCK CREATOR") }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+                    },
+                com.arsniper.R.drawable.hi_shield, danger = true, dismiss = "REPORT ONLY", onDismiss = {
                         confirmReport = null
                         scope.launch {
                             val ok = withContext(Dispatchers.IO) { CommunityWorlds.report(context, id) }
                             message = if (ok) "Thanks, the world was reported" else "Could not report, try again"
                         }
-                    }) { androidx.compose.material3.Text("REPORT ONLY") }
-                }
+                    }, onClose = { confirmReport = null }
             )
         }
         confirmShare?.let { w ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { confirmShare = null },
-                title = { androidx.compose.material3.Text("Share this world?") },
-                text = { androidx.compose.material3.Text("This world will be public: any other SnapBoo player can see and play it, and the place in it may be recognizable. The AI world image and its scene layout (objects and depth) will be uploaded. Your original photo is not uploaded. Share only places you are allowed to show. Others can report it, and you can remove it any time with UNSHARE.") },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+            com.arsniper.ui.components.GameDialog(
+                "SHARE THIS WORLD?", "This world will be public: any other SnapBoo player can see and play it, and the place in it may be recognizable. The AI world image and its scene layout (objects and depth) will be uploaded. Your original photo is not uploaded. Share only places you are allowed to show. Others can report it, and you can remove it any time with UNSHARE.",
+                "SHARE", {
                         confirmShare = null
                         val serverStyle = AiWorld.serverStyle(w.style)
                         if (serverStyle != null) scope.launch {
@@ -615,9 +585,8 @@ fun ArenaModeScreen(
                                 is CommunityWorlds.Result.Error -> message = "Could not share (${result.message})"
                             }
                         }
-                    }) { androidx.compose.material3.Text("SHARE") }
-                },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmShare = null }) { androidx.compose.material3.Text("CANCEL") } }
+                    },
+                com.arsniper.R.drawable.hi_globe, danger = false, dismiss = "CANCEL", onDismiss = { confirmShare = null }
             )
         }
         message?.let {
@@ -744,8 +713,8 @@ private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
         text, fontSize = 13.sp, color = Color.White, outline = null,
         modifier = Modifier
             .clip(shape)
-            .background(if (selected) Color(0xFF6A2BD9) else Color(0xFF1A2550))
-            .border(2.dp, if (selected) Color(0xFFC9A7FF) else Color(0xFF3A4A8A), shape)
+            .background(if (selected) Color(0xFF1C6BFF) else Color(0xFF1A2550))
+            .border(2.dp, if (selected) Color(0xFFA6E0FF) else Color(0xFF3A4A8A), shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 5.dp)
     )
