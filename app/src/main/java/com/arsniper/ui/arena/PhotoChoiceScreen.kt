@@ -205,7 +205,9 @@ private fun StyleTile(u: Dp, style: ArenaStyle, selected: Boolean, ready: Boolea
             .border(u * (if (selected) 9f else 4f), if (selected) Color(0xFFFFE04A) else Color(0xFF5C9EFF), shape)
     ) {
         if (art != null) Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(if (open || ready) 1f else 0.55f))
-        OutlinedText(style.title, fontSize = (u.value * 28f).sp, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Color(0xB3081230)).padding(top = u * 8f, bottom = u * 4f))
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Color(0xB3081230)).padding(top = u * 8f, bottom = u * 4f), contentAlignment = Alignment.Center) {
+            OutlinedText(style.title, fontSize = (u.value * 30f).sp, maxLines = 1)
+        }
         if (ready) OutlinedText(
             "READY  ·  FREE", fontSize = (u.value * 24f).sp, outline = null, maxLines = 1,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 14f).clip(RoundedCornerShape(50)).background(Color(0xFF16A234)).padding(horizontal = u * 16f, vertical = u * 2f)

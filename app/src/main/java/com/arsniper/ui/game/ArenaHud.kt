@@ -318,19 +318,16 @@ fun EndOverlay(
     val num = { v: Int -> String.format(java.util.Locale.US, "%,d", v) }
     val home: @Composable (Modifier) -> Unit = { PopButton(m, "", PopColor.Blue, it, icon = GameIcon.Home, onClick = onMenu) }
     if (won) CrestPopup(m, Crest.Win, if (own) "WORLD BEATEN!" else "VICTORY!", width = 1060f, crestW = 580f) {
-        if (own) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 24f)) {
-            Image(androidx.compose.ui.res.painterResource(medalRes), medal?.title, modifier = Modifier.size(u * 150f))
-            Column {
-                OutlinedText(if (newRecord) "NEW RECORD!" else "BEST", fontSize = (u * 40f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
-                OutlinedText("WAVE $ownBest", fontSize = (u * 62f).tsp(), maxLines = 1, tight = true)
-                if (next != null) OutlinedText("${next.title}: wave ${next.waves}", fontSize = (u * 32f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
-            }
-        } else BigStars(m, stars)
-        Row(horizontalArrangement = Arrangement.spacedBy(u * 18f)) {
-            RewardTile(m, com.arsniper.R.drawable.shop_coin2, "+${num(score)}", "COINS", Modifier.weight(1f))
-            if (diamondsGained > 0) RewardTile(m, com.arsniper.R.drawable.ui_icon_gem, "+$diamondsGained", "GEMS", Modifier.weight(1f))
-            if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, if (trophies > 0) "+$trophies" else "$trophies", "TROPHIES", Modifier.weight(1f))
-            if (xp > 0) RewardTile(m, com.arsniper.R.drawable.hi_xp, "+$xp", "XP", Modifier.weight(1f))
+        if (!own) BigStars(m, stars)
+        val tiles = 1 + (if (own) 1 else 0) + (if (diamondsGained > 0) 1 else 0) + (if (trophies != 0) 1 else 0) + (if (xp > 0) 1 else 0)
+        val th = if (own) 220f else 168f
+        // one tile alone does not stretch over the whole panel
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 18f), modifier = Modifier.fillMaxWidth(if (tiles == 1) 0.45f else 1f)) {
+            if (own) RewardTile(m, medalRes, "WAVE $ownBest", (if (newRecord) "NEW RECORD!" else "BEST") + (if (next != null) "  -  ${next.title}: wave ${next.waves}" else ""), Modifier.weight(1.4f), th, Ds.Gold)
+            RewardTile(m, com.arsniper.R.drawable.shop_coin2, "+${num(score)}", "COINS", Modifier.weight(1f), th)
+            if (diamondsGained > 0) RewardTile(m, com.arsniper.R.drawable.ui_icon_gem, "+$diamondsGained", "GEMS", Modifier.weight(1f), th)
+            if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, if (trophies > 0) "+$trophies" else "$trophies", "TROPHIES", Modifier.weight(1f), th)
+            if (xp > 0) RewardTile(m, com.arsniper.R.drawable.hi_xp, "+$xp", "XP", Modifier.weight(1f), th)
         }
         if (bonusText != null) OutlinedText(bonusText, fontSize = (u * 36f).tsp(), color = Ds.Gold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (onKeepGoing != null) OutlinedText("KEEP GOING: endless waves, a boss every 5. Your coins are safe.", fontSize = (u * 31f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
@@ -345,7 +342,7 @@ fun EndOverlay(
             OutlinedText("YOU REACHED WAVE ", fontSize = (u * 48f).tsp(), maxLines = 1, tight = true)
             OutlinedText("$wave", fontSize = (u * 48f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(u * 18f)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 18f), modifier = Modifier.fillMaxWidth(if (own || trophies != 0) 1f else 0.5f)) {
             RewardTile(m, com.arsniper.R.drawable.shop_coin2, "+${num(score)}", "COINS", Modifier.weight(1f), 160f)
             if (own) RewardTile(m, medalRes, "WAVE $ownBest", if (newRecord) "NEW RECORD!" else if (next != null) "BEST  -  ${next.title}: wave ${next.waves}" else "BEST", Modifier.weight(1f), 160f)
             if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, "$trophies", "TROPHIES", Modifier.weight(1f), 160f, Color(0xFFFF9A8E))
@@ -356,7 +353,7 @@ fun EndOverlay(
             if (reviveCost > 0) PopButton(m, "REVIVE  $reviveCost", PopColor.Blue, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.ui_icon_gem, enabled = diamonds >= reviveCost, onClick = onRevive)
             if (adRevive != null) {
                 val ready = adRevive == com.arsniper.ads.ReviveAd.State.Ready
-                PopButton(m, if (ready) "REVIVE" else if (adRevive == com.arsniper.ads.ReviveAd.State.Loading) "LOADING" else "NO AD NOW", PopColor.Green, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.hi_ad, enabled = ready, onClick = onAdRevive)
+                PopButton(m, if (ready) (if (reviveCost > 0) "REVIVE" else "WATCH AD TO REVIVE") else if (adRevive == com.arsniper.ads.ReviveAd.State.Loading) "LOADING" else "NO AD NOW", PopColor.Green, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.hi_ad, enabled = ready, onClick = onAdRevive)
             }
         }
         if (reviveCost > 0 && diamonds < reviveCost) OutlinedText("You have $diamonds gems, a revive costs $reviveCost", fontSize = (u * 30f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)

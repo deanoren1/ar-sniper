@@ -142,7 +142,7 @@ fun RewardTile(m: ShopMetrics, @DrawableRes art: Int, value: String, label: Stri
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val w = maxWidth - u * 24f
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painterResource(art), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * height * 0.46f))
+                Image(painterResource(art), null, contentScale = ContentScale.Fit, modifier = Modifier.size(u * height * 0.5f))
                 OutlinedText(value, fontSize = fitFont(value, u * height * 0.27f, w), color = color, maxLines = 1, tight = true)
                 OutlinedText(label, fontSize = fitFont(label, u * 24f, w), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
             }
