@@ -25,4 +25,15 @@ object PhotoRepository {
         if (!file.exists()) return null
         return BitmapFactory.decodeFile(file.absolutePath)
     }
+
+    /** a small copy (up to about 1400 pixels wide) to show at once while the full photo is being scanned */
+    fun loadSmall(context: Context): Bitmap? {
+        val file = photoFile(context)
+        if (!file.exists()) return null
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, o)
+        var k = 1
+        while (o.outWidth / (k * 2) >= 700) k *= 2
+        return BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = k })
+    }
 }

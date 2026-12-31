@@ -19,9 +19,11 @@ class MigAnInpainter(context: Context) {
     var usesGpu: Boolean = false
         private set
 
-    private val model: CompiledModel = createModel(context)
-    private val inputBuffers = model.createInputBuffers()
-    private val outputBuffers = model.createOutputBuffers()
+    private val assets = context.assets
+    private var model: CompiledModel = createModel(context)
+    private var inputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
+    private var outputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
+    private var ready = false
 
     private fun createModel(context: Context): CompiledModel {
         return try {
@@ -44,13 +46,51 @@ class MigAnInpainter(context: Context) {
         }
     }
 
+    /**
+     * The graphics chip can refuse in the middle (seen on a phone: "litert_compiled_model.cc:139"), or give broken numbers.
+     * Then the model moves to the normal processor, slower but safe, and the same area is filled again.
+     */
     fun run(input: FloatArray): FloatArray {
+        if (usesGpu) {
+            try {
+                val out = runOnce(input)
+                if (valid(out)) return out
+                Log.w(TAG, "GPU output is not valid, moving to CPU")
+            } catch (e: Throwable) {
+                Log.w(TAG, "GPU run failed, moving to CPU", e)
+            }
+            close()
+            usesGpu = false
+            model = CompiledModel.create(assets, MODEL_PATH, CompiledModel.Options(Accelerator.CPU), null)
+        }
+        return runOnce(input)
+    }
+
+    private fun runOnce(input: FloatArray): FloatArray {
+        if (!ready) {
+            inputBuffers = model.createInputBuffers()
+            outputBuffers = model.createOutputBuffers()
+            ready = true
+        }
         inputBuffers[0].writeFloat(input)
         model.run(inputBuffers, outputBuffers)
         return outputBuffers[0].readFloat()
     }
 
+    private fun valid(out: FloatArray): Boolean {
+        var i = 0
+        while (i < out.size) {
+            if (!out[i].isFinite()) return false
+            i += 61
+        }
+        return true
+    }
+
     fun close() {
+        (inputBuffers + outputBuffers).forEach { try { it.close() } catch (e: Throwable) { Log.w(TAG, "Failed to close a buffer", e) } }
+        inputBuffers = emptyList()
+        outputBuffers = emptyList()
+        ready = false
         try {
             model.close()
         } catch (e: Throwable) {

@@ -63,8 +63,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -127,31 +128,26 @@ fun CaptureScreen(
     } else {
         PermissionContent(
             onRequest = { launcher.launch(Manifest.permission.CAMERA) },
+            onBack = onBack,
             modifier = modifier
         )
     }
 }
 
 @Composable
-private fun PermissionContent(
+internal fun PermissionContent(
     onRequest: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFF0B0F14)),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "Camera permission is required",
-                color = Color.White,
-                fontSize = 24.sp
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onRequest) {
-                Text("Grant permission")
+    Box(modifier.fillMaxSize()) {
+        com.arsniper.ui.components.SystemBackdrop()
+        com.arsniper.ui.components.PhotoOverlay { m ->
+            com.arsniper.ui.components.BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = m.u * 48f, top = m.u * 44f))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(m.u * 36f), modifier = Modifier.align(Alignment.Center)) {
+                com.arsniper.ui.components.ToolArt(com.arsniper.R.drawable.hi_camera, m.u * 220f)
+                com.arsniper.ui.components.PhotoMessage(m, "THE GAME NEEDS YOUR CAMERA", "To turn a photo of your place into an arena")
+                com.arsniper.ui.components.PopButton(m, "ALLOW CAMERA", com.arsniper.ui.components.PopColor.Green, Modifier.width(m.u * 520f), height = 124f, onClick = onRequest)
             }
         }
     }
@@ -270,17 +266,6 @@ private fun CameraContent(
             modifier = Modifier.fillMaxSize()
         )
 
-        if (cameraError) {
-            Text(
-                text = "Could not open the rear camera",
-                color = Color.White,
-                fontSize = 20.sp,
-                modifier = Modifier.align(Alignment.Center)
-            )
-        }
-
-        CameraFrame()
-
         val scope = rememberCoroutineScope()
         var importing by remember { mutableStateOf(false) }
         var flashOn by remember { mutableStateOf(false) }
@@ -311,7 +296,7 @@ private fun CameraContent(
         DisposableEffect(Unit) { onDispose { tracker.stop(); wantFrame.set(false); frameSink[0] = null } }
 
         fun startPanorama() {
-            if (!tracker.available) { panoMessage = "No rotation sensor on this phone"; return }
+            if (!tracker.available) { panoMessage = "THIS PHONE HAS NO TURN SENSOR"; return }
             val is360 = mode == 2
             val targets = targetAngles(fov, is360)
             val frames = ArrayList<PanoFrame>()
@@ -373,98 +358,32 @@ private fun CameraContent(
                     onPanorama()
                 } else {
                     panoStitching = false
-                    panoMessage = "Could not build the panorama"
+                    panoMessage = "COULD NOT BUILD THE PANORAMA"
                 }
             }
         }
 
-        // חזרה (שמאל למעלה) ופלאש (ימין למעלה)
-        val corner = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 18.dp)
-        if (panoRunning) RoundCamButton(onClick = { panoRunning = false }, blue = true, modifier = corner) { IconGlyph(GameIcon.Close, size = 26.dp, tint = Color.White) }
-        else com.arsniper.ui.components.BackButton(onBack, corner)
-        if (mode == 0) {
-            RoundCamButton(
-                onClick = { flashOn = !flashOn; imageCapture.flashMode = if (flashOn) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF },
-                modifier = Modifier.align(Alignment.TopEnd).padding(end = 22.dp, top = 18.dp)
-            ) { BoltIcon(on = flashOn) }
-        }
-
-        // בורר מצב: PHOTO / 180 / 360
-        if (!panoRunning && !panoStitching && panoAvailable) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 22.dp)
-            ) {
-                ModePill("PHOTO", mode == 0) { mode = 0 }
-                ModePill("180\u00B0", mode == 1) { mode = 1 }
-                ModePill("360\u00B0", mode == 2) { mode = 2 }
-                if (mode != 0) BetaTag()
-            }
-        }
-
-        // הנחיה והתקדמות בזמן סריקת פנורמה
-        if (panoRunning || panoStitching || panoMessage != null) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 22.dp)
-            ) {
-                val text = when {
-                    panoStitching -> "Building panorama..."
-                    panoRunning && kotlin.math.abs(panoPitchDeg) >= PANO_WARN_TILT_DEG ->
-                        if (panoPitchDeg > 0f) "Tilt down: hold the phone level (${panoPitchDeg.toInt()}\u00B0 up)" else "Tilt up: hold the phone level (${(-panoPitchDeg).toInt()}\u00B0 down)"
-                    panoRunning -> "Turn slowly to the right  ${Math.toDegrees(panoAngle.toDouble()).toInt()}\u00B0 / ${Math.toDegrees(panoTotal.toDouble()).toInt()}\u00B0"
-                    else -> panoMessage ?: ""
-                }
-                OutlinedText(text, fontSize = 16.sp, color = if (panoRunning && kotlin.math.abs(panoPitchDeg) >= PANO_WARN_TILT_DEG) Color(0xFFFFB74D) else Color.White)
-                if (panoRunning) {
-                    Spacer(Modifier.size(6.dp))
-                    Box(
-                        Modifier
-                            .fillMaxWidth(0.4f)
-                            .height(10.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF050B1C))
-                            .border(2.dp, Color(0xFF050B1C), CircleShape)
-                    ) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth((panoAngle / panoTotal).coerceIn(0.02f, 1f))
-                                .height(10.dp)
-                                .background(Color(0xFFFFC21F))
-                        )
-                    }
-                }
-            }
-        }
-
-        // מדריך יישור בזמן סריקה: V ירוק כשהטלפון ישר, X עם חץ כשהוא מוטה לצד
-        if (panoRunning) {
-            val rollSigned = if (displayRotation == android.view.Surface.ROTATION_270) -panoRollDeg else panoRollDeg
-            val level = kotlin.math.abs(panoRollDeg) < PANO_WARN_ROLL_DEG && kotlin.math.abs(panoPitchDeg) < PANO_WARN_TILT_DEG
-            val res = when {
-                kotlin.math.abs(panoRollDeg) >= PANO_WARN_ROLL_DEG ->
-                    if (rollSigned > 0f) com.arsniper.R.drawable.lvl_left else com.arsniper.R.drawable.lvl_right
-                level -> com.arsniper.R.drawable.lvl_ok
-                else -> null
-            }
-            if (res != null) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(res),
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 24.dp).height(96.dp)
-                )
-            }
-        }
-
-        // שורת תחתונה: גלריה, צילום, (מקום ריק לאיזון)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(36.dp),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
-        ) {
-            // הייבוא מהגלריה נמצא במסך PLAY, לא כאן
-            Spacer(Modifier.size(52.dp))
-            ShutterButton(enabled = !isCapturing && !cameraError && !importing && !panoStitching) {
+        val rollSigned = if (displayRotation == android.view.Surface.ROTATION_270) -panoRollDeg else panoRollDeg
+        val rollOff = kotlin.math.abs(panoRollDeg) >= PANO_WARN_ROLL_DEG
+        val pitchOff = kotlin.math.abs(panoPitchDeg) >= PANO_WARN_TILT_DEG
+        CameraOverlay(
+            CameraUi(
+                mode = mode, panorama = panoAvailable, flash = flashOn, running = panoRunning,
+                degrees = Math.toDegrees(panoAngle.toDouble()).toInt(), total = Math.toDegrees(panoTotal.toDouble()).roundToInt(),
+                straighten = if (pitchOff) (if (panoPitchDeg > 0f) "TILT THE PHONE DOWN" else "TILT THE PHONE UP") else null,
+                stitching = panoStitching, message = panoMessage, error = cameraError,
+                // מדריך יישור בזמן סריקה: V ירוק כשהטלפון ישר, X עם חץ כשהוא מוטה לצד
+                level = when {
+                    !panoRunning -> null
+                    rollOff -> if (rollSigned > 0f) com.arsniper.R.drawable.lvl_left else com.arsniper.R.drawable.lvl_right
+                    !pitchOff -> com.arsniper.R.drawable.lvl_ok
+                    else -> null
+                },
+                canShoot = !isCapturing && !importing
+            ),
+            onBack = onBack, onStop = { panoRunning = false }, onMode = { mode = it; panoMessage = null },
+            onFlash = { flashOn = !flashOn; imageCapture.flashMode = if (flashOn) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF },
+            onShoot = {
                 if (mode == 0) {
                     if (!isCapturing) {
                         isCapturing = true
@@ -483,24 +402,7 @@ private fun CameraContent(
                     startPanorama()
                 }
             }
-            Spacer(Modifier.size(52.dp))
-        }
-    }
-}
-
-@Composable
-private fun ModePill(label: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .clip(shape)
-            .background(if (selected) Brush.verticalGradient(listOf(Color(0xFFFFE04A), Color(0xFFFFA800))) else Brush.verticalGradient(listOf(Color(0xFF262F4A), Color(0xFF111729))))
-            .border(2.dp, Color(0xFF050B1C), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp)
-    ) {
-        Text(label, color = if (selected) Color(0xFF2B1A00) else Color.White, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        )
     }
 }
 
@@ -550,131 +452,4 @@ private fun takePhoto(
             }
         }
     )
-}
-
-
-/** מסגרת עתידנית: מסגרת כחולה כהה, פינות כתומות וסוגריים של מיקוד באמצע */
-@Composable
-internal fun CameraFrame(brackets: Boolean = true) {
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        val t = 12.dp.toPx()
-        val navy = Color(0xFF14295E)
-        val edge = Color(0xFF050B1C)
-        val cyan = Color(0xFF39B6FF)
-        val orange = Color(0xFFFF9A1F)
-        // מסגרת
-        drawRect(navy, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, t))
-        drawRect(navy, Offset(0f, size.height - t), androidx.compose.ui.geometry.Size(size.width, t))
-        drawRect(navy, Offset.Zero, androidx.compose.ui.geometry.Size(t, size.height))
-        drawRect(navy, Offset(size.width - t, 0f), androidx.compose.ui.geometry.Size(t, size.height))
-        drawRect(cyan, Offset(t, t), androidx.compose.ui.geometry.Size(size.width - 2 * t, size.height - 2 * t), style = Stroke(2.dp.toPx()))
-        drawRect(edge, Offset.Zero, size, style = Stroke(3.dp.toPx()))
-        // פינות כתומות חתוכות
-        val cw = 86.dp.toPx()
-        val ch = 26.dp.toPx()
-        val cut = 14.dp.toPx()
-        fun corner(left: Boolean, top: Boolean) {
-            val x0 = if (left) 0f else size.width
-            val y0 = if (top) 0f else size.height
-            val dx = if (left) 1f else -1f
-            val dy = if (top) 1f else -1f
-            val path = Path().apply {
-                moveTo(x0, y0)
-                lineTo(x0 + dx * cw, y0)
-                lineTo(x0 + dx * (cw - cut), y0 + dy * ch)
-                lineTo(x0 + dx * ch, y0 + dy * ch)
-                lineTo(x0 + dx * ch, y0 + dy * cw)
-                lineTo(x0, y0 + dy * cw)
-                close()
-            }
-            drawPath(path, orange)
-            drawPath(path, edge, style = Stroke(2.5.dp.toPx()))
-        }
-        corner(true, true); corner(false, true); corner(true, false); corner(false, false)
-        if (!brackets) return@Canvas
-        // סוגריים באמצע
-        val bw = size.width * 0.28f
-        val bh = size.height * 0.5f
-        val left = (size.width - bw) / 2f
-        val top = (size.height - bh) / 2f - size.height * 0.04f
-        val len = 26.dp.toPx()
-        val st = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
-        val c = Color(0xCCFFFFFF)
-        fun bracket(x: Float, y: Float, dx: Float, dy: Float) {
-            val p = Path().apply { moveTo(x, y + dy * len); lineTo(x, y); lineTo(x + dx * len, y) }
-            drawPath(p, c, style = st)
-        }
-        bracket(left, top, 1f, 1f); bracket(left + bw, top, -1f, 1f)
-        bracket(left, top + bh, 1f, -1f); bracket(left + bw, top + bh, -1f, -1f)
-    }
-}
-
-@Composable
-private fun RoundCamButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    blue: Boolean = false,
-    content: @Composable BoxScope.() -> Unit
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(52.dp)
-            .clip(CircleShape)
-            .background(if (blue) Brush.verticalGradient(listOf(Color(0xFF3D8BFF), Color(0xFF1451C8))) else Brush.verticalGradient(listOf(Color(0xFF262F4A), Color(0xFF111729))))
-            .border(3.dp, Color(0xFF050B1C), CircleShape)
-            .clickable(onClick = onClick),
-        content = content
-    )
-}
-
-@Composable
-private fun ShutterButton(enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(80.dp)
-            .alpha(if (enabled) 1f else 0.5f)
-            .clip(CircleShape)
-            .background(Color(0xFF0E1D45))
-            .border(5.dp, Color(0xFF2E7BFF), CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
-    ) {
-        Box(
-            Modifier
-                .size(58.dp)
-                .clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(Color(0xFFFFE04A), Color(0xFFFFA800))))
-                .border(2.dp, Color(0xFF050B1C), CircleShape)
-        )
-    }
-}
-
-@Composable
-private fun BoltIcon(on: Boolean) {
-    Canvas(Modifier.size(26.dp)) {
-        val w = size.width
-        val h = size.height
-        val p = Path().apply {
-            moveTo(w * 0.58f, 0f); lineTo(w * 0.18f, h * 0.56f); lineTo(w * 0.46f, h * 0.56f)
-            lineTo(w * 0.36f, h); lineTo(w * 0.84f, h * 0.38f); lineTo(w * 0.54f, h * 0.38f); close()
-        }
-        drawPath(p, if (on) Color(0xFFFFD84A) else Color.White)
-    }
-}
-
-
-@Composable
-private fun BetaTag() {
-    val shape = RoundedCornerShape(6.dp)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .clip(shape)
-            .background(Color(0xFFFF8A1F))
-            .border(2.dp, Color(0xFF050B1C), shape)
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-    ) {
-        Text("BETA", color = Color.White, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
-    }
 }

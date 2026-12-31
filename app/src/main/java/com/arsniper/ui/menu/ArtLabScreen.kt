@@ -208,7 +208,7 @@ private fun Preview(label: String, bitmap: Bitmap?, modifier: Modifier, busy: Bo
                     modifier = Modifier.fillMaxSize().padding(4.dp)
                 )
             }
-            if (busy) CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            if (busy) CircularProgressIndicator(color = Color(0xFFFFC52E), modifier = Modifier.align(Alignment.Center))
         }
     }
 }

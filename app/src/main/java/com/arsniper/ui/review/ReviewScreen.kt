@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -139,6 +138,9 @@ fun ReviewScreen(
         }
     }
 
+    var preview by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(Unit) { preview = withContext(Dispatchers.IO) { runCatching { PhotoRepository.loadSmall(context)?.asImageBitmap() }.getOrNull() } }
+
     LaunchedEffect(reloadKey) {
         // הניתוח של הסצנה הקודמת נשאר בזיכרון אחרי משחק: משחררים אותו לפני הזיהוי (אחרת OOM אחרי כמה תמונות)
         com.arsniper.ml.SceneSession.clear()
@@ -215,6 +217,7 @@ fun ReviewScreen(
 
     fun pushUndo() {
         val current = result ?: return
+        errorText = null // a failed removal can be tried again after a change
         undoStack.add(current.mask.data.copyOf())
         if (undoStack.size > 12) undoStack.removeAt(0)
     }
@@ -239,7 +242,7 @@ fun ReviewScreen(
         if (px < 0f || py < 0f || px >= imageWidth || py >= imageHeight) return
         val wasMarked = current.mask.data[py.toInt() * imageWidth + px.toInt()]
         samBusy = true
-        hint = "Selecting..."
+        hint = null
         scope.launch {
             val outcome = withContext(Dispatchers.Default) {
                 runCatching {
@@ -261,7 +264,7 @@ fun ReviewScreen(
                 outcome.isFailure -> { fineTune = true; hint = "Paint over what you want to remove" }
                 region == null -> { fineTune = true; hint = "Paint over what you want to remove" }
                 region.count { it } > region.size * MAX_TAP_FRACTION ->
-                    hint = "That is too big. Tap closer to the object"
+                    hint = "Too big. Tap closer to the object"
                 else -> {
                     pushUndo()
                     current.mask.applyRegion(region, !wasMarked)
@@ -292,23 +295,26 @@ fun ReviewScreen(
         removing = true
         removeInfo = null
         hint = null
-        progressText = "Loading model..."
+        progressText = "Getting ready"
         try { samHolder[0]?.close() } catch (e: Throwable) { }
         samHolder[0] = null
 
         scope.launch {
             val startNanos = System.nanoTime()
             val outcome = withContext(Dispatchers.Default) {
+                // one heavy model at a time: a scan of another world in the background used the same graphics chip, and the removal failed
                 runCatching {
-                    System.gc()
-                    val remover = PersonRemover(context)
-                    try {
-                        val bitmap = remover.remove(current.bitmap, current.mask) { done, total ->
-                            progressText = "Removing people $done/$total"
+                    com.arsniper.ml.ModelGate.foreground {
+                        System.gc()
+                        val remover = PersonRemover(context)
+                        try {
+                            val bitmap = remover.remove(current.bitmap, current.mask) { done, total ->
+                                progressText = if (total == 0) "Getting ready" else "Area ${minOf(done + 1, total)} of $total"
+                            }
+                            Pair(bitmap, remover.usesGpu)
+                        } finally {
+                            remover.close()
                         }
-                        Pair(bitmap, remover.usesGpu)
-                    } finally {
-                        remover.close()
                     }
                 }
             }
@@ -325,9 +331,10 @@ fun ReviewScreen(
                     }
                 }
                 .onFailure {
-                    removeInfo = "Removal failed: ${it.message ?: it}"
-                    // לא נשארים תקועים: ההודעה מוצגת ו-OK ממשיך בלי הסרה (כך קרה אחרי תמונה רחבה)
-                    errorText = "Removal failed (${it.message ?: it.javaClass.simpleName})"
+                    android.util.Log.e("ReviewScreen", "Removal failed", it)
+                    com.arsniper.data.Breadcrumb.mark(context, "review: removal failed ${it.message?.take(200)}")
+                    // לא נשארים תקועים: OK ממשיך בלי הסרה, וכל שינוי בסימון מאפשר לנסות שוב
+                    errorText = "removal"
                 }
         }
     }
@@ -386,6 +393,8 @@ fun ReviewScreen(
                 }
             }
     ) {
+        // while the photo is scanned the player already sees it (a small copy), not a black screen
+        if (current == null) preview?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         if (current != null && overlayImage != null) {
             Image(
                 bitmap = cleanedImage ?: current.photo,
@@ -425,116 +434,44 @@ fun ReviewScreen(
             }
         }
 
-        val statusText = when {
-            errorText != null -> "Analysis failed: $errorText\nOK: continue without removing people"
-            current == null -> "Scanning photo..."
-            removing -> progressText
-            cleanedBitmap != null ->
-                "${removeInfo ?: "People removed"}\nOK: continue \u00B7 undo arrow: restore"
-            hint != null -> hint!!
-            fineTune -> if (mode == BrushMode.Add) "Paint over what you want to remove" else "Paint to un-mark"
-            current.mask.coverage() == 0f -> "Remove people or objects from your arena\nTap anything to remove it \u00B7 OK to continue"
-            else -> "Red areas will be removed from your arena\nTap anything else to remove it too \u00B7 tap red to keep it \u00B7 OK to continue"
-        }
-
-        if ((current == null && errorText == null) || removing || samBusy) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
-
         val ready = current != null && !removing
         val editing = ready && cleanedBitmap == null
-
-        val frameImg = androidx.compose.ui.graphics.ImageBitmap.imageResource(com.arsniper.R.drawable.review_frame)
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-            val density = androidx.compose.ui.platform.LocalDensity.current
-            val sc = constraints.maxHeight / 941f
-            fun u(px: Float) = with(density) { (px * sc).toDp() }
-            // המסגרת מצוירת לפי הגובה; רק הפס האמצעי נמתח לרוחב, כך שהכפתורים והפינות לא מתעוותים
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                val h = size.height.toInt()
-                val w = size.width.toInt()
-                val ls = (660 * sc).toInt()
-                val rs = (662 * sc).toInt()
-                drawImage(frameImg, androidx.compose.ui.unit.IntOffset(0, 0), androidx.compose.ui.unit.IntSize(660, 941),
-                    androidx.compose.ui.unit.IntOffset(0, 0), androidx.compose.ui.unit.IntSize(ls, h))
-                drawImage(frameImg, androidx.compose.ui.unit.IntOffset(660, 0), androidx.compose.ui.unit.IntSize(350, 941),
-                    androidx.compose.ui.unit.IntOffset(ls, 0), androidx.compose.ui.unit.IntSize(w - ls - rs, h))
-                drawImage(frameImg, androidx.compose.ui.unit.IntOffset(1010, 0), androidx.compose.ui.unit.IntSize(662, 941),
-                    androidx.compose.ui.unit.IntOffset(w - rs, 0), androidx.compose.ui.unit.IntSize(rs, h))
-            }
-            // לוח ההוראות העליון: מכסה את הכיתוב הצבוע במסגרת ומציג את הטקסט הנוכחי
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = u(300f), end = u(300f), top = u(33f))
-                    .fillMaxWidth()
-                    .height(u(138f))
-                    .clip(RoundedCornerShape(u(38f)))
-                    .background(Color(0xFF0A1535))
-                    .border(u(4f), Color(0xFF2FB4FF), RoundedCornerShape(u(38f)))
-            ) {
-                Text(
-                    text = statusText,
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
-            }
-            // אזורי מגע שקופים מעל הכפתורים שבמסגרת
-            @Composable
-            fun Hit(cx: Float, cy: Float, r: Float, enabled: Boolean, onClick: () -> Unit) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = u(cx - r), top = u(cy - r))
-                        .size(u(2 * r))
-                        .clip(androidx.compose.foundation.shape.CircleShape)
-                        .clickable(enabled = enabled, onClick = onClick)
-                )
-            }
-            Hit(151f, 762f, 75f, !removing, onRetake)
-            Hit(330f, 762f, 75f, editing) { fineTune = !fineTune }
-            Hit(508f, 762f, 75f, ready && (cleanedBitmap != null || undoStack.isNotEmpty())) { undoLast() }
-            if (fineTune && editing) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.align(Alignment.TopStart).padding(start = u(620f), top = u(690f))
-                ) {
-                    ReviewRoundButton(
-                        enabled = true,
-                        active = mode == BrushMode.Erase,
-                        activeColor = Color(0xFF1565C0),
-                        onClick = { mode = if (mode == BrushMode.Add) BrushMode.Erase else BrushMode.Add }
-                    ) { EraserIcon() }
-                    ReviewRoundButton(
-                        enabled = true,
-                        onClick = { brushIndex = (brushIndex + 1) % BRUSH_RADII_DP.size }
-                    ) { SizeDotIcon(brushIndex) }
+        val scanning = current == null && errorText == null
+        val (title, sub) = when {
+            errorText != null && current == null -> "COULD NOT SCAN THE PHOTO" to "Press OK to use it as it is"
+            errorText != null -> "COULD NOT REMOVE THE RED AREAS" to "Press OK to play with the photo as it is"
+            scanning -> "SCANNING PHOTO..." to "Looking for people"
+            removing -> "CLEANING THE PHOTO..." to progressText
+            cleanedBitmap != null -> "ALL CLEAN!" to "Press OK to continue"
+            samBusy -> "SELECTING..." to null
+            hint != null -> hint!!.uppercase() to null
+            fineTune -> if (mode == BrushMode.Add) "PAINT WHAT YOU WANT TO REMOVE" to "Drag your finger over it" else "ERASE THE RED MARKS" to "Drag your finger over what you want to keep"
+            current!!.mask.coverage() == 0f -> "TAP WHAT YOU WANT TO REMOVE" to "People or things. Press OK to continue"
+            else -> "RED AREAS WILL BE REMOVED" to "Tap to add more, tap red to keep it"
+        }
+        ReviewOverlay(
+            ReviewUi(
+                title, sub, scanning = scanning, busy = removing || samBusy, brush = fineTune, erase = mode == BrushMode.Erase, brushSize = brushIndex,
+                canRetake = !removing, canBrush = editing, canUndo = ready && (cleanedBitmap != null || undoStack.isNotEmpty()),
+                canOk = (ready && !samBusy) || (errorText != null && !removing)
+            ),
+            onRetake = onRetake,
+            onBrush = { fineTune = !fineTune; hint = null },
+            onUndo = { undoLast() },
+            onErase = { mode = if (mode == BrushMode.Add) BrushMode.Erase else BrushMode.Add },
+            onSize = { brushIndex = (brushIndex + 1) % BRUSH_RADII_DP.size },
+            onOk = {
+                when {
+                    errorText != null -> onContinue()
+                    cleanedBitmap != null -> {
+                        PhotoRepository.save(context, cleanedBitmap)
+                        onContinue()
+                    }
+                    current != null && current.mask.coverage() > 0f -> startRemoval(autoContinue = true)
+                    else -> onContinue()
                 }
             }
-            // אישור
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(end = u(47f), top = u(720f))
-                    .size(width = u(360f), height = u(150f))
-                    .clip(RoundedCornerShape(u(70f)))
-                    .clickable(enabled = (ready && !samBusy) || errorText != null) {
-                        when {
-                            errorText != null -> onContinue()
-                            cleanedBitmap != null -> {
-                                PhotoRepository.save(context, cleanedBitmap)
-                                onContinue()
-                            }
-                            current != null && current.mask.coverage() > 0f -> startRemoval(autoContinue = true)
-                            else -> onContinue()
-                        }
-                    }
-            )
-        }
+        )
     }
 }
 
@@ -651,120 +588,4 @@ private fun refreshOverlay(overlay: Bitmap, mask: PersonMask, rect: Rect) {
         }
     }
     overlay.setPixels(pixels, 0, rectWidth, rect.left, rect.top, rectWidth, rectHeight)
-}
-
-
-@Composable
-private fun ReviewRoundButton(
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    active: Boolean = false,
-    activeColor: Color = Color(0xFFFFB300),
-    content: @Composable () -> Unit
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(52.dp)
-            .androidx_alpha(if (enabled) 1f else 0.4f)
-            .clip(CircleShape)
-            .background(if (active) activeColor else Color(0xFF14295E))
-            .androidx_border()
-            .clickable(enabled = enabled, onClick = onClick)
-    ) { content() }
-}
-
-private fun Modifier.androidx_alpha(a: Float): Modifier = this.then(Modifier.alpha(a))
-private fun Modifier.androidx_border(): Modifier =
-    this.then(Modifier.border(3.dp, Color(0xFF050B1C), CircleShape))
-
-private val ICON = Color.White
-
-@Composable
-private fun BrushIcon() {
-    Canvas(Modifier.size(28.dp)) {
-        val w = size.width
-        drawLine(ICON, Offset(w * 0.85f, w * 0.15f), Offset(w * 0.42f, w * 0.58f), strokeWidth = w * 0.2f, cap = StrokeCap.Round)
-        drawCircle(ICON, w * 0.18f, Offset(w * 0.28f, w * 0.72f))
-    }
-}
-
-@Composable
-private fun EraserIcon() {
-    Canvas(Modifier.size(28.dp)) {
-        val w = size.width
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(w * 0.15f, w * 0.65f)
-            lineTo(w * 0.55f, w * 0.2f)
-            lineTo(w * 0.88f, w * 0.5f)
-            lineTo(w * 0.5f, w * 0.88f)
-            lineTo(w * 0.3f, w * 0.88f)
-            close()
-        }
-        drawPath(path, ICON)
-        drawLine(Color(0xFF14295E), Offset(w * 0.34f, w * 0.43f), Offset(w * 0.68f, w * 0.7f), strokeWidth = w * 0.06f)
-    }
-}
-
-@Composable
-private fun SizeDotIcon(index: Int) {
-    Canvas(Modifier.size(28.dp)) {
-        val r = size.width * (0.14f + 0.12f * index)
-        drawCircle(ICON, r, center)
-    }
-}
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.refreshArrow(c: Offset, r: Float, sw: Float) {
-    drawArc(
-        ICON, 40f, 280f, false,
-        topLeft = Offset(c.x - r, c.y - r),
-        size = androidx.compose.ui.geometry.Size(r * 2, r * 2),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = StrokeCap.Round)
-    )
-    val a = Math.toRadians(320.0)
-    val tip = Offset(c.x + cos(a).toFloat() * r, c.y + sin(a).toFloat() * r)
-    val head = androidx.compose.ui.graphics.Path().apply {
-        moveTo(tip.x + sw * 1.8f, tip.y - sw * 0.2f)
-        lineTo(tip.x - sw * 0.2f, tip.y - sw * 1.8f)
-        lineTo(tip.x - sw * 1.2f, tip.y + sw * 1.6f)
-        close()
-    }
-    drawPath(head, ICON)
-}
-
-@Composable
-private fun RotateIcon() {
-    Canvas(Modifier.size(28.dp)) { refreshArrow(center, size.width * 0.34f, size.width * 0.11f) }
-}
-
-@Composable
-private fun UndoIcon() {
-    Canvas(Modifier.size(28.dp)) {
-        val w = size.width
-        drawArc(
-            ICON, 200f, 220f, false,
-            topLeft = Offset(w * 0.2f, w * 0.3f),
-            size = androidx.compose.ui.geometry.Size(w * 0.62f, w * 0.5f),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.11f, cap = StrokeCap.Round)
-        )
-        val head = androidx.compose.ui.graphics.Path().apply {
-            moveTo(w * 0.1f, w * 0.2f)
-            lineTo(w * 0.1f, w * 0.52f)
-            lineTo(w * 0.4f, w * 0.38f)
-            close()
-        }
-        drawPath(head, ICON)
-    }
-}
-
-@Composable
-private fun RetakeIcon() {
-    Canvas(Modifier.size(30.dp)) {
-        val w = size.width
-        drawRoundRect(ICON, Offset(w * 0.05f, w * 0.3f), androidx.compose.ui.geometry.Size(w * 0.9f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
-        drawRoundRect(ICON, Offset(w * 0.3f, w * 0.15f), androidx.compose.ui.geometry.Size(w * 0.3f, w * 0.2f), androidx.compose.ui.geometry.CornerRadius(w * 0.05f))
-        drawCircle(Color(0xFF14295E), w * 0.22f, Offset(w * 0.5f, w * 0.6f))
-        refreshArrow(Offset(w * 0.5f, w * 0.6f), w * 0.13f, w * 0.05f)
-    }
 }
