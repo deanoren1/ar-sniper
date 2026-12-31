@@ -167,13 +167,12 @@ class EndShots {
 
     /** CO-OP: the number of waves is kept, monsters come on both sides, and strong weapons meet strong monsters */
     @Test fun team_rules() {
-        val T = com.arsniper.game.progress.TeamRules
-        val weak = T.Setup(5, com.arsniper.game.progress.TeamRules.Level.Normal, mapOf(1 to 1f, 2 to 1f))
-        val strong = T.Setup(5, com.arsniper.game.progress.TeamRules.Level.Normal, mapOf(1 to 7f, 2 to 1f))
+        val weak = com.arsniper.game.progress.TeamRules.Setup(5, com.arsniper.game.progress.TeamRules.Level.Normal, mapOf(1 to 1f, 2 to 1f))
+        val strong = com.arsniper.game.progress.TeamRules.Setup(5, com.arsniper.game.progress.TeamRules.Level.Normal, mapOf(1 to 7f, 2 to 1f))
         println("TEAM life weak=${weak.life(0)} strong=${strong.life(0)} boost=${strong.boost(2)} foes=${weak.first(false).map { it.foes.size }} strongFoes=${strong.first(false).map { it.foes.size }}")
         org.junit.Assert.assertTrue(weak.life(0) > 1.4f && strong.life(0) > weak.life(0) * 4f && strong.boost(1) == 1f && strong.boost(2) > 4f)
         for (n in listOf(3, 5, 10, 15)) {
-            val team = T.Setup(n, com.arsniper.game.progress.TeamRules.Level.Hard, mapOf(1 to 1f, 2 to 1f))
+            val team = com.arsniper.game.progress.TeamRules.Setup(n, com.arsniper.game.progress.TeamRules.Level.Hard, mapOf(1 to 1f, 2 to 1f))
             val d = com.arsniper.game.engine.ArenaDirector(team.first(false)).also { it.goal = n; it.spread = true; it.endless = { i -> team.next(i, false) } }
             val engine = com.arsniper.game.engine.GameEngine()
             var foes = emptyList<com.arsniper.game.model.Enemy>()
