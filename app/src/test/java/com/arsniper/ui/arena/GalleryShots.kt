@@ -349,4 +349,3 @@ class GalleryShots {
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun gallery_a54_scrolled() = shot("gallery_a54_scrolled", scroll = true)
 }
-// 1798728448

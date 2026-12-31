@@ -87,19 +87,20 @@ internal fun MultiFrame(
                     Spacer(Modifier.height(u * 8f))
                     BoxWithConstraints(Modifier.fillMaxWidth().height(maxOf(60.dp, u * 116f)).padding(horizontal = m.gutter)) {
                         val h = maxHeight
+                        val mw = maxWidth
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
                             CompositionLocalProvider(LocalGameFont provides GameType.Family) {
                                 GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
                             }
                             Spacer(Modifier.width(u * 24f))
                             // the logo shows where there is room for it (not on 4:3 and 16:10)
-                            if (maxWidth > u * 1880f) Image(painterResource(R.drawable.cg_logo), "SnapBoo", contentScale = ContentScale.Fit, modifier = Modifier.size(u * 320f, u * 80f))
+                            if (mw > u * 1880f) Image(painterResource(R.drawable.cg_logo), "SnapBoo", contentScale = ContentScale.Fit, modifier = Modifier.size(u * 320f, u * 80f))
                             Spacer(Modifier.weight(1f))
                             CompositionLocalProvider(LocalGameFont provides GameType.Family) { end(m) }
                         }
                         val shape = RoundedCornerShape(50)
                         // wide screens: the pill in the middle of the screen; narrow ones: a little to the left, clear of the counters
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(if (maxWidth > u * 1700f) Alignment.Center else Alignment.CenterStart).padding(start = if (maxWidth > u * 1700f) u * 0f else 72.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(if (mw > u * 1700f) Alignment.Center else Alignment.CenterStart).padding(start = if (mw > u * 1700f) u * 0f else 72.dp)) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.height(if (under == null) h * 0.86f else h * 0.68f).background(Color(0xFF04102E), shape).padding(u * 5f)
