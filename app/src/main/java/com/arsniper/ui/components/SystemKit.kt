@@ -323,10 +323,10 @@ fun CheckDot(size: Dp, modifier: Modifier = Modifier) {
 fun MiniBar(m: ShopMetrics, fraction: Float, label: String, height: Dp, modifier: Modifier = Modifier, gold: Boolean = false) {
     val shape = RoundedCornerShape(50)
     Box(modifier.height(height).clip(shape).background(Color(0xFF071233)).border(m.u * 3f, Color(0xFF0A1B4A), shape), contentAlignment = Alignment.CenterStart) {
-        if (fraction > 0f) Box(
-            Modifier.fillMaxSize().padding(m.u * 5f).clip(shape).fillMaxWidth(fraction.coerceIn(0.05f, 1f))
+        if (fraction > 0f) Box(Modifier.fillMaxSize().padding(m.u * 5f).clip(shape)) { Box(
+            Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0.05f, 1f))
                 .background(Brush.verticalGradient(if (gold) listOf(Ds.GoldTop, Ds.GoldBottom) else listOf(Ds.GreenTop, Ds.GreenBottom)), RoundedCornerShape(topEnd = m.u * 8f, bottomEnd = m.u * 8f))
-        )
+        ) }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { OutlinedText(label, fontSize = (height * 0.62f).tsp(), maxLines = 1, tight = true) }
     }
 }

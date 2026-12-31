@@ -10,3 +10,12 @@ Made with ChatGPT (chat "הערכת שפה עיצובית") at Dean's request; c
 - Locked things stay readable (art at 80%, lock on a blue-grey button).
 
 Order of work: PROFILE, then GOALS, SETTINGS, MULTIPLAYER, then SHOP / ARMORY (less neon), then the rest.
+
+## v2 (31 Dec 2026, Dean's mockups: main menu, TROPHY ROAD, PROFILE with four tabs, REWARDS, MESSAGES, DAILY QUESTS)
+- Art made with ChatGPT (chat "Jungle Background Creation"), cut by `docs/tools/shop_art/cut_hub.py`: `hub_*` backgrounds, monsters and road title, `hi_*` icon set (thick navy outline, 256 px). New icons must match this set.
+- Titles are big white letters; screens with a picture behind (`SystemScreen(icon, art)`) put them on a navy plate after an icon. This replaces the gold title pill of v1.
+- Gold = chosen / next step (tabs, PLAY, VIEW ROAD, CLAIM on the road). Green = claim or play. Blue = go / open. Purple = rewards and Trophy Road. Red "!" (`AlertDot`) = something waits, never decoration. Green check = done.
+- Bars: gold for trophies, green for XP and quests, the label always inside and fitted.
+- Lists scroll without arrows; the cut last row shows that there is more (MY WORLDS list, REWARDS, story).
+- Every number shown is real (`PlayerHub`). A locked item says how to open it.
+- Check every screen with `GalleryShots` on A54, 16:10, 16:9, 21:9, tablet and 4:3.

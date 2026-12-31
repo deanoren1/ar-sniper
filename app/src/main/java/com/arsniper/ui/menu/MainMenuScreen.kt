@@ -119,6 +119,8 @@ fun MainMenuScreen(
         }
     }
     PlayerProfile.revision.hashCode()
+    // a new day while the app stayed open: new quests
+    androidx.compose.runtime.LaunchedEffect(Unit) { PlayerHub.rollDay() }
     CompositionLocalProvider(LocalGameFont provides GameType.Display) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(GameColors.Navy900).clipToBounds()) {
             val insets = WindowInsets.safeDrawing.asPaddingValues()

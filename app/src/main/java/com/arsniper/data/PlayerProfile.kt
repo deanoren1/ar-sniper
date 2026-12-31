@@ -64,7 +64,7 @@ object PlayerProfile {
     fun resetWorldProgress() {
         val p = prefs ?: return
         val e = p.edit()
-        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_", "own_", "hub_log", "hub_streak", "hub_best_streak", "hub_bosses")
+        val prefixes = listOf("stage_stars_", "stage_seen_", "arena_stars_", "boss_gems_", "star3_gems_", "cp_", "stat_", "p_xp", "tr_", "once_", "road_", "own_", "hub_log", "hub_streak", "hub_best_streak", "hub_bosses", "hub_base_")
         for (k in p.all.keys) if (prefixes.any { k.startsWith(it) }) e.remove(k)
         e.apply()
         revision++
