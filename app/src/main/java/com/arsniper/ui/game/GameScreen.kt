@@ -1240,7 +1240,7 @@ fun GameScreen(
                                             val styles = com.arsniper.game.progress.ArenaStyle.values().filter { com.arsniper.ml.AiWorld.serverStyle(it) != null }
                                             val before = styles.filter { PlayerProfile.canCreateStyle(it) }
                                             PlayerProfile.recordStars(style, director.stars)
-                                            endOpened = (openNow() - openBefore.toSet()).firstOrNull()?.let { com.arsniper.game.progress.Journey.worlds[it].style?.title }?.let { "NEW WORLD OPEN: ${it.uppercase()}" }
+                                            endOpened = (openNow() - openBefore.toSet()).mapNotNull { com.arsniper.game.progress.Journey.worlds[it].style }.firstOrNull { it != style && !it.testMode }?.title?.let { "NEW WORLD OPEN: ${it.uppercase()}" }
                                             styles.firstOrNull { it !in before && PlayerProfile.canCreateStyle(it) }?.let { showToast("NEW AI STYLE: ${it.title}") }
                                         }
                                     }
@@ -2910,7 +2910,7 @@ fun GameScreen(
                 nextLabel = if (stage in 1 until com.arsniper.game.progress.JourneyStages.BOSS) "NEXT STAGE" else "WORLD MAP",
                 trophies = endTrophies, xp = endXp,
                 bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus, endOpened)
-                    .joinToString("\n").ifEmpty { null }
+                    .joinToString("   ·   ").ifEmpty { null }
             )
         }
     }

@@ -318,7 +318,7 @@ fun EndOverlay(
     val num = { v: Int -> String.format(java.util.Locale.US, "%,d", v) }
     val home: @Composable (Modifier) -> Unit = { PopButton(m, "", PopColor.Blue, it, icon = GameIcon.Home, onClick = onMenu) }
     if (won) CrestPopup(m, Crest.Win, if (own) "WORLD BEATEN!" else "VICTORY!", width = 1060f, crestW = 580f) {
-        if (!own) BigStars(m, stars)
+        if (!own) BigStars(m, stars, if (bonusText != null) 146f else 170f)
         val tiles = 1 + (if (own) 1 else 0) + (if (diamondsGained > 0) 1 else 0) + (if (trophies != 0) 1 else 0) + (if (xp > 0) 1 else 0)
         val th = if (own) 220f else 168f
         // one tile alone does not stretch over the whole panel
@@ -329,7 +329,7 @@ fun EndOverlay(
             if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, if (trophies > 0) "+$trophies" else "$trophies", "TROPHIES", Modifier.weight(1f), th)
             if (xp > 0) RewardTile(m, com.arsniper.R.drawable.hi_xp, "+$xp", "XP", Modifier.weight(1f), th)
         }
-        if (bonusText != null) OutlinedText(bonusText, fontSize = (u * 36f).tsp(), color = Ds.Gold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (bonusText != null) OutlinedText(bonusText, fontSize = com.arsniper.ui.shop.fitFont(bonusText, u * 36f, u * 980f), color = Ds.Gold, maxLines = 1, tight = true)
         if (onKeepGoing != null) OutlinedText("KEEP GOING: endless waves, a boss every 5. Your coins are safe.", fontSize = (u * 31f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
         Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
             val main = onKeepGoing ?: onNext
@@ -347,7 +347,7 @@ fun EndOverlay(
             if (own) RewardTile(m, medalRes, "WAVE $ownBest", if (newRecord) "NEW RECORD!" else if (next != null) "BEST  -  ${next.title}: wave ${next.waves}" else "BEST", Modifier.weight(1f), 160f)
             if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, "$trophies", "TROPHIES", Modifier.weight(1f), 160f, Color(0xFFFF9A8E))
         }
-        if (bonusText != null) OutlinedText(bonusText, fontSize = (u * 34f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
+        if (bonusText != null) OutlinedText(bonusText, fontSize = com.arsniper.ui.shop.fitFont(bonusText, u * 34f, u * 820f), color = Ds.Gold, maxLines = 1, tight = true)
         // both ways to go on are equal: the same size, side by side
         if (reviveCost > 0 || adRevive != null) Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
             if (reviveCost > 0) PopButton(m, "REVIVE  $reviveCost", PopColor.Blue, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.ui_icon_gem, enabled = diamonds >= reviveCost, onClick = onRevive)

@@ -20,6 +20,8 @@ object UiSound {
     /** false in a battle: FIRE, the joystick and the abilities have their own sounds */
     @Volatile var menus = true
     private var last = 0L
+    /** this press landed on an empty part of a screen that only blocks what is behind it */
+    private var blank = false
     /** how many clicks were asked for (tests) */
     internal var clicks = 0
 
@@ -50,11 +52,17 @@ object UiSound {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             var moved = false
+            blank = false
             while (true) {
                 val c = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: break
                 if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
-                if (!c.pressed) { if (menus && !moved && c.isConsumed) click(); break }
+                if (!c.pressed) { if (menus && !moved && !blank && c.isConsumed) click(); break }
             }
         }
+    }
+
+    /** blocks presses from reaching what is behind, silently (instead of an empty clickable) */
+    fun Modifier.blockTaps(): Modifier = pointerInput(Unit) {
+        awaitEachGesture { awaitFirstDown().consume(); blank = true }
     }
 }

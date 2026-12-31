@@ -62,7 +62,7 @@ class EndShots {
         when (what) {
             "win" -> End(true)
             "win_next" -> End(true, next = true, trophies = 4, xp = 30)
-            "win_boss" -> End(true, next = true, gems = 1, trophies = 36, xp = 180, bonus = "NEW WORLD OPEN: JUNGLE")
+            "win_boss" -> End(true, next = true, gems = 1, trophies = 36, xp = 180, bonus = "NEW ARENA  +60 COINS   ·   NEW WORLD OPEN: CYBERPUNK")
             "win_own" -> End(true, own = 5, bonus = "FIRST WIN ON THIS PHOTO  +200")
             "over" -> End(false, trophies = -1)
             "over_own" -> End(false, own = 3)
@@ -141,14 +141,14 @@ class EndShots {
     @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun choice_16x10() = shot("choice", "16x10")
     @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun choice_4x3() = shot("choice", "4x3")
 
-    /** the menu click: once for a press on a button, never for a press on nothing, a switched-off button or a battle */
+    /** the menu click: once for a press on a button, never for a press on nothing, a blocked empty place or a battle */
     @Test fun menu_clicks() {
         val u = com.arsniper.audio.UiSound
         rule.setContent {
             Box(with(u) { Modifier.fillMaxSize().menuClicks() }) {
                 androidx.compose.foundation.layout.Row {
                     androidx.compose.material3.Text("ON", modifier = Modifier.clickable { })
-                    androidx.compose.material3.Text("OFF", modifier = Modifier.clickable(enabled = false) { })
+                    androidx.compose.material3.Text("OFF", modifier = with(u) { Modifier.blockTaps() })
                     androidx.compose.material3.Text("PLAIN")
                 }
             }

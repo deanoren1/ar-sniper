@@ -72,7 +72,7 @@ fun PopupLayer(modifier: Modifier = Modifier, dim: Color = Color(0xB3081028), co
     CompositionLocalProvider(LocalGameFont provides GameType.Display) {
         BoxWithConstraints(
             contentAlignment = Alignment.Center,
-            modifier = modifier.fillMaxSize().background(dim).clickable(remember { MutableInteractionSource() }, null) {}
+            modifier = modifier.fillMaxSize().background(dim).then(with(com.arsniper.audio.UiSound) { Modifier.blockTaps() })
         ) { content(shopMetrics(maxWidth, maxHeight)) }
     }
 }

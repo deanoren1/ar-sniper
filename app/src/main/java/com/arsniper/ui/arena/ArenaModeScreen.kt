@@ -442,7 +442,7 @@ fun ArenaModeScreen(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.clickable(enabled = false) {}
+                    modifier = Modifier.then(with(com.arsniper.audio.UiSound) { Modifier.blockTaps() })
                 ) {
                     OutlinedText("MY PHOTOS", fontSize = 24.sp, color = Color.White, outlineWidth = 10f)
                     androidx.compose.foundation.lazy.LazyRow(

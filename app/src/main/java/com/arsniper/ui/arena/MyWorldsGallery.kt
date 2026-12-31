@@ -126,7 +126,7 @@ internal fun MyWorldsGallery(
     LaunchedEffect(filter) { gridScroll.scrollTo(0) }
 
     androidx.activity.compose.BackHandler { onBack() }
-    Box(Modifier.fillMaxSize().background(Color(0xFF0A172A)).clickable(enabled = false) {}) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0A172A)).then(with(com.arsniper.audio.UiSound) { Modifier.blockTaps() })) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             // height sets the scale (down to a 1300-wide design on very narrow screens); the width the screen has
