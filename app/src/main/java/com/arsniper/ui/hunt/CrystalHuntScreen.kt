@@ -137,7 +137,7 @@ internal class HuntArt(private val context: Context) {
     val shotRed = load("hunt_shot_red")
 }
 
-private class BotSprite(val img: ImageBitmap, val top: Float, val feet: Float)
+internal class BotSprite(val img: ImageBitmap, val top: Float, val feet: Float)
 
 private const val SPAWN_FRAMES = 16
 private const val FLOAT_FRAMES = 10
