@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.TextUnit
@@ -84,20 +85,23 @@ fun GlowFrame(modifier: Modifier, corner: Dp, @DrawableRes res: Int = R.drawable
 
 /** one currency pill of the top bar (as in the shop designs): icon, amount, green + */
 @Composable
-fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, modifier: Modifier, onPlus: (() -> Unit)?) {
+fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, minW: Float, onPlus: (() -> Unit)?) {
+    val text = String.format(java.util.Locale.US, "%,d", value)
+    // the pill grows with the number (up to 290 units), then the number shrinks: it never runs under the +
     val shape = RoundedCornerShape(unit * 33f)
     Box(
-        modifier
+        Modifier.height(unit * 66f).widthIn(min = unit * minW, max = unit * 290f)
             .background(Brush.verticalGradient(listOf(Color(0xFF1C1650), Color(0xFF0A0828))), shape)
             .border(unit * 3f, Brush.verticalGradient(listOf(Color(0xFF6A58E0), Color(0xFF2E2390))), shape)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = unit * 6f, end = unit * 6f)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxHeight().widthIn(min = unit * minW).padding(start = unit * 6f, end = unit * 6f)) {
             icon(Modifier.size(unit * 58f))
             Spacer(Modifier.width(unit * 8f))
             OutlinedText(
-                String.format(java.util.Locale.US, "%,d", value), fontSize = (unit * 40f).tsp(), maxLines = 1, tight = true,
-                modifier = Modifier.weight(1f)
+                text, fontSize = fitFont(text, unit * 40f, unit * 152f), maxLines = 1, tight = true,
+                modifier = Modifier.widthIn(min = unit * (minW - 138f))
             )
+            Spacer(Modifier.width(unit * 6f))
             Image(
                 painterResource(R.drawable.ui_btn_plus_green), null,
                 modifier = Modifier.size(unit * 54f).then(
@@ -296,7 +300,7 @@ fun ShopHeader(
     // the bar's own unit: 104 design units tall, but never so big that its row is wider than the screen
     val fixedW = 112f + 232f + 214f + 196f + 3f * 14f + 22f // back, pills, gaps (design units); no logo here (Dean)
     val bu = minOf(hh / 104f, (m.w - m.gutter * 2f) / (fixedW + 300f)) // keep ≥300 units for the title
-    val pillH = bu * 66f
+    val pu = bu * 0.85f // the counters are 15% smaller than the back button's scale (Dean, 31 Dec)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().height(hh).padding(horizontal = m.gutter)
@@ -305,12 +309,12 @@ fun ShopHeader(
         Spacer(Modifier.width(bu * 22f))
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = titleAlignment) { title(hh) }
         Spacer(Modifier.width(bu * 14f))
-        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pillH / 66f, Modifier.size(bu * 232f, pillH), onCoins)
+        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), null, modifier = it) }, coins, pu, 232f, onCoins)
         Spacer(Modifier.width(bu * 14f))
-        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pillH / 66f, Modifier.size(bu * 214f, pillH), onDiamonds)
+        CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), null, modifier = it) }, diamonds, pu, 214f, onDiamonds)
         if (showAi) {
             Spacer(Modifier.width(bu * 14f))
-            CurrencyPill({ AiChip(pillH / 66f, it) }, ai, pillH / 66f, Modifier.size(bu * 196f, pillH), onAi)
+            CurrencyPill({ AiChip(pu, it) }, ai, pu, 196f, onAi)
         }
     }
 }

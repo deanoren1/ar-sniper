@@ -26,6 +26,9 @@ class ShopShots {
 
     private fun shot(name: String, content: @Composable () -> Unit) {
         PlayerProfile.init(RuntimeEnvironment.getApplication())
+        // five and six digits: the number must not run under the +
+        PlayerProfile.addCoins(113573)
+        PlayerProfile.addDiamonds(23325)
         rule.setContent(content)
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/shots/$name.png")

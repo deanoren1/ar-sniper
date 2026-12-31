@@ -81,7 +81,7 @@ fun SpriteButton(
  * unit = גודל "פיקסל קנבס" (2560 רוחב) ב-dp.
  */
 /** גודל אייקון המטבע/היהלום בכל המשחק */
-val CURRENCY_ICON = 28.dp
+val CURRENCY_ICON = 23.8.dp // 28 פחות 15% (Dean, 31 בדצמבר)
 
 /** מטבעות ויהלומים (ו-+ ירוק אם יש לאן) בגודל האחיד, לכל המסכים ולמשחק */
 @Composable
@@ -101,7 +101,7 @@ fun CurrencyRow(coins: Int, diamonds: Int, modifier: Modifier = Modifier, onShop
                 OutlinedText(
                     String.format(java.util.Locale.US, "%,d", aiTickets),
                     fontSize = (CURRENCY_ICON.value * 0.66f).sp, color = Color.White,
-                    outline = Color(0xFF0B1B52), outlineWidth = 8f
+                    outline = Color(0xFF0B1B52), outlineWidth = 6.8f
                 )
             }
         }
@@ -127,7 +127,7 @@ fun CurrencyItem(
             fontSize = (iconSize.value * 0.66f).sp,
             color = Color.White,
             outline = Color(0xFF0B1B52),
-            outlineWidth = 8f
+            outlineWidth = 6.8f
         )
     }
 }
@@ -135,7 +135,7 @@ fun CurrencyItem(
 /** כפתור + ירוק גדול שפותח את החנות */
 @Composable
 fun AddCurrencyButton(onClick: () -> Unit, unit: Dp, modifier: Modifier = Modifier) {
-    val size = CURRENCY_ICON + 4.dp
+    val size = CURRENCY_ICON + 3.4.dp
     SpriteButton(
         sprite = com.arsniper.R.drawable.ui_btn_plus_green,
         contentDescription = "Add coins or gems",
