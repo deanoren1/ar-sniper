@@ -94,8 +94,8 @@ object PlayerHub {
             if (aiWorlds > 0) log("ai", "1", 0L)
             for (t in P.TIERS) if (t.from > 0 && P.trophiesBest >= t.from) log("tier", t.name, 0L)
             if (P.level >= 5) log("level", "${P.level / 5 * 5}", 0L)
-            // the 750 reward used to be a shot effect that did nothing: whoever claimed it gets the AI cards that replaced it
-            if (P.hasFlag("shot_fx")) P.addTickets(3)
+            // the 750 reward used to be a shot effect that did nothing: whoever claimed it gets the coins that replaced it
+            if (P.hasFlag("shot_fx")) P.addCoins(2000)
         }
         rollDay()
     }

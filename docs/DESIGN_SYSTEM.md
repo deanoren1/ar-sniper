@@ -19,3 +19,4 @@ Order of work: PROFILE, then GOALS, SETTINGS, MULTIPLAYER, then SHOP / ARMORY (l
 - Lists scroll without arrows; the cut last row shows that there is more (MY WORLDS list, REWARDS, story).
 - Every number shown is real (`PlayerHub`). A locked item says how to open it.
 - Check every screen with `GalleryShots` on A54, 16:10, 16:9, 21:9, tablet and 4:3.
+- AI cards are never a reward: a new player has 2, all others are bought (Dean, 31 Dec 2026).

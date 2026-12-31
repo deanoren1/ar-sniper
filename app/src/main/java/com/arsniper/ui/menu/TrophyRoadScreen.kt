@@ -62,9 +62,9 @@ import kotlinx.coroutines.launch
 
 /** the picture of a Trophy Road reward */
 internal fun rewardArt(r: PlayerProfile.RoadReward): Int = when {
+    r.coins >= 2000 -> R.drawable.shop_coin4
     r.coins >= 1000 -> R.drawable.shop_coin3
     r.coins > 0 -> R.drawable.shop_coin1
-    r.cards > 0 -> R.drawable.hi_cards
     r.item == "smg" -> R.drawable.arm_w_smg
     r.item == "rocket_pod" -> R.drawable.arm_w_rocket_pod
     r.item == "skin_jungle" -> R.drawable.arm_w_skin_jungle
@@ -73,7 +73,7 @@ internal fun rewardArt(r: PlayerProfile.RoadReward): Int = when {
     else -> R.drawable.ds_medal
 }
 
-/** two lines at most: "JUNGLE / SKIN", "3 AI / CARDS" */
+/** two lines at most: "JUNGLE / SKIN", "1,000 / COINS" */
 private fun rewardLines(title: String): List<String> = title.substringAfter(": ").split(' ').let { w -> if (w.size > 1) listOf(w.dropLast(1).joinToString(" "), w.last()) else w }
 
 /**

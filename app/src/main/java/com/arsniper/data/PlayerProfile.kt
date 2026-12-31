@@ -224,14 +224,14 @@ object PlayerProfile {
     fun tierOf(t: Int): Tier = TIERS.last { t >= it.from }
 
     /** Trophy Road: פרסים לפי שיא הגביעים; פרס שנפתח נשאר לתמיד (צריך לאסוף) */
-    class RoadReward(val at: Int, val title: String, val coins: Int = 0, val item: String? = null, val flag: String? = null, val cards: Int = 0)
+    class RoadReward(val at: Int, val title: String, val coins: Int = 0, val item: String? = null, val flag: String? = null)
     val ROAD = listOf(
         RoadReward(50, "500 COINS", coins = 500),
         RoadReward(100, "PROFILE FRAME", flag = "frame_gold"),
         RoadReward(200, "NEW WEAPON: SMG", item = "smg"),
         RoadReward(300, "1,000 COINS", coins = 1000),
         RoadReward(500, "JUNGLE SKIN", item = "skin_jungle"),
-        RoadReward(750, "3 AI CARDS", cards = 3),
+        RoadReward(750, "2,000 COINS", coins = 2000) // never AI cards: those are only bought, besides the START_TICKETS (Dean, 31 Dec),
         RoadReward(1000, "MASTER TITLE", flag = "title_master"),
         RoadReward(1500, "RARE WEAPON: ROCKET POD", item = "rocket_pod"),
         RoadReward(2000, "CHAMPION SKIN", item = "skin_galaxy")
@@ -245,7 +245,6 @@ object PlayerProfile {
         if (r.coins > 0) addCoins(r.coins)
         r.item?.let { putInt("arm_own_$it", 1) }
         r.flag?.let { putInt("flag_$it", 1) }
-        if (r.cards > 0) addTickets(r.cards)
         PlayerHub.claimed("Trophy Road: " + r.title.substringAfter(": "), coins = r.coins)
         return true
     }
