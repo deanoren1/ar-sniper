@@ -31,6 +31,12 @@ object ModelStore {
 
     fun tipsModelFile(context: Context): File = File(context.filesDir, TIPS_FILE_NAME)
 
+    fun tipsReady(context: Context): Boolean = tipsModelFile(context).length() >= TIPS_MIN_BYTES
+
+    /** one download of a file at a time: the early fetch and the photo screen may want the same one */
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+    private val totals = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     fun samReady(context: Context): Boolean =
         File(context.filesDir, SAM_ENCODER_NAME).length() >= SAM_ENCODER_MIN &&
             File(context.filesDir, SAM_DECODER_NAME).length() >= SAM_DECODER_MIN &&
@@ -59,6 +65,26 @@ object ModelStore {
     }
 
     private suspend fun download(
+        context: Context,
+        url: String,
+        fileName: String,
+        minBytes: Long,
+        onProgress: (downloaded: Long, total: Long) -> Unit
+    ): File {
+        val lock = locks.getOrPut(fileName) { kotlinx.coroutines.sync.Mutex() }
+        while (!lock.tryLock()) {
+            // already on its way: show how far it is
+            onProgress(File(context.filesDir, "$fileName.part").length(), totals[fileName] ?: -1L)
+            kotlinx.coroutines.delay(300)
+        }
+        try {
+            return fetch(context, url, fileName, minBytes) { d, t -> totals[fileName] = t; onProgress(d, t) }
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    private suspend fun fetch(
         context: Context,
         url: String,
         fileName: String,

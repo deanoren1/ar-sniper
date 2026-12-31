@@ -2,9 +2,8 @@ package com.arsniper.ui.components
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +29,7 @@ import com.arsniper.ui.theme.GameColors
  */
 @Composable
 fun LoadingBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 34.dp) {
-    val transition = rememberInfiniteTransition(label = "stripes")
+    val transition = rememberGameLoop(label = "stripes")
     val shift by transition.animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),

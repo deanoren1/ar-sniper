@@ -251,7 +251,7 @@ private fun BundleTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () 
             }
             PriceButton(p.price, cu, Modifier.size(cw * 0.71f, cu * 60f))
         }
-        p.badge?.let { SaleBadge(it, cu, Modifier.align(Alignment.TopEnd).offset(cu * 4f, cu * 52f)) }
+        p.badge?.let { SaleBadge(it, cu * 0.8f, Modifier.align(Alignment.TopEnd).offset(cu * 6f, cu * 46f)) }
     }
 }
 

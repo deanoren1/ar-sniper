@@ -322,6 +322,7 @@ fun ReviewScreen(
             outcome
                 .onSuccess { (bitmap, gpu) ->
                     val seconds = (System.nanoTime() - startNanos) / 1_000_000_000f
+                    com.arsniper.ml.MlSpeed.note(context, "remove", System.currentTimeMillis() - (seconds * 1000).toLong(), if (gpu) "GPU" else "CPU")
                     cleaned = bitmap
                     removeInfo = "People removed in ${formatNumber(seconds)}s " +
                         "(${if (gpu) "GPU" else "CPU"})"
@@ -560,6 +561,7 @@ private fun analyze(context: Context, samHolder: Array<Sam2Segmenter?>): ReviewR
         val overlay = Bitmap.createBitmap(mask.width, mask.height, Bitmap.Config.ARGB_8888)
         refreshOverlay(overlay, mask, Rect(0, 0, mask.width, mask.height))
         val seconds = (System.nanoTime() - startNanos) / 1_000_000_000f
+        com.arsniper.ml.MlSpeed.note(context, "people", System.currentTimeMillis() - (seconds * 1000).toLong())
         return ReviewResult(
             bitmap = bitmap,
             photo = bitmap.asImageBitmap(),

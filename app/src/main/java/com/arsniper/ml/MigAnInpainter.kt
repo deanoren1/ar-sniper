@@ -40,7 +40,7 @@ class MigAnInpainter(context: Context) {
             CompiledModel.create(
                 context.assets,
                 MODEL_PATH,
-                CompiledModel.Options(Accelerator.CPU),
+                MlSpeed.cpu(),
                 null
             )
         }
@@ -61,7 +61,7 @@ class MigAnInpainter(context: Context) {
             }
             close()
             usesGpu = false
-            model = CompiledModel.create(assets, MODEL_PATH, CompiledModel.Options(Accelerator.CPU), null)
+            model = CompiledModel.create(assets, MODEL_PATH, MlSpeed.cpu(), null)
         }
         return runOnce(input)
     }

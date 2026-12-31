@@ -120,6 +120,8 @@ fun CaptureScreen(
 
     LaunchedEffect(Unit) {
         if (!hasPermission) launcher.launch(Manifest.permission.CAMERA)
+        // the models of the photo scan (once per phone) start to come while the player still takes the photo
+        com.arsniper.ml.MlSpeed.prepare(context, wifiOnly = false)
     }
 
     if (hasPermission) {
