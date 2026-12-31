@@ -27,3 +27,4 @@ Order of work: PROFILE, then GOALS, SETTINGS, MULTIPLAYER, then SHOP / ARMORY (l
 - SHOP and ARMORY are blue now (this replaces "shop screens: purple"). Purple stays for premium: AI tickets, epic rarity, TROPHY ROAD.
 - Loading shows one line on a plate; step timings only in tests.
 - Sounds: `UiSound`. Every button in the menus clicks by itself (listener at the root); in a battle and in dialogs PopButton clicks. EQUIP and UPGRADE have their own sound.
+- Main menu monsters: soft painted look WITHOUT a black sticker outline (Dean, 31 Dec 2026). Icons keep their outline.
