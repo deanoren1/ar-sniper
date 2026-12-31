@@ -146,7 +146,7 @@ fun MainMenuScreen(
             val logoW = minOf(logoRoom, u * 600f)
             Image(
                 painterResource(R.drawable.hub_monsters), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 42f + playH * 0.92f + maxOf(u * 0f, maxHeight - u * 960f) * 0.4f).width(monW).height(monW * (774f / 1602f))
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 42f + playH * 0.92f + maxOf(u * 0f, maxHeight - u * 960f) * 0.4f).width(monW).height(monW * (790f / 1602f))
                     .graphicsLayer { translationY = bob * u.toPx() * 7f }
             )
             Image(painterResource(R.drawable.cg_logo), "SnapBoo", contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.TopCenter).padding(top = top).size(logoW, logoW * (177f / 708f)))
