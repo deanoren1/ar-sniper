@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
         com.arsniper.data.PlayerHub.start(java.io.File(filesDir, "ai_world").listFiles()?.count { it.extension == "jpg" } ?: 0)
         StageTest.read(intent)
         // on a free connection the photo models come ahead, a little after the start, so the first photo does not wait for 415 MB
-        if (!StageTest.on) window.decorView.postDelayed({ com.arsniper.ml.MlSpeed.prepare(this, wifiOnly = true) }, 15_000L)
+        if (!StageTest.on) window.decorView.postDelayed({ com.arsniper.ml.MlSpeed.prepare(this, wifiOnly = true) }, 4_000L)
 
         // התראה "העולם מוכן" כשהיצירה ברקע מסתיימת (אנדרואיד 13+)
         if (!StageTest.on && android.os.Build.VERSION.SDK_INT >= 33 &&
