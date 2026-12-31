@@ -101,6 +101,21 @@ fun AppNavigation() {
     // בדיקת שלבים באמולטור: פותח ישר את השלב (או את מפת העולם)
     androidx.compose.runtime.LaunchedEffect(Unit) {
         val name = StageTest.world ?: return@LaunchedEffect
+        if (name == "Remove") {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val bmp = context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+                com.arsniper.data.PhotoRepository.save(context, bmp)
+                val mask = com.arsniper.ml.PersonMask(bmp.width, bmp.height, BooleanArray(bmp.width * bmp.height))
+                mask.paintCircle((bmp.width * 0.27f).toInt(), (bmp.height * 0.78f).toInt(), bmp.height / 7, true)
+                val note = try {
+                    val r = com.arsniper.ml.PersonRemover(context); val out = r.remove(bmp, mask) { _, _ -> }
+                    val dir = java.io.File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }
+                    java.io.File(dir, "Removed.jpg").outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }; r.close(); "ok"
+                } catch (e: Throwable) { e.toString() }
+                android.util.Log.e("REMOVETEST", note)
+            }
+            screen = Screen.Review; return@LaunchedEffect
+        }
         if (name == "Profile") { profileTab = StageTest.stage; screen = Screen.Profile; return@LaunchedEffect }
         Screen.values().firstOrNull { it.name == name && it in listOf(Screen.Road, Screen.Rewards, Screen.Messages, Screen.Quests, Screen.Settings, Screen.Multiplayer) }?.let { screen = it; return@LaunchedEffect }
         // צילומי מסך: Choice:0 = PLAY MY PHOTO / CREATE AI WORLD (Styles:0 = בחירת הסגנון), Worlds:0 = MY WORLDS

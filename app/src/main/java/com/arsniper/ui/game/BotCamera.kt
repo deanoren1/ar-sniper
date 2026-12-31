@@ -123,7 +123,7 @@ object BotCamera {
     /** המסך כולו, רגע אחרי שיכולת הופעלה (פעמיים לכל יכולת) */
     fun wide(context: Context, name: String, quick: Boolean = false) {
         val n = (taken["wide$name"] ?: 0) + 1
-        if (n > 2) return
+        if (n > (if (name == "TurretShot") 9 else 2)) return
         taken["wide$name"] = n
         val window = activity(context)?.window ?: return
         Handler(Looper.getMainLooper()).postDelayed({
