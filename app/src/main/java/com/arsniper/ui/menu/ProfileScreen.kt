@@ -67,10 +67,10 @@ import com.arsniper.ui.theme.GameColors
  * כסף = שניים, זהב = שלושה), וסטטיסטיקות שאפשר להסתיר.
  */
 @Composable
-fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, initialTab: Int = 0) {
+fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, initialTab: Int = 0, initialPicker: Boolean = false) {
     PlayerProfile.revision.hashCode()
     var tab by remember { mutableStateOf(initialTab) }
-    var pickAvatar by remember { mutableStateOf(false) }
+    var pickAvatar by remember { mutableStateOf(initialPicker) }
     var editName by remember { mutableStateOf(false) }
 
     SystemScreen(
@@ -185,7 +185,7 @@ fun AvatarCircle(index: Int, size: Dp, modifier: Modifier = Modifier, selected: 
             Box(
                 Modifier.size(size * 0.72f).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF3A5BD9), Color(0xFF101A52)))),
                 contentAlignment = Alignment.Center
-            ) { if (res != 0) Image(painterResource(res), "Avatar", contentScale = ContentScale.Fit, modifier = Modifier.size(size * 0.62f)) }
+            ) { if (res != 0) Image(painterResource(res), "Avatar", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             Image(painterResource(R.drawable.ds_frame), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
         }
         return
@@ -196,8 +196,21 @@ fun AvatarCircle(index: Int, size: Dp, modifier: Modifier = Modifier, selected: 
             .border(size * 0.05f, if (selected) GameColors.Yellow else Color(0xFF4A5C9A), CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        if (res != 0) Image(painterResource(res), "Avatar", contentScale = ContentScale.Fit, modifier = Modifier.size(size * 0.82f))
+        if (res != 0) Image(painterResource(res), "Avatar", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
+}
+
+/** the avatar as a tile, as on Dean's sheet: the whole picture, light blue rim, gold when chosen */
+@Composable
+private fun AvatarTile(index: Int, h: Dp, selected: Boolean, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val res = remember(index) { context.resources.getIdentifier("avatar_%02d".format(index), "drawable", context.packageName) }
+    val shape = RoundedCornerShape(h * 0.17f)
+    Box(
+        Modifier.size(h * (353f / 309f), h).clip(shape).background(Color(0xFF2A1470))
+            .border(h * (if (selected) 0.04f else 0.018f), if (selected) Ds.Gold else Color(0xFFB9C8FF), shape)
+            .clickable(onClick = onClick)
+    ) { if (res != 0) Image(painterResource(res), "Avatar $index", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
 }
 
 /** תג רמה: משושה זהב עם המספר */
@@ -472,10 +485,10 @@ private fun AvatarPicker(m: ShopMetrics, onClose: () -> Unit) {
             Column(Modifier.padding(u * 40f), horizontalAlignment = Alignment.CenterHorizontally) {
                 OutlinedText("CHOOSE AVATAR", fontSize = (u * 60f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
                 Spacer(Modifier.height(u * 26f))
-                for (row in (1..PlayerProfile.AVATARS).chunked(8)) {
+                for (row in (1..PlayerProfile.AVATARS).chunked(4)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
                         for (i in row) {
-                            AvatarCircle(i, u * 160f, Modifier.clickable { PlayerProfile.setAvatar(i); onClose() }, selected = i == PlayerProfile.avatar, framed = false)
+                            AvatarTile(i, u * 204f, selected = i == PlayerProfile.avatar) { PlayerProfile.setAvatar(i); onClose() }
                         }
                     }
                     Spacer(Modifier.height(u * 20f))

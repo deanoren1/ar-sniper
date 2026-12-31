@@ -166,10 +166,10 @@ object PlayerProfile {
     }
 
     const val MAX_NAME = 14
-    const val AVATARS = 16
+    const val AVATARS = 12
 
     /** האווטאר שנבחר (1..AVATARS) */
-    val avatar: Int get() = getInt("p_avatar", 1).coerceIn(1, AVATARS).also { revision.hashCode() }
+    val avatar: Int get() = ((getInt("p_avatar", 1).coerceAtLeast(1) - 1) % AVATARS + 1).also { revision.hashCode() }
     fun setAvatar(index: Int) = putInt("p_avatar", index.coerceIn(1, AVATARS))
 
     /** XP: מהריגות ומהשלמת שלבים בלבד (לא ממטבעות שנקנו). לא יורד לעולם */

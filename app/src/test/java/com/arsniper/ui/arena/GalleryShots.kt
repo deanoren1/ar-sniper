@@ -85,7 +85,7 @@ class GalleryShots {
         if (claimed) for (i in 0..2) com.arsniper.data.PlayerProfile.claimRoad(i)
         rule.setContent {
             if (name.startsWith("choose")) com.arsniper.ui.menu.ChooseGameScreen(onBack = {}, onJourney = {}, onClassic = {}, onRandom = {}, onMyWorlds = {}, onShop = {})
-            else if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, initialTab = tab)
+            else if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, initialTab = tab, initialPicker = name.contains("avatars"))
             else com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})
         }
         rule.mainClock.advanceTimeBy(1500)
@@ -95,6 +95,12 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun profile_a54() = menuShot("profile_a54", true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun profile_avatars_a54() = menuShot("profile_avatars_a54", true)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun profile_avatars_16x10() = menuShot("profile_avatars_16x10", true)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun profile_journey_a54() = menuShot("profile_journey_a54", true, 1, false)
