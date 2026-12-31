@@ -173,7 +173,7 @@ fun CoopScreen(
 
     // ---- the room: who is here. Said again and again, so whoever joins late hears it too
     var clock by remember { mutableStateOf(0) }
-    LaunchedEffect(status, choice, RoomSync.mode, CoopClient.peers) {
+    LaunchedEffect(status, choice, RoomSync.mode, CoopClient.peers, RoomSync.waves, RoomSync.level) {
         while (CoopClient.status == CoopStatus.Connected) {
             RoomSync.sendPresence(choice.title, choice.style.name)
             if (clock % 3 == 0) CoopClient.ping()
@@ -196,6 +196,7 @@ fun CoopScreen(
             } else {
                 if (info.stage > 0) PhotoLibrary.select(context, file!!)
                 RoomSync.mode = info.mode
+                RoomSync.match = info.rules
                 RoomSync.beginGame()
                 onStart(info.style, if (info.mode.coop) "guest" else "versus")
             }
@@ -273,6 +274,12 @@ fun CoopScreen(
                             SmallTab(m, "TIME ATTACK", roomMode == RoomSync.Mode.Time, Modifier.width(u * 230f * k), u * 70f * k) { RoomSync.mode = RoomSync.Mode.Time }
                             Spacer(Modifier.width(u * 10f))
                             SmallTab(m, "CRYSTAL HUNT", false, Modifier.width(u * 230f * k), u * 70f * k, onCrystalHunt)
+                        } else if (roomMode.coop) {
+                            val rules = com.arsniper.game.progress.TeamRules
+                            val levels = com.arsniper.game.progress.TeamRules.Level.values()
+                            StepChip(m, k, "WAVES", rules.wavesTitle(RoomSync.waves), u * 330f * k, rules.WAVES.indexOf(RoomSync.waves), rules.WAVES.size) { RoomSync.waves = rules.WAVES[it] }
+                            Spacer(Modifier.width(u * 14f))
+                            StepChip(m, k, "LEVEL", RoomSync.level.title, u * 350f * k, RoomSync.level.ordinal, levels.size) { RoomSync.level = levels[it] }
                         } else OutlinedText("SELECT WORLD", fontSize = (u * 54f).tsp(), maxLines = 1, tight = true)
                         Spacer(Modifier.weight(1f))
                         WorldTab(m, k, R.drawable.hi_photo, "MY WORLDS", tab == 0) { tab = 0 }
@@ -333,6 +340,25 @@ private fun RoomPanel(m: ShopMetrics, modifier: Modifier, content: @Composable B
             .background(Brush.verticalGradient(listOf(Color(0xFF123F92), Color(0xFF081F58))), RoundedCornerShape(u * 44f)).clip(RoundedCornerShape(u * 44f)),
         content = content
     )
+}
+
+/** a setting with a few values: the left side goes back, the right side goes on */
+@Composable
+private fun StepChip(m: ShopMetrics, k: Float, label: String, value: String, width: androidx.compose.ui.unit.Dp, index: Int, count: Int, onPick: (Int) -> Unit) {
+    val u = m.u * k
+    val shape = RoundedCornerShape(50)
+    Box(Modifier.size(width, u * 86f).background(Color(0xFF060F33), shape).border(u * 4f, Color(0xFF3FA4FF), shape).clip(shape)) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            OutlinedText(label, fontSize = (u * 22f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
+            OutlinedText(value, fontSize = fitFont(value, u * 40f, width - u * 130f), color = Ds.Gold, maxLines = 1, tight = true)
+        }
+        Row(Modifier.fillMaxSize()) {
+            for (d in listOf(-1, 1)) Box(
+                Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { onPick(((index + d) % count + count) % count) }.padding(horizontal = u * 8f),
+                contentAlignment = if (d < 0) Alignment.CenterStart else Alignment.CenterEnd
+            ) { Box(Modifier.graphicsLayer { scaleX = d.toFloat() }) { Chevron(u * 52f) } }
+        }
+    }
 }
 
 @Composable
@@ -468,6 +494,7 @@ private fun BoxScope.GuestView(m: ShopMetrics) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33061030), Color(0xE6061030)))))
     Column(Modifier.align(Alignment.BottomCenter).padding(bottom = u * 34f), horizontalAlignment = Alignment.CenterHorizontally) {
         OutlinedText(RoomSync.world.ifEmpty { "..." }.uppercase(), fontSize = (u * 84f).tsp(), color = Ds.Gold, outlineWidth = 11f, maxLines = 1, tight = true)
+        if (RoomSync.mode.coop) OutlinedText("WAVES: ${com.arsniper.game.progress.TeamRules.wavesTitle(RoomSync.waves)}   ·   LEVEL: ${RoomSync.level.title}", fontSize = (u * 42f).tsp(), color = Color(0xFF9AF0FF), maxLines = 1, tight = true)
         OutlinedText("Waiting for the host to start", fontSize = (u * 42f).tsp(), maxLines = 1, tight = true)
     }
 }

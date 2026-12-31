@@ -168,6 +168,12 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
     /** עולם אישי: יוצר את הגלים שאחרי הניצחון (לפי מספר הגל). null = המשחק נגמר בגל האחרון */
     var endless: ((Int) -> WaveSpec)? = null
 
+    /** CO-OP: the waves go on by themselves (from [endless]) up to this many; 0 = without an end, -1 = not in use */
+    var goal: Int = -1
+
+    /** CO-OP: monsters come where there are fewer of them, left or right, and closer after each other */
+    var spread: Boolean = false
+
     /** השחקן ניצח ובחר להמשיך: מעכשיו הגלים לא נגמרים */
     var keepGoing: Boolean = false
         private set
@@ -379,7 +385,8 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
 
     /** הגל האחרון נגמר: ניצחון, או באינסופי עוד 5 גלים */
     private fun lastWaveDone() {
-        if (keepGoing && endless != null) nextBlock() else phase = ArenaPhase.Won
+        val more = if (goal >= 0) goal == 0 || waves.size < goal else keepGoing
+        if (more && endless != null) nextBlock() else phase = ArenaPhase.Won
     }
 
     private fun loadWave(wanted: Int) {
@@ -432,6 +439,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
         healed: Boolean
     ) {
         phase = newPhase
+        while (endless != null && wave > waves.size - 1) addWaves()
         waveIndex = wave.coerceIn(0, waves.size - 1)
         hearts = newHearts
         totalInWave = left.coerceAtLeast(0)
@@ -739,6 +747,11 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
                 // אין אף מפלצת על המסך: קודם מנסים דמות שנכנסת בגלוי, ולא מציצה שמתחילה מוסתרת.
                 // וכשהבאה בתור מעופפת סורבה פעמיים ממחבוא, מכניסים אותה בחוץ (קודם ניסו 40 פעם: עד 12 שניות של מסך ריק)
                 val open = nextNeedsOpen() || hidingRefusals >= 2 || (aliveArena == 0 && emptyFor < 0.7f && !engine.windowSniper && !isBossWave)
+                engine.wantedSide = if (!spread) 0 else {
+                    val here = enemies.filter { it.isAlive && it.id != BOSS_ID }
+                    val left = here.count { it.position.x < 0.5f }
+                    if (left * 2 == here.size) (if (kotlin.random.Random.nextBoolean()) 1 else -1) else if (left * 2 > here.size) 1 else -1
+                }
                 val grown = engine.replenish(enemies, alive + 1, aspect, openOnly = open)
                 val adopted = adopt(grown)
                 // רק כשהמנוע לא מצא לה מקום (ולא כשהיא מחכה שמפלצת הבלונים הקודמת תיפול). ניסיון אחד בכל RETRY_SECONDS
@@ -866,7 +879,7 @@ class ArenaDirector(initialWaves: List<WaveSpec> = DEFAULT_WAVES) {
                 out.add(e)
             }
         }
-        spawnCooldown = if (assigned) SPAWN_GAP_SECONDS else RETRY_SECONDS
+        spawnCooldown = if (assigned) (if (spread) SPAWN_GAP_SECONDS * 0.6f else SPAWN_GAP_SECONDS) else RETRY_SECONDS
         return out
     }
 

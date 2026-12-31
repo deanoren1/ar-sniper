@@ -544,6 +544,9 @@ class GameEngine(
     // יצירת אויבים
     // ---------------------------------------------------------------
 
+    /** CO-OP: the side the next monster should come on: -1 left, 1 right, 0 = anywhere */
+    var wantedSide: Int = 0
+
     /**
      * משלים את רשימת האויבים עד targetCount אויבים חיים.
      * אויבים מתים מוסרים, וחדשים נוצרים: בערך 60% מציצים/חלונות (אם יש מחבואים), השאר גלויים.
@@ -556,9 +559,16 @@ class GameEngine(
     ): List<Enemy> {
         val result = current.filter { it.isAlive }.toMutableList()
         var failures = 0
+        var wrongSide = 0
         while (result.size < targetCount && failures < 12) {
             // openOnly: הבאה בתור מעופפת או מפלצת בלונים, שלא נכנסת למחבוא. בלי זה המנוע הציע לה מחבוא שוב ושוב והגל נתקע
             val enemy = if (openOnly && scene != null) (if (windowSniper) null else spawnEntrant(result)) else spawnOne(result, targetCount)
+            // a few tries to get the wanted side; a photo with hiding places on one side only still gets its monsters
+            if (enemy != null && wantedSide != 0 && wrongSide < 10 && (enemy.position.x >= 0.5f) != (wantedSide > 0)) {
+                wrongSide++
+                enemy.spot?.let { sp -> spotUses[sp.id]?.let { spotUses[sp.id] = it - 1 } }
+                continue
+            }
             if (enemy != null) result.add(enemy) else failures++
         }
         return result

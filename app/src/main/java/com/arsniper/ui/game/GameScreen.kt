@@ -232,12 +232,13 @@ fun GameScreen(
     val ownStart = remember { intArrayOf(if (ownWorld && !versus) PlayerProfile.ownBest(ownId) else 0, 0) }
     val runKey = if (ownWorld) "own_$ownId" else if (stage > 0) "${style.name}_s$stage" else style.name
     // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
-    val gunPower = remember {
-        com.arsniper.game.progress.Armory.item(PlayerProfile.armoryWeapon)?.let { it.damage * com.arsniper.game.progress.Armory.levelDamage(PlayerProfile.armoryLevel(it.id)) } ?: 1f
-    }
+    val gunPower = remember { PlayerProfile.gunPower() }
+    // CO-OP: the rules that the host sent with START (waves, level, the weapons of the players)
+    val team = remember { if (coop != null) com.arsniper.coop.RoomSync.match else null }
+    val teamBoost = remember { team?.boost(CoopClient.myId) ?: 1f }
     remember(style, stage) {
         com.arsniper.game.progress.Progression.current = when {
-            coop != null -> 1f
+            team != null -> team.life(0)
             ownWorld -> com.arsniper.game.progress.Progression.ownWorld(gunPower, 0)
             else -> com.arsniper.game.progress.Progression.hpMultiplier(style, stage)
         }
@@ -329,11 +330,18 @@ fun GameScreen(
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     // המסע תמיד NORMAL. השחקן האוטומטי נכנס ישר לשלב, וקודם שיחק ב-EASY (ברירת המחדל): פחות מפלצות ממה שהשחקן פוגש
     val difficulty = remember { if (com.arsniper.StageTest.play) com.arsniper.game.progress.Difficulty.NORMAL
-        else if (versus) com.arsniper.game.progress.Difficulty.NORMAL
+        else if (team != null) team.difficulty
+        // the same for everybody in the match, by the strongest weapon in it
+        else if (versus) (if ((com.arsniper.coop.RoomSync.match.guns.values.maxOrNull() ?: 1f) >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
         else if (ownWorld) (if (gunPower >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
         else PlayerProfile.difficulty }
     val director = remember {
-        ArenaDirector(difficulty.apply(when {
+        if (team != null) ArenaDirector(team.first(style.windowSniper)).also { d ->
+            d.goal = team.waves
+            d.spread = true
+            d.endless = { team.next(it, style.windowSniper) }
+            d.onWave = { com.arsniper.game.progress.Progression.current = team.life(it) }
+        } else ArenaDirector(difficulty.apply(when {
             style.windowSniper -> ArenaDirector.SNIPER_WAVES
             ownWorld -> com.arsniper.game.progress.OwnWorld.WAVES
             stage in 1..ArenaDirector.STAGE_WAVES.size -> if (coop == null) com.arsniper.game.progress.Progression.stageWaves(style, stage) else ArenaDirector.STAGE_WAVES[stage - 1]
@@ -342,10 +350,21 @@ fun GameScreen(
             if (coop == null && !ownWorld && stage > 0 && com.arsniper.game.progress.Journey.indexOf(style) >= com.arsniper.game.progress.Progression.HEAL_SLOW_FROM && !com.arsniper.game.progress.Progression.oldRules) it.healEvery = 2
         }
     }
+    val windowStage0 = remember { mutableStateOf(false) }
+    // a guest does not run the waves: his monsters' numbers follow the wave that the host tells
+    if (isGuest && team != null) {
+        LaunchedEffect(director.waveIndex) { com.arsniper.game.progress.Progression.current = team.life(director.waveIndex) }
+        LaunchedEffect(Unit) {
+            while (!CoopSync.windowsOnly) delay(500)
+            windowStage0.value = true
+            director.useWaves(team.first(true))
+            director.endless = { team.next(it, true) }
+        }
+    }
     if (ownWorld && director.endless == null && !(com.arsniper.StageTest.own && director.waveIndex >= 9)) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, style.windowSniper))).first() }
     if (ownWorld) director.onWave = { com.arsniper.game.progress.Progression.current = com.arsniper.game.progress.Progression.ownWorld(gunPower, if (it % 5 == 4) it - 4 else it) } // הבוס כבר ארוך: הוא מקבל את החיים של תחילת הבלוק שלו
     // תמונה עם 4 חלונות שמישים ומעלה: כל השלב הוא צליפה בחלונות (גם בלי רצפה), במקום גל חלונות נוסף באמצע
-    var windowStage by remember { mutableStateOf(false) }
+    var windowStage by windowStage0
     // עולם העננים (ניסוי): מפלצות רק בחלונות. בעולמות הרגילים: גל החלונות (אם יש בתמונה מספיק חלונות)
     director.windowsAvailable = { engine.usableWindowCountOrNull()?.let { it >= 2 } }
     remember(style) { BalloonShot.color = BalloonShot.forWorld(style.stageKey); BalloonShot.load(context, style.stageKey); 0 }
@@ -612,7 +631,7 @@ fun GameScreen(
     fun gainCoins(n: Int) {
         // עולם אישי: גל שכבר הושלם בו פעם נותן רק חלק מהמטבעות
         val repeat = if (ownWorld && director.waveIndex < ownStart[0]) com.arsniper.game.progress.OwnWorld.REPEAT_COINS
-            else if (ownWorld && director.keepGoing) com.arsniper.game.progress.OwnWorld.ENDLESS_COINS else 1f
+            else if ((ownWorld && director.keepGoing) || (team != null && director.waveIndex >= com.arsniper.game.progress.OwnWorld.BLOCK)) com.arsniper.game.progress.OwnWorld.ENDLESS_COINS else 1f
         if (n > 0) runCoins += (n * difficulty.rewardScale * repeat).roundToInt().coerceAtLeast(1)
     }
 
@@ -884,7 +903,8 @@ fun GameScreen(
                 val covers = sceneContext.spots.count { it.kind != com.arsniper.game.spots.SpotKind.WINDOW }
                 if (wins >= WINDOW_STAGE_MIN && (stage > 0 || covers < WINDOW_STAGE_MAX_COVERS)) {
                     windowStage = true
-                    director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES.let { if (stage > 0 && coop == null) com.arsniper.game.progress.Progression.pressure(it, style) else it }))
+                    if (team != null) { director.useWaves(team.first(true)); director.endless = { team.next(it, true) } }
+                    else director.useWaves(difficulty.apply(ArenaDirector.SNIPER_WAVES.let { if (stage > 0 && coop == null) com.arsniper.game.progress.Progression.pressure(it, style) else it }))
                     if (ownWorld) director.endless = { difficulty.apply(listOf(com.arsniper.game.progress.OwnWorld.endless(it, windowsOnly = true))).first() }
                 } else {
                     engine.windowSniper = director.isWindowWave
@@ -1457,7 +1477,7 @@ fun GameScreen(
                             if (input.tap) {
                                 coopTapRef[0]?.invoke(Vec2(input.x, input.y), input.wide)
                             } else {
-                                coopShootRef[0]?.invoke(Vec2(input.x, input.y), input.damage.coerceIn(1, 20))
+                                coopShootRef[0]?.invoke(Vec2(input.x, input.y), input.damage.coerceIn(1, 5000))
                             }
                         }
                         // אפקטים חדשים (פיצוצים, ניקוד צף, פוף) נשלחים לשותף פעם אחת
@@ -1476,7 +1496,7 @@ fun GameScreen(
                                 snapSeq++, enemies, fire, director, crosshair, score, nowSeconds(),
                                 AttackPose.ids, AttackPose.progress, AttackPose.bossSinceFire,
                                 AttackPose.bossStunned, AttackPose.bossEnraged, scoreBy[0], scoreBy[1],
-                                shock.fraction, loot
+                                shock.fraction, loot, windowStage
                             )
                         }
                     }
@@ -2012,7 +2032,7 @@ fun GameScreen(
         }
         val offsets = if (stats.pellets > 1) floatArrayOf(-SPREAD_OFFSET, 0f, SPREAD_OFFSET) else floatArrayOf(0f)
         for (offset in offsets) {
-            val rolled = Catalog.rollDamage(stats.damage, kotlin.random.Random.nextFloat())
+            val rolled = Catalog.rollDamage(stats.damage * teamBoost, kotlin.random.Random.nextFloat())
             // השחקן האוטומטי משחק עם נשק התחלתי: בעולם מתקדם נותנים לו נזק של שחקן שכבר שדרג, אחרת הגלים לא נגמרים
             val dmg = if (com.arsniper.StageTest.play && com.arsniper.StageTest.level == null) com.arsniper.game.progress.Progression.scaledHit(rolled) else rolled
             // הפיזור נמדד במסך: בפנורמה (רחבה מהמסך) הוא חלק קטן יותר מהרוחב
@@ -2677,7 +2697,7 @@ fun GameScreen(
 
         if (!bossView && !bossFight) WaveStatus(
             wave = director.shownWave,
-            waves = if (director.keepGoing) 0 else director.shownCount,
+            waves = if (team != null) team.waves else if (director.keepGoing) 0 else director.shownCount,
             left = director.leftInWave,
             modifier = Modifier
                 .align(Alignment.TopCenter)
