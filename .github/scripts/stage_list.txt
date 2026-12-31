@@ -1,5 +1,6 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Classic:1:smg:play:skin=galaxy
+Tundra:1:shotgun:play:skin=gold
+Jungle:1:minigun:play:skin=candy
+Classic:3:assault_rifle:play:skin=volcano
+Ruins:1:bio_rifle:play:skin=arctic
+Volcano:1:drone_launcher:play:skin=jungle

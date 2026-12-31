@@ -24,6 +24,7 @@ object StageTest {
      * אפשרויות לניסוי, בסוף השורה אחרי play:  Ruins:1:smg:play:lvl=20:ab=bomb:skill=human
      *  lvl=N      הנזק, המחסנית והטעינה האמיתיים של הנשק ברמה הזאת (בלי זה: נשק התחלתי עם נזק שמותאם לשלב)
      *  ab=...     none, all או שם אחד (shock shield bomb turret freeze heal timeslow), מהגל הראשון. abl=N רמת היכולת
+     *  skin=...   galaxy arctic volcano candy jungle gold
      *  skill=...  child, human או robot (ברירת המחדל): זמן תגובה, מהירות ודיוק
      */
     @Volatile var opts: Map<String, String> = emptyMap()
@@ -32,6 +33,8 @@ object StageTest {
     val abilityLevel: Int get() = opts["abl"]?.toIntOrNull() ?: 1
     /** photo=1: בלי כפתורים ונשק על המסך, ותקריב אחד של כל מקום, לדף הבדיקה /review */
     val photo: Boolean get() = opts["photo"] == "1"
+    /** skin=gold: משחק עם סקין על הנשק, והזמן של הפילטר נרשם ביומן */
+    val skin: String? get() = opts["skin"]?.let { "skin_$it" }
     val skill: String get() = opts["skill"] ?: "robot"
 
     val on: Boolean get() = world != null

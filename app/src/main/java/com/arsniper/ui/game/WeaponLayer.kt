@@ -155,17 +155,17 @@ private fun decode(context: android.content.Context, id: Int): ImageBitmap? {
 @Composable
 fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLook? = null, item: String? = null): WeaponArt? {
     val context = LocalContext.current
-    // סקין מהחנות (ARMORY): לרובה הראשי יש ספרייטים צבועים מחדש לכל סקין
-    val skin = com.arsniper.data.PlayerProfile.armorySkin
+    // סקין מהחנות (ARMORY): פילטר שמתלבש על כל נשק (WeaponSkin)
+    val skin = com.arsniper.StageTest.skin ?: com.arsniper.data.PlayerProfile.armorySkin
     return remember(weapon, skin, look, item) {
-        (ownMatrix(context, look, item) ?: matrixFor(context, look, skin) ?: when (weapon) {
+        (ownMatrix(context, look, item, skin) ?: matrixFor(context, look, skin) ?: when (weapon) {
             WeaponId.Plasma -> {
                 val flash = decode(context, R.drawable.weapon_flash)
                 // הרובה הראשי: מטריצת הספרייטים מ-Blender (189 זוויות + אנימציית טעינה). אם הקבצים חסרים, חוזרים לרובה הישן
                 val hasMatrix = try { context.assets.list(WeaponMatrixArt.DIR)?.isNotEmpty() == true } catch (e: Exception) { false }
                 val sheet = if (hasMatrix) null else decode(context, R.drawable.weapon_angles)
                 if (flash != null && hasMatrix) {
-                    WeaponMatrixArt(context, flash, WeaponMatrixArt.skinDir(context, skin) ?: WeaponMatrixArt.DIR)
+                    WeaponMatrixArt(context, flash, skinId = skin)
                 } else if (sheet != null && flash != null) {
                     val angles = WeaponArt.Angles(sheet, flash, MK1_MUZZLE_X, MK1_MUZZLE_Y, MK1_DIR, MK1_ORIGIN_X, MK1_ORIGIN_Y, 17, 8)
                     if (android.os.Build.VERSION.SDK_INT >= 21) WeaponArt.Model3D(flash, angles) else angles
@@ -178,14 +178,14 @@ fun rememberWeaponArt(weapon: WeaponId, look: com.arsniper.game.progress.HandLoo
                 else still(context, R.drawable.weapon_auto_idle, R.drawable.weapon_auto_fire, 0.21f, 0.31f)
             }
             WeaponId.Spread -> decode(context, R.drawable.weapon_flash_purple)?.takeIf { try { context.assets.list(WeaponMatrixArt.SPREAD_DIR)?.isNotEmpty() == true } catch (e: Exception) { false } }
-                ?.let { WeaponMatrixArt(context, it, WeaponMatrixArt.SPREAD_DIR) } ?: still(context, R.drawable.weapon_spread_idle, R.drawable.weapon_spread_fire, 0.42f, 0.37f)
+                ?.let { WeaponMatrixArt(context, it, WeaponMatrixArt.SPREAD_DIR, skinId = skin) } ?: still(context, R.drawable.weapon_spread_idle, R.drawable.weapon_spread_fire, 0.42f, 0.37f)
             WeaponId.Sniper -> still(context, R.drawable.weapon_sniper_idle, R.drawable.weapon_sniper_fire, 0.39f, 0.35f)
         })?.also { if (it is WeaponMatrixArt) it.shot = ShotArt.load(context, item) }
     }
 }
 
 /** נשק מהחנות שיש לו ציורים משלו (assets/weapon_<id>, 189 זוויות). null = אין, ואז הרובה הראשי בצבע הנשק */
-private fun ownMatrix(context: android.content.Context, look: com.arsniper.game.progress.HandLook?, item: String?): WeaponArt? {
+private fun ownMatrix(context: android.content.Context, look: com.arsniper.game.progress.HandLook?, item: String?, skin: String): WeaponArt? {
     val dir = "weapon_" + (item ?: return null)
     if (try { context.assets.list(dir)?.isNotEmpty() != true } catch (e: Exception) { true }) return null
     val flash = decode(context, when (look) {
@@ -193,7 +193,7 @@ private fun ownMatrix(context: android.content.Context, look: com.arsniper.game.
         com.arsniper.game.progress.HandLook.Blue -> R.drawable.weapon_flash_blue
         else -> R.drawable.weapon_flash
     }) ?: return null
-    return WeaponMatrixArt(context, flash, dir)
+    return WeaponMatrixArt(context, flash, dir, skinId = skin)
 }
 
 /** הנשק ביד לפי הצבע שלו בחנות. null = אין צבע (נשק ישן) או שחסרים קבצים, ואז לפי צורת הירי */
@@ -207,7 +207,7 @@ private fun matrixFor(context: android.content.Context, look: com.arsniper.game.
         com.arsniper.game.progress.HandLook.Blue -> R.drawable.weapon_flash_blue
         else -> R.drawable.weapon_flash
     }) ?: return null
-    return WeaponMatrixArt(context, flash, if (l == com.arsniper.game.progress.HandLook.Orange) WeaponMatrixArt.skinDir(context, skin) ?: dir else dir, l)
+    return WeaponMatrixArt(context, flash, dir, l, skin)
 }
 
 private fun still(context: android.content.Context, idle: Int, fire: Int, mx: Float, my: Float): WeaponArt? {
