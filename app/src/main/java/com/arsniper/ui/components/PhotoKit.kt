@@ -3,9 +3,8 @@ package com.arsniper.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -177,7 +176,7 @@ fun ToolArt(@DrawableRes art: Int, size: Dp) = Image(painterResource(art), null,
 /** the game's own waiting ring (instead of the phone's): a gold comet around a target */
 @Composable
 fun GameSpinner(m: ShopMetrics, modifier: Modifier = Modifier, size: Float = 170f, @DrawableRes art: Int = com.arsniper.R.drawable.hi_target) {
-    val turn by rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "turn")
+    val turn by rememberGameLoop(label = "spin").animateFloat(0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "turn")
     Box(modifier.size(m.u * size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = this.size.width
@@ -196,7 +195,7 @@ fun GameSpinner(m: ShopMetrics, modifier: Modifier = Modifier, size: Float = 170
 /** a bright line that sweeps over the photo while it is scanned */
 @Composable
 fun ScanSweep() {
-    val at by rememberInfiniteTransition(label = "scan").animateFloat(-0.1f, 1.1f, infiniteRepeatable(tween(1900, easing = LinearEasing), RepeatMode.Reverse), label = "at")
+    val at by rememberGameLoop(label = "scan").animateFloat(-0.1f, 1.1f, infiniteRepeatable(tween(1900, easing = LinearEasing), RepeatMode.Reverse), label = "at")
     Canvas(Modifier.fillMaxSize()) {
         val x = size.width * at
         val glow = size.width * 0.09f

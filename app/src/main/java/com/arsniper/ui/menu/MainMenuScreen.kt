@@ -2,9 +2,8 @@ package com.arsniper.ui.menu
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import com.arsniper.ui.components.rememberGameLoop
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -138,7 +137,7 @@ fun MainMenuScreen(
 
             // the monsters hang on their balloons and move a little
             val midW = maxWidth - left - right - colL - colR
-            val bob by rememberInfiniteTransition(label = "bob").animateFloat(-1f, 1f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "bob")
+            val bob by rememberGameLoop(label = "bob").animateFloat(-1f, 1f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "bob")
             val monW = minOf(midW + u * 60f, u * 1030f)
             val playW = minOf(midW - u * 20f, u * 640f)
             val playH = playW * (235f / 900f)
