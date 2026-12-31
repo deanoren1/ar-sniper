@@ -70,7 +70,7 @@ class GalleryShots {
         rule.onRoot().captureRoboImage("build/shots/$name.png")
     }
 
-    private fun menuShot(name: String, profile: Boolean, tab: Int = 0) {
+    private fun menuShot(name: String, profile: Boolean, tab: Int = 0, claimed: Boolean = false) {
         val app = RuntimeEnvironment.getApplication()
         com.arsniper.data.PlayerProfile::class.java.getDeclaredField("prefs").apply { isAccessible = true; set(com.arsniper.data.PlayerProfile, null) }
         app.getSharedPreferences("profile", android.content.Context.MODE_PRIVATE).edit().clear().commit()
@@ -81,9 +81,10 @@ class GalleryShots {
         com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 1, 3)
         com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 2, 2)
         com.arsniper.data.PlayerProfile.recordStageStars(ArenaStyle.Classic, 3, 1)
-        com.arsniper.data.PlayerProfile.addTrophies(130)
+        com.arsniper.data.PlayerProfile.addTrophies(if (claimed) 330 else 130)
+        if (claimed) for (i in 0..2) com.arsniper.data.PlayerProfile.claimRoad(i)
         rule.setContent {
-            if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {})
+            if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, onShop = {}, initialTab = tab)
             else com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})
         }
         rule.mainClock.advanceTimeBy(1500)
@@ -93,6 +94,24 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun profile_a54() = menuShot("profile_a54", true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun profile_journey_a54() = menuShot("profile_journey_a54", true, 1, false)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun profile_stats_a54() = menuShot("profile_stats_a54", true, 2, false)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun profile_claimed_a54() = menuShot("profile_claimed_a54", true, 0, true)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun profile_16x10() = menuShot("profile_16x10", true, 0, false)
+
+    @Test @Config(qualifiers = "w840dp-h360dp-land-xhdpi")
+    fun profile_21x9() = menuShot("profile_21x9", true, 0, true)
+
+    @Test @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun profile_tablet() = menuShot("profile_tablet", true, 0, false)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun mainmenu_a54() = menuShot("mainmenu_a54", false)

@@ -173,7 +173,7 @@ fun AppNavigation() {
             Screen.Multiplayer -> if (fromMain == "multi") Screen.Start else Screen.Arena
             Screen.CrystalHunt -> Screen.Multiplayer
             Screen.Armory -> if (fromMain == "armory") Screen.Start else Screen.Shop
-            Screen.Shop -> if (fromMain == "choice") Screen.PhotoChoice else if (fromMain == "journey") Screen.WorldJourney else if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start
+            Screen.Shop -> if (fromMain == "profile") Screen.Profile else if (fromMain == "choice") Screen.PhotoChoice else if (fromMain == "journey") Screen.WorldJourney else if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start
             else -> Screen.Start
         }
     }
@@ -196,7 +196,9 @@ fun AppNavigation() {
             onStats = { screen = Screen.Stats },
             onProfile = { screen = Screen.Profile }
         )
-        Screen.Profile -> com.arsniper.ui.menu.ProfileScreen(onBack = { screen = Screen.Start })
+        Screen.Profile -> com.arsniper.ui.menu.ProfileScreen(
+            onBack = { screen = Screen.Start }, onShop = { fromMain = "profile"; shopTab = 0; screen = Screen.Shop }
+        )
         Screen.ChooseGame -> com.arsniper.ui.menu.ChooseGameScreen(
             onBack = { chosenMode = ""; screen = Screen.Start },
             onJourney = { journeyStage = 0; labStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
@@ -387,7 +389,7 @@ fun AppNavigation() {
         )
         Screen.Shop -> com.arsniper.ui.shop.CurrencyShopScreen(
             initialTab = shopTab,
-            onBack = { screen = if (fromMain == "choice") Screen.PhotoChoice else if (fromMain == "journey") Screen.WorldJourney else if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start },
+            onBack = { screen = if (fromMain == "profile") Screen.Profile else if (fromMain == "choice") Screen.PhotoChoice else if (fromMain == "journey") Screen.WorldJourney else if (fromMain == "choose") Screen.ChooseGame else if (fromMain == "shop") Screen.Start else if (mapFromStart) (if (modeArena) Screen.ArenaMode else Screen.Arena) else Screen.Start },
             onArmory = { fromMain = ""; screen = Screen.Armory }
         )
         Screen.Multiplayer -> com.arsniper.ui.menu.MultiplayerScreen(
