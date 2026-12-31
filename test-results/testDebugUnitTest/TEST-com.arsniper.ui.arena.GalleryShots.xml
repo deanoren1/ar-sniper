@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.arena.GalleryShots" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:14:21.261Z" hostname="runnervmtxfie" time="19.844">
+  <properties/>
+  <testcase name="choose_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="7.847"/>
+  <testcase name="choose_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.547"/>
+  <testcase name="gallery_a54_scrolled" classname="com.arsniper.ui.arena.GalleryShots" time="1.333"/>
+  <testcase name="world_journey_a54" classname="com.arsniper.ui.arena.GalleryShots" time="1.416"/>
+  <testcase name="profile_stats_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.8"/>
+  <testcase name="mainmenu_frame_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.738"/>
+  <testcase name="profile_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.422"/>
+  <testcase name="profile_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.744"/>
+  <testcase name="choose_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.378"/>
+  <testcase name="choose_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.972"/>
+  <testcase name="profile_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.505"/>
+  <testcase name="profile_claimed_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.489"/>
+  <testcase name="profile_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.316"/>
+  <testcase name="world_full_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.723"/>
+  <testcase name="mainmenu_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.704"/>
+  <testcase name="choose_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.694"/>
+  <testcase name="profile_journey_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.511"/>
+  <testcase name="gallery_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.701"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
