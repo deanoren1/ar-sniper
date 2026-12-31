@@ -60,7 +60,7 @@ elif [ "${MODE:-}" = extra ]; then
       read W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -Fx '{print ($1>$2?$1:$2),($1>$2?$2:$1)}')
       tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); sleep ${3:-3}; }
       M=${t#Multi:}; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
-      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; tap 546 638; tap 880 680; snap ${M}_01multi
+      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; snap ${M}_00update; tap 360 600 1; tap 360 640 1; tap 360 680 1; sleep 2; snap ${M}_00home; tap 880 680; snap ${M}_01multi
       code() { grep -oE "SNAPROOM.*: [A-Z0-9]{5} host" "$OUT/logcat.txt" | tail -1 | grep -oE "[A-Z0-9]{5} host" | cut -c1-5; }
       F=.github/scripts/fake_player.py
       case $M in
@@ -77,7 +77,7 @@ for c in '$C':
       echo "code $C" >> "$OUT/tour.txt"; sleep 6; snap ${M}_03room
       [[ $M != join* ]] && { tap 860 880 4; snap ${M}_04start; }
       for k in $(seq 1 $([ $M = coop ] && echo 14 || echo 30)); do for q in 1 2 3 4 5 6; do adb shell input tap $((W*868/1000)) $((H*805/1000)); done; sleep 5; snap ${M}_05game_$(printf %02d $k); done
-      if [ $M = coop ]; then adb shell input keyevent BACK; sleep 2; snap coop_06pause; else tap 500 770 8; snap ${M}_06room; fi
+      if [ $M = coop ]; then adb shell input keyevent BACK; sleep 2; snap coop_06pause; else for y in 680 730 780 830; do tap 630 $y 1; done; sleep 7; snap ${M}_06room; fi
       adb shell pidof $PKG > /dev/null || echo "$t CRASH" | tee -a "$OUT/crashes.txt"; continue
     fi
     adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
