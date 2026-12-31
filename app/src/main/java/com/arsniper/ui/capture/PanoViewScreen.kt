@@ -111,8 +111,7 @@ fun PanoViewScreen(onBack: () -> Unit, onPlay: () -> Unit = {}, modifier: Modifi
                 }
             }
         }
-        GameIconButton(
-            GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = 48.dp,
+        com.arsniper.ui.components.BackButton(onClick = onBack,
             modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
         )
         Column(

@@ -356,7 +356,7 @@ fun WorldJourneyScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 12.dp, top = 8.dp)
         ) {
-            GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = 40.dp)
+            com.arsniper.ui.components.BackButton(onClick = onBack)
             StarsCounter(total, JourneyStages.COUNT * 3)
         }
         // הכותרות החדשות (קישוטים מעל ומתחת לאותיות) גבוהות יותר ביחס לרוחב: מוגדלות כדי שהאותיות יהיו כמו בכותרות הראשונות

@@ -154,6 +154,15 @@ class GalleryShots {
     @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
     fun guest_16x10() = menuShot("guest_16x10", "guest", 1)
 
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi")
+    fun coop_a54() = menuShot("coop_a54", "room", 1)
+
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi")
+    fun coop_16x10() = menuShot("coop_16x10", "room", 1)
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi")
+    fun coop_4x3() = menuShot("coop_4x3", "room", 1)
+
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun team_a54() = menuShot("team_a54", "room", 2)
 

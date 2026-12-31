@@ -379,10 +379,9 @@ private fun CameraContent(
         }
 
         // חזרה (שמאל למעלה) ופלאש (ימין למעלה)
-        RoundCamButton(
-            onClick = { if (panoRunning) panoRunning = false else onBack() }, blue = true,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 18.dp)
-        ) { IconGlyph(if (panoRunning) GameIcon.Close else GameIcon.Back, size = 26.dp, tint = Color.White) }
+        val corner = Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 18.dp)
+        if (panoRunning) RoundCamButton(onClick = { panoRunning = false }, blue = true, modifier = corner) { IconGlyph(GameIcon.Close, size = 26.dp, tint = Color.White) }
+        else com.arsniper.ui.components.BackButton(onBack, corner)
         if (mode == 0) {
             RoundCamButton(
                 onClick = { flashOn = !flashOn; imageCapture.flashMode = if (flashOn) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF },

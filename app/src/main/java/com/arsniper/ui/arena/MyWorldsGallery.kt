@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -149,7 +150,7 @@ internal fun MyWorldsGallery(
                         .border(unit * 5f, Color(0xFFFFE04A), RoundedCornerShape(50)).clickable(onClick = onCreate),
                     contentAlignment = Alignment.Center
                 ) { OutlinedText("+ CREATE", fontSize = (unit.value * 44f).sp, color = Color.White, outlineWidth = 8f, maxLines = 1) }
-                PressImage(R.drawable.wm_gal_back, Modifier.at(48f, 6f, 106f, 98f)) { onBack() }
+                com.arsniper.ui.components.BackButton(onBack, Modifier.offset(unit * 48f, unit * 2f), size = minOf(unit * 104f, 52.dp))
 
                 // the categories (Dean, 31 Dec): a blue frame, no arrows, the chosen row is gold, big icons. The list itself scrolls
                 val panelTop = 112f

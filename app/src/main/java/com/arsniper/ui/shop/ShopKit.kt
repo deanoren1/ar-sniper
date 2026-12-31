@@ -319,37 +319,10 @@ fun ShopHeader(
     }
 }
 
-/** the reference's back button: a blue rounded tile with a thick white arrow (both SHOP and ARMORY) */
+/** the yellow back button of all the screens, as big as this bar allows */
 @Composable
-fun ShopBackButton(bu: Dp, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(bu * 20f)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(bu * 112f, bu * 70f)
-            .background(Brush.verticalGradient(listOf(Color(0xFF5BC0FF), Color(0xFF1E6BEB), Color(0xFF1450C8))), shape)
-            .border(bu * 4f, Color(0xFF0A2A78), shape)
-            .padding(bu * 4f)
-            .border(bu * 2f, Color(0x99BFE6FF), RoundedCornerShape(bu * 16f))
-            .clickable(MutableInteractionSource(), null, onClick = onClick)
-    ) {
-        androidx.compose.foundation.Canvas(Modifier.size(bu * 64f, bu * 44f)) {
-            val w = size.width
-            val h = size.height
-            val path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(w * 0.02f, h * 0.5f)
-                lineTo(w * 0.42f, h * 0.02f)
-                lineTo(w * 0.42f, h * 0.3f)
-                lineTo(w * 0.98f, h * 0.3f)
-                lineTo(w * 0.98f, h * 0.7f)
-                lineTo(w * 0.42f, h * 0.7f)
-                lineTo(w * 0.42f, h * 0.98f)
-                close()
-            }
-            drawPath(path, Color(0xFF0A2A78), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.09f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-            drawPath(path, Color.White)
-        }
-    }
-}
+fun ShopBackButton(bu: Dp, onClick: () -> Unit) =
+    Box(Modifier.width(bu * 112f), contentAlignment = Alignment.CenterStart) { com.arsniper.ui.components.BackButton(onClick, size = minOf(bu * 96f, 52.dp)) }
 
 /** one button of the left sidebar: its on/off art, and what it does */
 /**

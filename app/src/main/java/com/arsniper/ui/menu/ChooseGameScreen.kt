@@ -195,8 +195,7 @@ fun ChooseGameScreen(
         )
 
         // כפתור חזרה בפינה השמאלית העליונה
-        GameIconButton(
-            GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = backSize,
+        com.arsniper.ui.components.BackButton(onClick = onBack,
             modifier = Modifier.align(Alignment.TopStart).padding(start = maxOf(margin, safeL), top = maxOf(margin, insets.calculateTopPadding()))
         )
         // מטבעות, יהלומים ו-+: כמו במסך הראשי
@@ -235,8 +234,7 @@ fun WorldPlayScreen(
         val screenH = maxHeight
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val dir = LocalLayoutDirection.current
-        GameIconButton(
-            GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = 44.dp,
+        com.arsniper.ui.components.BackButton(onClick = onBack,
             modifier = Modifier.align(Alignment.TopStart).padding(start = maxOf(12.dp, insets.calculateLeftPadding(dir)), top = 12.dp)
         )
         Column(
