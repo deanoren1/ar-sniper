@@ -4,8 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
+import com.arsniper.ui.components.rememberGameLoop
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -356,7 +355,7 @@ fun WorldJourneyScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 12.dp, top = 8.dp)
         ) {
-            GameIconButton(icon = GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = 40.dp)
+            com.arsniper.ui.components.BackButton(onClick = onBack)
             StarsCounter(total, JourneyStages.COUNT * 3)
         }
         // הכותרות החדשות (קישוטים מעל ומתחת לאותיות) גבוהות יותר ביחס לרוחב: מוגדלות כדי שהאותיות יהיו כמו בכותרות הראשונות
@@ -386,7 +385,7 @@ fun WorldJourneyScreen(
         // ---- PLAY מימין למטה. תמונות אישיות לא במסע (Dean): הן ב-MY PHOTO וב-MY WORLDS, ורק שלבים רשמיים נותנים כוכבים
         val playH = u * 150f
         val playW = playH * (684f / 255f)
-        val pulse = rememberInfiniteTransition(label = "play")
+        val pulse = rememberGameLoop(label = "play")
         val ps by pulse.animateFloat(1f, 1.045f, infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse), label = "ps")
         Image(
             painterResource(R.drawable.jw_btn_play), "Play stage $next", contentScale = ContentScale.FillBounds,
@@ -467,7 +466,7 @@ private fun StageNode(
             onRevealed()
         } else if (done) reveal.snapTo(1f)
     }
-    val pulse = rememberInfiniteTransition(label = "node$stage")
+    val pulse = rememberGameLoop(label = "node$stage")
     val bob by pulse.animateFloat(1f, if (current) 1.06f else 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "bob")
 
     Box(
@@ -571,7 +570,7 @@ private fun PaintedStageNode(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val pulse = rememberInfiniteTransition(label = "pnode$stage")
+    val pulse = rememberGameLoop(label = "pnode$stage")
     val bob by pulse.animateFloat(1f, if (current) 1.06f else 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "bob")
     // שלב נעול: הציור באפור כהה ומנעול באמצע
     val locked = if (unlocked) null else androidx.compose.ui.graphics.ColorFilter.colorMatrix(

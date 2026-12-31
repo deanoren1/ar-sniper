@@ -70,6 +70,7 @@ fun SettingsScreen(onBack: () -> Unit, onArtLab: () -> Unit, onScanLab: () -> Un
                     modifier = Modifier.fillMaxSize().padding(u * 26f).clip(RoundedCornerShape(u * 30f)).verticalScroll(rememberScrollState())
                 ) {
                     OutlinedText("CREATOR TOOLS", fontSize = (u * 40f).tsp(), color = com.arsniper.ui.components.Ds.Gold, maxLines = 1, tight = true)
+                    com.arsniper.ml.MlSpeed.report(context).let { if (it.isNotEmpty()) OutlinedText("LAST PHOTO: $it", fontSize = (u * 28f).tsp(), color = com.arsniper.ui.components.Ds.Muted, outline = null, tight = true) }
                     SettingRow(m, "UNLOCK ALL WORLDS", PlayerProfile.openAllWorlds) { PlayerProfile.openAllWorlds = it }
                     SettingRow(m, "FPS METER", PlayerProfile.fpsMeter) { PlayerProfile.fpsMeter = it }
                         OwnerKeyField()

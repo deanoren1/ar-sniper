@@ -462,6 +462,9 @@ object PlayerProfile {
     }
 
     /** המאפיינים של הנשק הנבחר, כולל השדרוגים. נשק מה-ARMORY: הבסיס שלו כפול המכפילים והרמה שלו */
+    /** the strength of the weapon in the hand, with its level (1 = the first rifle) */
+    fun gunPower(): Float = com.arsniper.game.progress.Armory.item(armoryWeapon)?.let { it.damage * com.arsniper.game.progress.Armory.levelDamage(armoryLevel(it.id)) } ?: 1f
+
     fun equippedStats(): WeaponStats {
         val id = equipped
         val base = Catalog.stats(

@@ -33,7 +33,7 @@ object CoopSync {
     /** הלובי לא מנתק את החיבור כשעוברים למשחק */
     @Volatile var keepConnection = false
 
-    class StartInfo(val style: Int, val key: String, val mode: RoomSync.Mode, val stage: Int)
+    class StartInfo(val style: Int, val key: String, val mode: RoomSync.Mode, val stage: Int, val rules: com.arsniper.game.progress.TeamRules.Setup)
 
     /** אורח: המארח לחץ START, והלובי צריך לעבור למשחק */
     var pendingStart by mutableStateOf<StartInfo?>(null)
@@ -145,6 +145,9 @@ object CoopSync {
     fun queueRestart() = queue(JSONArray().put("x"))
     fun queueRefund() = queue(JSONArray().put("n"))
 
+    /** guest: the host plays window sniping only */
+    @Volatile var windowsOnly = false
+
     private val buffer = ArrayList<Snapshot>()
     private val lock = Any()
     @Volatile private var lastSeq = -1
@@ -158,6 +161,7 @@ object CoopSync {
         readyGuests.set(0)
         aims.clear()
         hostEnded = false
+        windowsOnly = false
     }
 
     private fun r4(v: Float): Double = (v * 10000f).roundToInt() / 10000.0
@@ -180,10 +184,14 @@ object CoopSync {
         scoreHost: Int,
         scoreGuest: Int,
         shockFraction: Float,
-        loot: Loot
+        loot: Loot,
+        /** the whole game is window sniping (the photo decided), so the guest counts the same waves */
+        windowStage: Boolean = false
     ) {
         val o = JSONObject()
         o.put("t", "snap").put("n", seq)
+        if (windowStage) windowsOnly = true
+        o.put("wst", if (windowStage) 1 else 0)
         o.put("ph", director.phase.ordinal).put("w", director.waveIndex).put("h", director.hearts)
         o.put("l", director.leftInWave).put("bh", director.bossHp).put("bm", director.bossMax)
         o.put("ba", if (director.bossAlive) 1 else 0).put("bd", if (director.bossDying) 1 else 0)
@@ -268,7 +276,11 @@ object CoopSync {
 
     /** stage > 0: a stage of the journey, which every phone has already (nothing is sent); 0: the photo was sent before */
     fun sendStart(style: Int, key: String, stage: Int = 0) {
-        CoopClient.sendText(JSONObject().put("t", "start").put("style", style).put("key", key).put("m", RoomSync.mode.name).put("st", stage).toString())
+        val r = RoomSync.setup()
+        RoomSync.match = r
+        val g = JSONObject()
+        for ((id, v) in r.guns) g.put("$id", v.toDouble())
+        CoopClient.sendText(JSONObject().put("t", "start").put("style", style).put("key", key).put("m", RoomSync.mode.name).put("st", stage).put("wv", r.waves).put("lv", r.level.name).put("gs", g).toString())
     }
 
     // ---------------------------------------------------------------- קבלה
@@ -276,7 +288,12 @@ object CoopSync {
     /** הודעת "start" בלובי (מנותבת מ-CoopTransfer) */
     fun onStart(json: JSONObject) {
         if (CoopClient.role == "host") return
-        pendingStart = StartInfo(json.optInt("style"), json.optString("key"), RoomSync.Mode.values().firstOrNull { it.name == json.optString("m") } ?: RoomSync.Mode.Coop, json.optInt("st"))
+        val g = json.optJSONObject("gs") ?: JSONObject()
+        val guns = HashMap<Int, Float>()
+        for (k in g.keys()) guns[k.toIntOrNull() ?: continue] = g.optDouble(k, 1.0).toFloat().coerceIn(0.5f, 100f)
+        val levels = com.arsniper.game.progress.TeamRules.Level.values()
+        val rules = com.arsniper.game.progress.TeamRules.Setup(json.optInt("wv", 5), levels.firstOrNull { it.name == json.optString("lv") } ?: com.arsniper.game.progress.TeamRules.Level.Normal, guns)
+        pendingStart = StartInfo(json.optInt("style"), json.optString("key"), RoomSync.Mode.values().firstOrNull { it.name == json.optString("m") } ?: RoomSync.Mode.Coop, json.optInt("st"), rules)
     }
 
     /** מאזין המשחק: מחליף את מאזין הלובי כל עוד מסך המשחק פתוח */
@@ -316,6 +333,7 @@ object CoopSync {
         val seq = j.optInt("n")
         if (seq <= lastSeq && lastSeq - seq < 1000) return
         lastSeq = seq
+        windowsOnly = j.optInt("wst") == 1
         val enemies = ArrayList<SnapEnemy>()
         val ea = j.getJSONArray("e")
         for (i in 0 until ea.length()) {

@@ -15,18 +15,25 @@ import kotlin.math.roundToInt
  * קלט למודל: [1, 3, 448, 448] RGB בטווח 0..1.
  * פלטים לפי הסדר: עומק [448x448] במטרים, נורמלים [3x448x448], סיווג [150x256x256].
  */
-class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true) {
+class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, private val threads: Int = MlSpeed.cores) {
 
-    private var model: CompiledModel = CompiledModel.create(
-        modelFile.absolutePath,
-        CompiledModel.Options(if (useGpu) Accelerator.GPU else Accelerator.CPU)
-    )
+    /** "GPU" או "CPU": בחלק מהמכשירים ה-GPU מחזיר ערכים לא תקינים (NaN), ואז עוברים ל-CPU (וזוכרים, כדי לא לנסות שוב בכל תמונה) */
+    var accelerator = "CPU"
+        private set
+
+    private var model: CompiledModel = open(useGpu && !MlSpeed.gpuBad(modelFile))
+
+    private fun open(gpu: Boolean): CompiledModel {
+        if (gpu) try {
+            return CompiledModel.create(modelFile.absolutePath, CompiledModel.Options(Accelerator.GPU)).also { accelerator = "GPU" }
+        } catch (e: Throwable) {
+            android.util.Log.w("SceneSegmenter", "no GPU for this model, using CPU", e)
+        }
+        accelerator = "CPU"
+        return CompiledModel.create(modelFile.absolutePath, MlSpeed.cpu(threads))
+    }
     private var inputBuffers = model.createInputBuffers()
     private var outputBuffers = model.createOutputBuffers()
-
-    /** "GPU" או "CPU": בחלק מהמכשירים ה-GPU מחזיר ערכים לא תקינים (NaN), ואז עוברים ל-CPU */
-    var accelerator = if (useGpu) "GPU" else "CPU"
-        private set
 
     private fun switchToCpu() {
         try {
@@ -34,13 +41,9 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true) {
         } catch (e: Throwable) {
             // אין מה לעשות בכשל סגירה
         }
-        model = CompiledModel.create(
-            modelFile.absolutePath,
-            CompiledModel.Options(Accelerator.CPU)
-        )
+        model = open(false)
         inputBuffers = model.createInputBuffers()
         outputBuffers = model.createOutputBuffers()
-        accelerator = "CPU"
     }
 
     private fun hasBadValues(values: FloatArray): Boolean {
@@ -130,12 +133,20 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true) {
         var depth: FloatArray
         var segmentation: FloatArray
         while (true) {
-            inputBuffers[0].writeFloat(input)
-            model.run(inputBuffers, outputBuffers)
-            depth = outputBuffers[0].readFloat()
-            segmentation = outputBuffers[2].readFloat()
+            try {
+                inputBuffers[0].writeFloat(input)
+                model.run(inputBuffers, outputBuffers)
+                depth = outputBuffers[0].readFloat()
+                segmentation = outputBuffers[2].readFloat()
+            } catch (e: Throwable) {
+                // the graphics chip refused in the middle: the same part again on the processor
+                if (accelerator == "CPU") throw e
+                switchToCpu()
+                continue
+            }
             val bad = hasBadValues(depth) || hasBadValues(segmentation)
             if (!bad || accelerator == "CPU") break
+            MlSpeed.rememberGpuBad(modelFile)
             // ה-GPU במכשיר הזה מחזיר ערכים לא תקינים: מריצים מחדש על ה-CPU
             switchToCpu()
         }

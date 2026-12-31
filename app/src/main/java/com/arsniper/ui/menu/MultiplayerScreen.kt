@@ -90,7 +90,7 @@ internal fun MultiFrame(
                         val mw = maxWidth
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
                             CompositionLocalProvider(LocalGameFont provides GameType.Family) {
-                                GameIconButton(GameIcon.Back, onClick = onBack, style = com.arsniper.ui.theme.GameButtonStyle.Primary, size = 56.dp)
+                                com.arsniper.ui.components.BackButton(onClick = onBack)
                             }
                             Spacer(Modifier.width(u * 24f))
                             // the logo shows where there is room for it (not on 4:3 and 16:10)

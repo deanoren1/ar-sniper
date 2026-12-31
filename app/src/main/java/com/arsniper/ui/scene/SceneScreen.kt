@@ -340,6 +340,7 @@ fun SceneScreen(
                     }
                 }
                 val acc = samHolder[0]?.encoderAccelerator ?: "?"
+                com.arsniper.ml.MlSpeed.note(context, "read", System.currentTimeMillis() - ms, acc)
                 samStatus = "Tap an object (photo read in ${ms} ms, $acc)"
                 scanProgress = maxOf(scanProgress, 0.7f)
                 samState = 2
@@ -618,6 +619,7 @@ fun SceneScreen(
                     ).also { job.ensureActive() }
                 }
                 val seconds = (System.currentTimeMillis() - startMs) / 1000
+                com.arsniper.ml.MlSpeed.note(context, "objects", startMs)
                 val overlay = SamAuto.debugOverlay
                 if (overlay != null) {
                     val dw = SamAuto.debugWidth
@@ -918,7 +920,7 @@ fun SceneScreen(
         )
 
         if (busy || samState == 1 || samBusy) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            CircularProgressIndicator(color = Color(0xFFFFC52E), modifier = Modifier.align(Alignment.Center))
         }
 
         Column(
@@ -1144,7 +1146,8 @@ private fun analyzeScene(
             onProgress(0, 1)
             val segmenter = SceneSegmenter(modelFile ?: error("Scene model missing"))
             try {
-                segmenter.analyze(photo, onProgress)
+                val t = System.currentTimeMillis()
+                segmenter.analyze(photo, onProgress).also { com.arsniper.ml.MlSpeed.note(context, "scan", t, segmenter.accelerator) }
             } finally {
                 segmenter.close()
             }

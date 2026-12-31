@@ -838,7 +838,7 @@ internal fun HuntLobby(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().padding(horizontal = m.gutter, vertical = u * 8f)) {
                     Box(Modifier.fillMaxWidth().height(maxOf(60.dp, u * 116f)), contentAlignment = Alignment.CenterStart) {
                         androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) {
-                            com.arsniper.ui.components.GameIconButton(com.arsniper.ui.components.GameIcon.Back, onClick = if (waiting) onCancel else onBack, style = GameButtonStyle.Primary, size = 56.dp)
+                            com.arsniper.ui.components.BackButton(onClick = if (waiting) onCancel else onBack)
                         }
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { com.arsniper.ui.components.SystemTitle("CRYSTAL HUNT", u * 124f, com.arsniper.R.drawable.hi_target) }
                     }

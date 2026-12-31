@@ -53,7 +53,7 @@ object AiWorldSpots {
                 cachedAi ?: run {
                     ModelGate.checkBackground()
                     com.arsniper.data.Breadcrumb.mark(context, "game: world analysis ${aiWorld.width}x${aiWorld.height}")
-                    val segmenter = SceneSegmenter(model, useGpu = false)
+                    val segmenter = SceneSegmenter(model, useGpu = false, threads = 1)
                     try {
                         segmenter.analyze(aiWorld) { _, _ -> ModelGate.checkBackground() }
                     } finally {

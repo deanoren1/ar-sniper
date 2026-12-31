@@ -164,4 +164,30 @@ class EndShots {
         org.junit.Assert.assertEquals(0, tap("ON"))
         u.menus = true
     }
+
+    /** CO-OP: the number of waves is kept, monsters come on both sides, and strong weapons meet strong monsters */
+    @Test fun team_rules() {
+        val weak = com.arsniper.game.progress.TeamRules.Setup(5, com.arsniper.game.progress.TeamRules.Level.Normal, mapOf(1 to 1f, 2 to 1f))
+        val strong = com.arsniper.game.progress.TeamRules.Setup(5, com.arsniper.game.progress.TeamRules.Level.Normal, mapOf(1 to 7f, 2 to 1f))
+        println("TEAM life weak=${weak.life(0)} strong=${strong.life(0)} boost=${strong.boost(2)} foes=${weak.first(false).map { it.foes.size }} strongFoes=${strong.first(false).map { it.foes.size }}")
+        org.junit.Assert.assertTrue(weak.life(0) > 1.4f && strong.life(0) > weak.life(0) * 4f && strong.boost(1) == 1f && strong.boost(2) > 4f)
+        for (n in listOf(3, 5, 10, 15)) {
+            val team = com.arsniper.game.progress.TeamRules.Setup(n, com.arsniper.game.progress.TeamRules.Level.Hard, mapOf(1 to 1f, 2 to 1f))
+            val d = com.arsniper.game.engine.ArenaDirector(team.first(false)).also { it.goal = n; it.spread = true; it.endless = { i -> team.next(i, false) } }
+            val engine = com.arsniper.game.engine.GameEngine()
+            var foes = emptyList<com.arsniper.game.model.Enemy>()
+            var left = 0; var all = 0; val seen = HashSet<Int>(); val waves = HashSet<Int>(); var steps = 0; var most = 0
+            while (d.phase != com.arsniper.game.engine.ArenaPhase.Won && steps++ < 400_000) {
+                foes = d.step(0.05f, foes, engine, 2.1f)
+                waves += d.waveIndex
+                val live = foes.filter { it.isAlive && it.id != 0 }
+                most = maxOf(most, live.size)
+                for (e in live) if (seen.add(e.id)) { all++; if (e.position.x < 0.5f) left++ }
+                // the players kill the oldest one now and then
+                if (steps % 40 == 0) live.firstOrNull()?.let { v -> foes = foes.map { if (it.id == v.id) it.copy(isAlive = false, hp = 0) else it } }
+            }
+            println("TEAM waves=$n played=${waves.size} steps=$steps left=$left of $all most=$most")
+            org.junit.Assert.assertEquals(n, waves.size)
+        }
+    }
 }

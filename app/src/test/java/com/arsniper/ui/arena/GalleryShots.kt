@@ -5,6 +5,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.arsniper.game.progress.ArenaStyle
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.asImageBitmap
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -153,6 +155,15 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
     fun guest_16x10() = menuShot("guest_16x10", "guest", 1)
+
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi")
+    fun coop_a54() = menuShot("coop_a54", "room", 1)
+
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi")
+    fun coop_16x10() = menuShot("coop_16x10", "room", 1)
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi")
+    fun coop_4x3() = menuShot("coop_4x3", "room", 1)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun team_a54() = menuShot("team_a54", "room", 2)
@@ -348,4 +359,84 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun gallery_a54_scrolled() = shot("gallery_a54_scrolled", scroll = true)
+
+    /** the camera, the check after the capture and the panorama view, over a photo of a real room */
+    private fun photoShot(name: String, what: String) {
+        val app = RuntimeEnvironment.getApplication()
+        val bmp = android.graphics.BitmapFactory.decodeStream(app.assets.open("journey/classic/s2_photo.jpg"))
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                androidx.compose.foundation.Image(androidx.compose.ui.graphics.painter.BitmapPainter(bmp.asImageBitmap()), null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = androidx.compose.ui.Modifier.fillMaxSize())
+                @androidx.compose.runtime.Composable fun review(ui: com.arsniper.ui.review.ReviewUi) = com.arsniper.ui.review.ReviewOverlay(ui, {}, {}, {}, {}, {}, {})
+                @androidx.compose.runtime.Composable fun camera(ui: com.arsniper.ui.capture.CameraUi) = com.arsniper.ui.capture.CameraOverlay(ui, {}, {}, {}, {}, {})
+                when (what) {
+                    "scan" -> review(com.arsniper.ui.review.ReviewUi("SCANNING PHOTO...", "Looking for people", scanning = true, canBrush = false, canOk = false))
+                    "red" -> review(com.arsniper.ui.review.ReviewUi("RED AREAS WILL BE REMOVED", "Tap to add more, tap red to keep it", canUndo = true))
+                    "brush" -> review(com.arsniper.ui.review.ReviewUi("ERASE THE RED MARKS", "Drag your finger over what you want to keep", brush = true, erase = true, canUndo = true))
+                    "clean" -> review(com.arsniper.ui.review.ReviewUi("CLEANING THE PHOTO...", "Area 2 of 5", busy = true, canRetake = false, canBrush = false, canOk = false))
+                    "fail" -> review(com.arsniper.ui.review.ReviewUi("COULD NOT REMOVE THE RED AREAS", "Press OK to play with the photo as it is"))
+                    "cam" -> camera(com.arsniper.ui.capture.CameraUi())
+                    "cam180" -> camera(com.arsniper.ui.capture.CameraUi(mode = 1))
+                    "sweep" -> camera(com.arsniper.ui.capture.CameraUi(mode = 1, running = true, degrees = 64, straighten = "TILT THE PHONE DOWN", level = com.arsniper.R.drawable.lvl_left))
+                    "stitch" -> camera(com.arsniper.ui.capture.CameraUi(mode = 1, stitching = true))
+                    "allow" -> com.arsniper.ui.capture.PermissionContent({}, {})
+                    else -> com.arsniper.ui.capture.PanoOverlay(false, false, true, false, {}, {}, {})
+                }
+            }
+        }
+        rule.mainClock.advanceTimeBy(600)
+        rule.onRoot().captureRoboImage("build/shots/$name.png")
+    }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_scan_a54() = photoShot("ph_scan_a54", "scan")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_red_a54() = photoShot("ph_red_a54", "red")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_brush_a54() = photoShot("ph_brush_a54", "brush")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_clean_a54() = photoShot("ph_clean_a54", "clean")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_fail_a54() = photoShot("ph_fail_a54", "fail")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_cam_a54() = photoShot("ph_cam_a54", "cam")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_cam180_a54() = photoShot("ph_cam180_a54", "cam180")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_sweep_a54() = photoShot("ph_sweep_a54", "sweep")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_stitch_a54() = photoShot("ph_stitch_a54", "stitch")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_allow_a54() = photoShot("ph_allow_a54", "allow")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_pano_a54() = photoShot("ph_pano_a54", "pano")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun ph_brush_16x10() = photoShot("ph_brush_16x10", "brush")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_brush_4x3() = photoShot("ph_brush_4x3", "brush")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun ph_cam180_16x10() = photoShot("ph_cam180_16x10", "cam180")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_cam180_4x3() = photoShot("ph_cam180_4x3", "cam180")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun ph_sweep_16x10() = photoShot("ph_sweep_16x10", "sweep")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_sweep_4x3() = photoShot("ph_sweep_4x3", "sweep")
 }

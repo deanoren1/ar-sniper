@@ -44,14 +44,17 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
     private var cachedF1 = FloatArray(0)
 
     init {
-        encoder = try {
+        encoder = if (MlSpeed.gpuBad(files.encoder)) {
+            encoderAccelerator = "CPU"
+            CompiledModel.create(encoderPath, MlSpeed.cpu())
+        } else try {
             CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.GPU))
         } catch (e: Exception) {
             Log.w(TAG, "encoder GPU failed, using CPU: $e")
             encoderAccelerator = "CPU"
-            CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.CPU))
+            CompiledModel.create(encoderPath, MlSpeed.cpu())
         }
-        decoder = CompiledModel.create(files.decoder.absolutePath, CompiledModel.Options(Accelerator.CPU))
+        decoder = CompiledModel.create(files.decoder.absolutePath, MlSpeed.cpu())
         val bytes = files.prompt.readBytes()
         val fb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
         val all = FloatArray(768).also { fb.get(it) }
@@ -108,14 +111,14 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         var flat: FloatArray? = null
         try {
             flat = runEncoder(input)
-            if (!valid(flat)) flat = null
+            if (!valid(flat)) { flat = null; if (encoderAccelerator == "GPU") MlSpeed.rememberGpuBad(java.io.File(encoderPath)) }
         } catch (e: Exception) {
             Log.w(TAG, "encoder run failed on $encoderAccelerator: $e")
         }
         if (flat == null && encoderAccelerator == "GPU") {
             Log.w(TAG, "encoder GPU output invalid, switching to CPU")
             try { encoder.close() } catch (_: Exception) {}
-            encoder = CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.CPU))
+            encoder = CompiledModel.create(encoderPath, MlSpeed.cpu())
             encoderAccelerator = "CPU"
             flat = runEncoder(input)
             if (!valid(flat)) flat = null

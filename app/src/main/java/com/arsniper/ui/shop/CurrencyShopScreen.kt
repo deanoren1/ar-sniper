@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -45,7 +46,7 @@ private class Pack(
     val amount: String,
     val price: String,
     val art: Int,
-    val badge: Int? = null,
+    val badge: String? = null,
     val title: String? = null,
     val contents: List<Pair<Int, String>> = emptyList()
 )
@@ -55,25 +56,25 @@ private val COINS = listOf(
     Pack("2,000", "$0.99", R.drawable.shop_coin1),
     Pack("5,500", "$2.99", R.drawable.shop_coin2),
     Pack("12,000", "$4.99", R.drawable.shop_coin3),
-    Pack("28,000", "$9.99", R.drawable.shop_coin4, R.drawable.shop_badge_popular),
+    Pack("28,000", "$9.99", R.drawable.shop_coin4, "POPULAR"),
     Pack("65,000", "$19.99", R.drawable.shop_coin5),
-    Pack("150,000", "$39.99", R.drawable.shop_coin6, R.drawable.shop_badge_best)
+    Pack("150,000", "$39.99", R.drawable.shop_coin6, "BEST VALUE")
 )
 private val DIAMONDS = listOf(
     Pack("80", "$0.99", R.drawable.shop_dia1),
     Pack("250", "$2.99", R.drawable.shop_dia2),
     Pack("550", "$4.99", R.drawable.shop_dia3),
-    Pack("1,200", "$9.99", R.drawable.shop_dia4, R.drawable.shop_badge_popular),
+    Pack("1,200", "$9.99", R.drawable.shop_dia4, "POPULAR"),
     Pack("2,800", "$19.99", R.drawable.shop_dia5),
-    Pack("6,500", "$39.99", R.drawable.shop_dia6, R.drawable.shop_badge_best)
+    Pack("6,500", "$39.99", R.drawable.shop_dia6, "BEST VALUE")
 )
 private val AI = listOf(
     Pack("5", "$0.99", R.drawable.shop_ai1),
     Pack("15", "$2.99", R.drawable.shop_ai2),
     Pack("35", "$4.99", R.drawable.shop_ai3),
-    Pack("80", "$9.99", R.drawable.shop_ai4, R.drawable.shop_badge_popular),
+    Pack("80", "$9.99", R.drawable.shop_ai4, "POPULAR"),
     Pack("200", "$19.99", R.drawable.shop_ai5),
-    Pack("500", "$39.99", R.drawable.shop_ai6, R.drawable.shop_badge_best)
+    Pack("500", "$39.99", R.drawable.shop_ai6, "BEST VALUE")
 )
 // הכמויות בחבילות עוד לא נקבעו במדיניות: הצעה ראשונה, שווי גבוה מהחבילות הבודדות
 private val BUNDLES = listOf(
@@ -81,11 +82,11 @@ private val BUNDLES = listOf(
         contents = listOf(R.drawable.ui_icon_coin to "5,000", R.drawable.ui_icon_gem to "100", R.drawable.arm_star to "Jungle Skin")),
     Pack("", "$4.99", R.drawable.shop_bun2, title = "HUNTER PACK",
         contents = listOf(R.drawable.ui_icon_coin to "12,000", R.drawable.ui_icon_gem to "250", R.drawable.arm_star to "Arctic Skin")),
-    Pack("", "$9.99", R.drawable.shop_bun3, R.drawable.shop_badge_popular, title = "WORLD BUILDER",
+    Pack("", "$9.99", R.drawable.shop_bun3, "POPULAR", title = "WORLD BUILDER",
         contents = listOf(R.drawable.ui_icon_coin to "28,000", R.drawable.shop_ai1 to "80 AI")),
     Pack("", "$19.99", R.drawable.shop_dia5, title = "MEGA PACK",
         contents = listOf(R.drawable.ui_icon_coin to "65,000", R.drawable.ui_icon_gem to "1,200", R.drawable.shop_ai1 to "80 AI", R.drawable.arm_star to "Volcano Skin")),
-    Pack("", "$39.99", R.drawable.shop_coin6, R.drawable.shop_badge_best, title = "ULTIMATE PACK",
+    Pack("", "$39.99", R.drawable.shop_coin6, "BEST VALUE", title = "ULTIMATE PACK",
         contents = listOf(R.drawable.ui_icon_coin to "150,000", R.drawable.ui_icon_gem to "2,800", R.drawable.shop_ai1 to "200 AI", R.drawable.arm_star to "Gold Skin"))
 )
 
@@ -219,12 +220,7 @@ private fun PackTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () ->
             Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.77f).weight(1f).padding(vertical = cu * 4f))
             PriceButton(p.price, cu, Modifier.size(cw * 0.71f, cu * 60f))
         }
-        p.badge?.let {
-            Image(
-                painterResource(it), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.TopEnd).offset(cu * 10f, cu * 50f).size(cu * 168f, cu * 74f)
-            )
-        }
+        p.badge?.let { SaleBadge(it, cu, Modifier.align(Alignment.TopEnd).offset(cu * 4f, cu * 62f)) }
     }
 }
 
@@ -235,29 +231,41 @@ private fun BundleTile(p: Pack, cw: Dp, ch: Dp, modifier: Modifier, onClick: () 
         Image(painterResource(R.drawable.shop_tile), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize().padding(top = cu * 12f, bottom = cu * 18f, start = cu * 24f, end = cu * 16f)
+            modifier = Modifier.fillMaxSize().padding(top = cu * 12f, bottom = cu * 18f, start = cu * 20f, end = cu * 20f)
         ) {
             val title = p.title ?: ""
             OutlinedText(title, fontSize = fitFont(title, cu * 36f, cw - cu * 60f))
-            Row(Modifier.fillMaxWidth().weight(1f).padding(vertical = cu * 4f), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cu * 2f)) {
-                    for ((icon, text) in p.contents) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(cu * 32f))
-                            Spacer(Modifier.width(cu * 8f))
-                            OutlinedText(text, fontSize = (cu * 24f).tsp())
+            // what is inside and the picture: two halves around the middle of the card, every line fits (up to four)
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(vertical = cu * 4f)) {
+                val line = minOf(cu * 36f, maxHeight / p.contents.size)
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(start = cu * 14f)) {
+                        for ((icon, text) in p.contents) Row(Modifier.height(line), verticalAlignment = Alignment.CenterVertically) {
+                            Image(painterResource(icon), null, contentScale = ContentScale.Fit, modifier = Modifier.size(line * 0.88f))
+                            Spacer(Modifier.width(cu * 6f))
+                            OutlinedText(text, fontSize = fitFont(text, line * 0.74f, cw * 0.5f - cu * 74f), maxLines = 1, tight = true)
                         }
                     }
+                    Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = cu * 6f))
                 }
-                Image(painterResource(p.art), null, contentScale = ContentScale.Fit, modifier = Modifier.weight(0.7f).fillMaxHeight())
             }
             PriceButton(p.price, cu, Modifier.size(cw * 0.71f, cu * 60f))
         }
-        p.badge?.let {
-            Image(painterResource(it), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.TopEnd).offset(cu * 10f, cu * 54f).size(cu * 140f, cu * 62f))
-        }
+        p.badge?.let { SaleBadge(it, cu * 0.8f, Modifier.align(Alignment.TopEnd).offset(cu * 6f, cu * 46f)) }
     }
+}
+
+/** the tilted POPULAR / BEST VALUE sticker, drawn (the old pictures were cut at their edges) */
+@Composable
+private fun SaleBadge(text: String, cu: Dp, modifier: Modifier) {
+    val shape = RoundedCornerShape(cu * 10f)
+    val best = text != "POPULAR"
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.rotate(-9f).background(Color(0xFF0A0A18), shape).padding(cu * 4f)
+            .background(Brush.verticalGradient(if (best) listOf(Color(0xFFFF5A4E), Color(0xFFD8101C)) else listOf(Color(0xFFFF5CEB), Color(0xFFD313B4))), RoundedCornerShape(cu * 7f))
+            .padding(horizontal = cu * 12f, vertical = cu * 5f)
+    ) { OutlinedText(text, fontSize = (cu * 27f).tsp(), maxLines = 1, tight = true) }
 }
 
 @Composable

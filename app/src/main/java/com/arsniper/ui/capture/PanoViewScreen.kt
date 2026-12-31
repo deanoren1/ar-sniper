@@ -31,11 +31,14 @@ import androidx.compose.ui.unit.sp
 import com.arsniper.pano.HeadingTracker
 import com.arsniper.pano.PanoramaStore
 import com.arsniper.pano.wrapAngle
-import com.arsniper.ui.components.GameButton
+import com.arsniper.ui.components.BackButton
+import com.arsniper.ui.components.GameSpinner
+import com.arsniper.ui.components.PhotoMessage
+import com.arsniper.ui.components.PhotoOverlay
+import com.arsniper.ui.components.PhotoTool
+import com.arsniper.ui.components.PhotoMainButton
+import com.arsniper.ui.components.ToolArt
 import com.arsniper.ui.components.GameIcon
-import com.arsniper.ui.components.GameIconButton
-import com.arsniper.ui.components.OutlinedText
-import com.arsniper.ui.theme.GameButtonStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,44 +114,28 @@ fun PanoViewScreen(onBack: () -> Unit, onPlay: () -> Unit = {}, modifier: Modifi
                 }
             }
         }
-        GameIconButton(
-            GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = 48.dp,
-            modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 20.dp)
-        ) {
-            OutlinedText(if (is360) "360° PANORAMA (TEST)" else "180° PANORAMA (TEST)", fontSize = 16.sp)
-            OutlinedText("Drag, or turn GYRO on and rotate the phone", fontSize = 12.sp)
-        }
-        GameButton(
-            text = if (gyro) "GYRO: ON" else "GYRO: OFF",
-            onClick = { gyro = !gyro },
-            style = if (gyro) GameButtonStyle.Success else GameButtonStyle.Secondary,
-            height = 40.dp,
-            fontSize = 14.sp,
-            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
-        )
-        GameButton(
-            text = if (preparing) "..." else "PLAY",
-            onClick = {
-                if (!preparing && bmp != null) {
-                    preparing = true
-                    scope.launch {
-                        val ok = withContext(Dispatchers.IO) { com.arsniper.pano.PanoGame.prepare(context, radius) }
-                        preparing = false
-                        if (ok) onPlay()
-                    }
+        PanoOverlay(is360, gyro, ready = bmp != null, preparing = preparing, onBack = onBack, onGyro = { gyro = !gyro }, onPlay = {
+            if (!preparing && bmp != null) {
+                preparing = true
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { com.arsniper.pano.PanoGame.prepare(context, radius) }
+                    preparing = false
+                    if (ok) onPlay()
                 }
-            },
-            style = GameButtonStyle.Success,
-            height = 48.dp,
-            fontSize = 18.sp,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
-        )
-        if (bmp == null) {
-            OutlinedText("Loading...", modifier = Modifier.align(Alignment.Center))
-        }
+            }
+        })
     }
+}
+
+@Composable
+internal fun PanoOverlay(is360: Boolean, gyro: Boolean, ready: Boolean, preparing: Boolean, onBack: () -> Unit, onGyro: () -> Unit, onPlay: () -> Unit) = PhotoOverlay { m ->
+    val u = m.u
+    BackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = u * 30f, top = u * 24f))
+    PhotoMessage(m, if (is360) "YOUR 360\u00B0 ARENA" else "YOUR 180\u00B0 ARENA", if (gyro) "Turn with the phone to look around" else "Drag to look around", Modifier.align(Alignment.TopCenter).padding(top = u * 22f), width = 760f)
+    Box(Modifier.align(Alignment.TopEnd).padding(end = u * 30f, top = u * 24f)) {
+        PhotoTool(m, if (gyro) "GYRO ON" else "GYRO OFF", selected = gyro, onClick = onGyro) { ToolArt(com.arsniper.R.drawable.hi_arc, it) }
+    }
+    if (!ready || preparing) GameSpinner(m, Modifier.align(Alignment.Center), size = 200f)
+    PhotoMainButton(m, if (preparing) "GETTING READY..." else "PLAY", 460f, Modifier.align(Alignment.BottomCenter).padding(bottom = u * 30f),
+        icon = if (preparing) null else GameIcon.Play, enabled = ready && !preparing, onClick = onPlay)
 }
