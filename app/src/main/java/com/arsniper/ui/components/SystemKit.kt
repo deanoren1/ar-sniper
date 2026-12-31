@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -226,6 +228,17 @@ fun Modifier.softGlow(color: Color, corner: Dp): Modifier = drawBehind {
     val c = corner.toPx()
     for (i in 14 downTo 1) {
         val e = i * 0.6f * 1.dp.toPx()
-        drawRoundRect(color.copy(alpha = 0.035f), Offset(-e, -e), Size(size.width + 2 * e, size.height + 2 * e), CornerRadius(c + e))
+        drawRoundRect(color.copy(alpha = 0.022f), Offset(-e, -e), Size(size.width + 2 * e, size.height + 2 * e), CornerRadius(c + e))
     }
 }
+
+/** a sideways list melts into the panel at its right edge instead of being cut ([on] = there is more to scroll) */
+fun Modifier.fadeRight(width: Dp, on: () -> Boolean): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        if (on()) drawRect(
+            Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - width.toPx(), endX = size.width),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
+        )
+    }

@@ -114,6 +114,9 @@ class GalleryShots {
     fun profile_tablet() = menuShot("profile_tablet", true, 0, false)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun mainmenu_frame_a54() = menuShot("mainmenu_frame_a54", false, 0, true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun mainmenu_a54() = menuShot("mainmenu_a54", false)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")

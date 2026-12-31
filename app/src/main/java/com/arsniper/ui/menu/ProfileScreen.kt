@@ -56,6 +56,7 @@ import com.arsniper.ui.components.SystemCard
 import com.arsniper.ui.components.SystemPanel
 import com.arsniper.ui.components.SystemScreen
 import com.arsniper.ui.components.SystemTab
+import com.arsniper.ui.components.fadeRight
 import com.arsniper.ui.shop.ShopMetrics
 import com.arsniper.ui.shop.fitFont
 import com.arsniper.ui.shop.tsp
@@ -382,7 +383,7 @@ private fun RoadTab(m: ShopMetrics) {
         val lineH = u * 118f
         val ch = maxHeight - lineH - u * 14f
         val state = androidx.compose.foundation.lazy.rememberLazyListState(start)
-        androidx.compose.foundation.lazy.LazyRow(state = state, modifier = Modifier.fillMaxSize()) {
+        androidx.compose.foundation.lazy.LazyRow(state = state, modifier = Modifier.fillMaxSize().fadeRight(u * 70f) { state.canScrollForward }) {
             items(road.size) { i ->
                 val r = road[i]
                 val claimed = PlayerProfile.roadClaimed(i)
