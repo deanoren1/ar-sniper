@@ -55,6 +55,22 @@ elif [ "${MODE:-}" = extra ]; then
   for i in "${!T[@]}"; do
     [ $((i % N)) -eq "$SH" ] || continue
     t=${T[$i]}; adb shell am force-stop $PKG
+    if [[ $t == Tour:* ]]; then
+      # taps through the real main menu: x y in thousandths of the screen
+      read W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -Fx '{print ($1>$2?$1:$2),($1>$2?$2:$1)}'); echo "size $W $H" >> "$OUT/tour.txt"
+      tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); sleep ${3:-4}; }
+      adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
+      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; snap "${t//:/_}_00home"
+      if [ $t = Tour:1 ]; then
+        tap 897 235; snap Tour_1_01road; adb shell input keyevent BACK; sleep 3
+        tap 108 420; snap Tour_1_02stats; tap 455 265; snap Tour_1_03overview; tap 890 500; snap Tour_1_04road; adb shell input keyevent BACK; sleep 3; adb shell input keyevent BACK; sleep 3
+        tap 108 760; snap Tour_1_05quests; tap 895 590; snap Tour_1_06go; adb shell input keyevent BACK; sleep 3
+        tap 108 905; snap Tour_1_07rewards; tap 905 385; snap Tour_1_08claimed; tap 910 235; snap Tour_1_09history; adb shell input keyevent BACK; sleep 3; snap Tour_1_10home
+      else
+        tap 897 500 25; snap Tour_2_01continue; sleep 8; snap Tour_2_02continue; adb shell input keyevent BACK; sleep 4; snap Tour_2_03back; adb shell input keyevent BACK; sleep 4; snap Tour_2_04back
+      fi
+      adb shell pidof $PKG > /dev/null || echo "$t CRASH" | tee -a "$OUT/crashes.txt"; continue
+    fi
     adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
     case $t in *:0) sleep 10;; *) sleep 26;; esac
     for k in 1 2 3 4; do snap "${t//:/_}_r${i}_$k"; sleep 5; done

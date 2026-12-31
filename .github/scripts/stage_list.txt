@@ -1,5 +1,8 @@
-Classic:4:Spread
-Classic:5
-Tundra:4
-Jungle:3
-Crystal:3:Spread
+Tour:1
+Tour:2
+Profile:3
+Road:0
+Rewards:0
+Quests:0
+Messages:0
+Worlds:0
