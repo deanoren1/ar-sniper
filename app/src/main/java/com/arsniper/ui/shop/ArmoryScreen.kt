@@ -537,7 +537,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     !owned -> {
                         CostBox("Price", priceIcon, priceText, pu, Modifier.weight(0.42f).fillMaxHeight())
                         BigActionButton("BUY", pu, Modifier.weight(0.58f).fillMaxHeight(), arrow = false) {
-                            if (PlayerProfile.buyItem(item.id)) onMessage("${titleCase(item.title)} unlocked!")
+                            if (PlayerProfile.buyItem(item.id)) { com.arsniper.audio.UiSound.play(com.arsniper.audio.Sfx.UpgradeOk); onMessage("${titleCase(item.title)} unlocked!") }
                             else { onMessage(if (item.diamonds > 0) "Not enough diamonds" else "Not enough coins"); onGetCurrency() }
                         }
                     }
