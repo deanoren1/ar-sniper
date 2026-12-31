@@ -24,7 +24,6 @@ class MigAnInpainter(context: Context) {
     private var inputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
     private var outputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
     private var ready = false
-    private var first = true
 
     private fun createModel(context: Context): CompiledModel {
         return try {
@@ -41,7 +40,7 @@ class MigAnInpainter(context: Context) {
             CompiledModel.create(
                 context.assets,
                 MODEL_PATH,
-                CompiledModel.Options(Accelerator.CPU),
+                MlSpeed.cpu(),
                 null
             )
         }
@@ -52,10 +51,8 @@ class MigAnInpainter(context: Context) {
      * Then the model moves to the normal processor, slower but safe, and the same area is filled again.
      */
     fun run(input: FloatArray): FloatArray {
-        if (first) {
-            first = false
+        if (usesGpu) {
             try {
-                error("made to fail")
                 val out = runOnce(input)
                 if (valid(out)) return out
                 Log.w(TAG, "GPU output is not valid, moving to CPU")
@@ -64,7 +61,7 @@ class MigAnInpainter(context: Context) {
             }
             close()
             usesGpu = false
-            model = CompiledModel.create(assets, MODEL_PATH, CompiledModel.Options(Accelerator.CPU), null)
+            model = CompiledModel.create(assets, MODEL_PATH, MlSpeed.cpu(), null)
         }
         return runOnce(input)
     }
