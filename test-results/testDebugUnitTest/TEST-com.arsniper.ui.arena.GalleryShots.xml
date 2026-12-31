@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.arena.GalleryShots" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-31T11:44:43.328Z" hostname="runnervmee2he" time="16.782">
+  <properties/>
+  <testcase name="profile_avatars_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="6.559"/>
+  <testcase name="profile_avatars_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.676"/>
+  <testcase name="choose_16x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.381"/>
+  <testcase name="choose_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.402"/>
+  <testcase name="gallery_a54_scrolled" classname="com.arsniper.ui.arena.GalleryShots" time="0.999"/>
+  <testcase name="world_journey_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.985"/>
+  <testcase name="profile_stats_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.417"/>
+  <testcase name="mainmenu_frame_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.626"/>
+  <testcase name="profile_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.349"/>
+  <testcase name="profile_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.522"/>
+  <testcase name="choose_16x10" classname="com.arsniper.ui.arena.GalleryShots" time="0.313"/>
+  <testcase name="choose_tablet" classname="com.arsniper.ui.arena.GalleryShots" time="0.763"/>
+  <testcase name="profile_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.41"/>
+  <testcase name="profile_claimed_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.381"/>
+  <testcase name="profile_21x9" classname="com.arsniper.ui.arena.GalleryShots" time="0.251"/>
+  <testcase name="world_full_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.643"/>
+  <testcase name="mainmenu_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.586"/>
+  <testcase name="choose_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.554"/>
+  <testcase name="profile_journey_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.335"/>
+  <testcase name="gallery_a54" classname="com.arsniper.ui.arena.GalleryShots" time="0.628"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

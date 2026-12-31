@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.shop.ShopShots" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-31T11:45:10.218Z" hostname="runnervmee2he" time="10.89">
+  <properties/>
+  <testcase name="shop_bundles_16x9" classname="com.arsniper.ui.shop.ShopShots" time="0.343"/>
+  <testcase name="shop_bundles_18x9" classname="com.arsniper.ui.shop.ShopShots" time="0.287"/>
+  <testcase name="shop_bundles_20x9" classname="com.arsniper.ui.shop.ShopShots" time="0.286"/>
+  <testcase name="shop_bundles_21x9" classname="com.arsniper.ui.shop.ShopShots" time="0.3"/>
+  <testcase name="armory_a54" classname="com.arsniper.ui.shop.ShopShots" time="0.513"/>
+  <testcase name="armory_heavy_a54" classname="com.arsniper.ui.shop.ShopShots" time="0.506"/>
+  <testcase name="armory_tablet" classname="com.arsniper.ui.shop.ShopShots" time="0.72"/>
+  <testcase name="shop_coins_tablet" classname="com.arsniper.ui.shop.ShopShots" time="0.67"/>
+  <testcase name="armory_16x9" classname="com.arsniper.ui.shop.ShopShots" time="0.282"/>
+  <testcase name="armory_18x9" classname="com.arsniper.ui.shop.ShopShots" time="0.281"/>
+  <testcase name="armory_20x9" classname="com.arsniper.ui.shop.ShopShots" time="0.299"/>
+  <testcase name="armory_21x9" classname="com.arsniper.ui.shop.ShopShots" time="0.299"/>
+  <testcase name="shop_bundles_tablet" classname="com.arsniper.ui.shop.ShopShots" time="0.665"/>
+  <testcase name="armory_skins_a54" classname="com.arsniper.ui.shop.ShopShots" time="0.524"/>
+  <testcase name="shop_coins_16x9" classname="com.arsniper.ui.shop.ShopShots" time="0.238"/>
+  <testcase name="shop_coins_18x9" classname="com.arsniper.ui.shop.ShopShots" time="0.258"/>
+  <testcase name="shop_coins_20x9" classname="com.arsniper.ui.shop.ShopShots" time="0.285"/>
+  <testcase name="shop_coins_21x9" classname="com.arsniper.ui.shop.ShopShots" time="0.265"/>
+  <testcase name="shop_bundles_16x10" classname="com.arsniper.ui.shop.ShopShots" time="0.538"/>
+  <testcase name="armory_19_5x9" classname="com.arsniper.ui.shop.ShopShots" time="0.557"/>
+  <testcase name="shop_coins_19_5x9" classname="com.arsniper.ui.shop.ShopShots" time="0.273"/>
+  <testcase name="armory_abilities_16x10" classname="com.arsniper.ui.shop.ShopShots" time="0.327"/>
+  <testcase name="shop_coins_a54" classname="com.arsniper.ui.shop.ShopShots" time="0.432"/>
+  <testcase name="shop_coins_16x10" classname="com.arsniper.ui.shop.ShopShots" time="0.248"/>
+  <testcase name="armory_special_a54" classname="com.arsniper.ui.shop.ShopShots" time="0.466"/>
+  <testcase name="shop_bundles_19_5x9" classname="com.arsniper.ui.shop.ShopShots" time="0.257"/>
+  <testcase name="armory_16x10" classname="com.arsniper.ui.shop.ShopShots" time="0.275"/>
+  <testcase name="armory_abilities_a54" classname="com.arsniper.ui.shop.ShopShots" time="0.494"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

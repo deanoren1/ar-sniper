@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.game.GameOverShots" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T11:45:00.115Z" hostname="runnervmee2he" time="1.642">
+  <properties/>
+  <testcase name="adOnly" classname="com.arsniper.ui.game.GameOverShots" time="0.253"/>
+  <testcase name="both" classname="com.arsniper.ui.game.GameOverShots" time="0.282"/>
+  <testcase name="noAd" classname="com.arsniper.ui.game.GameOverShots" time="0.319"/>
+  <testcase name="none" classname="com.arsniper.ui.game.GameOverShots" time="0.272"/>
+  <testcase name="loading" classname="com.arsniper.ui.game.GameOverShots" time="0.252"/>
+  <testcase name="gemsOnly" classname="com.arsniper.ui.game.GameOverShots" time="0.262"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
