@@ -55,6 +55,9 @@ fun AppNavigation() {
     // ה-CO-OP נפתח מדף המולטיפלייר (ולא מההגדרות): החזרה אליו
     var coopFromMulti by rememberSaveable { mutableStateOf(false) }
     // צילום/גלריה מתוך לובי ה-CO-OP: אותו מסלול סריקה רגיל (סקירה וניתוח), ובסיומו חוזרים ללובי עם התמונה החדשה נבחרת
+    // the room: which game it opens with, and whether a code is typed instead of opening a room
+    var roomMode by rememberSaveable { mutableStateOf(com.arsniper.coop.RoomSync.Mode.Coop) }
+    var roomJoin by rememberSaveable { mutableStateOf(false) }
     var coopPick by rememberSaveable { mutableStateOf(false) }
     var coopPreselect by rememberSaveable { mutableStateOf(false) }
     // מצב שנבחר במסך CHOOSE YOUR GAME: "journey" / "classic" / "random" / "worlds". ריק = לא נפתח משם
@@ -214,7 +217,6 @@ fun AppNavigation() {
             onRoad = { hubBack = Screen.Start; screen = Screen.Road },
             onMessages = { screen = Screen.Messages },
             onQuests = { screen = Screen.Quests },
-            onRewards = { hubBack = Screen.Start; rewardsTab = 0; screen = Screen.Rewards },
             onContinue = {
                 // the next stage of the journey, as if it was chosen on the world's map
                 val next = com.arsniper.data.PlayerHub.next()
@@ -242,7 +244,7 @@ fun AppNavigation() {
         Screen.Road -> com.arsniper.ui.menu.TrophyRoadScreen(onBack = { screen = hubBack }, onShop = { shopFrom(Screen.Road) })
         Screen.Rewards -> com.arsniper.ui.menu.RewardsScreen(onBack = { screen = hubBack }, onShop = { shopFrom(Screen.Rewards) }, initialTab = rewardsTab)
         Screen.Messages -> com.arsniper.ui.menu.MessagesScreen(onBack = { screen = Screen.Start }, onRewards = { hubBack = Screen.Messages; rewardsTab = 0; screen = Screen.Rewards }, onShop = { shopFrom(Screen.Messages) })
-        Screen.Quests -> com.arsniper.ui.menu.QuestsScreen(onBack = { screen = Screen.Start }, onPlay = { screen = Screen.ChooseGame }, onShop = { shopFrom(Screen.Quests) })
+        Screen.Quests -> com.arsniper.ui.menu.QuestsScreen(onBack = { screen = Screen.Start }, onPlay = { screen = Screen.ChooseGame }, onRewards = { hubBack = Screen.Quests; rewardsTab = 0; screen = Screen.Rewards }, onShop = { shopFrom(Screen.Quests) })
         Screen.ChooseGame -> com.arsniper.ui.menu.ChooseGameScreen(
             onBack = { chosenMode = ""; screen = Screen.Start },
             onJourney = { journeyStage = 0; labStage = 0; chosenMode = "journey"; arenaFirst = false; mapFromStart = true; screen = Screen.Arena },
@@ -410,7 +412,8 @@ fun AppNavigation() {
             }
         } else GameScreen(
             style = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)],
-            coop = coopRole.ifEmpty { null },
+            coop = coopRole.takeIf { it == "host" || it == "guest" },
+            versus = coopRole == "versus",
             stage = if (coopRole.isEmpty()) journeyStage else 0,
             onExit = {
                 if (coopRole.isEmpty() && labStage > 0) {
@@ -438,8 +441,8 @@ fun AppNavigation() {
         )
         Screen.Multiplayer -> com.arsniper.ui.menu.MultiplayerScreen(
             onBack = { screen = if (fromMain == "multi") Screen.Start else Screen.Arena },
-            onCoop = { coopFromMulti = true; screen = Screen.Coop },
-            onCrystalHunt = { screen = Screen.CrystalHunt }
+            onRoom = { mode, join -> roomMode = mode; roomJoin = join; coopFromMulti = true; coopPreselect = false; screen = Screen.Coop },
+            onShop = { shopFrom(Screen.Multiplayer) }
         )
         Screen.CrystalHunt -> com.arsniper.ui.hunt.CrystalHuntScreen(onBack = { screen = Screen.Multiplayer })
         Screen.Armory -> com.arsniper.ui.shop.ArmoryScreen(
@@ -491,6 +494,8 @@ fun AppNavigation() {
         Screen.Stats -> androidx.compose.runtime.LaunchedEffect(Unit) { profileTab = 1; screen = Screen.Profile } // the old GOALS screen; now STATS and REWARDS
         Screen.Coop -> com.arsniper.ui.menu.CoopScreen(
             onBack = { coopPreselect = false; screen = if (coopFromMulti) Screen.Multiplayer else Screen.Settings },
+            mode = roomMode, join = roomJoin,
+            onCrystalHunt = { screen = Screen.CrystalHunt },
             preselectCurrent = coopPreselect,
             onNewPhoto = { camera ->
                 // החדר נשאר מחובר בזמן הצילום והסריקה

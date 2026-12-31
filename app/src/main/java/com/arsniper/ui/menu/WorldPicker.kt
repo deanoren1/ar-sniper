@@ -142,26 +142,7 @@ internal fun WorldPicker(
                             state.rolling = true
                             state.error = ""
                             try {
-                                val styles = ArenaStyle.values().filter { com.arsniper.data.PlayerProfile.isUnlocked(it) && AiWorld.serverStyle(it) != null }.shuffled()
-                                var found: SavedWorld? = null
-                                var lastMsg = ""
-                                for (st in styles) {
-                                    val server = AiWorld.serverStyle(st) ?: continue
-                                    val result = withContext(Dispatchers.IO) {
-                                        CommunityWorlds.downloadRandom(context, server, CommunityState.seen(context))
-                                    }
-                                    if (result is CommunityWorlds.Result.Ok) {
-                                        val (file, id) = result.value
-                                        CommunityState.setOrigin(context, file.nameWithoutExtension, id)
-                                        CommunityState.addSeen(context, id)
-                                        val key = com.arsniper.ml.AnalysisCache.keyFor(file)
-                                        val world = AiWorld.cachedWorldFile(context, key, server)
-                                        if (world != null) { found = SavedWorld(file, world, st, key); break }
-                                    } else if (result is CommunityWorlds.Result.Error && result.message != "none") {
-                                        lastMsg = result.message
-                                        break
-                                    }
-                                }
+                                val (found, lastMsg) = rollCommunityWorld(context)
                                 if (found != null) state.pickWorld(found)
                                 else state.error = if (lastMsg.isEmpty()) "No community worlds yet" else "Could not load a world ($lastMsg)"
                             } finally {
@@ -233,4 +214,22 @@ internal fun WorldPicker(
             fontSize = 12.sp, color = GameColors.Yellow, outline = null
         )
     }
+}
+
+/** a random world that another player has shared, in a style that is open; or null and why */
+internal suspend fun rollCommunityWorld(context: android.content.Context): Pair<SavedWorld?, String> {
+    val styles = ArenaStyle.values().filter { com.arsniper.data.PlayerProfile.isUnlocked(it) && AiWorld.serverStyle(it) != null }.shuffled()
+    for (st in styles) {
+        val server = AiWorld.serverStyle(st) ?: continue
+        val result = withContext(Dispatchers.IO) { CommunityWorlds.downloadRandom(context, server, CommunityState.seen(context)) }
+        if (result is CommunityWorlds.Result.Ok) {
+            val (file, id) = result.value
+            CommunityState.setOrigin(context, file.nameWithoutExtension, id)
+            CommunityState.addSeen(context, id)
+            val key = com.arsniper.ml.AnalysisCache.keyFor(file)
+            val world = AiWorld.cachedWorldFile(context, key, server)
+            if (world != null) return SavedWorld(file, world, st, key) to ""
+        } else if (result is CommunityWorlds.Result.Error && result.message != "none") return null to result.message
+    }
+    return null to ""
 }

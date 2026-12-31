@@ -37,7 +37,8 @@ import com.arsniper.ui.theme.GameColors
 @Composable
 fun PauseMenu(
     onResume: () -> Unit,
-    onRestart: () -> Unit,
+    /** null = no restart (VERSUS) */
+    onRestart: (() -> Unit)?,
     onMainMenu: () -> Unit,
     modifier: Modifier = Modifier,
     /** null = אין ג'ירו לבחירה כאן (פנורמה, שם הוא תמיד פועל) */
@@ -63,7 +64,7 @@ fun PauseMenu(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     OutlinedText(
-                        if (confirm != null) "SURE?" else if (showSettings) "SETTINGS" else "PAUSED",
+                        if (confirm != null) "SURE?" else if (showSettings) "SETTINGS" else if (onRestart == null) "MENU" else "PAUSED",
                         fontSize = 26.sp,
                         modifier = Modifier.weight(1f)
                     )
@@ -72,11 +73,12 @@ fun PauseMenu(
                 if (confirm != null) {
                     OutlinedText(
                         if (confirm == "restart") "Restart this battle? Your progress in it will be lost."
+                        else if (onRestart == null) "Leave the match? The others go on without you."
                         else "Leave to the main menu? Your progress in this battle will be lost.",
                         fontSize = 14.sp, outline = null, textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     GameButton(
-                        "YES", { val c = confirm; confirm = null; if (c == "restart") onRestart() else onMainMenu() },
+                        "YES", { val c = confirm; confirm = null; if (c == "restart") onRestart?.invoke() else onMainMenu() },
                         style = GameButtonStyle.Danger, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth()
                     )
                     GameButton("CANCEL", { confirm = null }, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
@@ -90,12 +92,12 @@ fun PauseMenu(
                     GameButton("BACK", { showSettings = false }, icon = GameIcon.Back, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
                 } else {
                     GameButton("RESUME", onResume, icon = GameIcon.Play, style = GameButtonStyle.Success, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
-                    GameButton("RESTART", { confirm = "restart" }, icon = GameIcon.Restart, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
+                    if (onRestart != null) GameButton("RESTART", { confirm = "restart" }, icon = GameIcon.Restart, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
                     if (onRecenter != null && PlayerProfile.gyroAim) {
                         GameButton("RE-CENTER AIM", onRecenter, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
                     }
                     GameButton("SETTINGS", { showSettings = true }, icon = GameIcon.Gear, style = GameButtonStyle.Secondary, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
-                    GameButton("MAIN MENU", { confirm = "menu" }, icon = GameIcon.Home, style = GameButtonStyle.Danger, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
+                    GameButton(if (onRestart == null) "LEAVE MATCH" else "MAIN MENU", { confirm = "menu" }, icon = GameIcon.Home, style = GameButtonStyle.Danger, height = 46.dp, fontSize = 18.sp, modifier = Modifier.fillMaxWidth())
                 }
             }
         }

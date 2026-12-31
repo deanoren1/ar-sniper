@@ -225,6 +225,7 @@ object CoopTransfer {
                     readyCount += 1
                     sendText = "Partner has the photo ($readyCount)"
                 }
+                else -> RoomSync.onText(json)
             }
         } catch (_: Exception) {
         }

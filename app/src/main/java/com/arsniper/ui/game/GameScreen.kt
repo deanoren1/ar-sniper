@@ -216,18 +216,20 @@ fun GameScreen(
     coop: String? = null,
     /** שלב במסע העולם (1..5), 0 = משחק רגיל בארנה */
     stage: Int = 0,
+    /** VERSUS / TEAM VERSUS (RoomSync): this phone plays its own game, only the scores are shared. No pause, no revive, no records */
+    versus: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // מפתח השמירה של הריצה: כל שלב שומר נקודת המשך משלו (הגלים שונים בכל שלב)
     // עולם אישי (לא שלב במסע): לפי הנשק, ועולה מגל לגל
-    val ownWorld = coop == null && (com.arsniper.StageTest.own || (stage == 0 && !com.arsniper.StageTest.play))
+    val ownWorld = coop == null && (com.arsniper.StageTest.own || (stage == 0 && (versus || !com.arsniper.StageTest.play)))
     val ownContext = LocalContext.current
     // לכל עולם אישי שיא משלו: התמונה + העולם שלה
     val ownId = remember(style) {
         if (!ownWorld) "" else (PhotoRepository.currentFile(ownContext)?.let { runCatching { com.arsniper.ml.AnalysisCache.keyFor(it) }.getOrNull() } ?: "none") + "_" + style.name
     }
     // [0] = השיא כשהמשחק התחיל (קובע אילו גלים נותנים מטבעות מלאים), [1] = נשבר שיא במשחק הזה
-    val ownStart = remember { intArrayOf(if (ownWorld) PlayerProfile.ownBest(ownId) else 0, 0) }
+    val ownStart = remember { intArrayOf(if (ownWorld && !versus) PlayerProfile.ownBest(ownId) else 0, 0) }
     val runKey = if (ownWorld) "own_$ownId" else if (stage > 0) "${style.name}_s$stage" else style.name
     // התקדמות: יותר חיים למפלצות בעולמות ובשלבים מתקדמים (במשחק משותף בלי, כדי ששני הצדדים יהיו זהים)
     val gunPower = remember {
@@ -327,6 +329,7 @@ fun GameScreen(
     var tracerTarget by remember { mutableStateOf<Offset?>(null) }
     // המסע תמיד NORMAL. השחקן האוטומטי נכנס ישר לשלב, וקודם שיחק ב-EASY (ברירת המחדל): פחות מפלצות ממה שהשחקן פוגש
     val difficulty = remember { if (com.arsniper.StageTest.play) com.arsniper.game.progress.Difficulty.NORMAL
+        else if (versus) com.arsniper.game.progress.Difficulty.NORMAL
         else if (ownWorld) (if (gunPower >= com.arsniper.game.progress.Progression.OWN_HARD_FROM) com.arsniper.game.progress.Difficulty.HARD else com.arsniper.game.progress.Difficulty.NORMAL)
         else PlayerProfile.difficulty }
     val director = remember {
@@ -498,7 +501,7 @@ fun GameScreen(
     // החייאה בצפייה בפרסומת: בכל הפסד, בלי הגבלה (לא במשחק משותף). תמיד יש פרסומת מוכנה או בטעינה
     val adLifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
     LaunchedEffect(director.phase == ArenaPhase.Lost) {
-        if (coop != null || com.arsniper.StageTest.play) return@LaunchedEffect
+        if (coop != null || versus || com.arsniper.StageTest.play) return@LaunchedEffect
         // לא מתחרים על המעבד בטעינת הזירה; אם הפסידו לפני כן, טוענים מיד
         if (director.phase != ArenaPhase.Lost) kotlinx.coroutines.delay(12_000)
         var fails = 0
@@ -519,13 +522,17 @@ fun GameScreen(
     }
     var started by remember { mutableStateOf(false) }
     checkpointRef[0] = {
-        if (started && coop == null && director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) {
+        if (started && coop == null && !versus && director.phase != ArenaPhase.Won && director.phase != ArenaPhase.Lost) {
             PlayerProfile.saveCheckpoint(runKey, director.waveIndex, director.hearts, score)
         }
     }
     // יציאה רגילה מהמסך (חזרה לתפריט): אין מה להמשיך
     DisposableEffect(Unit) { onDispose { if (!inBackground[0]) PlayerProfile.clearCheckpoint() } }
     var paused by remember { mutableStateOf(false) }
+    // VERSUS: [0] = when the match started (nanos, 0 = not yet), and whether this phone has finished
+    val versusRef = remember { longArrayOf(0L) }
+    var versusDone by remember { mutableStateOf(false) }
+    var versusLeft by remember { mutableStateOf(-1) }
     var flash by remember { mutableStateOf(0f) }
     // שניות שנותרו לאפקט הפגיעה של כדור האנרגיה במסך (0 = אין)
     var orbImpact by remember { mutableStateOf(0f) }
@@ -799,7 +806,7 @@ fun GameScreen(
                         val worldKey = worldAnalysisKey(key, aiStyle)
                         if (com.arsniper.ml.AiWorldSpots.isCached(context, worldKey)) addWorldPlantSpots(cached, worldKey)
                         else launch { addWorldPlantSpots(cached, worldKey) }
-                    } else if (isGuest || stage > 0) {
+                    } else if (isGuest || versus || stage > 0) {
                         // האורח לא יוצר עולמות: משתמש רק במה שהמארח שלח. גם שלב רשמי במסע אף פעם לא יוצר עולם
                         aiHandled = true
                     } else {
@@ -928,7 +935,18 @@ fun GameScreen(
             realm.reset()
             director.restart()
             // יצאו באמצע ריצה בארנה הזו (והמערכת סגרה את המשחק): חוזרים לאותו גל
-            if (coop == null && !isHost) {
+            if (versus) {
+                // everybody starts together: the host waits for all the phones (up to 25 seconds), the guests for the host
+                val from = System.nanoTime()
+                while (!com.arsniper.coop.RoomSync.go) {
+                    val waited = (System.nanoTime() - from) / 1e9f
+                    if (CoopClient.role == "host") { if (com.arsniper.coop.RoomSync.allReady() || waited > 25f) com.arsniper.coop.RoomSync.sendGo() }
+                    else { com.arsniper.coop.RoomSync.sendReady(); if (waited > 45f || CoopClient.status != CoopStatus.Connected) break }
+                    delay(300)
+                }
+                versusRef[0] = System.nanoTime()
+            }
+            if (coop == null && !versus) {
                 PlayerProfile.takeCheckpoint(runKey)?.let { cp ->
                     director.resumeAt(cp.wave, cp.hearts)
                     score = cp.score
@@ -953,7 +971,7 @@ fun GameScreen(
         while (true) {
             withFrameNanos { now ->
                 if (lastFrameNanos != 0L) {
-                    val dt = if (paused) 0f else (now - lastFrameNanos) / 1_000_000_000f
+                    val dt = if ((paused && !versus) || versusDone) 0f else (now - lastFrameNanos) / 1_000_000_000f
                     crosshair = engine.moveCrosshair(crosshair, joystick, dt, aspect, zoom / BASE_ZOOM, viewAspect)
                     if (wraps) {
                         var wx = crosshair.x
@@ -1198,7 +1216,7 @@ fun GameScreen(
                                     soundPlayer.play(Sfx.WaveClear)
                                     gainCoins(com.arsniper.game.progress.Economy.WAVE_CLEAR_COINS)
                                     if (sfxMemo.damagedThisWave) sfxMemo.damagedRun = true
-                                    if (ownWorld) ownWaveDone()
+                                    if (ownWorld && !versus) ownWaveDone()
                                 }
                                 ArenaPhase.Won -> {
                                     PlayerProfile.clearCheckpoint()
@@ -1214,7 +1232,9 @@ fun GameScreen(
                                     }
                                     // מסע העולם: כוכבים לשלב; העולם עצמו נחשב מנוצח (ופותח את הבא במפה) רק אחרי הבוס
                                     // רק השלבים הרשמיים נותנים כוכבים. קודם גם ניצחון על תמונה אישית נתן, ופתח את העולם הבא בלי לעבור את השלבים
-                                    if (ownWorld) {
+                                    if (versus) {
+                                        // the match goes on: five more waves
+                                    } else if (ownWorld) {
                                         ownWaveDone()
                                     } else if (stage > 0) {
                                         // התקדמות (מסמך Dean): גביעים על כוכבים (רק ההפרש), XP על השלמה (מלא בפעם הראשונה),
@@ -1239,9 +1259,11 @@ fun GameScreen(
                                             styles.firstOrNull { it !in before && PlayerProfile.canCreateStyle(it) }?.let { showToast("NEW AI STYLE: ${it.title}") }
                                         }
                                     }
+                                    if (versus) director.continueEndless() else {
                                     PlayerProfile.recordRun(true, director.waveIndex + 1, runCoins)
                                     bankRun()
                                     photoBonusOnEnd()
+                                    }
                                 }
                                 ArenaPhase.Lost -> {
                                     // כישלון בשלב במסע: -1 גביע (בוס: -2), פעם אחת לכל ניסיון
@@ -1252,9 +1274,11 @@ fun GameScreen(
                                     }
                                     PlayerProfile.clearCheckpoint()
                                     soundPlayer.play(Sfx.Lose)
+                                    if (!versus) {
                                     PlayerProfile.recordRun(false, director.waveIndex + 1, runCoins, newGame = !director.keepGoing)
                                     bankRun()
                                     photoBonusOnEnd()
+                                    }
                                 }
                                 else -> Unit
                             }
@@ -2267,9 +2291,38 @@ fun GameScreen(
         }
     }
 
+    // VERSUS: the clock, the shared scores, and the end. TIME: a loss costs three seconds and the wave starts again; ENDLESS: one life
+    if (versus) {
+        val R = com.arsniper.coop.RoomSync
+        LaunchedEffect(Unit) {
+            if (CoopClient.status != CoopStatus.Connected && R.others.isEmpty()) { onExit(); return@LaunchedEffect }
+            var lostFor = 0f
+            var tick = 0
+            while (true) {
+                delay(250)
+                if (versusRef[0] == 0L) continue
+                val gone = (System.nanoTime() - versusRef[0]) / 1e9f
+                if (R.mode.seconds > 0) versusLeft = (R.mode.seconds - gone).toInt().coerceAtLeast(0)
+                if (!versusDone) {
+                    if (director.phase == ArenaPhase.Lost) {
+                        lostFor += 0.25f
+                        if (R.mode.seconds == 0) { if (lostFor >= 1f) versusDone = true }
+                        else if (lostFor >= 3f) { lostFor = 0f; reviveRun(byAd = true) }
+                    }
+                    if (R.mode.seconds > 0 && gone >= R.mode.seconds) versusDone = true
+                    // everybody else has left: nobody to play against
+                    if (R.others.isNotEmpty() && R.others.values.all { it.left }) versusDone = true
+                    if (CoopClient.status != CoopStatus.Connected && gone > 3f) { R.others.values.toList().forEach { p -> R.others[p.id] = p.copy(left = true) }; versusDone = true }
+                    if (versusDone) { sfxMemo.holding = false; paused = false; bankRun() }
+                }
+                if (tick++ % 2 == 0) R.sendScore(score / COINS_DIVISOR, director.hearts, director.waveIndex + 1, versusDone)
+            }
+        }
+    }
+
     // כפתור "אחורה": פותח את תפריט ההשהיה, ובתפריט פתוח חוזר למשחק
     BackHandler(enabled = true) {
-        if (director.phase == ArenaPhase.Won || director.phase == ArenaPhase.Lost) {
+        if (versusDone || (!versus && (director.phase == ArenaPhase.Won || director.phase == ArenaPhase.Lost))) {
             onExit()
         } else {
             sfxMemo.holding = false
@@ -2448,7 +2501,7 @@ fun GameScreen(
         IceRealmLayer(
             realm = realm,
             nowNanos = frameNanos,
-            paused = paused || director.phase == ArenaPhase.Lost,
+            paused = (paused && !versus) || versusDone || director.phase == ArenaPhase.Lost,
             shake = shake,
             // הרצפה של הארנה מניתוח התמונה (בלי ניתוח: החלק התחתון)
             floorAt = remember(scene) { scene?.let { sc -> { x: Float, y: Float -> sc.isWalkable(x, y) } } },
@@ -2474,18 +2527,15 @@ fun GameScreen(
 
         // משחק משותף: הכוונת השקופה של השותף, וחץ כשהוא מכוון אל מחוץ למסך
         if (coop != null) {
-            val partner: Vec2? = if (isHost) {
-                if (System.nanoTime() - CoopSync.partnerAimAt < 2_000_000_000L) CoopSync.partnerAim else null
-            } else {
-                hostCross
-            }
-            if (partner != null) {
+            // frameNanos: read again on every frame
+            val partners = frameNanos.let { CoopSync.freshAims() } + listOfNotNull(if (isHost) null else hostCross?.let { 1 to it })
+            for ((pid, partner) in partners) {
                 val ps = camera.worldToScreen(partner)
                 if (ps.x in 0f..1f && ps.y in 0f..1f) {
                     CrosshairOverlay(position = Offset(ps.x, ps.y), alpha = 0.45f)
                 } else {
                     OutlinedText(
-                        if (ps.x < 0f) "◀ P2" else if (ps.x > 1f) "P2 ▶" else "P2",
+                        if (ps.x < 0f) "◀ P$pid" else if (ps.x > 1f) "P$pid ▶" else "P$pid",
                         fontSize = 20.sp,
                         modifier = Modifier
                             .align(if (ps.x < 0f) Alignment.CenterStart else if (ps.x > 1f) Alignment.CenterEnd else Alignment.TopCenter)
@@ -2604,7 +2654,7 @@ fun GameScreen(
         val coopLine = if (coop != null) {
             val mine = if (isHost) scoreBy[0] else scoreBy[1]
             val other = if (isHost) scoreBy[1] else scoreBy[0]
-            "YOU ${mine / COINS_DIVISOR}   PARTNER ${other / COINS_DIVISOR}"
+            if (CoopClient.peers > 2) "TEAM ${score / COINS_DIVISOR}" else "YOU ${mine / COINS_DIVISOR}   PARTNER ${other / COINS_DIVISOR}"
         } else {
             null
         }
@@ -2703,7 +2753,8 @@ fun GameScreen(
                 WeaponLayer(art = weaponArt, weapon = weapon, nowNanos = frameNanos, tracerTarget = tracerTarget, aimX = crosshairOnScreen.x, aimY = crosshairOnScreen.y)
             }
         }
-        if (coop != null) {
+        if (versus) VersusBoard(score / COINS_DIVISOR, versusDone, versusLeft, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 8.dp))
+        if (coop != null || versus) {
             com.arsniper.ui.components.MicToggle(
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 124.dp, end = 16.dp)
             )
@@ -2828,13 +2879,15 @@ fun GameScreen(
                 onPlayNow = { aiOverlay = false; paused = false }
             )
         }
-        if (paused && !aiOverlay) {
+        if (versusDone) VersusResult(score / COINS_DIVISOR, director.waveIndex + 1, runCoins, onExit)
+        if (versus && versusRef[0] == 0L && scene != null) VersusWaiting()
+        if (paused && !aiOverlay && !versusDone) {
             PauseMenu(
                 onResume = { paused = false },
-                onRestart = {
+                onRestart = if (versus) null else ({
                     paused = false
                     if (isGuest) CoopSync.sendCommand("retry") else retry()
-                },
+                }),
                 onMainMenu = {
                     paused = false
                     // נטישת שלב במסע באמצע: -1 גביע (רק אם השלב כבר התחיל ועוד לא נגמר)
@@ -2849,7 +2902,7 @@ fun GameScreen(
             )
         }
 
-        if (director.phase == ArenaPhase.Won || (director.phase == ArenaPhase.Lost && lostAge >= 1.0f)) {
+        if (!versus && (director.phase == ArenaPhase.Won || (director.phase == ArenaPhase.Lost && lostAge >= 1.0f))) {
             EndOverlay(
                 won = director.phase == ArenaPhase.Won,
                 stars = director.stars,

@@ -120,6 +120,7 @@ object CoopClient {
                                 myId = json.optInt("id")
                                 peers = json.optInt("peers")
                                 status = CoopStatus.Connected
+                                android.util.Log.i("SNAPROOM", "$roomCode $role")
                                 message = if (role == "host") "Room ready. Share the code" else "Joined the room"
                                 return
                             }
@@ -172,6 +173,14 @@ object CoopClient {
         socket?.close(1000, "bye")
         socket = null
         reset(CoopStatus.Idle, "")
+    }
+
+    /** screenshots only: a room without a server */
+    internal fun testRoom(r: String, n: Int, mode: RoomSync.Mode) {
+        role = r; peers = n; myId = 1; code = if (n > 0) "7F3K9" else ""; status = if (n > 0) CoopStatus.Connected else CoopStatus.Idle; message = ""
+        RoomSync.reset(mode); RoomSync.world = "Jungle"; RoomSync.worldStyle = "Jungle"
+        val t = System.currentTimeMillis()
+        for (i in 2..n) RoomSync.others[i] = RoomSync.Player(i, listOf("Noa", "Itai", "Maya")[i - 2], i * 2, i % 2, t + 600_000L, 900 + i * 210, 3, 4, i != 3, t + 600_000L)
     }
 
     private fun reset(newStatus: CoopStatus, text: String) {

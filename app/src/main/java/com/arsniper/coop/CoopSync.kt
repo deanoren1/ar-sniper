@@ -33,13 +33,15 @@ object CoopSync {
     /** הלובי לא מנתק את החיבור כשעוברים למשחק */
     @Volatile var keepConnection = false
 
-    class StartInfo(val style: Int, val key: String)
+    class StartInfo(val style: Int, val key: String, val mode: RoomSync.Mode, val stage: Int)
 
     /** אורח: המארח לחץ START, והלובי צריך לעבור למשחק */
     var pendingStart by mutableStateOf<StartInfo?>(null)
 
     /** מארח: האורח מוכן (מסך המשחק שלו נבנה) */
-    @Volatile var guestReady = false
+    private val readyGuests = java.util.concurrent.atomic.AtomicInteger(0)
+    /** every guest in the room is ready */
+    val guestReady: Boolean get() = readyGuests.get() >= maxOf(1, CoopClient.peers - 1)
 
     /** אורח: המארח יצא מהמשחק */
     var hostEnded by mutableStateOf(false)
@@ -53,8 +55,10 @@ object CoopSync {
     val inbox = ConcurrentLinkedQueue<GuestInput>()
 
     /** הכוונת של השותף (קואורדינטות עולם) ומתי התקבלה. null = עוד לא התקבלה */
-    @Volatile var partnerAim: Vec2? = null
-    @Volatile var partnerAimAt = 0L
+    class Aim(val at: Vec2, val nanos: Long)
+    /** by player id: with three players every guest has a crosshair of its own, also on the other guest's screen */
+    val aims = java.util.concurrent.ConcurrentHashMap<Int, Aim>()
+    fun freshAims(): List<Pair<Int, Vec2>> = System.nanoTime().let { n -> aims.entries.filter { n - it.value.nanos < 2_000_000_000L }.map { it.key to it.value.at } }
 
     // ---------------------------------------------------------------- תמונת מצב
 
@@ -151,8 +155,8 @@ object CoopSync {
         inbox.clear()
         events.clear()
         outEvents.clear()
-        partnerAim = null
-        guestReady = false
+        readyGuests.set(0)
+        aims.clear()
         hostEnded = false
     }
 
@@ -239,7 +243,7 @@ object CoopSync {
     // ---------------------------------------------------------------- שליחה (אורח)
 
     fun sendAim(x: Float, y: Float) {
-        CoopClient.sendText(JSONObject().put("t", "aim").put("x", r4(x)).put("y", r4(y)).toString())
+        CoopClient.sendText(JSONObject().put("t", "aim").put("i", CoopClient.myId).put("x", r4(x)).put("y", r4(y)).toString())
     }
 
     fun sendFire(x: Float, y: Float, damage: Int) {
@@ -262,8 +266,9 @@ object CoopSync {
         CoopClient.sendText("{\"t\":\"gready\"}")
     }
 
-    fun sendStart(style: Int, key: String) {
-        CoopClient.sendText(JSONObject().put("t", "start").put("style", style).put("key", key).toString())
+    /** stage > 0: a stage of the journey, which every phone has already (nothing is sent); 0: the photo was sent before */
+    fun sendStart(style: Int, key: String, stage: Int = 0) {
+        CoopClient.sendText(JSONObject().put("t", "start").put("style", style).put("key", key).put("m", RoomSync.mode.name).put("st", stage).toString())
     }
 
     // ---------------------------------------------------------------- קבלה
@@ -271,7 +276,7 @@ object CoopSync {
     /** הודעת "start" בלובי (מנותבת מ-CoopTransfer) */
     fun onStart(json: JSONObject) {
         if (CoopClient.role == "host") return
-        pendingStart = StartInfo(json.optInt("style"), json.optString("key"))
+        pendingStart = StartInfo(json.optInt("style"), json.optString("key"), RoomSync.Mode.values().firstOrNull { it.name == json.optString("m") } ?: RoomSync.Mode.Coop, json.optInt("st"))
     }
 
     /** מאזין המשחק: מחליף את מאזין הלובי כל עוד מסך המשחק פתוח */
@@ -286,10 +291,7 @@ object CoopSync {
             val json = JSONObject(text)
             when (json.optString("t")) {
                 "snap" -> if (CoopClient.role != "host") onSnapshot(json)
-                "aim" -> if (CoopClient.role == "host") {
-                    partnerAim = Vec2(json.getDouble("x").toFloat(), json.getDouble("y").toFloat())
-                    partnerAimAt = System.nanoTime()
-                }
+                "aim" -> aims[json.optInt("i", 2)] = Aim(Vec2(json.getDouble("x").toFloat(), json.getDouble("y").toFloat()), System.nanoTime())
                 "fire" -> if (CoopClient.role == "host") {
                     inbox.add(GuestInput(false, json.getDouble("x").toFloat(), json.getDouble("y").toFloat(), json.optInt("d", 1)))
                 }
@@ -300,8 +302,9 @@ object CoopSync {
                     val c = json.optString("c")
                     if (c == "shock" || c == "revive" || c == "retry") inbox.add(GuestInput(false, 0f, 0f, 0, c))
                 }
-                "gready" -> if (CoopClient.role == "host") guestReady = true
+                "gready" -> if (CoopClient.role == "host") readyGuests.incrementAndGet()
                 "end" -> if (CoopClient.role != "host") hostEnded = true
+                else -> RoomSync.onText(json)
             }
         } catch (_: Exception) {
         }

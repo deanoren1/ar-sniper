@@ -267,7 +267,7 @@ fun MessagesScreen(onBack: () -> Unit, onRewards: () -> Unit, onShop: (() -> Uni
 
 /** DAILY QUESTS (Dean's mockup, 31 Dec): the day's progress and its bonus on the left, the three quests on the right */
 @Composable
-fun QuestsScreen(onBack: () -> Unit, onPlay: () -> Unit, onShop: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+fun QuestsScreen(onBack: () -> Unit, onPlay: () -> Unit, onRewards: () -> Unit = {}, onShop: (() -> Unit)? = null, modifier: Modifier = Modifier) {
     PlayerProfile.revision.hashCode()
     androidx.compose.runtime.LaunchedEffect(Unit) { PlayerHub.rollDay() }
     SystemScreen("DAILY QUESTS", PlayerProfile.coins, PlayerProfile.diamonds, onBack, modifier, icon = R.drawable.hi_calendar, art = R.drawable.hub_soft_bg, onShop = onShop) { m ->
@@ -291,11 +291,17 @@ fun QuestsScreen(onBack: () -> Unit, onPlay: () -> Unit, onShop: (() -> Unit)? =
                     Image(painterResource(R.drawable.ui_icon_gem), "gems", modifier = Modifier.size(u * 48f))
                 }
                 Spacer(Modifier.height(u * 14f))
-                Box(Modifier.height(u * 100f), contentAlignment = Alignment.Center) {
+                Box(Modifier.height(u * 84f), contentAlignment = Alignment.Center) {
                     if (PlayerHub.bonusClaimed()) Row(verticalAlignment = Alignment.CenterVertically) {
                         CheckDot(u * 64f); Spacer(Modifier.width(u * 14f)); OutlinedText("See you tomorrow!", fontSize = (u * 36f).tsp(), maxLines = 1, tight = true)
                     } else if (PlayerHub.bonusReady()) GreenButton(m, "CLAIM", u * 300f, u * 96f) { PlayerHub.claimBonus() }
                     else OutlinedText("Finish all three quests", fontSize = (u * 34f).tsp(), color = Color(0xFFD9C8FF), outline = null, maxLines = 1, tight = true)
+                }
+                // the daily reward, the goals and the history live in REWARDS
+                val waiting = PlayerHub.waiting()
+                Box {
+                    com.arsniper.ui.components.GoldButton(m, if (waiting > 0) "REWARDS ($waiting)" else "REWARDS", u * 380f, u * 92f, onClick = onRewards)
+                    if (waiting > 0) AlertDot(u * 48f, Modifier.align(Alignment.TopEnd))
                 }
             }
             SystemPanel(m, Modifier.weight(1f).fillMaxHeight()) {

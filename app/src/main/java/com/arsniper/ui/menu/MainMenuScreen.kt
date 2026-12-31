@@ -82,8 +82,8 @@ import com.arsniper.ui.theme.GameType
 import com.arsniper.ui.theme.LocalGameFont
 
 /**
- * The main menu (Dean's mockup, 31 Dec): the picture and the monsters behind; the player, LOADOUT, STATS, MESSAGES, DAILY QUESTS and
- * REWARDS on the left; TROPHY ROAD, CONTINUE, MULTIPLAYER and SETTINGS on the right; PLAY in the middle. A red "!" = something waits.
+ * The main menu (Dean's mockup, 31 Dec): the picture and the monsters behind; the player, LOADOUT, STATS, MESSAGES and
+ * DAILY QUESTS on the left; TROPHY ROAD, CONTINUE, MULTIPLAYER and SETTINGS on the right (four and four, in equal rows); PLAY in the middle. A red "!" = something waits.
  * Sizes are in units of a 852-high screen; the side columns keep their size on every phone and the middle takes what is left.
  */
 @Composable
@@ -99,7 +99,6 @@ fun MainMenuScreen(
     onContinue: () -> Unit = {},
     onMessages: () -> Unit = {},
     onQuests: () -> Unit = {},
-    onRewards: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // המסך הראשי נפרש גם מאחורי חריץ המצלמה (אחרת נשאר פס שחור בצד); בעזיבה חוזרים להגדרה הקודמת
@@ -132,7 +131,9 @@ fun MainMenuScreen(
             val right = maxOf(margin, insets.calculateRightPadding(dir))
             val top = maxOf(u * 14f, insets.calculateTopPadding())
             val colL = u * 352f
-            val colR = u * 336f
+            val colR = colL
+            // the two columns start and end at the same height, so the four rows line up
+            val rowsTop = top + u * 152f
             Image(painterResource(R.drawable.hub_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
 
             // the monsters hang on their balloons and move a little
@@ -155,31 +156,32 @@ fun MainMenuScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 40f).softGlow(Color(0xFFFFC21E), playH / 2f)
             )
 
-            // left column
-            Column(Modifier.align(Alignment.TopStart).padding(start = left, top = top, bottom = u * 20f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(u * 14f)) {
-                PlayerPlate(u, onProfile)
-                Spacer(Modifier.height(u * 2f))
-                val bh = Modifier.width(colL).weight(1f)
-                MenuTile(u, R.drawable.hi_blaster, "LOADOUT", "Weapons & upgrades", bh, onClick = onArmory)
-                MenuTile(u, R.drawable.hi_bars, "STATS", "My performance", bh, onClick = onStats)
-                MenuTile(u, R.drawable.hi_mail, "MESSAGES", null, bh, alert = PlayerHub.unread() > 0, onClick = onMessages)
-                MenuTile(u, R.drawable.hi_calendar, "DAILY QUESTS", null, bh, alert = PlayerHub.questReadyCount() > 0, onClick = onQuests)
-                MenuTile(u, R.drawable.hi_gift, "REWARDS", null, bh, alert = PlayerHub.waiting() > 0, onClick = onRewards)
-            }
-
-            // right column
-            Column(Modifier.align(Alignment.TopEnd).padding(end = right, top = top, bottom = u * 20f).fillMaxHeight(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(u * 14f)) {
-                CompositionLocalProvider(LocalGameFont provides GameType.Family) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(u * 18f), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(u * 92f)) {
-                        CurrencyItem(R.drawable.ui_icon_coin, PlayerProfile.coins, "Coins", u)
-                        CurrencyItem(R.drawable.ui_icon_gem, PlayerProfile.diamonds, "Gems", u)
-                        AddCurrencyButton(onClick = { onShop(0) }, unit = u)
-                    }
+            Box(Modifier.align(Alignment.TopStart).padding(start = left, top = top)) { PlayerPlate(u, onProfile) }
+            CompositionLocalProvider(LocalGameFont provides GameType.Family) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(u * 18f), verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(end = right, top = top).height(u * 92f)
+                ) {
+                    CurrencyItem(R.drawable.ui_icon_coin, PlayerProfile.coins, "Coins", u)
+                    CurrencyItem(R.drawable.ui_icon_gem, PlayerProfile.diamonds, "Gems", u)
+                    AddCurrencyButton(onClick = { onShop(0) }, unit = u)
                 }
-                RoadTile(u, Modifier.width(colR).weight(1.35f), onRoad)
-                ContinueTile(u, Modifier.width(colR).weight(1.75f), onContinue)
-                MenuTile(u, R.drawable.hi_friends, "MULTIPLAYER", "Play with friends", Modifier.width(colR).weight(0.95f), onClick = onMultiplayer)
-                MenuTile(u, R.drawable.hi_gear, "SETTINGS", null, Modifier.width(colR).weight(0.95f), onClick = onSettings)
+            }
+            val col = Modifier.padding(top = rowsTop, bottom = u * 24f).fillMaxHeight()
+            Column(Modifier.align(Alignment.TopStart).padding(start = left).then(col), verticalArrangement = Arrangement.spacedBy(u * 16f)) {
+                val row = Modifier.width(colL).weight(1f)
+                MenuTile(u, R.drawable.hi_blaster, "LOADOUT", "Weapons & upgrades", row, onClick = onArmory)
+                MenuTile(u, R.drawable.hi_bars, "STATS", "My performance", row, onClick = onStats)
+                MenuTile(u, R.drawable.hi_mail, "MESSAGES", "What is new", row, alert = PlayerHub.unread() > 0, onClick = onMessages)
+                // the rewards are inside: the daily reward, the quests and the goals
+                MenuTile(u, R.drawable.hi_calendar, "DAILY QUESTS", "Quests & rewards", row, alert = PlayerHub.waiting() > PlayerHub.roadReadyCount(), onClick = onQuests)
+            }
+            Column(Modifier.align(Alignment.TopEnd).padding(end = right).then(col), verticalArrangement = Arrangement.spacedBy(u * 16f)) {
+                val row = Modifier.width(colR).weight(1f)
+                MenuTile(u, R.drawable.hi_laurel, "TROPHY ROAD", trophyBar().second, row, alert = PlayerHub.roadReadyCount() > 0, gold = true, onClick = onRoad)
+                ContinueTile(u, row, onContinue)
+                MenuTile(u, R.drawable.hi_friends, "MULTIPLAYER", "Play with friends", row, onClick = onMultiplayer)
+                MenuTile(u, R.drawable.hi_gear, "SETTINGS", "Sound & controls", row, onClick = onSettings)
             }
         }
     }
@@ -200,18 +202,18 @@ private fun Modifier.plate(u: Dp, corner: Dp, gold: Boolean = false): Modifier =
     .background(Brush.verticalGradient(if (gold) listOf(Color(0xFF7A2BD0), Color(0xFF3A0F86)) else listOf(Color(0xFF123C84), Color(0xFF081D50))), RoundedCornerShape(corner - u * 9f))
 
 @Composable
-private fun MenuTile(u: Dp, @DrawableRes icon: Int, title: String, sub: String?, modifier: Modifier, alert: Boolean = false, onClick: () -> Unit) {
+private fun MenuTile(u: Dp, @DrawableRes icon: Int, title: String, sub: String?, modifier: Modifier, alert: Boolean = false, gold: Boolean = false, onClick: () -> Unit) {
     Box(modifier.press(onClick)) {
-        BoxWithConstraints(Modifier.fillMaxSize().plate(u, u * 40f)) {
+        BoxWithConstraints(Modifier.fillMaxSize().plate(u, u * 40f, gold)) {
             val h = maxHeight
-            val ic = minOf(h * 0.88f, u * 104f)
+            val ic = minOf(h * 0.88f, u * 112f)
             val tw = maxWidth - ic - u * 44f
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = u * 14f, end = u * 14f)) {
                 Image(painterResource(icon), null, modifier = Modifier.size(ic))
                 Spacer(Modifier.width(u * 14f))
                 Column(Modifier.weight(1f)) {
                     OutlinedText(title, fontSize = fitFont(title, u * 45f, tw), outlineWidth = 7f, maxLines = 1, tight = true)
-                    if (sub != null) OutlinedText(sub, fontSize = fitFont(sub, u * 25f, tw), color = Color(0xFFBFDCFF), outline = null, maxLines = 1, tight = true)
+                    if (sub != null) OutlinedText(sub, fontSize = fitFont(sub, u * 27f, tw), color = if (gold) Ds.Gold else Color(0xFFBFDCFF), outline = null, maxLines = 1, tight = true)
                 }
             }
         }
@@ -219,41 +221,31 @@ private fun MenuTile(u: Dp, @DrawableRes icon: Int, title: String, sub: String?,
     }
 }
 
-@Composable
-private fun RoadTile(u: Dp, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.press(onClick)) {
-        BoxWithConstraints(Modifier.fillMaxSize().plate(u, u * 40f, gold = true)) {
-            val h = maxHeight
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(horizontal = u * 16f)) {
-                Image(painterResource(R.drawable.hi_laurel), null, modifier = Modifier.size(minOf(h * 0.86f, u * 124f)))
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    OutlinedText("TROPHY", fontSize = (u * 40f).tsp(), outlineWidth = 7f, maxLines = 1, tight = true)
-                    OutlinedText("ROAD", fontSize = (u * 40f).tsp(), outlineWidth = 7f, maxLines = 1, tight = true)
-                    OutlinedText(trophyBar().second, fontSize = (u * 24f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
-                }
-            }
-        }
-        if (PlayerHub.roadReadyCount() > 0) AlertDot(u * 50f, Modifier.align(Alignment.TopEnd))
-    }
-}
-
-/** the next stage of the journey, one tap away */
+/** the next stage of the journey, one tap away: the picture of the world where the other tiles have an icon */
 @Composable
 private fun ContinueTile(u: Dp, modifier: Modifier, onClick: () -> Unit) {
     val n = PlayerHub.next()
     val pic = drawableId("jw_bg_" + n.style.name.lowercase())
-    Column(modifier.press(onClick).plate(u, u * 40f).padding(u * 12f), horizontalAlignment = Alignment.CenterHorizontally) {
-        val shape = RoundedCornerShape(u * 20f)
-        Box(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Color(0xFF0A1738)), contentAlignment = Alignment.Center) {
-            if (pic != 0) Image(painterResource(pic), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Canvas(Modifier.size(u * 64f)) {
-                drawCircle(Color(0xB3081230))
-                val s = size.width
-                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(s * 0.38f, s * 0.27f); lineTo(s * 0.75f, s * 0.5f); lineTo(s * 0.38f, s * 0.73f); close() }, Color.White)
+    BoxWithConstraints(modifier.press(onClick).plate(u, u * 40f)) {
+        val ic = minOf(maxHeight * 0.88f, u * 112f)
+        val tw = maxWidth - ic - u * 44f
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = u * 14f, end = u * 14f)) {
+            Box(Modifier.size(ic).clip(RoundedCornerShape(u * 24f)).background(Color(0xFF0A1738)), contentAlignment = Alignment.Center) {
+                if (pic != 0) Image(painterResource(pic), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Canvas(Modifier.size(ic * 0.58f)) {
+                    drawCircle(Color(0xB3081230))
+                    val s = size.width
+                    drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(s * 0.38f, s * 0.27f); lineTo(s * 0.75f, s * 0.5f); lineTo(s * 0.38f, s * 0.73f); close() }, Color.White)
+                }
+            }
+            Spacer(Modifier.width(u * 14f))
+            Column(Modifier.weight(1f)) {
+                val t = if (n.fresh) "START" else "CONTINUE"
+                OutlinedText(t, fontSize = fitFont(t, u * 45f, tw), outlineWidth = 7f, maxLines = 1, tight = true)
+                val l = "World ${n.world} • Stage ${n.stage}"
+                OutlinedText(l, fontSize = fitFont(l, u * 27f, tw), color = Ds.Gold, outline = null, maxLines = 1, tight = true)
             }
         }
-        OutlinedText(if (n.fresh) "START" else "CONTINUE", fontSize = (u * 38f).tsp(), outlineWidth = 7f, maxLines = 1, tight = true)
-        OutlinedText("World ${n.world} • Stage ${n.stage}", fontSize = (u * 25f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
     }
 }
 

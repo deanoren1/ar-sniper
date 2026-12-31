@@ -88,6 +88,9 @@ class GalleryShots {
             com.arsniper.data.PlayerHub.addPlaySeconds(28 * 3600 + 37 * 60); com.arsniper.data.PlayerHub.addGameCoins(420); com.arsniper.data.PlayerHub.addBoss(); com.arsniper.data.PlayerHub.addAiWorld()
         }
         if (claimed) { for (i in 0..2) P.claimRoad(i); com.arsniper.data.PlayerHub.claimLogin() }
+        // a room as the server would describe it
+        if (what in listOf("room", "guest", "result")) com.arsniper.coop.CoopClient.testRoom(if (what == "guest") "guest" else "host", if (tab == 3) 1 else if (tab == 2 || what == "result") 4 else 2, if (tab == 2) com.arsniper.coop.RoomSync.Mode.Team else if (tab == 0) com.arsniper.coop.RoomSync.Mode.Time else com.arsniper.coop.RoomSync.Mode.Coop)
+        else com.arsniper.coop.CoopClient.testRoom("", 0, com.arsniper.coop.RoomSync.Mode.Coop)
         rule.setContent {
             when (what) {
                 "choose" -> com.arsniper.ui.menu.ChooseGameScreen(onBack = {}, onJourney = {}, onClassic = {}, onRandom = {}, onMyWorlds = {}, onShop = {})
@@ -97,7 +100,10 @@ class GalleryShots {
                 "messages" -> com.arsniper.ui.menu.MessagesScreen(onBack = {}, onRewards = {}, onShop = {})
                 "quests" -> com.arsniper.ui.menu.QuestsScreen(onBack = {}, onPlay = {}, onShop = {})
                 "settings" -> com.arsniper.ui.menu.SettingsScreen(onBack = {}, onArtLab = {}, onScanLab = {}, onSceneDebug = {})
-                "multi" -> com.arsniper.ui.menu.MultiplayerScreen(onBack = {}, onCoop = {})
+                "multi" -> com.arsniper.ui.menu.MultiplayerScreen(onBack = {}, onRoom = { _, _ -> }, onShop = {})
+                "join" -> com.arsniper.ui.menu.CoopScreen(onBack = {}, join = true, onStart = { _, _ -> })
+                "room", "guest" -> com.arsniper.ui.menu.CoopScreen(onBack = {}, join = true, onStart = { _, _ -> })
+                "result" -> com.arsniper.ui.game.VersusShots()
                 else -> com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})
             }
         }
@@ -105,6 +111,66 @@ class GalleryShots {
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/shots/$name.png")
     }
+
+    @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
+    fun multi_16x9() = menuShot("multi_16x9", "multi")
+
+    @Test @Config(qualifiers = "w840dp-h360dp-land-xhdpi")
+    fun multi_21x9() = menuShot("multi_21x9", "multi")
+
+    @Test @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun multi_tablet() = menuShot("multi_tablet", "multi")
+
+    @Test @Config(qualifiers = "w1024dp-h768dp-land-mdpi")
+    fun multi_4x3() = menuShot("multi_4x3", "multi")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun join_a54() = menuShot("join_a54", "join")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun join_16x10() = menuShot("join_16x10", "join")
+
+    @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
+    fun room_16x9() = menuShot("room_16x9", "room", 0)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun room_16x10() = menuShot("room_16x10", "room", 0)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun room_a54() = menuShot("room_a54", "room", 0)
+
+    @Test @Config(qualifiers = "w840dp-h360dp-land-xhdpi")
+    fun room_21x9() = menuShot("room_21x9", "room", 0)
+
+    @Test @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun room_tablet() = menuShot("room_tablet", "room", 0)
+
+    @Test @Config(qualifiers = "w1024dp-h768dp-land-mdpi")
+    fun room_4x3() = menuShot("room_4x3", "room", 0)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun guest_a54() = menuShot("guest_a54", "guest", 1)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun guest_16x10() = menuShot("guest_16x10", "guest", 1)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun team_a54() = menuShot("team_a54", "room", 2)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun team_16x10() = menuShot("team_16x10", "room", 2)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun alone_a54() = menuShot("alone_a54", "room", 3)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun alone_16x10() = menuShot("alone_16x10", "room", 3)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun result_a54() = menuShot("result_a54", "result")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun result_16x10() = menuShot("result_16x10", "result")
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun home_a54() = menuShot("home_a54", "home")
