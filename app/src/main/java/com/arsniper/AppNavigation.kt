@@ -178,6 +178,14 @@ fun AppNavigation() {
         }
     }
 
+    // סקין: כשבוחרים נשק או סקין, כל הזוויות שלו מוכנות ברקע עוד לפני הקרב
+    val skinNow = com.arsniper.data.PlayerProfile.armorySkin
+    val weaponNow = com.arsniper.data.PlayerProfile.armoryWeapon
+    androidx.compose.runtime.LaunchedEffect(skinNow, weaponNow) {
+        kotlinx.coroutines.delay(1500)
+        com.arsniper.ui.game.WeaponSkin.prepare(context, com.arsniper.ui.game.WeaponMatrixArt.dirOf(context, weaponNow), skinNow)
+    }
+
     // בתפריטים: Mission Ready (Dean בחר); בקרב היהלומים אין מוזיקת תפריט; במשחק GameScreen בוחר את קטע העולם
     androidx.compose.runtime.LaunchedEffect(screen) {
         when (screen) {

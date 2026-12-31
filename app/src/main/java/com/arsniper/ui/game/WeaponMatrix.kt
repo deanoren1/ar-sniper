@@ -27,7 +27,7 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     private val cache = LruCache<Int, ImageBitmap>(CACHE_SIZE)
     private val pending = HashSet<Int>()
     /** הסקין שנבחר בחנות (פילטר, לכל נשק). null = בלי סקין */
-    private val skin: WeaponSkin? = WeaponSkin.load(assets, dir, skinId)
+    private val skin: WeaponSkin? = WeaponSkin.load(context, dir, skinId)
     // שני חוטי טעינה: התא הבא מוכן מהר יותר כשהכוונת זזה. עם סקין כל תמונה עולה יותר, אז שלושה
     private val loader = Executors.newFixedThreadPool(if (skin != null) 3 else 2)
     /** התאים שצריך עכשיו (התא המבוקש ושכניו): בקשה ישנה שהכוונת כבר עזבה מדולגת, כדי שלא תעכב את הנוכחית */
@@ -58,6 +58,8 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     var last: ImageBitmap? = null
 
     init {
+        // סקין: מכינים ברקע את כל הזוויות (אם זה לא קרה כבר בתפריט)
+        if (skin != null) WeaponSkin.prepare(context, dir, skinId)
         // התא הנייטרלי נטען מיד, כדי שתמיד יהיה מה לצייר
         decode(cellName(CENTER_COL, CENTER_ROW))?.let { cache.put(cellOf(CENTER_COL, CENTER_ROW), it); last = it }
         loader.execute {
@@ -68,7 +70,7 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     private fun cellName(col: Int, row: Int) = "c" + col.toString().padStart(2, '0') + "_r" + row + ".webp"
 
     private fun decode(name: String): ImageBitmap? = try {
-        assets.open("$dir/$name").use { stream ->
+        skin?.ready(name)?.asImageBitmap() ?: assets.open("$dir/$name").use { stream ->
             val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
             BitmapFactory.decodeStream(stream, null, options)?.let { skin?.apply(it, name) ?: WeaponTint.apply(it, look) }?.asImageBitmap()
         }
@@ -108,6 +110,9 @@ class WeaponMatrixArt(context: Context, val flash: ImageBitmap, private val dir:
     }
 
     companion object {
+        /** תיקיית הציורים של נשק מהחנות (הרובה הראשון, או נשק בלי ציורים משלו, משתמש ב-DIR) */
+        fun dirOf(context: Context, item: String): String = "weapon_$item".takeIf { d -> try { context.assets.list(d)?.isNotEmpty() == true } catch (_: Exception) { false } } ?: DIR
+
         const val DIR = "weapon_v10"
 
         /** הנשק הסגול (SHOTGUN ודומיו) */
