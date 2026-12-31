@@ -118,6 +118,7 @@ fun PopButton(
             .background(Brush.verticalGradient(listOf(color.top, color.bottom)), shape).border(u * 4f, color.rim, shape)
             .clickable(src, null, enabled = enabled, onClick = onClick)
     ) {
+        val bw = maxWidth
         val ic = h * 0.5f
         val side = h * 0.62f
         val parts = (if (icon != null || art != null) 1 else 0) + (if (artAfter != null) 1 else 0)
@@ -126,7 +127,7 @@ fun PopButton(
             if (art != null) Image(painterResource(art), null, modifier = Modifier.size(side))
             if (text.isNotEmpty()) {
                 if (icon != null || art != null) Spacer(Modifier.width(h * 0.14f))
-                OutlinedText(text, fontSize = fitFont(text, h * 0.46f, maxWidth - h * 0.5f - side * 1.2f * parts), maxLines = 1, tight = true)
+                OutlinedText(text, fontSize = fitFont(text, h * 0.46f, bw - h * 0.5f - side * 1.2f * parts), maxLines = 1, tight = true)
             }
             if (artAfter != null) { Spacer(Modifier.width(h * 0.12f)); Image(painterResource(artAfter), null, modifier = Modifier.size(side)) }
         }
