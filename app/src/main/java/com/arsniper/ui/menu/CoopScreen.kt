@@ -186,18 +186,20 @@ fun CoopScreen(
     val pending = CoopSync.pendingStart
     LaunchedEffect(pending) {
         val info = pending ?: return@LaunchedEffect
-        CoopSync.pendingStart = null
-        val style = ArenaStyle.values().getOrNull(info.style) ?: return@LaunchedEffect
-        val file = if (info.stage > 0) withContext(Dispatchers.IO) { StageAssets.install(context, style, info.stage) } else com.arsniper.data.PhotoRepository.currentFile(context)
-        val key = withContext(Dispatchers.IO) { runCatching { file?.let { AnalysisCache.keyFor(it) } }.getOrNull() }
-        if (key == null || key != info.key) {
-            error = if (info.stage > 0) "Update the game on both phones, then try again" else "The world did not arrive. Ask the host to press START again"
-        } else {
-            if (info.stage > 0) PhotoLibrary.select(context, file!!)
-            RoomSync.mode = info.mode
-            RoomSync.beginGame()
-            onStart(info.style, if (info.mode.coop) "guest" else "versus")
-        }
+        // cleared only at the end: clearing it first restarts this effect and cancels the work below
+        try {
+            val style = ArenaStyle.values().getOrNull(info.style)
+            val file = if (style == null) null else if (info.stage > 0) withContext(Dispatchers.IO) { StageAssets.install(context, style, info.stage) } else com.arsniper.data.PhotoRepository.currentFile(context)
+            val key = withContext(Dispatchers.IO) { runCatching { file?.let { AnalysisCache.keyFor(it) } }.getOrNull() }
+            if (key == null || key != info.key) {
+                error = if (info.stage > 0) "Update the game on both phones, then try again" else "The world did not arrive. Ask the host to press START again"
+            } else {
+                if (info.stage > 0) PhotoLibrary.select(context, file!!)
+                RoomSync.mode = info.mode
+                RoomSync.beginGame()
+                onStart(info.style, if (info.mode.coop) "guest" else "versus")
+            }
+        } finally { if (CoopSync.pendingStart === info) CoopSync.pendingStart = null }
     }
 
     // ---- the host: START
