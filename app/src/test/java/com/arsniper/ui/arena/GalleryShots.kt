@@ -84,7 +84,8 @@ class GalleryShots {
         com.arsniper.data.PlayerProfile.addTrophies(if (claimed) 330 else 130)
         if (claimed) for (i in 0..2) com.arsniper.data.PlayerProfile.claimRoad(i)
         rule.setContent {
-            if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, onShop = {}, initialTab = tab)
+            if (name.startsWith("choose")) com.arsniper.ui.menu.ChooseGameScreen(onBack = {}, onJourney = {}, onClassic = {}, onRandom = {}, onMyWorlds = {}, onShop = {})
+            else if (profile) com.arsniper.ui.menu.ProfileScreen(onBack = {}, onShop = {}, initialTab = tab)
             else com.arsniper.ui.menu.MainMenuScreen(onStart = {}, onShop = {}, onMultiplayer = {}, onArmory = {}, onSettings = {}, onStats = {})
         }
         rule.mainClock.advanceTimeBy(1500)
@@ -115,6 +116,21 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun mainmenu_frame_a54() = menuShot("mainmenu_frame_a54", false, 0, true)
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi", sdk = [34])
+    fun choose_a54() = menuShot("choose_a54", false)
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi", sdk = [34])
+    fun choose_16x10() = menuShot("choose_16x10", false)
+
+    @Test @Config(qualifiers = "w840dp-h360dp-land-xhdpi", sdk = [34])
+    fun choose_21x9() = menuShot("choose_21x9", false)
+
+    @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi", sdk = [34])
+    fun choose_16x9() = menuShot("choose_16x9", false)
+
+    @Test @Config(qualifiers = "w1280dp-h800dp-land-xhdpi", sdk = [34])
+    fun choose_tablet() = menuShot("choose_tablet", false)
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun mainmenu_a54() = menuShot("mainmenu_a54", false)

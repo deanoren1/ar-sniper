@@ -38,8 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arsniper.R
 import com.arsniper.data.PlayerProfile
-import com.arsniper.ui.components.AddCurrencyButton
-import com.arsniper.ui.components.CurrencyItem
 import com.arsniper.ui.components.GameButton
 import com.arsniper.ui.components.GameIcon
 import com.arsniper.ui.components.GameIconButton
@@ -52,7 +50,7 @@ import java.io.File
 
 // יחסי הגובה/רוחב של האמנות (כפי שנחתכה מגיליון הנכסים)
 private const val LOGO_RATIO = 708f / 177f
-private const val TITLE_RATIO = 738f / 116f
+private const val TITLE_RATIO = 1415f / 240f
 private const val JOURNEY_RATIO = 1400f / 1132f
 private const val CARD_RATIO = 1300f / 308f
 
@@ -60,7 +58,7 @@ private const val CARD_RATIO = 1300f / 308f
  * CHOOSE YOUR GAME: נפתח אחרי PLAY במסך הראשי.
  * שמאל: WORLD JOURNEY (הכרטיס הגדול). ימין: CLASSIC, RANDOM, MY WORLDS. מעל: הלוגו והכותרת.
  * כל כרטיס הוא תמונה אחת שלמה ולחיצה על כל השטח שלו (כולל PLAY שבתוך WORLD JOURNEY) פותחת את המצב.
- * המונים ו-+ זהים למסך הראשי. כל המידות יחסיות לגובה המסך, והקבוצה מוקטנת אם המסך צר.
+ * כפתור החזרה והמונים זהים ל-PROFILE ול-ARMORY. כל המידות יחסיות לגובה המסך, והקבוצה מוקטנת אם המסך צר.
  */
 @Composable
 fun ChooseGameScreen(
@@ -84,26 +82,35 @@ fun ChooseGameScreen(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
+        // הרקע רגוע יותר, כדי שהכרטיסים יובילו
+        Box(Modifier.fillMaxSize().background(Color(0x590A1A48)))
 
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val dir = LocalLayoutDirection.current
         val safeL = insets.calculateLeftPadding(dir)
         val safeR = insets.calculateRightPadding(dir)
         // אותה יחידה כמו במסך הראשי (קנבס 2560x1180), כדי שהמונים ו-+ יהיו באותו גודל בדיוק
-        val unit = h / 1180f // height sets the size of the counters and buttons on every phone
-        val margin = maxOf(unit * 28f, 10.dp)
+        val margin = maxOf(h * 0.024f, 10.dp)
 
         // לוגו משמאל לכותרת, באמצע בין כפתור החזרה למונים (המונים מימין, לכן הקבוצה מוזזת מעט שמאלה).
         // הכותרת והכרטיסים יחד ממורכזים לגובה: אותו מרווח מעליהם ומתחתם
-        val titleH = h * 0.115f
-        val titleW = w * 0.34f
-        val logoH = h * 0.132f
-        val logoW = logoH * LOGO_RATIO
-        val logoGap = w * 0.015f
+        val bu = h * 0.11f / 104f
+        val headL = maxOf(margin, safeL) + bu * (112f + 22f)
+        val headR = maxOf(margin, safeR) + bu * (232f + 214f + 14f + 22f)
+        val headW = w - headL - headR
+        // לוגו וכותרת חולקים את המקום שבין כפתור החזרה למונים
+        val logoGap = h * 0.02f
+        val wantTitle = h * 0.135f * TITLE_RATIO
+        val wantLogo = h * 0.13f * LOGO_RATIO
+        val fit = minOf(1f, headW / (wantTitle + wantLogo + logoGap))
+        val titleW = wantTitle * fit
+        val titleH = titleW / TITLE_RATIO
+        val logoW = wantLogo * fit
+        val logoH = logoW / LOGO_RATIO
         val cardsAreaH = h * 0.73f
         val titleY = maxOf((h - (titleH + h * 0.03f + cardsAreaH)) / 2, insets.calculateTopPadding())
         val groupW = logoW + logoGap + titleW
-        val groupX = (w * 0.41f - groupW / 2).coerceAtLeast(maxOf(margin, safeL) + unit * 150f)
+        val groupX = headL + (headW - groupW) / 2
 
         // אזור הכרטיסים: מתחת לכותרת, עם מרווח כפול מלמטה. הכרטיסים שומרים על הפרופורציות שלהם
         val colGap = h * 0.03f
@@ -136,23 +143,19 @@ fun ChooseGameScreen(
             if (i == 0) (left to top) to (jW to journeyH)
             else ((left + jW + colGap) to (top + (cardH + rowGap) * (i - 1))) to (cW to cardH)
 
-        // זוהר: עותק מטושטש של כל כרטיס מאחוריו, בצבעים של הכרטיס עצמו (Android 12 ומעלה; בגרסאות ישנות אין טשטוש ולכן לא מצויר)
+        // במקום זוהר ניאון: צל רך וכהה שמרים את הכרטיס מהרקע (Android 12 ומעלה)
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             cards.forEachIndexed { i, (sprite, _, _) ->
                 val (pos, size) = rect(i)
-                val gw = size.first * 1.03f
-                val gh = size.second * 1.06f
-                // שתי שכבות זוהר: אחת רחבה ואחת צמודה, כדי שהכרטיס ייראה מאיר
-                for (radius in listOf(0.12f, 0.06f)) {
-                    Image(
-                        painter = painterResource(sprite), contentDescription = null,
-                        contentScale = ContentScale.FillBounds,
-                        modifier = Modifier
-                            .offset(x = pos.first - (gw - size.first) / 2, y = pos.second - (gh - size.second) / 2)
-                            .requiredSize(gw, gh)
-                            .blur(size.second * radius, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
-                    )
-                }
+                Image(
+                    painter = painterResource(sprite), contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xB3030818)),
+                    modifier = Modifier
+                        .offset(x = pos.first, y = pos.second + cardH * 0.05f)
+                        .requiredSize(size.first, size.second)
+                        .blur(cardH * 0.07f, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
+                )
             }
         }
         cards.forEachIndexed { i, (sprite, label, action) ->
@@ -187,22 +190,19 @@ fun ChooseGameScreen(
             modifier = Modifier.offset(x = groupX, y = titleY + (titleH - logoH) / 2).requiredSize(logoW, logoH)
         )
 
-        // כפתור חזרה בפינה השמאלית העליונה
-        GameIconButton(
-            GameIcon.Back, onClick = onBack, style = GameButtonStyle.Secondary, size = maxOf(unit * 110f, 40.dp),
-            modifier = Modifier.align(Alignment.TopStart).padding(start = maxOf(margin, safeL), top = maxOf(margin, insets.calculateTopPadding()))
-        )
-        // מטבעות, יהלומים ו-+: כמו במסך הראשי
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(unit * 24f),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = maxOf(unit * 28f, insets.calculateTopPadding()), end = maxOf(unit * 28f, safeR))
-        ) {
-            CurrencyItem(R.drawable.ui_icon_coin, PlayerProfile.coins, "Coins", unit)
-            CurrencyItem(R.drawable.ui_icon_gem, PlayerProfile.diamonds, "Gems", unit)
-            AddCurrencyButton(onClick = onShop, unit = unit)
+        // כפתור חזרה ומונים: אותם רכיבים ואותם מקומות כמו ב-PROFILE וב-ARMORY (docs/DESIGN_SYSTEM.md)
+        androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().offset(y = titleY + titleH / 2 - bu * 35f)
+                    .padding(start = maxOf(margin, safeL), end = maxOf(margin, safeR))
+            ) {
+                com.arsniper.ui.shop.ShopBackButton(bu, onBack)
+                Spacer(Modifier.weight(1f))
+                com.arsniper.ui.shop.CurrencyPill({ Image(painterResource(R.drawable.ui_icon_coin), "Coins", modifier = it) }, PlayerProfile.coins, bu, Modifier.size(bu * 232f, bu * 66f), onShop, navy = true)
+                Spacer(Modifier.size(bu * 14f))
+                com.arsniper.ui.shop.CurrencyPill({ Image(painterResource(R.drawable.ui_icon_gem), "Gems", modifier = it) }, PlayerProfile.diamonds, bu, Modifier.size(bu * 214f, bu * 66f), onShop, navy = true)
+            }
         }
     }
 }
