@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,13 +52,13 @@ import com.arsniper.ui.theme.GameButtonStyle
 
 /**
  * ARMORY, after Dean's reference (purple cave, tabs on the left, 6 cards, details panel on the right).
- * Responsive: the header is 11% of the height; the body is split 16.5 / 51.5 / 30.5 of the usable width
+ * Responsive: the header is 11% of the height; the left menu is 16.5% of the usable width, the rest is cards 47.5 : details 34
  * (sidebar / cards / details) with equal gutters; the cards and the details panel size everything inside them
  * from the space they actually get (see ShopKit). All values shown are the player's real data.
  */
 @Composable
-fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
-    var tab by remember { mutableStateOf(ArmoryTab.Guns) }
+fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}, initialTab: ArmoryTab = ArmoryTab.Guns) {
+    var tab by remember { mutableStateOf(initialTab) }
     var selectedId by remember { mutableStateOf(PlayerProfile.armoryWeapon) }
     var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(message) { if (message != null) { kotlinx.coroutines.delay(1800); message = null } }
@@ -80,10 +79,9 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     titleAlignment = Alignment.CenterStart, showAi = false
                 ) { hh -> ArmoryTitle(hh) }
 
-                // the reference leaves the floor of the background open under the panels: details panel down to 92.5% of the
-                // height, cards panel down to 77.5% (the sidebar's mascot still reaches the bottom)
-                val panelH = m.h * 0.925f - m.headerH
-                val cardsH = m.h * 0.775f - m.headerH
+                // Dean: the weapons must be big and the shop must use the whole screen, so both panels reach the bottom margin
+                val panelH = m.h - m.headerH - m.gutter
+                val cardsH = panelH
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(m.gutter),
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(start = m.gutter, end = m.gutter)
@@ -106,14 +104,14 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     )
 
                     // middle: category bar and the 3x2 cards
-                    Column(Modifier.weight(43f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
-                        CategoryBar(tab, m.u, Modifier.fillMaxWidth().height(m.u * 96f))
+                    Column(Modifier.weight(47.5f).height(cardsH), verticalArrangement = Arrangement.spacedBy(m.small)) {
+                        CategoryBar(tab, m.u * 0.72f, Modifier.fillMaxWidth().height(m.u * 66f))
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             GlowFrame(Modifier.fillMaxSize(), corner = m.u * 60f, alpha = 0.55f)
                             BoxWithConstraints(Modifier.fillMaxSize().padding(m.u * 16f)) {
                                 // שבע יכולות: ארבע בשורה
                                 val cols = if (items.size > 6) 4 else 3
-                                val g = gridCells(maxWidth, maxHeight, cols, 2, gap = m.u * 16f, minAspect = 0.84f, maxAspect = 1.1f)
+                                val g = gridCells(maxWidth, maxHeight, cols, 2, gap = m.u * 12f, minAspect = if (cols == 4) 0.62f else 0.78f, maxAspect = 1.35f)
                                 items.take(cols * 2).forEachIndexed { i, item ->
                                     ItemTile(
                                         item, item.id == selected.id, g.cw, g.ch,
@@ -125,7 +123,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}) {
                     }
 
                     // right: details of the selected item inside Dean's frame
-                    Box(Modifier.weight(38.5f).height(panelH)) {
+                    Box(Modifier.weight(34f).height(panelH)) {
                         GlowFrame(Modifier.fillMaxSize(), corner = m.u * 70f)
                         DetailPanel(selected, Modifier.fillMaxSize(), onMessage = { message = it }, onGetCurrency = onGetCurrency)
                     }
@@ -339,12 +337,12 @@ private fun ItemTile(item: ArmoryItem, selected: Boolean, cw: Dp, ch: Dp, modifi
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize().padding(top = cu * 24f, bottom = cu * 16f, start = cu * 14f, end = cu * 14f)
+            modifier = Modifier.fillMaxSize().padding(top = cu * 18f, bottom = cu * 14f, start = cu * 9f, end = cu * 9f)
         ) {
             // the art takes all the height the name and stars leave, keeping its proportions
             Image(
                 painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth(0.94f).weight(1f)
+                modifier = Modifier.fillMaxWidth().weight(1f)
             )
             Spacer(Modifier.height(cu * 4f))
             val name = titleCase(item.title)
@@ -405,6 +403,23 @@ private fun CheckBadge(unit: Dp, modifier: Modifier) {
     }
 }
 
+/** "Lv.3 >> Lv.4" (or "Lv.30 MAX") */
+@Composable
+private fun LevelStep(level: Int, next: Boolean, pu: Dp) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val gold = Color(0xFFFFD34A)
+        OutlinedText("Lv.$level", fontSize = (pu * 32f).tsp(), color = gold, maxLines = 1, tight = true)
+        Spacer(Modifier.width(pu * 10f))
+        if (next) {
+            DoubleChevron(Modifier.size(pu * 36f, pu * 26f))
+            Spacer(Modifier.width(pu * 10f))
+            OutlinedText("Lv.${level + 1}", fontSize = (pu * 32f).tsp(), color = gold, maxLines = 1, tight = true)
+        } else {
+            OutlinedText("MAX", fontSize = (pu * 30f).tsp(), color = Color(0xFF7DF55A), maxLines = 1, tight = true)
+        }
+    }
+}
+
 /**
  * Details of the selected item, laid out like the reference (pu = one unit of its 625x760 panel):
  * category icon + name with the rarity badge under it; the item big on its pedestal (takes the height that is left);
@@ -431,18 +446,25 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     Column {
                         OutlinedText(name, fontSize = fitFont(name, pu * 50f, nameW), maxLines = 1, tight = true)
                         Spacer(Modifier.height(pu * 4f))
-                        OutlinedText(
-                            item.rarity.title.uppercase(), fontSize = (pu * 26f).tsp(), maxLines = 1, tight = true,
-                            modifier = Modifier
-                                .background(Brush.verticalGradient(listOf(rarityColor(item.rarity), rarityColor(item.rarity).copy(alpha = 0.75f))), RoundedCornerShape(pu * 20f))
-                                .border(pu * 3f, Color(0xFFF0D8FF), RoundedCornerShape(pu * 20f))
-                                .padding(horizontal = pu * 22f, vertical = pu * 4f)
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedText(
+                                item.rarity.title.uppercase(), fontSize = (pu * 26f).tsp(), maxLines = 1, tight = true,
+                                modifier = Modifier
+                                    .background(Brush.verticalGradient(listOf(rarityColor(item.rarity), rarityColor(item.rarity).copy(alpha = 0.75f))), RoundedCornerShape(pu * 20f))
+                                    .border(pu * 3f, Color(0xFFF0D8FF), RoundedCornerShape(pu * 20f))
+                                    .padding(horizontal = pu * 18f, vertical = pu * 4f)
+                            )
+                            // the level sits beside the badge (not in a row of its own), so the weapon gets that height
+                            if (levels) {
+                                Spacer(Modifier.width(pu * 16f))
+                                LevelStep(level, next, pu)
+                            }
+                        }
                     }
                 }
             }
             // the item on its pedestal: no video (Dean's choice), so the weapon gets the whole width
-            Spacer(Modifier.height(pu * 10f))
+            Spacer(Modifier.height(pu * 6f))
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 // blue rays and the glowing ring behind the item (Dean's design): the art keeps its own proportions
                 // (stretched to the panel's width the ring went flat) and its edges fade into the panel, no frame
@@ -471,36 +493,11 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                 )
                 Image(
                     painterResource(iconOf(item)), null, contentScale = ContentScale.Fit,
-                    // as big as the box allows, but never taller than in the reference (tall panels on squarer screens)
-                    modifier = Modifier.fillMaxWidth(0.95f).fillMaxHeight(1f).heightIn(max = pu * 250f).align(Alignment.TopCenter)
+                    // as big as the box allows
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             Spacer(Modifier.height(pu * 8f))
-            // Lv.3 >> Lv.4
-            if (levels) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.height(pu * 64f)
-                            .background(Color(0xFF120A38), RoundedCornerShape(pu * 22f))
-                            .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
-                            .padding(horizontal = pu * 34f)
-                    ) {
-                        val gold = Color(0xFFFFD34A)
-                        OutlinedText("Lv. $level", fontSize = (pu * 46f).tsp(), color = gold, maxLines = 1, tight = true)
-                        if (next) {
-                            Spacer(Modifier.width(pu * 26f))
-                            DoubleChevron(Modifier.size(pu * 58f, pu * 40f))
-                            Spacer(Modifier.width(pu * 26f))
-                            OutlinedText("Lv. ${level + 1}", fontSize = (pu * 46f).tsp(), color = gold, maxLines = 1, tight = true)
-                        } else {
-                            Spacer(Modifier.width(pu * 20f))
-                            OutlinedText("MAX", fontSize = (pu * 40f).tsp(), color = Color(0xFF7DF55A), maxLines = 1, tight = true)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(pu * 12f))
-            }
             // stats, grouped in one box
             Column(
                 verticalArrangement = Arrangement.spacedBy(pu * 2f),
@@ -521,11 +518,11 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     StatRow(R.drawable.arm_ic_range, "Range", item.stats[2] / 100f, "${item.stats[2]}", null, pu)
                     StatRow(
                         R.drawable.arm_ic_range, "Reload", ((3f - rel(lv)) / 2.4f).coerceIn(0.05f, 1f), "%.1f s".format(rel(lv)),
-                        if (next) "-%.1f".format(rel(lv) - rel(nx)) else null, pu
+                        if (next && rel(lv) - rel(nx) >= 0.05f) "-%.1f".format(rel(lv) - rel(nx)) else null, pu
                     )
                     StatRow(
                         R.drawable.arm_ic_mag, "Magazine", (item.stats[3] * Armory.levelMagazine(lv) / 100f).coerceAtMost(1f), "${mag(lv)}",
-                        if (next) "+${mag(nx) - mag(lv)}" else null, pu
+                        if (next && mag(nx) > mag(lv)) "+${mag(nx) - mag(lv)}" else null, pu
                     )
                 } else {
                     val l1 = if (item.tab == ArmoryTab.Abilities) item.tagline else "Cosmetic only: no battle advantage."
@@ -539,7 +536,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                     }
                 }
             }
-            Spacer(Modifier.height(pu * 18f))
+            Spacer(Modifier.height(pu * 12f))
             val upgrade = {
                 if (PlayerProfile.upgradeItem(item.id)) onMessage("${titleCase(item.title)} upgraded to Lv.${level + 1}")
                 else { onMessage("Not enough coins"); onGetCurrency() }

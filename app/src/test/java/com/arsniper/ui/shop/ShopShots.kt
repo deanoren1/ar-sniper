@@ -100,4 +100,16 @@ class ShopShots {
 
     @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
     fun shop_coins_a54() = shot("shop_coins_a54") { CurrencyShopScreen(onBack = {}, onArmory = {}, initialTab = 0) }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun armory_heavy_a54() = shot("armory_heavy_a54") { ArmoryScreen(onBack = {}, initialTab = com.arsniper.game.progress.ArmoryTab.Heavy) }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun armory_special_a54() = shot("armory_special_a54") { ArmoryScreen(onBack = {}, initialTab = com.arsniper.game.progress.ArmoryTab.Special) }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun armory_skins_a54() = shot("armory_skins_a54") { ArmoryScreen(onBack = {}, initialTab = com.arsniper.game.progress.ArmoryTab.Skins) }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun armory_abilities_a54() = shot("armory_abilities_a54") { ArmoryScreen(onBack = {}, initialTab = com.arsniper.game.progress.ArmoryTab.Abilities) }
 }
