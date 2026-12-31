@@ -11,6 +11,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import com.arsniper.ui.components.BigStars
+import com.arsniper.ui.components.Crest
+import com.arsniper.ui.components.CrestPopup
+import com.arsniper.ui.components.Ds
+import com.arsniper.ui.components.PopButton
+import com.arsniper.ui.components.PopColor
+import com.arsniper.ui.components.PopupLayer
+import com.arsniper.ui.components.RewardTile
+import com.arsniper.ui.shop.tsp
 import com.arsniper.ui.components.CurrencyPill
 import com.arsniper.ui.components.GameButton
 import com.arsniper.ui.components.GameIcon
@@ -271,7 +280,7 @@ fun DamageFlash(alpha: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** מסך סיום: ניצחון (עם כוכבים) או הפסד. REVIVE ביהלומים, PLAY AGAIN, ויציאה לתפריט */
+/** the end of a battle: VICTORY or DEFEAT, one family (PopupKit) */
 @Composable
 fun EndOverlay(
     won: Boolean,
@@ -286,120 +295,77 @@ fun EndOverlay(
     onRetry: () -> Unit,
     onMenu: () -> Unit = {},
     onNext: (() -> Unit)? = null,
+    nextLabel: String = "WORLD MAP",
     bonusText: String? = null,
-    difficultyTitle: String? = null,
-    /** עולם אישי: השיא (גלים שהושלמו), והאם הוא נשבר עכשיו. -1 = לא עולם אישי */
+    /** an own world: the record (waves beaten) and whether it was broken now. -1 = not an own world */
     ownBest: Int = -1,
     newRecord: Boolean = false,
-    /** עולם אישי אחרי ניצחון: להמשיך לאינסופי */
+    /** an own world after a victory: go on without an end */
     onKeepGoing: (() -> Unit)? = null,
-    /** החייאה בצפייה בפרסומת: null = לא זמינה (כבר נוצלה), אחרת מצב הטעינה שלה */
+    /** revive by watching an ad: null = not offered (co-op), otherwise how its loading stands */
     adRevive: com.arsniper.ads.ReviveAd.State? = null,
     onAdRevive: () -> Unit = {},
+    /** what this battle changed; 0 = not shown */
+    trophies: Int = 0,
+    xp: Int = 0,
     modifier: Modifier = Modifier
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xB3081028))
-    ) {
-        if (!won) GameOverPanel(
-            wave = wave, score = score, totalCoins = totalCoins, diamonds = diamonds,
-            reviveCost = reviveCost, difficultyTitle = difficultyTitle,
-            onRevive = onRevive, onRetry = onRetry, onMenu = onMenu, adRevive = adRevive, onAdRevive = onAdRevive
-        )
-        if (!won && ownBest >= 0) OwnRecord(ownBest, newRecord, Modifier.align(Alignment.CenterStart).padding(start = 12.dp).width(112.dp))
-        if (won) NavyPanel(modifier = Modifier.width(380.dp)) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp)
-            ) {
-                OutlinedText(
-                    text = if (ownBest >= 0) "WORLD BEATEN!" else if (won) "ARENA CLEAR!" else "GAME OVER",
-                    fontSize = 30.sp,
-                    color = if (won) GameColors.Yellow else Color(0xFFFF6E6E),
-                    outlineWidth = 10f
-                )
-                if (ownBest >= 0) {
-                    OwnRecord(ownBest, newRecord, Modifier.fillMaxWidth(), wide = true)
-                } else if (won) {
-                    StarRow(stars = stars, size = 32.dp, animate = true)
-                } else {
-                    OutlinedText("You reached wave $wave", fontSize = 18.sp, outline = null)
-                }
-                OutlinedText("EARNED THIS GAME", fontSize = 12.sp, color = GameColors.Ice, outline = null)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CurrencyPill(amount = score, isGems = false, prefix = "+")
-                    if (diamondsGained > 0) CurrencyPill(amount = diamondsGained, isGems = true, prefix = "+")
-                }
-                if (bonusText != null) {
-                    OutlinedText(bonusText, fontSize = 14.sp, color = GameColors.Yellow, outline = null)
-                }
-                OutlinedText(
-                    "Total: $totalCoins coins  \u00B7  $diamonds gems" + (if (difficultyTitle != null) "  \u00B7  $difficultyTitle" else ""),
-                    fontSize = 14.sp, color = GameColors.Ice, outline = null
-                )
-                if (!won && reviveCost > 0) {
-                    GameButton(
-                        text = "REVIVE  $reviveCost GEMS",
-                        onClick = onRevive,
-                        enabled = diamonds >= reviveCost,
-                        style = GameButtonStyle.Secondary,
-                        height = 46.dp,
-                        fontSize = 18.sp,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (diamonds < reviveCost) {
-                        OutlinedText("Need $reviveCost gems (you have $diamonds)", fontSize = 12.sp, color = GameColors.Sky, outline = null)
-                    }
-                }
-                if (onKeepGoing != null) {
-                    GameButton(
-                        text = "KEEP GOING",
-                        onClick = onKeepGoing,
-                        icon = GameIcon.Play,
-                        style = GameButtonStyle.Primary,
-                        height = 46.dp,
-                        fontSize = 20.sp,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedText("Endless waves, a boss every 5. Your coins are safe.", fontSize = 12.sp, color = GameColors.Ice, outline = null)
-                }
-                if (won && onNext != null) {
-                    GameButton(
-                        text = "NEXT ARENA",
-                        onClick = onNext,
-                        icon = GameIcon.Play,
-                        style = GameButtonStyle.Primary,
-                        height = 44.dp,
-                        fontSize = 18.sp,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GameIconButton(GameIcon.Home, onClick = onMenu, style = GameButtonStyle.Secondary, size = 44.dp)
-                    GameButton(
-                        text = "PLAY AGAIN",
-                        onClick = onRetry,
-                        icon = GameIcon.Restart,
-                        style = GameButtonStyle.Success,
-                        height = 44.dp,
-                        fontSize = 18.sp,
-                        modifier = Modifier.width(220.dp)
-                    )
-                }
+) = PopupLayer(modifier) { m ->
+    val u = m.u
+    val own = ownBest >= 0
+    val medal = if (own) com.arsniper.game.progress.OwnWorld.medal(ownBest) else null
+    val next = if (own) com.arsniper.game.progress.OwnWorld.next(ownBest) else null
+    val medalRes = medal?.let { medalArt(it) } ?: com.arsniper.R.drawable.trophy_wood
+    val num = { v: Int -> String.format(java.util.Locale.US, "%,d", v) }
+    val home: @Composable (Modifier) -> Unit = { PopButton(m, "", PopColor.Blue, it, icon = GameIcon.Home, onClick = onMenu) }
+    if (won) CrestPopup(m, Crest.Win, if (own) "WORLD BEATEN!" else "VICTORY!", width = 1060f, crestW = 580f) {
+        if (own) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u * 24f)) {
+            Image(androidx.compose.ui.res.painterResource(medalRes), medal?.title, modifier = Modifier.size(u * 150f))
+            Column {
+                OutlinedText(if (newRecord) "NEW RECORD!" else "BEST", fontSize = (u * 40f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
+                OutlinedText("WAVE $ownBest", fontSize = (u * 62f).tsp(), maxLines = 1, tight = true)
+                if (next != null) OutlinedText("${next.title}: wave ${next.waves}", fontSize = (u * 32f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
             }
+        } else BigStars(m, stars)
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 18f)) {
+            RewardTile(m, com.arsniper.R.drawable.shop_coin2, "+${num(score)}", "COINS", Modifier.weight(1f))
+            if (diamondsGained > 0) RewardTile(m, com.arsniper.R.drawable.ui_icon_gem, "+$diamondsGained", "GEMS", Modifier.weight(1f))
+            if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, if (trophies > 0) "+$trophies" else "$trophies", "TROPHIES", Modifier.weight(1f))
+            if (xp > 0) RewardTile(m, com.arsniper.R.drawable.hi_xp, "+$xp", "XP", Modifier.weight(1f))
+        }
+        if (bonusText != null) OutlinedText(bonusText, fontSize = (u * 36f).tsp(), color = Ds.Gold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (onKeepGoing != null) OutlinedText("KEEP GOING: endless waves, a boss every 5. Your coins are safe.", fontSize = (u * 31f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
+            val main = onKeepGoing ?: onNext
+            home(Modifier.width(u * 130f))
+            PopButton(m, "PLAY AGAIN", if (main == null) PopColor.Green else PopColor.Blue, Modifier.weight(1f), icon = GameIcon.Restart, onClick = onRetry)
+            if (main != null) PopButton(m, if (onKeepGoing != null) "KEEP GOING" else nextLabel, PopColor.Green, Modifier.weight(1.2f), icon = GameIcon.Play, onClick = main)
+        }
+    } else CrestPopup(m, Crest.Lose, "DEFEAT", width = 900f, crestW = 580f) {
+        Row {
+            OutlinedText("YOU REACHED WAVE ", fontSize = (u * 48f).tsp(), maxLines = 1, tight = true)
+            OutlinedText("$wave", fontSize = (u * 48f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 18f)) {
+            RewardTile(m, com.arsniper.R.drawable.shop_coin2, "+${num(score)}", "COINS", Modifier.weight(1f), 160f)
+            if (own) RewardTile(m, medalRes, "WAVE $ownBest", if (newRecord) "NEW RECORD!" else if (next != null) "BEST  -  ${next.title}: wave ${next.waves}" else "BEST", Modifier.weight(1f), 160f)
+            if (trophies != 0) RewardTile(m, com.arsniper.R.drawable.hi_laurel, "$trophies", "TROPHIES", Modifier.weight(1f), 160f, Color(0xFFFF9A8E))
+        }
+        if (bonusText != null) OutlinedText(bonusText, fontSize = (u * 34f).tsp(), color = Ds.Gold, maxLines = 1, tight = true)
+        // both ways to go on are equal: the same size, side by side
+        if (reviveCost > 0 || adRevive != null) Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
+            if (reviveCost > 0) PopButton(m, "REVIVE  $reviveCost", PopColor.Blue, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.ui_icon_gem, enabled = diamonds >= reviveCost, onClick = onRevive)
+            if (adRevive != null) {
+                val ready = adRevive == com.arsniper.ads.ReviveAd.State.Ready
+                PopButton(m, if (ready) "REVIVE" else if (adRevive == com.arsniper.ads.ReviveAd.State.Loading) "LOADING" else "NO AD NOW", PopColor.Green, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.hi_ad, enabled = ready, onClick = onAdRevive)
+            }
+        }
+        if (reviveCost > 0 && diamonds < reviveCost) OutlinedText("You have $diamonds gems, a revive costs $reviveCost", fontSize = (u * 30f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
+            home(Modifier.width(u * 130f))
+            PopButton(m, "PLAY AGAIN", if (reviveCost > 0 || adRevive != null) PopColor.Blue else PopColor.Green, Modifier.weight(1f), icon = GameIcon.Restart, onClick = onRetry)
         }
     }
 }
-
-/** צבע הלוח של GAME OVER מתחת לכפתורים */
-private val PANEL_NAVY = Color(0xFF012269)
 
 /** הציור של גביע העולם האישי */
 fun medalArt(medal: com.arsniper.game.progress.OwnWorld.Medal): Int = when (medal) {
@@ -407,31 +373,6 @@ fun medalArt(medal: com.arsniper.game.progress.OwnWorld.Medal): Int = when (meda
     com.arsniper.game.progress.OwnWorld.Medal.Silver -> com.arsniper.R.drawable.trophy_silver
     com.arsniper.game.progress.OwnWorld.Medal.Gold -> com.arsniper.R.drawable.trophy_gold
     com.arsniper.game.progress.OwnWorld.Medal.Diamond -> com.arsniper.R.drawable.trophy_legend
-}
-
-/** השיא והגביע של העולם, ומה צריך לגביע הבא */
-@Composable
-private fun OwnRecord(best: Int, newRecord: Boolean, modifier: Modifier, wide: Boolean = false) {
-    val medal = com.arsniper.game.progress.OwnWorld.medal(best)
-    val next = com.arsniper.game.progress.OwnWorld.next(best)
-    val art: @Composable () -> Unit = {
-        Image(
-            androidx.compose.ui.res.painterResource(medal?.let { medalArt(it) } ?: com.arsniper.R.drawable.trophy_wood), medal?.title,
-            modifier = Modifier.size(if (wide) 62.dp else 80.dp)
-        )
-    }
-    val text: @Composable () -> Unit = {
-        OutlinedText(if (newRecord) "NEW RECORD!" else "BEST", fontSize = 14.sp, color = GameColors.Yellow, outline = null, maxLines = 1)
-        OutlinedText("WAVE $best", fontSize = 20.sp, maxLines = 1)
-        if (next != null) OutlinedText("${next.title}: wave ${next.waves}", fontSize = 12.sp, color = GameColors.Ice, outline = null, maxLines = 1)
-    }
-    if (wide) Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        art()
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { text() }
-    } else Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xE60A1A4A)).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) { art(); text() }
 }
 
 /** קו החיים של הבוס: פס רחב עם שם, שנהיה אדום ורועד קלות כשהוא כועס. fraction = החיים שנשארו (0..1) */
@@ -479,125 +420,6 @@ fun BossBar(fraction: Float, enraged: Boolean, modifier: Modifier = Modifier, na
     }
 }
 
-
-/**
- * מסך GAME OVER מהעיצוב החדש: התמונה היא המסגרת, והמספרים והכפתורים מצוירים עליה.
- * עם revive: התמונה המלאה. בלי revive: גרסה בלי שורת ההחייאה.
- * הקואורדינטות בפיקסלים של התמונה (950 רוחב).
- */
-@Composable
-private fun GameOverPanel(
-    wave: Int,
-    score: Int,
-    totalCoins: Int,
-    diamonds: Int,
-    reviveCost: Int,
-    difficultyTitle: String?,
-    onRevive: () -> Unit,
-    onRetry: () -> Unit,
-    onMenu: () -> Unit,
-    adRevive: com.arsniper.ads.ReviveAd.State? = null,
-    onAdRevive: () -> Unit = {}
-) {
-    // כפתור הפרסומת תמיד מוצג (null = משחק משותף, אין פרסומות)
-    val adOffer = adRevive != null
-    val canRevive = reviveCost > 0 || adOffer
-    val imgH = if (canRevive) 925f else 798f
-    val shift = if (canRevive) 0f else -127f
-    androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val hPx = constraints.maxHeight * 0.97f
-        val wPx = minOf(hPx * 950f / imgH, constraints.maxWidth * 0.86f)
-        val k = wPx / 950f
-        fun u(px: Float) = with(density) { (px * k).toDp() }
-        fun f(px: Float) = with(density) { (px * k).toSp() }
-        Box(modifier = Modifier.width(u(950f)).height(u(imgH))) {
-            Image(
-                painter = androidx.compose.ui.res.painterResource(
-                    if (canRevive) com.arsniper.R.drawable.gameover_panel_revive else com.arsniper.R.drawable.gameover_panel
-                ),
-                contentDescription = null,
-                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize()
-            )
-            // You reached wave N
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.offset(x = u(130f), y = u(296f)).width(u(690f)).height(u(60f))
-            ) {
-                OutlinedText("You reached wave ", fontSize = f(40f), outline = null)
-                OutlinedText("$wave", fontSize = f(40f), color = Color(0xFFFFD43B), outline = null)
-            }
-            // מטבעות שהרווחת
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.offset(x = u(556f), y = u(447f)).width(u(140f)).height(u(64f))
-            ) {
-                OutlinedText(
-                    "$score",
-                    fontSize = f(if ("$score".length > 4) 38f else 46f),
-                    outline = null
-                )
-            }
-            // סה"כ
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.offset(x = u(415f), y = u(536f)).width(u(385f)).height(u(40f))
-            ) {
-                OutlinedText(
-                    "Total: $totalCoins coins" + (if (difficultyTitle != null) "  \u00B7  " else ""),
-                    fontSize = f(28f), color = Color(0xFFE3E9FF), outline = null
-                )
-                if (difficultyTitle != null) {
-                    OutlinedText(difficultyTitle, fontSize = f(28f), color = Color(0xFF2AA8FF), outline = null)
-                }
-            }
-            if (adOffer) {
-                // שני כפתורים (או אחד רחב) במקום הכפתור המצויר של היהלומים
-                val ready = adRevive == com.arsniper.ads.ReviveAd.State.Ready
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(u(18f)),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.offset(x = u(62f), y = u(607f)).size(width = u(829f), height = u(121f)).background(PANEL_NAVY)
-                ) {
-                    if (reviveCost > 0) GameButton(
-                        text = "REVIVE  $reviveCost GEMS", onClick = onRevive, enabled = diamonds >= reviveCost,
-                        style = GameButtonStyle.Secondary, height = u(109f), fontSize = f(34f), modifier = Modifier.weight(1f)
-                    )
-                    GameButton(
-                        text = if (ready) (if (reviveCost > 0) "WATCH AD" else "WATCH AD TO REVIVE")
-                            else if (adRevive == com.arsniper.ads.ReviveAd.State.Loading) "LOADING" else "NO AD NOW",
-                        onClick = onAdRevive, enabled = ready, icon = GameIcon.Play,
-                        style = GameButtonStyle.Success, height = u(109f), fontSize = f(if (reviveCost > 0) 34f else 42f), modifier = Modifier.weight(1f)
-                    )
-                }
-            } else if (canRevive) {
-                val enabled = diamonds >= reviveCost
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .offset(x = u(68f), y = u(613f)).size(width = u(817f), height = u(109f))
-                        .clip(RoundedCornerShape(u(40f)))
-                        .then(if (enabled) Modifier else Modifier.background(Color(0xCC0A1230)))
-                        .clickable(enabled = enabled, onClick = onRevive)
-                ) {
-                    if (!enabled) OutlinedText("Need $reviveCost gems (you have $diamonds)", fontSize = f(34f), color = GameColors.Sky, outline = null)
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .offset(x = u(70f), y = u(745f + shift)).size(width = u(175f), height = u(123f))
-                    .clip(RoundedCornerShape(u(30f))).clickable(onClick = onMenu)
-            )
-            Box(
-                modifier = Modifier
-                    .offset(x = u(275f), y = u(745f + shift)).size(width = u(608f), height = u(127f))
-                    .clip(RoundedCornerShape(u(40f))).clickable(onClick = onRetry)
-            )
-        }
-    }
-}
 
 /**
  * סוף גל: הבאנר החדש (כוכבים ולב כבר מצוירים בו). שלושת הכוכבים מהבהבים בזה אחר זה בהילה, ואם יש לב הוא נדלק אחריהם.

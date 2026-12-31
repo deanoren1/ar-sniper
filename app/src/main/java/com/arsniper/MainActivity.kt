@@ -107,22 +107,10 @@ class MainActivity : ComponentActivity() {
                 if (!StageTest.on) com.arsniper.update.UpdateDialog()
                 var crashText by androidx.compose.runtime.remember { mutableStateOf(lastCrash) }
                 if (crashText != null) {
-                    AlertDialog(
-                        onDismissRequest = { },
-                        title = { Text("Last crash") },
-                        text = {
-                            Text(
-                                text = crashText ?: "",
-                                fontSize = 9.sp,
-                                modifier = Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState())
-                            )
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                try { crashFile.delete() } catch (_: Throwable) { }
-                                crashText = null
-                            }) { Text("OK") }
-                        }
+                    com.arsniper.ui.components.GameDialog(
+                        "THE GAME CLOSED LAST TIME", crashText ?: "", "OK",
+                        { try { crashFile.delete() } catch (_: Throwable) { }; crashText = null },
+                        R.drawable.hi_sad, dismiss = null, cancelable = false
                     )
                 }
               }

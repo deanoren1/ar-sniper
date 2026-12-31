@@ -68,7 +68,7 @@ fun ArmoryScreen(onBack: () -> Unit, onGetCurrency: () -> Unit = {}, initialTab:
     val selected = items.firstOrNull { it.id == selectedId } ?: items.first()
 
     androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
-    Box(Modifier.fillMaxSize().background(Color(0xFF120A2E))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0A192E))) {
         Image(painterResource(R.drawable.arm_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         // content inside the safe area (camera cutout, rounded corners); the background stays full-bleed
         ShopSafeArea { m ->
@@ -150,8 +150,8 @@ private fun ArmoryTitle(hh: Dp) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.height(hh * 0.78f)
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A1868), Color(0xFF120A38))), shape)
-            .border(k * 4f, Brush.horizontalGradient(listOf(Color(0xFF8A4DFF), Color(0xFFE07BFF), Color(0xFF8A4DFF))), shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF183A68), Color(0xFF0A1E38))), shape)
+            .border(k * 4f, Brush.horizontalGradient(listOf(Color(0xFF4D96FF), Color(0xFF7BAAFF), Color(0xFF4D96FF))), shape)
             .padding(start = k * 22f, end = k * 34f)
     ) {
         Crosshair(Modifier.size(k * 62f))
@@ -241,8 +241,8 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
     }
     BoxWithConstraints(
         modifier
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A1660), Color(0xFF140A36))), RoundedCornerShape(u * 43f))
-            .border(u * 3f, Brush.horizontalGradient(listOf(Color(0xFF7A4DFF), Color(0xFFC06BFF), Color(0xFF7A4DFF))), RoundedCornerShape(u * 43f))
+            .background(Brush.verticalGradient(listOf(Color(0xFF163560), Color(0xFF0A1D36))), RoundedCornerShape(u * 43f))
+            .border(u * 3f, Brush.horizontalGradient(listOf(Color(0xFF4D98FF), Color(0xFF6BA3FF), Color(0xFF4D98FF))), RoundedCornerShape(u * 43f))
             .padding(horizontal = u * 18f)
     ) {
         val barW = maxWidth // read here: the bar's scope is not reachable implicitly inside the Row
@@ -251,11 +251,11 @@ private fun CategoryBar(tab: ArmoryTab, u: Dp, modifier: Modifier) {
             Spacer(Modifier.width(u * 14f))
             OutlinedText(tab.title, fontSize = fitFont(tab.title, u * 56f, barW * 0.34f), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 26f))
-            OutlinedText("/", fontSize = (u * 40f).tsp(), color = Color(0xFF6A5AB0), maxLines = 1, tight = true)
+            OutlinedText("/", fontSize = (u * 40f).tsp(), color = Color(0xFF5A7FB0), maxLines = 1, tight = true)
             Spacer(Modifier.width(u * 12f))
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 // one line: the bar is wide and low
-                OutlinedText(tagline, fontSize = fitFont(tagline, u * 38f, maxWidth), color = Color(0xFFE6DCFF), maxLines = 1, tight = true)
+                OutlinedText(tagline, fontSize = fitFont(tagline, u * 38f, maxWidth), color = Color(0xFFDCEBFF), maxLines = 1, tight = true)
             }
         }
     }
@@ -371,8 +371,8 @@ private fun LockBadge(unit: Dp) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(unit * 40f).clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF3A2C86), Color(0xFF1C1450))))
-            .border(unit * 3f, Color(0xFF8A6CFF), CircleShape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF2C5386), Color(0xFF142E50))))
+            .border(unit * 3f, Color(0xFF6CABFF), CircleShape)
     ) {
         com.arsniper.ui.components.IconGlyph(com.arsniper.ui.components.GameIcon.Lock, size = unit * 26f, tint = Color(0xFFFFD34A))
     }
@@ -438,7 +438,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                                 item.rarity.title.uppercase(), fontSize = (pu * 26f).tsp(), maxLines = 1, tight = true,
                                 modifier = Modifier
                                     .background(Brush.verticalGradient(listOf(rarityColor(item.rarity), rarityColor(item.rarity).copy(alpha = 0.75f))), RoundedCornerShape(pu * 20f))
-                                    .border(pu * 3f, Color(0xFFF0D8FF), RoundedCornerShape(pu * 20f))
+                                    .border(pu * 3f, Color(0xFFD8E7FF), RoundedCornerShape(pu * 20f))
                                     .padding(horizontal = pu * 18f, vertical = pu * 4f)
                             )
                             // the level sits beside the badge (not in a row of its own), so the weapon gets that height
@@ -489,8 +489,8 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
             Column(
                 verticalArrangement = Arrangement.spacedBy(pu * 2f),
                 modifier = Modifier.fillMaxWidth()
-                    .background(Color(0x99060420), RoundedCornerShape(pu * 22f))
-                    .border(pu * 2f, Color(0x553A2CA0), RoundedCornerShape(pu * 22f))
+                    .background(Color(0x99041020), RoundedCornerShape(pu * 22f))
+                    .border(pu * 2f, Color(0x552C5FA0), RoundedCornerShape(pu * 22f))
                     .padding(horizontal = pu * 18f, vertical = pu * 10f)
             ) {
                 if (Armory.isWeapon(item)) {
@@ -518,7 +518,7 @@ private fun DetailPanel(item: ArmoryItem, modifier: Modifier, onMessage: (String
                         val tw = maxWidth
                         Column {
                             OutlinedText(l1, fontSize = fitFont(l1, pu * 30f, tw), maxLines = 1, tight = true)
-                            OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, tw), color = Color(0xFFC8B8F0), maxLines = 1, tight = true)
+                            OutlinedText(l2, fontSize = fitFont(l2, pu * 24f, tw), color = Color(0xFFB8CFF0), maxLines = 1, tight = true)
                         }
                     }
                 }
@@ -583,7 +583,7 @@ private fun AtomIcon(modifier: Modifier) {
         val c = center
         val rx = d * 0.46f
         val ry = d * 0.17f
-        for ((col, w) in listOf(Color(0xFF1A1446) to d * 0.12f, Color.White to d * 0.06f)) {
+        for ((col, w) in listOf(Color(0xFF142A46) to d * 0.12f, Color.White to d * 0.06f)) {
             for (angle in listOf(0f, 60f, 120f)) {
                 rotate(angle, c) {
                     drawOval(
@@ -594,7 +594,7 @@ private fun AtomIcon(modifier: Modifier) {
                 }
             }
         }
-        drawCircle(Color(0xFF1A1446), d * 0.13f, c)
+        drawCircle(Color(0xFF142A46), d * 0.13f, c)
         drawCircle(Color(0xFF3FF0FF), d * 0.095f, c)
         drawCircle(Color(0xCCFFFFFF), d * 0.035f, androidx.compose.ui.geometry.Offset(c.x - d * 0.03f, c.y - d * 0.03f))
     }
@@ -605,8 +605,8 @@ private fun AtomIcon(modifier: Modifier) {
 private fun CostBox(label: String, icon: Int, amount: String, pu: Dp, modifier: Modifier) {
     BoxWithConstraints(
         modifier
-            .background(Color(0xCC0C0830), RoundedCornerShape(pu * 22f))
-            .border(pu * 3f, Color(0xFF3E338F), RoundedCornerShape(pu * 22f))
+            .background(Color(0xCC081A30), RoundedCornerShape(pu * 22f))
+            .border(pu * 3f, Color(0xFF335B8F), RoundedCornerShape(pu * 22f))
             .padding(horizontal = pu * 12f, vertical = pu * 8f),
         contentAlignment = Alignment.Center
     ) {
@@ -653,7 +653,7 @@ private fun StatRow(icon: Int, label: String, fill: Float, value: String, gain: 
         OutlinedText(label, fontSize = fitFont(label, unit * 26f, unit * 136f), maxLines = 1, tight = true, modifier = Modifier.width(unit * 140f))
         Box(
             Modifier.weight(1f).height(unit * 22f)
-                .background(Brush.verticalGradient(listOf(Color(0xFF2E2A6A), Color(0xFF221E52))), RoundedCornerShape(unit * 6f))
+                .background(Brush.verticalGradient(listOf(Color(0xFF2A466A), Color(0xFF1E3552))), RoundedCornerShape(unit * 6f))
         ) {
             Box(
                 Modifier.fillMaxWidth(fill.coerceIn(0.03f, 1f)).fillMaxHeight()

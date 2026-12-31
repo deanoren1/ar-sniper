@@ -315,19 +315,14 @@ fun TierEmblem(tier: PlayerProfile.Tier, size: Dp, modifier: Modifier = Modifier
 @Composable
 private fun NameDialog(onClose: () -> Unit) {
     var text by remember { mutableStateOf(PlayerProfile.playerName) }
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onClose,
-        title = { androidx.compose.material3.Text("Your name") },
-        text = {
-            androidx.compose.material3.OutlinedTextField(
-                value = text, onValueChange = { text = it.take(PlayerProfile.MAX_NAME) }, singleLine = true
-            )
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { if (text.isNotBlank()) PlayerProfile.setPlayerName(text); onClose() }) {
-                androidx.compose.material3.Text("SAVE")
-            }
-        },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { androidx.compose.material3.Text("CANCEL") } }
-    )
+    com.arsniper.ui.components.GameDialog("YOUR NAME", null, "SAVE", { if (text.isNotBlank()) PlayerProfile.setPlayerName(text); onClose() }, com.arsniper.R.drawable.hi_person, onDismiss = onClose) {
+        androidx.compose.material3.OutlinedTextField(
+            value = text, onValueChange = { text = it.take(PlayerProfile.MAX_NAME) }, singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 22.sp),
+            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = Color(0xFF0A1738), focusedContainerColor = Color(0xFF0A1738), unfocusedBorderColor = Color(0xFF398DEB), focusedBorderColor = Color(0xFFFFC52E), cursorColor = Color.White
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }

@@ -24,7 +24,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** the screens over a battle (victory, defeat, pause, banners) and the ones before it (photo, styles, loading). Written by a script: one line per shot */
+/** the screens over a battle (victory, defeat, pause, banners) and the ones before it (photo, styles, loading). Written by a script: keep one line per shot */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
@@ -59,9 +59,10 @@ class EndShots {
         val center = Modifier.fillMaxSize()
         when (what) {
             "win" -> End(true)
-            "win_next" -> End(true, next = true, gems = 2)
+            "win_next" -> End(true, next = true, trophies = 4, xp = 30)
+            "win_boss" -> End(true, next = true, gems = 1, trophies = 36, xp = 180, bonus = "NEW WORLD OPEN: JUNGLE")
             "win_own" -> End(true, own = 5, bonus = "FIRST WIN ON THIS PHOTO  +200")
-            "over" -> End(false)
+            "over" -> End(false, trophies = -1)
             "over_own" -> End(false, own = 3)
             "over_ad" -> End(false, cost = 0)
             "pause", "pause_set", "pause_sure" -> PauseMenu({}, {}, {}, onRecenter = {})
@@ -74,19 +75,24 @@ class EndShots {
             "styles" -> com.arsniper.ui.arena.PhotoChoiceScreen(startWithStyles = true, onBack = {}, onShop = {}, onPlay = {})
             "select" -> com.arsniper.ui.arena.ArenaSelectScreen(onPick = {}, onBack = {}, onShop = {}, onArmory = {}, onMultiplayer = {})
             "hunt" -> com.arsniper.ui.hunt.HuntShots()
+            "hunt_end" -> com.arsniper.ui.hunt.HuntResult("VICTORY!", 48, 31, "MONSTERS", 100) {}
+            "draw" -> com.arsniper.ui.hunt.HuntResult("DEFEAT", 12, 31, "RIVAL", 30) {}
+            "dialog" -> com.arsniper.ui.components.GameDialogCard("DELETE THIS WORLD?", "The AI world will be deleted from this device and cannot be recovered. It will also be removed from the community. Your original photo stays in your library.", "DELETE", {}, com.arsniper.R.drawable.hi_trash, true, "CANCEL", {})
+            "dialog2" -> com.arsniper.ui.components.GameDialogCard("REPORT THIS WORLD?", "Report inappropriate or unsafe content. You can also block its creator so you never see their worlds again.", "REPORT AND BLOCK", {}, com.arsniper.R.drawable.hi_shield, true, "REPORT ONLY", {}, onClose = {})
             "ai" -> AiWorldProgress("Jungle", photo, {})
             "scan" -> com.arsniper.ui.scene.AutoScanOverlay(0.55f, "Looking for hiding places", false)
         }
     }
 
     @Composable
-    private fun End(won: Boolean, next: Boolean = false, own: Int = -1, gems: Int = 0, cost: Int = 3, bonus: String? = null) = EndOverlay(
+    private fun End(won: Boolean, next: Boolean = false, own: Int = -1, gems: Int = 0, cost: Int = 3, trophies: Int = 0, xp: Int = 0, bonus: String? = null) = EndOverlay(
         won = won, stars = 2, score = 1240, wave = 4, diamondsGained = gems, totalCoins = 13573, reviveCost = cost, diamonds = 243,
-        onRevive = {}, onRetry = {}, onNext = if (next) ({}) else null, bonusText = bonus, ownBest = own, newRecord = own >= 0 && won,
+        onRevive = {}, onRetry = {}, onNext = if (next) ({}) else null, nextLabel = if (gems > 0) "WORLD MAP" else "NEXT STAGE", trophies = trophies, xp = xp, bonusText = bonus, ownBest = own, newRecord = own >= 0 && won,
         onKeepGoing = if (own >= 0) ({}) else null, adRevive = ReviveAd.State.Ready
     )
 
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_a54() = shot("win", "a54")
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_boss_a54() = shot("win_boss", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_next_a54() = shot("win_next", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_own_a54() = shot("win_own", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun over_a54() = shot("over", "a54")
@@ -104,8 +110,20 @@ class EndShots {
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun styles_a54() = shot("styles", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun select_a54() = shot("select", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun hunt_a54() = shot("hunt", "a54")
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun hunt_end_a54() = shot("hunt_end", "a54")
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun draw_a54() = shot("draw", "a54")
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun dialog_a54() = shot("dialog", "a54")
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun dialog2_a54() = shot("dialog2", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun ai_a54() = shot("ai", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun scan_a54() = shot("scan", "a54")
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun win_boss_16x10() = shot("win_boss", "16x10")
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun win_boss_4x3() = shot("win_boss", "4x3")
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun dialog_16x10() = shot("dialog", "16x10")
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun dialog_4x3() = shot("dialog", "4x3")
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun ai_16x10() = shot("ai", "16x10")
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun ai_4x3() = shot("ai", "4x3")
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun styles_16x10() = shot("styles", "16x10")
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun styles_4x3() = shot("styles", "4x3")
     @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun win_next_16x10() = shot("win_next", "16x10")
     @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun win_next_4x3() = shot("win_next", "4x3")
     @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun win_own_16x10() = shot("win_own", "16x10")

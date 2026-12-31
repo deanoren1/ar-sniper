@@ -91,8 +91,8 @@ fun CurrencyPill(icon: @Composable (Modifier) -> Unit, value: Int, unit: Dp, min
     val shape = RoundedCornerShape(unit * 33f)
     Box(
         Modifier.height(unit * 66f).widthIn(min = unit * minW, max = unit * 290f)
-            .background(Brush.verticalGradient(listOf(Color(0xFF1C1650), Color(0xFF0A0828))), shape)
-            .border(unit * 3f, Brush.verticalGradient(listOf(Color(0xFF6A58E0), Color(0xFF2E2390))), shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF162F50), Color(0xFF081628))), shape)
+            .border(unit * 3f, Brush.verticalGradient(listOf(Color(0xFF5893E0), Color(0xFF235390))), shape)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxHeight().widthIn(min = unit * minW).padding(start = unit * 6f, end = unit * 6f)) {
             icon(Modifier.size(unit * 58f))
@@ -400,10 +400,10 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                     modifier = Modifier.width(if (on) colW else colW - tip).height(tabH)
                         .background(
                             if (on) Brush.verticalGradient(listOf(Color(0xFFFFE45A), Color(0xFFFFB31A), Color(0xFFF59300)))
-                            else Brush.verticalGradient(listOf(Color(0xFF2B2F95), Color(0xFF1A1B66), Color(0xFF12124A))),
+                            else Brush.verticalGradient(listOf(Color(0xFF2B5B95), Color(0xFF1A3C66), Color(0xFF122B4A))),
                             shape
                         )
-                        .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF5468FF), shape)
+                        .border(tabH * 0.05f, if (on) Color(0xFFFFF3B0) else Color(0xFF54A3FF), shape)
                         .clickable(MutableInteractionSource(), null, onClick = t.onClick)
                         .padding(start = tabH * 0.16f, end = tabH * 0.12f + (if (on) tip else 0.dp))
                 ) {
@@ -412,8 +412,8 @@ fun ShopSideMenu(m: ShopMetrics, tabs: List<MenuTab>, modifier: Modifier) {
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         OutlinedText(
                             t.label, fontSize = labelSp,
-                            color = if (on) Color(0xFF1C1446) else Color.White,
-                            outline = if (on) null else Color(0xFF0A0A2A),
+                            color = if (on) Color(0xFF142A46) else Color.White,
+                            outline = if (on) null else Color(0xFF0A182A),
                             maxLines = 1, tight = true
                         )
                     }

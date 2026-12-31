@@ -22,7 +22,7 @@ class GameOverShots {
         rule.setContent {
             EndOverlay(
                 won = false, stars = 0, score = 1240, wave = 4, diamondsGained = 0, totalCoins = 5321, reviveCost = cost, diamonds = gems,
-                onRevive = {}, onRetry = {}, difficultyTitle = null, adRevive = ad
+                onRevive = {}, onRetry = {}, adRevive = ad
             )
         }
         rule.mainClock.advanceTimeBy(1000)

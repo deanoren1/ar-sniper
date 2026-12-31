@@ -78,7 +78,8 @@ fun PlayScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF120A2A))) {
+    androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0A172A))) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color(0x66081028)))
         // אותן מידות ומיקומים כמו במסך הבחירה שאחריו
@@ -87,7 +88,7 @@ fun PlayScreen(
             Box(Modifier.fillMaxWidth().padding(horizontal = u * 40f, vertical = u * 16f).height(u * 100f)) {
                 GameIconButton(GameIcon.Back, onClick = onBack, style = GameButtonStyle.Primary, size = u * 92f, modifier = Modifier.align(Alignment.CenterStart))
                 OutlinedText("NEW PHOTO", fontSize = (u.value * 60f).sp, outlineWidth = 10f, maxLines = 1, modifier = Modifier.align(Alignment.Center))
-                CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = PlayerProfile.aiTickets, modifier = Modifier.align(Alignment.CenterEnd))
+                androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Family) { CurrencyBar(PlayerProfile.coins, PlayerProfile.diamonds, aiTickets = PlayerProfile.aiTickets, modifier = Modifier.align(Alignment.CenterEnd)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(u * 60f), modifier = Modifier.align(Alignment.TopCenter).padding(top = u * 170f)) {
                 Source(u, "TAKE PHOTO", true, listOf(Color(0xFFFFC93A), Color(0xFFE8720C)), !busy, onTakePhoto)
@@ -101,6 +102,7 @@ fun PlayScreen(
                     .background(Color(0xCC081028)).padding(horizontal = u * 34f, vertical = u * 10f)
             )
         }
+    }
     }
 }
 

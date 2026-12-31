@@ -1342,7 +1342,7 @@ internal fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-        Column(modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
+        if (com.arsniper.StageTest.on) Column(modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
             for (line in stages) {
                 com.arsniper.ui.components.OutlinedText(line, fontSize = 10.sp, color = Color.White, outlineWidth = 4f)
             }
@@ -1354,16 +1354,15 @@ internal fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
                 .padding(bottom = 22.dp)
                 .fillMaxWidth(0.5f)
         ) {
-            com.arsniper.ui.components.OutlinedText(
-                status.take(260),
-                fontSize = 12.sp,
-                color = Color.White,
-                outlineWidth = 5f,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
+            androidx.compose.runtime.CompositionLocalProvider(com.arsniper.ui.theme.LocalGameFont provides com.arsniper.ui.theme.GameType.Display) {
+                com.arsniper.ui.components.OutlinedText(
+                    status.take(260), fontSize = if (failed) 15.sp else 19.sp, color = Color.White, outlineWidth = 6f, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.background(Color(0xCC0A1F56), androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(horizontal = 20.dp, vertical = 5.dp)
+                )
+            }
             if (!failed) {
-                Box(Modifier.size(4.dp))
-                com.arsniper.ui.components.LoadingBar(progress = progress, height = 26.dp)
+                Box(Modifier.size(6.dp))
+                com.arsniper.ui.components.LoadingBar(progress = progress, height = 30.dp)
             }
         }
     }

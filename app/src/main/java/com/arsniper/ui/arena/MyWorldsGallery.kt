@@ -125,7 +125,7 @@ internal fun MyWorldsGallery(
     LaunchedEffect(filter) { gridScroll.scrollTo(0) }
 
     androidx.activity.compose.BackHandler { onBack() }
-    Box(Modifier.fillMaxSize().background(Color(0xFF120A2A)).clickable(enabled = false) {}) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0A172A)).clickable(enabled = false) {}) {
         Image(painterResource(R.drawable.wm_gal_bg), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             // height sets the scale (down to a 1300-wide design on very narrow screens); the width the screen has
@@ -144,7 +144,7 @@ internal fun MyWorldsGallery(
                 // יצירת עולם חדש: מצלמה/גלריה, ואז חינם או כרטיס (כתוב במסך הבחירה)
                 Box(
                     Modifier.at(vw - 420f, 10f, 380f, 90f).clip(RoundedCornerShape(50))
-                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFC45CFF), Color(0xFF6A14D8))))
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF5C99FF), Color(0xFF1462D8))))
                         .border(unit * 5f, Color(0xFFFFE04A), RoundedCornerShape(50)).clickable(onClick = onCreate),
                     contentAlignment = Alignment.Center
                 ) { OutlinedText("+ CREATE", fontSize = (unit.value * 44f).sp, color = Color.White, outlineWidth = 8f, maxLines = 1) }
@@ -159,7 +159,7 @@ internal fun MyWorldsGallery(
                         .background(Color(0xFF04103A), corner).padding(unit * 4f)
                         .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF7FD0FF), Color(0xFF2B7BF5), Color(0xFF1F62E8))), RoundedCornerShape(unit * 52f)).padding(unit * 9f)
                         .background(Color(0xFF0B2A86), RoundedCornerShape(unit * 44f)).padding(unit * 5f)
-                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF14104E), Color(0xFF090836))), RoundedCornerShape(unit * 40f))
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF102B4E), Color(0xFF081D36))), RoundedCornerShape(unit * 40f))
                 ) {
                     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
                     // five whole rows and a piece of the sixth: it is clear that there is more, without arrows
@@ -202,11 +202,13 @@ internal fun MyWorldsGallery(
                 val viewH = 875f - gy - 8f
                 val rows = (shown.size + 1) / 2
                 if (shown.isEmpty()) {
-                    OutlinedText(
-                        if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet. Create your first world!",
-                        fontSize = (unit.value * 30f).sp, color = Color.White, outlineWidth = 8f, textAlign = TextAlign.Center,
-                        modifier = Modifier.at(562f, 300f, vw - 562f - 40f, 200f).wrapContentSize(Alignment.Center)
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.at(562f, 150f, vw - 562f - 40f, 600f)) {
+                        Image(painterResource(R.drawable.hi_sad), null, modifier = Modifier.size(unit * 300f))
+                        OutlinedText(
+                            if (filter == "fav") "No favorites yet. Tap the star on a world." else "No worlds here yet. Create your first world!",
+                            fontSize = (unit.value * 40f).sp, color = Color.White, outlineWidth = 8f, textAlign = TextAlign.Center
+                        )
+                    }
                 }
                 Box(
                     Modifier.at(gx, gy, 2f * cardW + 12f, viewH).clip(RoundedCornerShape(unit * 24f))
@@ -226,7 +228,7 @@ internal fun MyWorldsGallery(
                         }?.also { thumbCache[w.world.path] = it }
                     }
                     // התמונה ממלאת את כל הכרטיס (גם מתחת לכפתורים), והכפתורים יושבים עליה
-                    Box(Modifier.at(x + 38f * s, y + 36f * s, 898f * s, 460f * s).clip(RoundedCornerShape(unit * 46f * s)).background(Color(0xFF1A0B36))
+                    Box(Modifier.at(x + 38f * s, y + 36f * s, 898f * s, 460f * s).clip(RoundedCornerShape(unit * 46f * s)).background(Color(0xFF0B1D36))
                         .clickable { if (w.style == ArenaStyle.Classic) onPlayPhoto(w.world) else onPlay(w) }) {
                         bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                         // צילום פנורמה: סימון 180° / 360° בפינה
@@ -235,7 +237,7 @@ internal fun MyWorldsGallery(
                             OutlinedText(
                                 (if (pano.all { it.isDigit() }) "$pano°" else pano), fontSize = (unit.value * 26f).sp, color = Color.White, outline = null,
                                 modifier = Modifier.align(Alignment.TopStart).padding(unit * 10f)
-                                    .background(Color(0xCC6A1FD0), RoundedCornerShape(50)).padding(horizontal = unit * 14f, vertical = unit * 2f)
+                                    .background(Color(0xCC1F66D0), RoundedCornerShape(50)).padding(horizontal = unit * 14f, vertical = unit * 2f)
                             )
                         }
                         val tag = when (shareState(w)) {
@@ -293,7 +295,7 @@ internal fun MyWorldsGallery(
                     val barLen = maxOf(60f, viewH * viewH / total)
                     val frac = if (gridScroll.maxValue > 0) gridScroll.value.toFloat() / gridScroll.maxValue else 0f
                     Box(Modifier.at(gx + 2f * cardW + 18f, gy + (viewH - barLen) * frac, 10f, barLen)
-                        .background(Color(0xCCB98CFF), RoundedCornerShape(50)))
+                        .background(Color(0xCC8CBAFF), RoundedCornerShape(50)))
                 }
             }
         }

@@ -254,6 +254,7 @@ fun CoopScreen(
         Column(verticalArrangement = Arrangement.spacedBy(u * 18f), modifier = Modifier.fillMaxSize()) {
             RoomPanel(m, Modifier.fillMaxWidth().weight(1f)) {
                 if (!connected) Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    if (status == CoopStatus.Error || status == CoopStatus.Closed) { Image(painterResource(R.drawable.hi_offline), null, modifier = Modifier.size(u * 220f)); Spacer(Modifier.height(u * 16f)) }
                     OutlinedText(if (status == CoopStatus.Connecting || status == CoopStatus.Idle) "Opening a room..." else CoopClient.message.ifEmpty { "Disconnected" }, fontSize = (u * 46f).tsp(), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     if (status == CoopStatus.Error || status == CoopStatus.Closed) {
                         Spacer(Modifier.height(u * 24f))
