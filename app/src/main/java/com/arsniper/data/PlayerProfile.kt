@@ -231,7 +231,7 @@ object PlayerProfile {
         RoadReward(200, "NEW WEAPON: SMG", item = "smg"),
         RoadReward(300, "1,000 COINS", coins = 1000),
         RoadReward(500, "JUNGLE SKIN", item = "skin_jungle"),
-        RoadReward(750, "2,000 COINS", coins = 2000) // never AI cards: those are only bought, besides the START_TICKETS (Dean, 31 Dec),
+        RoadReward(750, "2,000 COINS", coins = 2000), // never AI cards: those are only bought, besides the START_TICKETS (Dean, 31 Dec)
         RoadReward(1000, "MASTER TITLE", flag = "title_master"),
         RoadReward(1500, "RARE WEAPON: ROCKET POD", item = "rocket_pod"),
         RoadReward(2000, "CHAMPION SKIN", item = "skin_galaxy")
