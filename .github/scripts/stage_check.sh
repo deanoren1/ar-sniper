@@ -60,7 +60,7 @@ elif [ "${MODE:-}" = extra ]; then
       read W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -Fx '{print ($1>$2?$1:$2),($1>$2?$2:$1)}'); echo "size $W $H" >> "$OUT/tour.txt"
       tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); sleep ${3:-4}; }
       adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
-      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; snap "${t//:/_}_00home"
+      adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 14; tap 546 638; snap "${t//:/_}_00home"
       if [ $t = Tour:1 ]; then
         tap 897 235; snap Tour_1_01road; adb shell input keyevent BACK; sleep 3
         tap 108 420; snap Tour_1_02stats; tap 455 265; snap Tour_1_03overview; tap 890 500; snap Tour_1_04road; adb shell input keyevent BACK; sleep 3; adb shell input keyevent BACK; sleep 3
