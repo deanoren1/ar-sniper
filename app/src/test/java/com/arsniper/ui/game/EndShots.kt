@@ -65,6 +65,7 @@ class EndShots {
             "win_boss" -> End(true, next = true, gems = 1, trophies = 36, xp = 180, bonus = "NEW ARENA  +60 COINS   ·   NEW WORLD OPEN: CYBERPUNK")
             "win_own" -> End(true, own = 5, bonus = "FIRST WIN ON THIS PHOTO  +200")
             "over" -> End(false, trophies = -1)
+            "over_full" -> End(false, own = 3, trophies = -2, bonus = "NEW ARENA  +60 COINS   ·   FIRST WIN ON THIS PHOTO", poor = true)
             "over_own" -> End(false, own = 3)
             "over_ad" -> End(false, cost = 0)
             "pause", "pause_set", "pause_sure" -> PauseMenu({}, {}, {}, onRecenter = {})
@@ -87,12 +88,13 @@ class EndShots {
     }
 
     @Composable
-    private fun End(won: Boolean, next: Boolean = false, own: Int = -1, gems: Int = 0, cost: Int = 3, trophies: Int = 0, xp: Int = 0, bonus: String? = null) = EndOverlay(
-        won = won, stars = 2, score = 1240, wave = 4, diamondsGained = gems, totalCoins = 13573, reviveCost = cost, diamonds = 243,
+    private fun End(won: Boolean, next: Boolean = false, own: Int = -1, gems: Int = 0, cost: Int = 3, trophies: Int = 0, xp: Int = 0, bonus: String? = null, poor: Boolean = false) = EndOverlay(
+        won = won, stars = 2, score = 1240, wave = 4, diamondsGained = gems, totalCoins = 13573, reviveCost = cost, diamonds = if (poor) 0 else 243,
         onRevive = {}, onRetry = {}, onNext = if (next) ({}) else null, nextLabel = if (gems > 0) "WORLD MAP" else "NEXT STAGE", trophies = trophies, xp = xp, bonusText = bonus, ownBest = own, newRecord = own >= 0 && won,
         onKeepGoing = if (own >= 0) ({}) else null, adRevive = ReviveAd.State.Ready
     )
 
+    @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun over_full_a54() = shot("over_full", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_a54() = shot("win", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_boss_a54() = shot("win_boss", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun win_next_a54() = shot("win_next", "a54")
@@ -118,6 +120,8 @@ class EndShots {
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun dialog2_a54() = shot("dialog2", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun ai_a54() = shot("ai", "a54")
     @Test @Config(qualifiers = "w832dp-h384dp-land-450dpi") fun scan_a54() = shot("scan", "a54")
+    @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun over_full_16x10() = shot("over_full", "16x10")
+    @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun over_full_4x3() = shot("over_full", "4x3")
     @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun win_boss_16x10() = shot("win_boss", "16x10")
     @Test @Config(qualifiers = "w800dp-h600dp-land-320dpi") fun win_boss_4x3() = shot("win_boss", "4x3")
     @Test @Config(qualifiers = "w800dp-h500dp-land-320dpi") fun dialog_16x10() = shot("dialog", "16x10")

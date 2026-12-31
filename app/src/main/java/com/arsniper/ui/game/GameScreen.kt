@@ -2909,7 +2909,7 @@ fun GameScreen(
                 onKeepGoing = if (ownWorld) ({ director.continueEndless() }) else null,
                 nextLabel = if (stage in 1 until com.arsniper.game.progress.JourneyStages.BOSS) "NEXT STAGE" else "WORLD MAP",
                 trophies = endTrophies, xp = endXp,
-                bonusText = listOfNotNull(coopLine?.let { "$it   TEAM $runCoins" }, photoBonus, endOpened)
+                bonusText = listOfNotNull(coopLine?.let { if (CoopClient.peers > 2) null else it }, photoBonus, endOpened)
                     .joinToString("   ·   ").ifEmpty { null }
             )
         }

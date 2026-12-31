@@ -350,13 +350,12 @@ fun EndOverlay(
         if (bonusText != null) OutlinedText(bonusText, fontSize = com.arsniper.ui.shop.fitFont(bonusText, u * 34f, u * 820f), color = Ds.Gold, maxLines = 1, tight = true)
         // both ways to go on are equal: the same size, side by side
         if (reviveCost > 0 || adRevive != null) Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
-            if (reviveCost > 0) PopButton(m, "REVIVE  $reviveCost", PopColor.Blue, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.ui_icon_gem, enabled = diamonds >= reviveCost, onClick = onRevive)
+            if (reviveCost > 0) PopButton(m, if (diamonds >= reviveCost) "REVIVE  $reviveCost" else "NEED  $reviveCost", PopColor.Blue, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.ui_icon_gem, enabled = diamonds >= reviveCost, onClick = onRevive)
             if (adRevive != null) {
                 val ready = adRevive == com.arsniper.ads.ReviveAd.State.Ready
                 PopButton(m, if (ready) (if (reviveCost > 0) "REVIVE" else "WATCH AD TO REVIVE") else if (adRevive == com.arsniper.ads.ReviveAd.State.Loading) "LOADING" else "NO AD NOW", PopColor.Green, Modifier.weight(1f), 124f, artAfter = com.arsniper.R.drawable.hi_ad, enabled = ready, onClick = onAdRevive)
             }
         }
-        if (reviveCost > 0 && diamonds < reviveCost) OutlinedText("You have $diamonds gems, a revive costs $reviveCost", fontSize = (u * 30f).tsp(), color = Ds.Muted, outline = null, maxLines = 1, tight = true)
         Row(horizontalArrangement = Arrangement.spacedBy(u * 20f)) {
             home(Modifier.width(u * 130f))
             PopButton(m, "PLAY AGAIN", if (reviveCost > 0 || adRevive != null) PopColor.Blue else PopColor.Green, Modifier.weight(1f), icon = GameIcon.Restart, onClick = onRetry)
