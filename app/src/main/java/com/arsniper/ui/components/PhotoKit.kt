@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import com.arsniper.ui.shop.ShopMetrics
 import com.arsniper.ui.shop.fitFont
 import com.arsniper.ui.shop.shopMetrics
+import com.arsniper.ui.theme.LocalGameFont
 import com.arsniper.ui.theme.GameType
 
 /*
