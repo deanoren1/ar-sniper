@@ -1,0 +1,10 @@
+on: { push: { branches: ['tmp/litert'] } }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sfL -o a.aar https://dl.google.com/dl/android/maven2/com/google/ai/edge/litert/litert/2.1.0/litert-2.1.0.aar
+          unzip -qo a.aar; find . -name '*.so'
+          unzip -l classes.jar | grep -iE 'Compiled|Options|Accel' 
+          for c in $(unzip -Z1 classes.jar | grep -E 'litert/(CompiledModel|Accelerator|Environment|LiteRtException)' | sed 's/.class$//' | tr / .); do javap -cp classes.jar "$c"; done
