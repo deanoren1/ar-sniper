@@ -42,7 +42,7 @@ object AiWorldSpots {
     fun addPlantSpots(context: Context, aiWorld: Bitmap, hideNames: List<String> = PLANT_NAMES, cacheKey: String? = null): Int {
         val original = SceneSession.analysis ?: return 0
         var cachedAi = cacheKey?.let { AnalysisCache.load(context.filesDir, it) }
-        val model = ModelStore.tipsModelFile(context)
+        val model = ModelStore.readyTips(context)
         if (cachedAi == null && !model.exists()) return 0
         val ai = cachedAi ?: try {
             // CPU ובעדיפות נמוכה: ניתוח ב-GPU במקביל לציור המשחק גרם לתקיעה של כמה שניות בתחילת הארנה

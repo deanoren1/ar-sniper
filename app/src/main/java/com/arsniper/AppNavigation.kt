@@ -66,6 +66,9 @@ fun AppNavigation() {
     var journeyStage by rememberSaveable { mutableStateOf(0) }
     /** שלב מעבדה (כלי יוצר) שמשוחק עכשיו, 0 = לא */
     var labStage by rememberSaveable { mutableStateOf(0) }
+    // a new photo on its way to the game: fixed by hand (EDIT PHOTO), and whether the scan screen came from it
+    var editPhoto by rememberSaveable { mutableStateOf(false) }
+    var fromReview by rememberSaveable { mutableStateOf(false) }
     // עורך הסצנה נפתח מכפתור EDIT במעבדת השלבים: בסיום חוזרים למעבדה
     var editFromLab by rememberSaveable { mutableStateOf(false) }
     fun currentStyle() = ArenaStyle.values()[arenaIndex.coerceIn(0, ArenaStyle.values().size - 1)]
@@ -93,6 +96,7 @@ fun AppNavigation() {
      * (ה-AI לא מסיר אנשים באופן אמין, ודין ביקש את הסריקה כמו שהייתה).
      */
     fun afterPhotoPicked() {
+        editPhoto = false
         screen = Screen.Review
     }
 
@@ -163,6 +167,8 @@ fun AppNavigation() {
     // המסכים שבהם בוחרים עולם או שלב: arenaFirst שייך רק לטעינת משחק. יציאה באמצע טעינה השאירה אותו דלוק, ואז בחירת
     // העולם הבא לקחה את התמונה של השלב הקודם ויצרה ממנה עולם AI (קרה לדין: הבוס של INDUSTRIAL בתוך RUINS)
     androidx.compose.runtime.LaunchedEffect(screen) {
+        if (screen != Screen.Review && screen != Screen.Scene) { editPhoto = false; fromReview = false }
+        if (screen != Screen.Review && screen != Screen.Scene && screen != Screen.Capture && screen != Screen.PanoView) com.arsniper.ml.PhotoPrep.cancel()
         if (screen == Screen.Arena || screen == Screen.WorldJourney || screen == Screen.StageLab || screen == Screen.Start) arenaFirst = false
     }
 
@@ -286,10 +292,13 @@ fun AppNavigation() {
         )
         Screen.Review -> ReviewScreen(
             onContinue = {
+                // a panorama is changed after this screen, so it can not come back here
+                fromReview = com.arsniper.pano.PanoramaStore.pendingGame(context) == null
                 try { com.arsniper.pano.PanoGame.finalizeReview(context) } catch (e: Throwable) { android.util.Log.w("SnapBoo", "finalizeReview failed", e) }
                 goScene()
             },
-            onRetake = { screen = Screen.Capture }
+            onRetake = { screen = Screen.Capture },
+            manual = editPhoto
         )
         Screen.Scene -> SceneScreen(
             onContinue = {
@@ -306,6 +315,7 @@ fun AppNavigation() {
                 }
             },
             auto = true,
+            onEdit = if (fromReview) ({ editPhoto = true; screen = Screen.Review }) else null,
             // שלב רשמי במסע: הניתוח מוכן מראש, ומדלגים על חיפוש העצמים (נפתח מיד)
             stage = journeyStage > 0 || labStage > 0
         )

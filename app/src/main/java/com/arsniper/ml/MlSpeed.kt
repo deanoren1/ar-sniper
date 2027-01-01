@@ -28,10 +28,11 @@ object MlSpeed {
 
     @Volatile private var fetching = false
 
-    /** gets the photo models (about 415 MB, once) before they are needed. [wifiOnly] = only when the connection is not paid by size */
+    /** gets the photo models (about 168 MB, once) before they are needed. [wifiOnly] = only when the connection is not paid by size */
     fun prepare(context: Context, wifiOnly: Boolean) {
         val app = context.applicationContext
-        if (fetching || (ModelStore.samReady(app) && ModelStore.tipsReady(app))) return
+        ModelStore.dropOldTips(app)
+        if (fetching || (ModelStore.samReady(app) && (ModelStore.smallReady(app) || !wifiOnly && ModelStore.tipsReady(app)))) return
         if (wifiOnly && !unmetered(app)) return
         fetching = true
         scope.launch {
@@ -39,6 +40,7 @@ object MlSpeed {
             try {
                 ModelStore.ensureTipsModel(app) { _, _ -> }
                 ModelStore.ensureSamModels(app) { _, _, _ -> }
+                if (wifiOnly) ModelStore.upgradeTips(app)
                 note(app, "download", t)
             } catch (_: Throwable) {
                 // no network: the photo screen tries again and shows it

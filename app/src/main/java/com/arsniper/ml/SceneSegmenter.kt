@@ -53,7 +53,7 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
 
     private class TileResult(val labels: ByteArray, val depth: FloatArray)
 
-    fun analyze(photo: Bitmap, onProgress: (done: Int, total: Int) -> Unit): SceneAnalysis {
+    fun analyze(photo: Bitmap, onProgress: (done: Int, total: Int) -> Unit, squares: PhotoPrep.Squares? = null): SceneAnalysis {
         val width = photo.width
         val height = photo.height
         // תמונה רחבה (פנורמה): רשת רחבה יותר, כדי שהפרטים לא יתפרסו על כל כך מעט תאים
@@ -79,9 +79,14 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
         onProgress(0, total)
         for (top in tops) {
             for (left in lefts) {
-                val crop = Bitmap.createBitmap(photo, left, top, side, side)
-                val tile = runTile(crop)
-                if (crop !== photo) crop.recycle()
+                val known = squares?.get(left, top, side)
+                val tile = if (known != null) TileResult(known.labels, known.depth) else {
+                    val crop = Bitmap.createBitmap(photo, left, top, side, side)
+                    runTile(crop).also {
+                        if (crop !== photo) crop.recycle()
+                        squares?.put(PhotoPrep.Square(left, top, side, it.labels, it.depth))
+                    }
+                }
 
                 scales += TileMerge.add(
                     tile.labels, SEG_SIZE, tile.depth, INPUT_SIZE, left, top, side, width, height,
@@ -137,7 +142,8 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
                 inputBuffers[0].writeFloat(input)
                 model.run(inputBuffers, outputBuffers)
                 depth = outputBuffers[0].readFloat()
-                segmentation = outputBuffers[2].readFloat()
+                // the small model has no "surface direction" output (the game never used it)
+                segmentation = outputBuffers[outputBuffers.size - 1].readFloat()
             } catch (e: Throwable) {
                 // the graphics chip refused in the middle: the same part again on the processor
                 if (accelerator == "CPU") throw e

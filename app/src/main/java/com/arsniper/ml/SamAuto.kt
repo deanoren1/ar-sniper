@@ -103,6 +103,10 @@ object SamAuto {
      * מריץ את הזיהוי ומחזיר מסכות logit (256x256) של עצמים. segment(x, y) = שלוש המסכות של SAM לנקודה
      * בקואורדינטות 0..1. onProgress(נעשה, סה"כ). cancelled() מאפשר לעצור באמצע.
      */
+    fun gridPoints(): List<Pair<Float, Float>> = ROW_ORDER.flatMap { r ->
+        (0 until GRID_COLS).map { c -> (0.04f + 0.92f * (c + 0.5f) / GRID_COLS) to (0.08f + 0.88f * (r + 0.5f) / GRID_ROWS) }
+    }
+
     fun run(
         analysis: SceneAnalysis,
         autoSpots: List<HidingSpot>,
@@ -124,13 +128,7 @@ object SamAuto {
         // אחר כך רשת נקודות בכל התמונה, לעצמים שהמערכת פספסה
         // קודם השורות שבהן עצמים עומדים על הרצפה, ורק בסוף הקירות והשמיים. כשסרקו מלמעלה למטה, כמעט בכל תמונה
         // המכסה (MAX_MASKS) נגמרה לפני שהגענו לרצפה, ועצמים קרובים לא נמצאו
-        for (r in ROW_ORDER) {
-            for (c in 0 until GRID_COLS) {
-                val x = 0.04f + 0.92f * (c + 0.5f) / GRID_COLS
-                val y = 0.08f + 0.88f * (r + 0.5f) / GRID_ROWS
-                points.add(Point(x, y, null))
-            }
-        }
+        for ((x, y) in gridPoints()) points.add(Point(x, y, null))
 
         val kept = ArrayList<FloatArray>()
         val keptGrid = ArrayList<BooleanArray>()

@@ -20,6 +20,9 @@ object AnalysisCache {
     private const val MAX_FILES = 40
 
     /** מפתח לפי תוכן הקובץ */
+    /** the analysis of this photo is on the disk */
+    fun has(filesDir: File, key: String): Boolean = fileFor(filesDir, key).length() > 0L
+
     fun keyFor(photoFile: File): String {
         // עולם שמור שנפתח מחדש מקובץ המקור שלו (src_): המפתח המקורי של התמונה נשמר לידה.
         // בלי זה כל פתיחה חישבה מפתח חדש, ולכן ניתוח מלא, חיפוש עצמים ועולם AI מחדש
