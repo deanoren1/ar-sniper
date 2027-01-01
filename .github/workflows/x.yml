@@ -3,11 +3,16 @@ permissions: { contents: write }
 jobs:
   x:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { s: [0,1,2,3,4,5,6,7] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
           pip install -q ai-edge-litert flatbuffers numpy pillow
           curl -sfL -o m.tflite https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/tipsv2_b14_dpt_fp16.tflite
-          for f in encoder decoder; do curl -sfL -o sam2_$f.tflite https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT/resolve/main/sam2_$f.tflite; done
-          ls -la *.tflite
-          python3 tmp_model.py 2>&1 | grep -v INFO
+          python3 -c "
+          import tmp_model as t
+          t.prune('m.tflite','p.tflite',[0,2]); t.squeeze('p.tflite','tips8.sbp',8)"
+          S=app/src/main/java/com/arsniper; D=docs/tools/stage_sim
+          bash $D/world_spots.sh $S/ml/AiWorldSpots.kt WorldSpots.kt
+          kotlinc $D/SpotDump.kt $D/St.kt WorldSpots.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects FloorPaint; do echo $S/ml/$f.kt; done) -include-runtime -d sim.jar 2>&1 | grep error: | head
+          python3 cmp_spots.py ${{ matrix.s }} 8
