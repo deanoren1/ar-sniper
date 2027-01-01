@@ -22,8 +22,8 @@ object ArenaFinish {
     private const val TAG = "ArenaFinish"
 
     /** from here the player does not wait on the loading screen any more (the bar goes on, on the next screen) */
-    const val HAND_OVER = 0.76f
-    private const val FROM = 0.7f
+    const val HAND_OVER = 0.7f
+    private const val FROM = HAND_OVER
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var job: Job? = null
