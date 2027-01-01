@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ui.game.EndShots" tests="52" skipped="0" failures="0" errors="0" timestamp="2027-01-01T23:09:42.889Z" hostname="runnervmtxfie" time="20.139">
+  <properties/>
+  <testcase name="hunt_end_a54" classname="com.arsniper.ui.game.EndShots" time="0.399"/>
+  <testcase name="pause_set_4x3" classname="com.arsniper.ui.game.EndShots" time="0.336"/>
+  <testcase name="pause_set_a54" classname="com.arsniper.ui.game.EndShots" time="0.375"/>
+  <testcase name="win_own_16x10" classname="com.arsniper.ui.game.EndShots" time="0.266"/>
+  <testcase name="select_a54" classname="com.arsniper.ui.game.EndShots" time="0.812"/>
+  <testcase name="pause_sure_a54" classname="com.arsniper.ui.game.EndShots" time="0.42"/>
+  <testcase name="pause_16x10" classname="com.arsniper.ui.game.EndShots" time="0.299"/>
+  <testcase name="ai_4x3" classname="com.arsniper.ui.game.EndShots" time="0.267"/>
+  <testcase name="ai_a54" classname="com.arsniper.ui.game.EndShots" time="0.338"/>
+  <testcase name="over_own_4x3" classname="com.arsniper.ui.game.EndShots" time="0.321"/>
+  <testcase name="over_own_a54" classname="com.arsniper.ui.game.EndShots" time="0.368"/>
+  <testcase name="dialog_4x3" classname="com.arsniper.ui.game.EndShots" time="0.29"/>
+  <testcase name="dialog_a54" classname="com.arsniper.ui.game.EndShots" time="0.419"/>
+  <testcase name="ai_16x10" classname="com.arsniper.ui.game.EndShots" time="0.232"/>
+  <testcase name="clear_a54" classname="com.arsniper.ui.game.EndShots" time="0.538"/>
+  <testcase name="team_rules" classname="com.arsniper.ui.game.EndShots" time="0.104"/>
+  <testcase name="over_full_16x10" classname="com.arsniper.ui.game.EndShots" time="0.294"/>
+  <testcase name="scan_a54" classname="com.arsniper.ui.game.EndShots" time="0.561"/>
+  <testcase name="draw_a54" classname="com.arsniper.ui.game.EndShots" time="0.435"/>
+  <testcase name="over_own_16x10" classname="com.arsniper.ui.game.EndShots" time="0.269"/>
+  <testcase name="over_full_4x3" classname="com.arsniper.ui.game.EndShots" time="0.294"/>
+  <testcase name="over_full_a54" classname="com.arsniper.ui.game.EndShots" time="0.401"/>
+  <testcase name="choice_16x10" classname="com.arsniper.ui.game.EndShots" time="0.331"/>
+  <testcase name="pause_set_16x10" classname="com.arsniper.ui.game.EndShots" time="0.267"/>
+  <testcase name="win_next_4x3" classname="com.arsniper.ui.game.EndShots" time="0.348"/>
+  <testcase name="win_next_a54" classname="com.arsniper.ui.game.EndShots" time="0.371"/>
+  <testcase name="dialog2_a54" classname="com.arsniper.ui.game.EndShots" time="0.411"/>
+  <testcase name="styles_4x3" classname="com.arsniper.ui.game.EndShots" time="0.495"/>
+  <testcase name="styles_a54" classname="com.arsniper.ui.game.EndShots" time="0.632"/>
+  <testcase name="enraged_a54" classname="com.arsniper.ui.game.EndShots" time="0.55"/>
+  <testcase name="over_a54" classname="com.arsniper.ui.game.EndShots" time="0.361"/>
+  <testcase name="choice_4x3" classname="com.arsniper.ui.game.EndShots" time="0.369"/>
+  <testcase name="choice_a54" classname="com.arsniper.ui.game.EndShots" time="0.471"/>
+  <testcase name="win_boss_4x3" classname="com.arsniper.ui.game.EndShots" time="0.296"/>
+  <testcase name="win_boss_a54" classname="com.arsniper.ui.game.EndShots" time="0.486"/>
+  <testcase name="hunt_4x3" classname="com.arsniper.ui.game.EndShots" time="0.632"/>
+  <testcase name="hunt_a54" classname="com.arsniper.ui.game.EndShots" time="0.62"/>
+  <testcase name="wave_a54" classname="com.arsniper.ui.game.EndShots" time="0.508"/>
+  <testcase name="win_next_16x10" classname="com.arsniper.ui.game.EndShots" time="0.45"/>
+  <testcase name="dialog_16x10" classname="com.arsniper.ui.game.EndShots" time="0.24"/>
+  <testcase name="pause_4x3" classname="com.arsniper.ui.game.EndShots" time="0.299"/>
+  <testcase name="pause_a54" classname="com.arsniper.ui.game.EndShots" time="0.398"/>
+  <testcase name="over_ad_a54" classname="com.arsniper.ui.game.EndShots" time="0.362"/>
+  <testcase name="hunt_16x10" classname="com.arsniper.ui.game.EndShots" time="0.495"/>
+  <testcase name="win_boss_16x10" classname="com.arsniper.ui.game.EndShots" time="0.265"/>
+  <testcase name="menu_clicks" classname="com.arsniper.ui.game.EndShots" time="0.046"/>
+  <testcase name="win_a54" classname="com.arsniper.ui.game.EndShots" time="0.354"/>
+  <testcase name="styles_16x10" classname="com.arsniper.ui.game.EndShots" time="0.443"/>
+  <testcase name="win_own_4x3" classname="com.arsniper.ui.game.EndShots" time="0.285"/>
+  <testcase name="win_own_a54" classname="com.arsniper.ui.game.EndShots" time="0.365"/>
+  <testcase name="play_a54" classname="com.arsniper.ui.game.EndShots" time="0.44"/>
+  <testcase name="boss_a54" classname="com.arsniper.ui.game.EndShots" time="0.508"/>
+  <system-out><![CDATA[TEAM life weak=1.6972477 strong=8.000451 boost=4.2000003 foes=[6, 7, 9, 9, 3] strongFoes=[9, 10, 12, 12, 3]
+TEAM waves=3 played=3 steps=1050 left=10 of 24 most=5
+TEAM waves=5 played=5 steps=2010 left=22 of 46 most=5
+TEAM waves=10 played=10 steps=4650 left=54 of 106 most=5
+TEAM waves=15 played=15 steps=7610 left=88 of 174 most=6
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
