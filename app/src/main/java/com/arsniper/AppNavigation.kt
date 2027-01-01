@@ -1,5 +1,6 @@
 package com.arsniper
 
+import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -111,14 +112,27 @@ fun AppNavigation() {
                 com.arsniper.data.PhotoRepository.save(context, bmp)
                 val mask = com.arsniper.ml.PersonMask(bmp.width, bmp.height, BooleanArray(bmp.width * bmp.height))
                 mask.paintCircle((bmp.width * 0.27f).toInt(), (bmp.height * 0.78f).toInt(), bmp.height / 7, true)
-                val note = try {
-                    val r = com.arsniper.ml.PersonRemover(context); val out = r.remove(bmp, mask) { _, _ -> }
-                    val dir = java.io.File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }
-                    java.io.File(dir, "Removed.jpg").outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }; r.close(); "ok"
-                } catch (e: Throwable) { e.toString() }
-                android.util.Log.e("REMOVETEST", note)
+                fun say(t: String) { android.util.Log.e("REMOVETEST", t) }
+                try {
+                    val t0 = System.currentTimeMillis()
+                    com.arsniper.ml.ModelStore.ensureTipsModel(context) { _, _ -> }; com.arsniper.ml.ModelStore.ensureSamModels(context) { _, _, _ -> }
+                    say("models ready ${System.currentTimeMillis() - t0} ms, small=${com.arsniper.ml.ModelStore.smallReady(context)}")
+                    com.arsniper.ml.PhotoPrep.warm(context); kotlinx.coroutines.delay(12_000)
+                    kotlinx.coroutines.GlobalScope.launch { repeat(40) { kotlinx.coroutines.delay(10_000); say("times " + com.arsniper.ml.MlSpeed.report(context) + " at " + (System.currentTimeMillis() - t0)) } }
+                    if (StageTest.stage == 2) {
+                        com.arsniper.ml.PhotoPrep.start(context); kotlinx.coroutines.delay(45_000)
+                        val sam = com.arsniper.ml.PhotoPrep.yieldTo(); say("sam handed over ${sam != null}"); sam?.segment(0.27f, 0.78f); sam?.close()
+                        val r = com.arsniper.ml.PersonRemover(context); val out = com.arsniper.ml.ModelGate.foreground { r.remove(bmp, mask) { _, _ -> } }; r.close()
+                        com.arsniper.data.PhotoRepository.keepOriginal(context); com.arsniper.data.PhotoRepository.save(context, out); com.arsniper.data.PhotoRepository.bindOriginal(context)
+                        com.arsniper.ml.PhotoPrep.cleaned(context, mask)
+                        val dir = java.io.File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }
+                        java.io.File(dir, "Removed.jpg").outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+                        say("cleaned"); fromReview = true; goScene(); return@withContext
+                    }
+                } catch (e: Throwable) { say("FAILED " + android.util.Log.getStackTraceString(e)) }
+                screen = Screen.Review
             }
-            screen = Screen.Review; return@LaunchedEffect
+            return@LaunchedEffect
         }
         if (name == "Profile") { profileTab = StageTest.stage; screen = Screen.Profile; return@LaunchedEffect }
         Screen.values().firstOrNull { it.name == name && it in listOf(Screen.Road, Screen.Rewards, Screen.Messages, Screen.Quests, Screen.Settings, Screen.Multiplayer) }?.let { screen = it; return@LaunchedEffect }

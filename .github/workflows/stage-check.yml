@@ -51,7 +51,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           cores: 4
-          ram-size: 4096M
+          ram-size: 9216M
           disk-size: 4G
           emulator-boot-timeout: 400
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics

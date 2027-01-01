@@ -1,2 +1,2 @@
-Multi:time
-Ruins:1:smg:play
+Remove:1
+Remove:2

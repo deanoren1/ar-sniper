@@ -74,6 +74,7 @@ object PhotoPrep {
 
         fun segment(x: Float, y: Float): Array<FloatArray> {
             val s = synchronized(done) { done.remove(id(x, y)) }
+            Log.e("REMOVETEST", if (s != null) "point ahead" else "point live")
             if (s != null) return Array(s.size) { k -> FloatArray(s[k].size) { i -> s[k][i] / 256f } }
             stop = true
             return sam.segment(x, y)
