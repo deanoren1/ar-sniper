@@ -119,7 +119,7 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
      * and after several photos in a row the next scan failed ("litert_tensor_buffer.cc:53").
      */
     fun close() {
-        for (b in inputBuffers + outputBuffers) try { b.close() } catch (_: Throwable) { }
+        if (!LEAK) for (b in inputBuffers + outputBuffers) try { b.close() } catch (_: Throwable) { }
         inputBuffers = emptyList()
         outputBuffers = emptyList()
         try {
@@ -206,6 +206,8 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
     }
 
     companion object {
+        @JvmStatic var LEAK = false
+
         private const val INPUT_SIZE = 448
         private const val INPUT_PLANE = INPUT_SIZE * INPUT_SIZE
         private const val SEG_SIZE = 256

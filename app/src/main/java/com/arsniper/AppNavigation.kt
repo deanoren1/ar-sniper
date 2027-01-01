@@ -119,6 +119,10 @@ fun AppNavigation() {
                     say("models ready ${System.currentTimeMillis() - t0} ms, small=${com.arsniper.ml.ModelStore.smallReady(context)}")
                     com.arsniper.ml.PhotoPrep.warm(context); kotlinx.coroutines.delay(12_000)
                     kotlinx.coroutines.GlobalScope.launch { repeat(200) { kotlinx.coroutines.delay(10_000); say("times " + com.arsniper.ml.MlSpeed.report(context) + " at " + (System.currentTimeMillis() - t0)) } }
+                    fun vm() = java.io.File("/proc/self/status").readLines().filter { it.startsWith("VmSize") || it.startsWith("VmRSS") }.joinToString(" ") { it.replace(Regex("\\s+"), " ") }
+                    for (leak in listOf(false, true)) { com.arsniper.ml.SceneSegmenter.LEAK = leak; for (k in 1..8) {
+                        val m = com.arsniper.ml.SceneSegmenter(com.arsniper.ml.ModelStore.readyTips(context)); m.close(); System.gc(); say("cycle leak=$leak $k ${vm()}") } }
+                    com.arsniper.ml.SceneSegmenter.LEAK = false
                     if (StageTest.stage == 2) {
                         com.arsniper.ml.PhotoPrep.start(context); kotlinx.coroutines.delay(200_000)
                         val sam = com.arsniper.ml.PhotoPrep.yieldTo(); say("sam handed over ${sam != null}"); sam?.segment(0.27f, 0.78f); sam?.close()
