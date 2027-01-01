@@ -1,4 +1,4 @@
-on: { push: { branches: ['tmp/litert'] } }
+on: { push: { branches: ['tmp/litert-cache'] } }
 jobs:
   x:
     runs-on: ubuntu-latest
