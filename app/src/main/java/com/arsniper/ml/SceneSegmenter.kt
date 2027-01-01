@@ -21,6 +21,16 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
     var accelerator = "CPU"
         private set
 
+    /** for the times line: opening the model, the work of the chip itself, and whether the preparation was already saved */
+    var loadMs = 0L
+        private set
+    var runMs = 0L
+        private set
+    var fromSaved = false
+        private set
+    private var saving = false
+    private var firstRun = true
+
     private lateinit var model: CompiledModel
     private var inputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
     private var outputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
@@ -30,18 +40,29 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
     }
 
     /** the model together with its memory: on a graphics chip it is the memory that can be refused, after the model itself was opened */
-    private fun open(gpu: Boolean) {
+    private fun open(gpu: Boolean, save: Boolean = true) {
+        val t = System.currentTimeMillis()
         if (gpu) for (attempt in 0..1) try {
-            load(CompiledModel.Options(Accelerator.GPU))
+            saving = save && attempt == 0 && MlSpeed.maySave(modelFile)
+            fromSaved = saving && MlSpeed.hasSaved(modelFile)
+            firstRun = true
+            if (saving) MlSpeed.savedStarts(modelFile)
+            load(MlSpeed.gpu(modelFile, saving))
+            if (saving) MlSpeed.savedWorked(modelFile)
             accelerator = "GPU"
+            loadMs = System.currentTimeMillis() - t
             return
         } catch (e: Throwable) {
+            if (saving) { MlSpeed.savedWorked(modelFile); MlSpeed.dropSaved(modelFile) }
             android.util.Log.w("SceneSegmenter", "no GPU for this model (try ${attempt + 1})", e)
             System.gc()
             Thread.sleep(300)
         }
+        saving = false
+        fromSaved = false
         load(MlSpeed.cpu(threads))
         accelerator = "CPU"
+        loadMs = System.currentTimeMillis() - t
     }
 
     private fun load(options: CompiledModel.Options) {
@@ -160,20 +181,36 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
         var segmentation: FloatArray
         while (true) {
             try {
+                val t = System.currentTimeMillis()
+                // the first work with a saved preparation is watched: if the game dies here, the next time starts without it
+                val watch = saving && firstRun
+                if (watch) MlSpeed.savedStarts(modelFile)
                 inputBuffers[0].writeFloat(input)
                 model.run(inputBuffers, outputBuffers)
                 depth = outputBuffers[0].readFloat()
                 // the small model has no "surface direction" output (the game never used it)
                 segmentation = outputBuffers[outputBuffers.size - 1].readFloat()
+                if (watch) MlSpeed.savedWorked(modelFile)
+                firstRun = false
+                runMs += System.currentTimeMillis() - t
             } catch (e: Throwable) {
                 // the graphics chip refused in the middle: the same part again on the processor
                 if (accelerator == "CPU") throw e
+                if (saving) { MlSpeed.savedWorked(modelFile); MlSpeed.dropSaved(modelFile) }
                 switchToCpu()
                 continue
             }
             val bad = hasBadValues(depth) || hasBadValues(segmentation)
             if (!bad || accelerator == "CPU") break
+            if (fromSaved) {
+                // maybe only the saved preparation is damaged: once more on the chip, prepared from the start
+                MlSpeed.dropSaved(modelFile)
+                close()
+                open(gpu = true, save = false)
+                continue
+            }
             MlSpeed.rememberGpuBad(modelFile)
+            MlSpeed.dropSaved(modelFile)
             // ה-GPU במכשיר הזה מחזיר ערכים לא תקינים: מריצים מחדש על ה-CPU
             switchToCpu()
         }
@@ -190,17 +227,17 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
         // לכל פיקסל: הקטגוריה עם הערך הגבוה ביותר
         val plane = SEG_SIZE * SEG_SIZE
         val labels = ByteArray(plane)
-        for (p in 0 until plane) {
-            var best = 0
-            var bestValue = segmentation[p]
-            for (c in 1 until CLASS_COUNT) {
-                val value = segmentation[c * plane + p]
-                if (value > bestValue) {
-                    bestValue = value
-                    best = c
+        // category after category, in the order the numbers lie in memory (point after point jumped all over 40 MB)
+        val bestValue = segmentation.copyOf(plane)
+        for (c in 1 until CLASS_COUNT) {
+            val from = c * plane
+            for (p in 0 until plane) {
+                val value = segmentation[from + p]
+                if (value > bestValue[p]) {
+                    bestValue[p] = value
+                    labels[p] = c.toByte()
                 }
             }
-            labels[p] = best.toByte()
         }
         return TileResult(labels, depth)
     }
