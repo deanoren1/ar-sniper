@@ -142,7 +142,7 @@ object PhotoPrep {
     fun start(context: Context, keepSquares: Boolean = false) {
         val app = context.applicationContext
         stopWork()
-        if (!keepSquares) squares = null
+        if (!keepSquares) { squares = null; MlSpeed.newPhoto(app) }
         if (!ModelStore.tipsReady(app)) return
         val file = PhotoRepository.currentFile(app) ?: return
         job = scope.launch {
@@ -153,7 +153,9 @@ object PhotoPrep {
                 val photo = PhotoRepository.load(app) ?: return@launch
                 val sq = squaresFor(key, photo) ?: Squares(photo.width, photo.height, key).also { squares = it }
                 if (photo.width.toFloat() / photo.height <= 2.2f && ModelStore.samReady(app) && roomForTwo(app)) try {
+                    val t = System.currentTimeMillis()
                     val sam = ModelGate.foreground { ensureActive(); openAhead(app, photo) }
+                    MlSpeed.note(app, "read", t, sam.encoderAccelerator)
                     val a = Ahead(sam, key)
                     val kept = synchronized(PhotoPrep) { if (isActiveNow(this)) { ahead = a; true } else false }
                     if (!kept) sam.close() else launch {
@@ -198,6 +200,9 @@ object PhotoPrep {
         }
         AnalysisCache.save(app.filesDir, key, a)
     }
+
+    /** there is still work on this photo that the player would have to wait for on the next screen */
+    fun working(): Boolean = synchronized(this) { job }?.isActive == true
 
     /** the scan screen: waits for the work on this photo, if there is any */
     suspend fun join(context: Context, onProgress: (Int, Int) -> Unit) {

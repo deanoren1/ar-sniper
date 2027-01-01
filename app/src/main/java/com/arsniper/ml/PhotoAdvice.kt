@@ -32,6 +32,14 @@ object PhotoAdvice {
         val windows: Int
     )
 
+    /** for the photo that is open now ([SceneSession]), with the hiding places that the game will use */
+    fun now(a: SceneAnalysis): Result? {
+        val spots = SceneSession.spots.filterNot { SceneSession.isOff(it) }
+        val engine = com.arsniper.game.engine.GameEngine()
+        engine.configure(SceneContext(a, spots, WorldMapper(a.width.toFloat() / a.height, DEFAULT_SCREEN_ASPECT), SceneSession.luma, paint = SceneSession.floorPaint))
+        return of(a, spots, engine.usableHideoutCount())
+    }
+
     fun of(
         analysis: SceneAnalysis,
         spots: List<HidingSpot>,

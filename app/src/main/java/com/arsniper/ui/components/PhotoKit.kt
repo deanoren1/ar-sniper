@@ -195,7 +195,7 @@ fun GameSpinner(m: ShopMetrics, modifier: Modifier = Modifier, size: Float = 170
 /** a bright line that sweeps over the photo while it is scanned */
 @Composable
 fun ScanSweep() {
-    val at by rememberGameLoop(label = "scan").animateFloat(-0.1f, 1.1f, infiniteRepeatable(tween(1900, easing = LinearEasing), RepeatMode.Reverse), label = "at")
+    val at by rememberGameLoop(label = "scan").animateFloat(-0.1f, 1.1f, infiniteRepeatable(tween(7600, easing = LinearEasing), RepeatMode.Reverse), label = "at")
     Canvas(Modifier.fillMaxSize()) {
         val x = size.width * at
         val glow = size.width * 0.09f
