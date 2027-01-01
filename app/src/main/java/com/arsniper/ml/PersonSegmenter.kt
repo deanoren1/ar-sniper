@@ -66,7 +66,7 @@ class PersonSegmenter(private val context: Context) {
         return PersonMask(mask.width, mask.height, out)
     }
 
-    private val model = CompiledModel.create(context.assets, MODEL_PATH, MlSpeed.cpu(), null)
+    private val model = CompiledModel.create(context.assets, MODEL_PATH, MlSpeed.cpu(), MlSpeed.env)
     private val inputs = try { model.createInputBuffers() } catch (e: Throwable) { model.close(); throw e }
     private val outputs = try { model.createOutputBuffers() } catch (e: Throwable) { inputs.forEach { it.close() }; model.close(); throw e }
     private val pixels = IntArray(SIDE * SIDE)
