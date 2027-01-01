@@ -55,6 +55,7 @@ object ArenaFinish {
                     { done, total -> if (job === me) progress = FROM + (1f - FROM) * done / maxOf(total, 1) },
                     cancelled = { !me.isActive }
                 )
+                Log.e("REMOVETEST", "finish: found ${found.size}")
                 ensureActive()
                 UserObjects.save(app.filesDir, cacheKey ?: "none", found, SamAuto.CACHE_PREFIX, SamAuto.MAX_MASKS)
                 MlSpeed.note(app, "objects", startMs)

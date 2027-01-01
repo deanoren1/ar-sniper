@@ -57,7 +57,7 @@ elif [ "${MODE:-}" = extra ]; then
     t=${T[$i]}; adb shell am force-stop $PKG
     if [[ $t == Remove:* ]]; then
       adb shell cat /proc/meminfo | head -1 >> "$OUT/remove.txt"; adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
-      for k in $(seq 1 60); do sleep 20; [ $((k % 3)) -eq 0 ] && snap "${t//:/_}_$(printf %02d $k)"; done
+      for k in $(seq 1 60); do sleep 20; [ $((k % 3)) -eq 0 ] && snap "${t//:/_}_$(printf %02d $k)"; if grep -q "points to go on" "$OUT/logcat.txt" && [ ! -f /tmp/tapped ]; then touch /tmp/tapped; for q in 1 2 3; do snap "choice_$q"; sleep 1; done; adb shell input tap $(adb shell wm size | sed 's/.* //' | awk -Fx '{w=($1>$2)?$1:$2; h=($1>$2)?$2:$1; print int(w*0.31), int(h*0.82)}'); for q in 4 5 6 7 8 9; do sleep 4; snap "choice_$q"; done; fi; done
       grep -E "REMOVETEST|PhotoPrep|ReviewScreen|SceneSegmenter|ModelStore|PersonSeg" "$OUT/logcat.txt" | cut -c1-400 | awk '/point /{k=$NF; c[k]++; next} {print} END{for(x in c) print "points", x, c[x]}' | grep -v '	at ' | head -250 >> "$OUT/remove.txt"; continue
     fi
     if [[ $t == Multi:* ]]; then

@@ -704,6 +704,7 @@ fun SceneScreen(
                 scanProgress = com.arsniper.ml.ArenaFinish.progress
                 kotlinx.coroutines.delay(60)
             }
+            android.util.Log.e("REMOVETEST", "points to go on, running=${com.arsniper.ml.ArenaFinish.running}")
             scanProgress = com.arsniper.ml.ArenaFinish.HAND_OVER
             onContinue()
         }
