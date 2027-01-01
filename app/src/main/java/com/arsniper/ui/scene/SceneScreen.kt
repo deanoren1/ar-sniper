@@ -304,6 +304,8 @@ fun SceneScreen(
                 }
                 .onFailure {
                     if (it is CancellationException) throw it
+                    android.util.Log.e("SceneScreen", "scan failed", it)
+                    com.arsniper.data.Breadcrumb.mark(context, "scene: scan failed ${it.message?.take(300)}")
                     errorText = it.message ?: it.toString()
                 }
         } catch (e: CancellationException) {
@@ -746,7 +748,7 @@ fun SceneScreen(
         AutoScanOverlay(
             progress = scanProgress,
             status = when {
-                errorText != null -> "Scan failed: $errorText\nPress back and try another photo."
+                errorText != null -> "Could not scan this photo.\nClose the game, open it again and try once more."
                 advice != null -> advice!!.let { "★".repeat(it.stars) + "☆".repeat(3 - it.stars) + "  " + it.tip }
                 current == null -> statusText
                 else -> samStatus
