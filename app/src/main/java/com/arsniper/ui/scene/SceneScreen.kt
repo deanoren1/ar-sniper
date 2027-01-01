@@ -120,7 +120,9 @@ fun SceneScreen(
     /** שלב רשמי של המסע: בלי חיפוש עצמים אוטומטי (SAM), כדי שהשלב ייפתח מיד */
     stage: Boolean = false,
     /** a new photo: the player may still fix it by hand (EDIT PHOTO) */
-    onEdit: (() -> Unit)? = null
+    onEdit: (() -> Unit)? = null,
+    /** the next screen lets the player choose: the last part of the scan goes on behind it */
+    early: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -242,6 +244,7 @@ fun SceneScreen(
     }
 
     LaunchedEffect(Unit) {
+        com.arsniper.ml.ArenaFinish.cancel()
         SceneSession.clear()
         try {
             // תמונה שכבר נותחה: טוענים את הניתוח השמור (שניות במקום חצי דקה), בלי לגעת במודל
@@ -686,23 +689,24 @@ fun SceneScreen(
     suspend fun adviseAndContinue(view: SceneView) {
         advice = withContext(Dispatchers.Default) {
             runCatching {
-                val spots = SceneSession.spots.filterNot { SceneSession.isOff(it) }
-                val a = view.analysis
-                val engine = com.arsniper.game.engine.GameEngine()
-                engine.configure(
-                    com.arsniper.game.engine.SceneContext(
-                        a, spots,
-                        com.arsniper.game.model.WorldMapper(a.width.toFloat() / a.height, com.arsniper.ml.PhotoAdvice.DEFAULT_SCREEN_ASPECT),
-                        SceneSession.luma, paint = SceneSession.floorPaint
-                    )
-                )
-                com.arsniper.ml.PhotoAdvice.of(a, spots, engine.usableHideoutCount())
+                com.arsniper.ml.PhotoAdvice.now(view.analysis)
             }.getOrNull()
         }
         if (advice != null) kotlinx.coroutines.delay(2200)
         onContinue()
     }
+    var handedOver by remember { mutableStateOf(false) }
     if (auto) {
+        LaunchedEffect(handedOver) {
+            if (!handedOver) return@LaunchedEffect
+            samStatus = "Looking for hiding places..."
+            while (com.arsniper.ml.ArenaFinish.running && com.arsniper.ml.ArenaFinish.progress < com.arsniper.ml.ArenaFinish.HAND_OVER) {
+                scanProgress = com.arsniper.ml.ArenaFinish.progress
+                kotlinx.coroutines.delay(60)
+            }
+            scanProgress = com.arsniper.ml.ArenaFinish.HAND_OVER
+            onContinue()
+        }
         LaunchedEffect(current, samState, samBusy, samStatus) {
             val view = current ?: return@LaunchedEffect
             when {
@@ -719,7 +723,13 @@ fun SceneScreen(
                 }
                 autoStage == 1 && samState == 2 && !samBusy -> {
                     autoStage = 2
-                    runAuto(view)
+                    val sam = samHolder[0]
+                    if (early && sam != null) {
+                        val ahead = aheadHolder[0]
+                        samHolder[0] = null // it belongs to the background work now
+                        com.arsniper.ml.ArenaFinish.begin(context, view.analysis, view.cacheKey, sam) { x, y -> ahead?.segment(x, y) ?: sam.segment(x, y) }
+                        handedOver = true
+                    } else runAuto(view)
                 }
                 // מודל העצמים נכשל: ממשיכים עם הזיהוי הרגיל לפי סוגים
                 autoStage == 1 && samState == 0 && samStatus.startsWith("Object model failed") -> {
