@@ -83,7 +83,7 @@ PY
         python3 .github/scripts/uitap.py 'Photo taken' "${f%%.*}" 'icon_thumb$' 'item_root' >> $G 2>&1; sleep 3; snap ${n}_3; python3 .github/scripts/uitap.py '^(add|done|select|open)' >> $G 2>&1; sleep 8; snap ${n}_4; sleep 25; snap ${n}_5
       done
       adb shell settings put global always_finish_activities 0
-      grep -E "PhotoImport|PickImport|ReviewScreen|PhotoPrep|AndroidRuntime" "$OUT/logcat.txt" | cut -c1-300 | head -80 >> $G; continue
+      grep -E "PhotoImport|PickImport|ReviewScreen|PhotoPrep|FATAL" "$OUT/logcat.txt" | cut -c1-300 | head -80 >> $G; continue
     fi
     if [[ $t == Multi:* ]]; then
       pip install -q websockets 2>&1 | tail -1
