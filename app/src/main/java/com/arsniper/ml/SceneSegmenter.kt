@@ -185,7 +185,7 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
             }
             val bad = hasBadValues(depth) || hasBadValues(segmentation)
             if (!bad || accelerator == "CPU") break
-            MlSpeed.gpuFailed("scan run", null)
+            MlSpeed.gpuFailed("scan $accelerator", null)
             // broken numbers: the same part again with full numbers, and if they are broken too, on the processor
             val next = MlSpeed.after(modelFile, if (accelerator == "GPU32") MlSpeed.Chip.GPU32 else MlSpeed.Chip.GPU)
             close()

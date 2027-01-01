@@ -117,5 +117,5 @@ object MlSpeed {
     /** a new photo: the line must not mix it with the one before */
     fun newPhoto(c: Context) { whyCpu = ""; prefs(c).edit().apply { for (k in listOf("people", "load", "scan", "readload", "read", "objects", "remove", "hold")) remove(k) }.apply() }
     fun report(c: Context): String = listOf("download", "people", "load", "scan", "readload", "read", "objects", "remove")
-        .mapNotNull { k -> prefs(c).getString(k, null)?.let { "$k $it" } }.joinToString("  \u00B7  ") + if (whyCpu.isEmpty()) "" else "  \u00B7  WHY CPU: $whyCpu"
+        .mapNotNull { k -> prefs(c).getString(k, null)?.let { "$k $it" } }.joinToString("  \u00B7  ") + if (whyCpu.isEmpty()) "" else "  \u00B7  NOTE: $whyCpu"
 }
