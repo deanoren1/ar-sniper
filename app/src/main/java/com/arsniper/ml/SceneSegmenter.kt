@@ -21,29 +21,43 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
     var accelerator = "CPU"
         private set
 
-    private var model: CompiledModel = open(useGpu && !MlSpeed.gpuBad(modelFile))
+    private lateinit var model: CompiledModel
+    private var inputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
+    private var outputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
 
-    private fun open(gpu: Boolean): CompiledModel {
-        if (gpu) try {
-            return CompiledModel.create(modelFile.absolutePath, CompiledModel.Options(Accelerator.GPU)).also { accelerator = "GPU" }
-        } catch (e: Throwable) {
-            android.util.Log.w("SceneSegmenter", "no GPU for this model, using CPU", e)
-        }
-        accelerator = "CPU"
-        return CompiledModel.create(modelFile.absolutePath, MlSpeed.cpu(threads))
+    init {
+        open(useGpu && !MlSpeed.gpuBad(modelFile))
     }
-    private var inputBuffers = model.createInputBuffers()
-    private var outputBuffers = model.createOutputBuffers()
+
+    /** the model together with its memory: on a graphics chip it is the memory that can be refused, after the model itself was opened */
+    private fun open(gpu: Boolean) {
+        if (gpu) for (attempt in 0..1) try {
+            load(CompiledModel.Options(Accelerator.GPU))
+            accelerator = "GPU"
+            return
+        } catch (e: Throwable) {
+            android.util.Log.w("SceneSegmenter", "no GPU for this model (try ${attempt + 1})", e)
+            System.gc()
+            Thread.sleep(300)
+        }
+        load(MlSpeed.cpu(threads))
+        accelerator = "CPU"
+    }
+
+    private fun load(options: CompiledModel.Options) {
+        model = CompiledModel.create(modelFile.absolutePath, options)
+        try {
+            inputBuffers = model.createInputBuffers()
+            outputBuffers = model.createOutputBuffers()
+        } catch (e: Throwable) {
+            close()
+            throw e
+        }
+    }
 
     private fun switchToCpu() {
-        try {
-            model.close()
-        } catch (e: Throwable) {
-            // אין מה לעשות בכשל סגירה
-        }
-        model = open(false)
-        inputBuffers = model.createInputBuffers()
-        outputBuffers = model.createOutputBuffers()
+        close()
+        open(false)
     }
 
     private fun hasBadValues(values: FloatArray): Boolean {
@@ -100,7 +114,14 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
         return SceneAnalysis(gridWidth, gridHeight, labels, depth, total)
     }
 
+    /**
+     * Also gives back the memory of the inputs and the results. Without it every scan left tens of megabytes on the graphics chip,
+     * and after several photos in a row the next scan failed ("litert_tensor_buffer.cc:53").
+     */
     fun close() {
+        for (b in inputBuffers + outputBuffers) try { b.close() } catch (_: Throwable) { }
+        inputBuffers = emptyList()
+        outputBuffers = emptyList()
         try {
             model.close()
         } catch (e: Throwable) {

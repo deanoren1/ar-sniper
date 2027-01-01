@@ -68,6 +68,7 @@ class MigAnInpainter(context: Context) {
 
     private fun runOnce(input: FloatArray): FloatArray {
         if (!ready) {
+            (inputBuffers + outputBuffers).forEach { try { it.close() } catch (_: Throwable) { } }
             inputBuffers = model.createInputBuffers()
             outputBuffers = model.createOutputBuffers()
             ready = true
