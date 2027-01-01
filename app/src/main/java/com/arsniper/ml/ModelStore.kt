@@ -31,7 +31,7 @@ object ModelStore {
 
     fun tipsModelFile(context: Context): File = File(context.filesDir, TIPS_FILE_NAME)
 
-    fun tipsReady(context: Context): Boolean = tipsModelFile(context).length() >= TIPS_MIN_BYTES
+    fun tipsReady(context: Context): Boolean = smallReady(context) || tipsModelFile(context).length() >= TIPS_MIN_BYTES
 
     /** one download of a file at a time: the early fetch and the photo screen may want the same one */
     private val locks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
@@ -42,25 +42,86 @@ object ModelStore {
             File(context.filesDir, SAM_DECODER_NAME).length() >= SAM_DECODER_MIN &&
             File(context.filesDir, SAM_PROMPT_NAME).length() >= SAM_PROMPT_MIN
 
+    // ---- the small downloads (one byte per number, unpacked on the phone): 168 MB for everything instead of 415 ----
+    private const val PACK_BASE = "https://github.com/deanoren1/ar-sniper/releases/download/models-v1/"
+    private const val SCENE_NAME = "scene_v2.tflite"
+    private const val SCENE_MIN = 270_000_000L
+
+    private fun small(context: Context) = File(context.filesDir, SCENE_NAME)
+
+    /** the scene model that is on the phone: the small one (faster, no unused part), or the old one until it comes */
+    fun readyTips(context: Context): File = small(context).takeIf { it.length() >= SCENE_MIN } ?: tipsModelFile(context)
+    fun smallReady(context: Context): Boolean = small(context).length() >= SCENE_MIN
+    fun readySam(context: Context) = SamFiles(File(context.filesDir, SAM_ENCODER_NAME), File(context.filesDir, SAM_DECODER_NAME), File(context.filesDir, SAM_PROMPT_NAME))
+
     suspend fun ensureTipsModel(
         context: Context,
         onProgress: (downloaded: Long, total: Long) -> Unit
-    ): File = download(context, TIPS_URL, TIPS_FILE_NAME, TIPS_MIN_BYTES, onProgress)
+    ): File {
+        if (tipsReady(context)) return readyTips(context)
+        return try {
+            packed(context, "scene8.sbp", SCENE_NAME, SCENE_MIN, 120_000_000L, onProgress).also { dropOldTips(context) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("ModelStore", "small model failed, taking the full one", e)
+            download(context, TIPS_URL, TIPS_FILE_NAME, TIPS_MIN_BYTES, onProgress)
+        }
+    }
 
-    /** מוריד את שלושת קבצי SAM (כ-97MB בסך הכל). הדיווח: שם הקובץ + התקדמות */
+    /** a phone that still has the old big model gets the small one in the background */
+    suspend fun upgradeTips(context: Context) {
+        if (!smallReady(context)) packed(context, "scene8.sbp", SCENE_NAME, SCENE_MIN, 120_000_000L) { _, _ -> }
+    }
+
+    /** the old file (318 MB) is not needed any more. Not while a scan may be reading it: called at the start of the game and before the first scan */
+    fun dropOldTips(context: Context) {
+        if (!smallReady(context)) return
+        tipsModelFile(context).delete()
+        File(context.filesDir, "$TIPS_FILE_NAME.part").delete()
+    }
+
+    private suspend fun packed(
+        context: Context, packName: String, fileName: String, minBytes: Long, minPack: Long,
+        onProgress: (downloaded: Long, total: Long) -> Unit
+    ): File {
+        val target = File(context.filesDir, fileName)
+        if (target.length() >= minBytes) return target
+        val pack = download(context, PACK_BASE + packName, packName, minPack, onProgress)
+        val lock = locks.getOrPut("unpack $fileName") { kotlinx.coroutines.sync.Mutex() }
+        lock.lock()
+        try {
+            if (target.length() < minBytes) withContext(Dispatchers.IO) {
+                try {
+                    PackedModel.unpack(pack, target)
+                } finally {
+                    pack.delete() // unpacked, or damaged: then the next try downloads it again
+                }
+            }
+        } finally {
+            lock.unlock()
+        }
+        return target
+    }
+
+    /** מוריד את שלושת קבצי SAM (כ-36MB בסך הכל). הדיווח: שם הקובץ + התקדמות */
     suspend fun ensureSamModels(
         context: Context,
         onProgress: (name: String, downloaded: Long, total: Long) -> Unit
     ): SamFiles {
+        suspend fun part(name: String, pack: String, min: Long, minPack: Long, label: String): File = try {
+            packed(context, pack, name, min, minPack) { d, t -> onProgress(label, d, t) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("ModelStore", "small $label failed, taking the full one", e)
+            download(context, SAM_BASE + name, name, min) { d, t -> onProgress(label, d, t) }
+        }
         val prompt = download(context, SAM_BASE + SAM_PROMPT_NAME, SAM_PROMPT_NAME, SAM_PROMPT_MIN) { d, t ->
             onProgress("prompt", d, t)
         }
-        val decoder = download(context, SAM_BASE + SAM_DECODER_NAME, SAM_DECODER_NAME, SAM_DECODER_MIN) { d, t ->
-            onProgress("decoder", d, t)
-        }
-        val encoder = download(context, SAM_BASE + SAM_ENCODER_NAME, SAM_ENCODER_NAME, SAM_ENCODER_MIN) { d, t ->
-            onProgress("encoder", d, t)
-        }
+        val decoder = part(SAM_DECODER_NAME, "sam_decoder8.sbp", SAM_DECODER_MIN, 4_500_000L, "decoder")
+        val encoder = part(SAM_ENCODER_NAME, "sam_encoder8.sbp", SAM_ENCODER_MIN, 28_000_000L, "encoder")
         return SamFiles(encoder, decoder, prompt)
     }
 

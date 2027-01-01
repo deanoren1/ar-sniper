@@ -118,7 +118,9 @@ fun SceneScreen(
     modifier: Modifier = Modifier,
     auto: Boolean = false,
     /** שלב רשמי של המסע: בלי חיפוש עצמים אוטומטי (SAM), כדי שהשלב ייפתח מיד */
-    stage: Boolean = false
+    stage: Boolean = false,
+    /** a new photo: the player may still fix it by hand (EDIT PHOTO) */
+    onEdit: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -203,6 +205,7 @@ fun SceneScreen(
 
     // מצב סימון עצמים (SAM)
     val samHolder = remember { arrayOfNulls<Sam2Segmenter>(1) }
+    val aheadHolder = remember { arrayOfNulls<com.arsniper.ml.PhotoPrep.Ahead>(1) }
     var samState by remember { mutableStateOf(0) } // 0 לא נטען, 1 טוען, 2 מוכן
     var samStatus by remember { mutableStateOf("") }
     var samBusy by remember { mutableStateOf(false) }
@@ -242,6 +245,12 @@ fun SceneScreen(
         SceneSession.clear()
         try {
             // תמונה שכבר נותחה: טוענים את הניתוח השמור (שניות במקום חצי דקה), בלי לגעת במודל
+            if (auto && !stage) withContext(Dispatchers.Default) {
+                com.arsniper.ml.PhotoPrep.join(context) { done, total ->
+                    statusText = if (done == 0) "Preparing your arena..." else "Analyzing scene: part $done of $total"
+                    scanProgress = 0.6f * done / maxOf(total, 1)
+                }
+            }
             val savedAnalysis = withContext(Dispatchers.IO) { loadSavedAnalysis(context) }
             val modelFile: File? = if (savedAnalysis != null) {
                 null
@@ -250,7 +259,7 @@ fun SceneScreen(
                 ModelStore.ensureTipsModel(context) { downloaded, total ->
                     val megabytes = downloaded / 1_000_000L
                     statusText = if (total > 0L) {
-                        "Downloading scene model (one time, ~318 MB): " +
+                        "Downloading scene model (one time, ~132 MB): " +
                             "$megabytes / ${total / 1_000_000L} MB (${downloaded * 100L / total}%)"
                     } else {
                         "Downloading scene model (one time): $megabytes MB"
@@ -308,6 +317,15 @@ fun SceneScreen(
     /** מוריד את SAM (פעם אחת), טוען ומקודד את התמונה */
     fun startSam(view: SceneView) {
         if (samState != 0) return
+        // the object model worked ahead on this photo: it is open, and most of its points are done
+        com.arsniper.ml.PhotoPrep.takeAhead(view.cacheKey)?.let {
+            aheadHolder[0] = it
+            samHolder[0] = it.sam
+            samStatus = "Looking for hiding places..."
+            scanProgress = maxOf(scanProgress, 0.7f)
+            samState = 2
+            return
+        }
         samState = 1
         scanProgress = maxOf(scanProgress, 0.62f)
         scope.launch {
@@ -608,7 +626,7 @@ fun SceneScreen(
                     SamAuto.run(
                         view.analysis,
                         SceneSession.finderSpots,
-                        { x, y -> sam.segment(x, y) },
+                        { x, y -> aheadHolder[0]?.segment(x, y) ?: sam.segment(x, y) },
                         { done, total ->
                             val seconds = (System.currentTimeMillis() - startMs) / 1000
                             samStatus = "Finding objects: $done / $total (${seconds}s)"
@@ -722,7 +740,8 @@ fun SceneScreen(
                 current == null -> statusText
                 else -> samStatus
             },
-            failed = errorText != null
+            failed = errorText != null,
+            onEdit = onEdit?.takeIf { advice == null && (current == null || current.bitmap.width.toFloat() / current.bitmap.height <= 2.2f) }
         )
         return
     }
@@ -1144,10 +1163,10 @@ private fun analyzeScene(
     } else {
         analysis = com.arsniper.ml.ModelGate.foreground {
             onProgress(0, 1)
-            val segmenter = SceneSegmenter(modelFile ?: error("Scene model missing"))
+            val segmenter = com.arsniper.ml.PhotoPrep.takeSegmenter(modelFile ?: error("Scene model missing"))
             try {
                 val t = System.currentTimeMillis()
-                segmenter.analyze(photo, onProgress).also { com.arsniper.ml.MlSpeed.note(context, "scan", t, segmenter.accelerator) }
+                segmenter.analyze(photo, onProgress, com.arsniper.ml.PhotoPrep.squaresFor(cacheKey, photo)).also { com.arsniper.ml.MlSpeed.note(context, "scan", t, segmenter.accelerator) }
             } finally {
                 segmenter.close()
             }
@@ -1322,7 +1341,7 @@ private fun buildSpotsLegend(spots: List<HidingSpot>): List<String> {
 
 /** מסך הסריקה לשחקן: תמונת טעינה, פס התקדמות וסטטוס. אין כפתורים: הסריקה ממשיכה למשחק לבד */
 @Composable
-internal fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
+internal fun AutoScanOverlay(progress: Float, status: String, failed: Boolean, onEdit: (() -> Unit)? = null) {
     // זמני שלבים: מתי התחיל כל שלב (לפי תחילת הסטטוס), כדי לראות מה לוקח הכי הרבה זמן
     val startMs = androidx.compose.runtime.remember { System.currentTimeMillis() }
     val stages = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateListOf<String>() }
@@ -1345,6 +1364,11 @@ internal fun AutoScanOverlay(progress: Float, status: String, failed: Boolean) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
+        if (onEdit != null) com.arsniper.ui.components.PhotoOverlay { m ->
+            com.arsniper.ui.components.PhotoTools(m, Modifier.align(Alignment.BottomStart).padding(start = m.u * 30f, bottom = m.u * 24f)) {
+                com.arsniper.ui.components.PhotoTool(m, "EDIT PHOTO", onClick = onEdit) { com.arsniper.ui.components.BrushToolIcon(it) }
+            }
+        }
         if (com.arsniper.StageTest.on) Column(modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
             for (line in stages) {
                 com.arsniper.ui.components.OutlinedText(line, fontSize = 10.sp, color = Color.White, outlineWidth = 4f)

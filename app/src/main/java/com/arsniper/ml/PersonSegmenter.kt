@@ -24,6 +24,53 @@ import kotlin.math.min
 class PersonSegmenter(private val context: Context) {
 
     private var tiles = 0
+    private var seen: FloatArray? = null
+    private var seenW = 0
+    private var seenH = 0
+    private var seenK = 1
+
+    /**
+     * Only what is surely a person, for the removal that nobody checks: an area that is big enough and that the model is very sure
+     * about in a good part of it. Small or doubtful marks (a chair, a blanket) stay in the photo; EDIT PHOTO is there for the rest.
+     */
+    fun clearPeople(mask: PersonMask): PersonMask {
+        val p = seen ?: return mask
+        val n = seenW * seenH
+        val label = IntArray(n)
+        val queue = IntArray(n)
+        val good = ArrayList<Boolean>().apply { add(false) }
+        for (i in 0 until n) {
+            if (p[i] < PERSON_THRESHOLD || label[i] != 0) continue
+            val id = good.size
+            var head = 0
+            var tail = 0
+            var sure = 0
+            queue[tail++] = i
+            label[i] = id
+            while (head < tail) {
+                val c = queue[head++]
+                if (p[c] >= SURE) sure++
+                val x = c % seenW
+                for (d in intArrayOf(if (x > 0) c - 1 else -1, if (x < seenW - 1) c + 1 else -1, c - seenW, c + seenW)) {
+                    if (d < 0 || d >= n || label[d] != 0 || p[d] < PERSON_THRESHOLD) continue
+                    label[d] = id
+                    queue[tail++] = d
+                }
+            }
+            good.add(tail >= n * CLEAR_AREA && sure >= tail * (if (tail < n * SMALL_AREA) CLEAR_SHARE_SMALL else CLEAR_SHARE))
+        }
+        val out = BooleanArray(mask.data.size)
+        for (y in 0 until mask.height) for (x in 0 until mask.width) {
+            val i = y * mask.width + x
+            if (!mask.data[i]) continue
+            val cx = (x / seenK).coerceAtMost(seenW - 1)
+            val cy = (y / seenK).coerceAtMost(seenH - 1)
+            // the edge of the mask can fall on a neighbour cell
+            out[i] = good[label[cy * seenW + cx]] || (cx > 0 && good[label[cy * seenW + cx - 1]]) || (cx < seenW - 1 && good[label[cy * seenW + cx + 1]]) ||
+                (cy > 0 && good[label[(cy - 1) * seenW + cx]]) || (cy < seenH - 1 && good[label[(cy + 1) * seenW + cx]])
+        }
+        return PersonMask(mask.width, mask.height, out)
+    }
 
     private val segmenter: ImageSegmenter
 
@@ -72,6 +119,7 @@ class PersonSegmenter(private val context: Context) {
             }
         }
 
+        seen = probability; seenW = ww; seenH = wh; seenK = k
         // כתמים קטנים ורחוקים מהאנשים (למשל נעל על הרצפה) הם בדרך כלל זיהוי שגוי: מוחקים אותם
         return PersonRefiner.dropStray(PersonMask(width, height, threshold(probability, ww, wh, k, width, height)))
     }
@@ -215,5 +263,14 @@ class PersonSegmenter(private val context: Context) {
 
         /** מעל הסתברות זו הפיקסל נחשב אדם */
         private const val PERSON_THRESHOLD = 0.5f
+
+        /** [clearPeople]: at least this part of the photo, and this part of the area above [SURE] */
+        private const val CLEAR_AREA = 0.0025f
+        private const val CLEAR_SHARE = 0.35f
+
+        /** a small area has to be surer: a red chair and a pot reached 0.5 and 0.53, a real person from 0.55 up (docs/tools/models/people.py) */
+        private const val SMALL_AREA = 0.02f
+        private const val CLEAR_SHARE_SMALL = 0.54f
+        private const val SURE = 0.9f
     }
 }

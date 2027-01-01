@@ -92,7 +92,7 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
     /** מקודד את התמונה (פעם אחת). מחזיר את משך הזמן במילישניות */
     @Synchronized
     fun encode(src: Bitmap): Long {
-        check(!closed) { "SAM is closed" }
+        check(!closed && encoderOpen) { "SAM is closed" }
         val t = System.nanoTime()
         val canvasBmp = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         Canvas(canvasBmp).drawBitmap(src, null, RectF(0f, 0f, SIZE.toFloat(), SIZE.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
@@ -169,6 +169,16 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         }
     }
 
+    private var encoderOpen = true
+
+    /** the photo was read: only the small part of the model stays in the memory */
+    @Synchronized
+    fun dropEncoder() {
+        if (!encoderOpen || closed) return
+        encoderOpen = false
+        try { encoder.close() } catch (_: Exception) {}
+    }
+
     @Volatile private var closed = false
 
     /**
@@ -180,7 +190,7 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         closed = true
         Thread {
             synchronized(this) {
-                try { encoder.close() } catch (_: Exception) {}
+                if (encoderOpen) try { encoder.close() } catch (_: Exception) {}
                 try { decoder.close() } catch (_: Exception) {}
             }
         }.start()

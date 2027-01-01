@@ -36,4 +36,28 @@ object PhotoRepository {
         while (o.outWidth / (k * 2) >= 700) k *= 2
         return BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = k })
     }
+
+    // the photo as it was taken, before people were removed from it by themselves: EDIT PHOTO starts from it
+    private fun originalFile(context: Context) = File(context.filesDir, "original_photo.jpg")
+    private fun originalMark(context: Context) = File(context.filesDir, "original_photo.key")
+
+    fun keepOriginal(context: Context) {
+        try { currentFile(context)?.copyTo(originalFile(context), overwrite = true); originalMark(context).delete() } catch (_: Throwable) { }
+    }
+
+    /** the cleaned photo was saved: the original belongs to it */
+    fun bindOriginal(context: Context) {
+        try { currentFile(context)?.let { originalMark(context).writeText(com.arsniper.ml.AnalysisCache.keyFor(it)) } } catch (_: Throwable) { }
+    }
+
+    /** puts the photo back as it was taken, if the current one came from it */
+    fun restoreOriginal(context: Context) {
+        try {
+            val now = currentFile(context) ?: return
+            if (originalFile(context).exists() && originalMark(context).exists() && originalMark(context).readText() == com.arsniper.ml.AnalysisCache.keyFor(now)) {
+                originalFile(context).copyTo(now, overwrite = true)
+                originalMark(context).delete()
+            }
+        } catch (_: Throwable) { }
+    }
 }
