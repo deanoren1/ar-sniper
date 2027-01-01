@@ -41,7 +41,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             // a debuggable app runs Kotlin code without optimizations (the scan, the search for people and the game itself).
             // Only the emulator checks need it (run-as); the build for phones does not
-            isDebuggable = project.hasProperty("emulatorAbi")
+            isDebuggable = false
             // פרסומות לדוגמה של גוגל: מותר ללחוץ עליהן, בלי סיכון לחשבון AdMob
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             resValue("string", "admob_revive_unit", "ca-app-pub-3940256099942544/5224354917")
