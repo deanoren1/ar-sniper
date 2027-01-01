@@ -57,8 +57,8 @@ elif [ "${MODE:-}" = extra ]; then
     t=${T[$i]}; adb shell am force-stop $PKG
     if [[ $t == Remove:* ]]; then
       adb shell cat /proc/meminfo | head -1 >> "$OUT/remove.txt"; adb shell am start -n $PKG/.MainActivity --es stagetest $t > /dev/null 2>&1
-      for k in $(seq 1 24); do sleep 10; snap "${t//:/_}_$(printf %02d $k)"; done
-      grep -E "REMOVETEST|PhotoPrep|ReviewScreen|SceneSegmenter|ModelStore|PersonSeg" "$OUT/logcat.txt" | cut -c1-400 | awk '/point /{k=$NF; c[k]++; next} {print} END{for(x in c) print "points", x, c[x]}' | head -150 >> "$OUT/remove.txt"; continue
+      for k in $(seq 1 60); do sleep 20; [ $((k % 3)) -eq 0 ] && snap "${t//:/_}_$(printf %02d $k)"; done
+      grep -E "REMOVETEST|PhotoPrep|ReviewScreen|SceneSegmenter|ModelStore|PersonSeg" "$OUT/logcat.txt" | cut -c1-400 | awk '/point /{k=$NF; c[k]++; next} {print} END{for(x in c) print "points", x, c[x]}' | grep -v '	at ' | head -250 >> "$OUT/remove.txt"; continue
     fi
     if [[ $t == Multi:* ]]; then
       pip install -q websockets 2>&1 | tail -1

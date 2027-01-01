@@ -108,21 +108,21 @@ fun AppNavigation() {
         val name = StageTest.world ?: return@LaunchedEffect
         if (name == "Remove") {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                val bmp = context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+                val bmp = context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.let { android.graphics.Bitmap.createBitmap(it, 0, 0, it.height * 5 / 4, it.height) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
                 com.arsniper.data.PhotoRepository.save(context, bmp)
                 val mask = com.arsniper.ml.PersonMask(bmp.width, bmp.height, BooleanArray(bmp.width * bmp.height))
-                mask.paintCircle((bmp.width * 0.27f).toInt(), (bmp.height * 0.78f).toInt(), bmp.height / 7, true)
+                mask.paintCircle((bmp.width * 0.06f).toInt(), (bmp.height * 0.94f).toInt(), bmp.height / 20, true)
                 fun say(t: String) { android.util.Log.e("REMOVETEST", t) }
                 try {
                     val t0 = System.currentTimeMillis()
                     com.arsniper.ml.ModelStore.ensureTipsModel(context) { _, _ -> }; com.arsniper.ml.ModelStore.ensureSamModels(context) { _, _, _ -> }
                     say("models ready ${System.currentTimeMillis() - t0} ms, small=${com.arsniper.ml.ModelStore.smallReady(context)}")
                     com.arsniper.ml.PhotoPrep.warm(context); kotlinx.coroutines.delay(12_000)
-                    kotlinx.coroutines.GlobalScope.launch { repeat(40) { kotlinx.coroutines.delay(10_000); say("times " + com.arsniper.ml.MlSpeed.report(context) + " at " + (System.currentTimeMillis() - t0)) } }
+                    kotlinx.coroutines.GlobalScope.launch { repeat(200) { kotlinx.coroutines.delay(10_000); say("times " + com.arsniper.ml.MlSpeed.report(context) + " at " + (System.currentTimeMillis() - t0)) } }
                     if (StageTest.stage == 2) {
-                        com.arsniper.ml.PhotoPrep.start(context); kotlinx.coroutines.delay(45_000)
+                        com.arsniper.ml.PhotoPrep.start(context); kotlinx.coroutines.delay(200_000)
                         val sam = com.arsniper.ml.PhotoPrep.yieldTo(); say("sam handed over ${sam != null}"); sam?.segment(0.27f, 0.78f); sam?.close()
-                        val r = com.arsniper.ml.PersonRemover(context); val out = com.arsniper.ml.ModelGate.foreground { r.remove(bmp, mask) { _, _ -> } }; r.close()
+                        val out = bmp; for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (mask.data[y * bmp.width + x]) bmp.setPixel(x, y, 0xFF808080.toInt())
                         com.arsniper.data.PhotoRepository.keepOriginal(context); com.arsniper.data.PhotoRepository.save(context, out); com.arsniper.data.PhotoRepository.bindOriginal(context)
                         com.arsniper.ml.PhotoPrep.cleaned(context, mask)
                         val dir = java.io.File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }

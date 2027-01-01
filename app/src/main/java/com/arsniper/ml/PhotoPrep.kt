@@ -193,7 +193,7 @@ object PhotoPrep {
             val m = takeSegmenter(ModelStore.readyTips(app))
             try {
                 val t = System.currentTimeMillis()
-                m.analyze(photo, { d, n -> check(); progress = d to n }, sq).also { MlSpeed.note(app, "scan", t, m.accelerator) }
+                m.analyze(photo, { d, n -> Log.e("REMOVETEST", "square $d of $n"); check(); progress = d to n }, sq).also { MlSpeed.note(app, "scan", t, m.accelerator) }
             } finally {
                 m.close()
             }
