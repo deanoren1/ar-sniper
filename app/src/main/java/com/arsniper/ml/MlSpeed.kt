@@ -46,42 +46,15 @@ object MlSpeed {
         return next
     }
 
-    fun gpu(chip: Chip, saveFor: File? = null): CompiledModel.Options = CompiledModel.Options(Accelerator.GPU).apply {
-        val precision = if (chip == Chip.GPU32) CompiledModel.GpuOptions.Precision.FP32 else null
-        val dir = saveFor?.let { savedDir(it) }?.takeIf { it.isDirectory || it.mkdirs() }
-        if (dir != null) gpuOptions = CompiledModel.GpuOptions(
-            precision = precision, serializationDir = dir.absolutePath, serializeProgramCache = true, serializeExternalTensors = false,
-            // another model file, precision or system version (= another graphics driver) never gets the old preparation
-            modelCacheKey = "m" + Integer.toHexString("${saveFor.name}|${saveFor.length()}|${chip.name}|${android.os.Build.FINGERPRINT}".hashCode())
-        ) else if (precision != null) gpuOptions = CompiledModel.GpuOptions(precision = precision)
+    fun gpu(chip: Chip): CompiledModel.Options = CompiledModel.Options(Accelerator.GPU).apply {
+        if (chip == Chip.GPU32) gpuOptions = CompiledModel.GpuOptions(precision = CompiledModel.GpuOptions.Precision.FP32)
     }
 
-    // ---- what the graphics chip prepared for a model is kept on the phone, so the next photo does not prepare it again (6-9 s) ----
-
-    private fun savedDir(model: File) = File(model.path + ".ready")
-    private fun savedState(model: File) = File(model.path + ".readystate")
-
-    /** "off" = it failed once on this phone; a number = how many times in a row the game ended in the middle of it */
-    fun maySave(model: File): Boolean {
-        val state = try { savedState(model).readText().trim() } catch (_: Throwable) { return true }
-        if (state == "off") return false
-        // the game died the last time: maybe the saved files are damaged, so they are made again
-        savedDir(model).deleteRecursively()
-        return (state.toIntOrNull() ?: 0) < 2
-    }
-    fun hasSaved(model: File): Boolean = savedDir(model).listFiles()?.any { it.length() > 0 } == true
-    fun savedStarts(model: File) {
-        val n = try { savedState(model).readText().trim().toInt() } catch (_: Throwable) { 0 }
-        try { savedState(model).writeText("${n + 1}") } catch (_: Throwable) { }
-    }
-    fun savedWorked(model: File) { savedState(model).delete() }
-    /** never again on this phone: the chip goes on without it */
-    fun savedFailed(model: File) {
-        savedDir(model).deleteRecursively()
-        try { savedState(model).writeText("off") } catch (_: Throwable) { }
-    }
-
-    /** clears what older versions left on the phone: their saved preparation and their marks of a "bad" chip */
+    /**
+     * The preparation of the graphics chip is not kept between photos. A version that kept it (GpuOptions.serializationDir) ran everything on
+     * the processor on a Galaxy A54 (1.1.2027); that may have been the missing shared [env] and not the saving, it was not tried again.
+     * This clears what that version left on the phone, also its marks of a "bad" chip.
+     */
     private fun clearSaved(c: Context) {
         val p = prefs(c)
         if (p.getBoolean("saved_cleared4", false)) return
@@ -134,13 +107,13 @@ object MlSpeed {
         prefs(c).edit().putString(step, "${(System.currentTimeMillis() - startMs) / 1000}s${if (how.isEmpty()) "" else " $how"}").apply()
     fun noteScan(c: Context, startMs: Long, m: SceneSegmenter) {
         note(c, "scan", startMs, "${m.accelerator} (chip ${m.runMs / 1000}s)")
-        noteLoad(c, "load", m.loadMs, m.fromSaved)
+        noteLoad(c, "load", m.loadMs)
     }
     /** the photo was scanned some time before and nothing was scanned now: the line says so instead of leaving the step out */
     fun noteSavedScan(c: Context) { if (prefs(c).getString("scan", null) == null) prefs(c).edit().putString("scan", "already saved").apply() }
     /** how long the model itself took to open */
-    fun noteLoad(c: Context, step: String, ms: Long, saved: Boolean) =
-        prefs(c).edit().putString(step, "%.1fs".format(java.util.Locale.US, ms / 1000f) + if (saved) " saved" else "").apply()
+    fun noteLoad(c: Context, step: String, ms: Long) =
+        prefs(c).edit().putString(step, "%.1fs".format(java.util.Locale.US, ms / 1000f)).apply()
     /** a new photo: the line must not mix it with the one before */
     fun newPhoto(c: Context) { whyCpu = ""; prefs(c).edit().apply { for (k in listOf("people", "load", "scan", "readload", "read", "objects", "remove", "hold")) remove(k) }.apply() }
     fun report(c: Context): String = listOf("download", "people", "load", "scan", "readload", "read", "objects", "remove")
