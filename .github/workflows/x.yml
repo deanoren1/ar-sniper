@@ -1,0 +1,12 @@
+on: { push: { branches: ['tmp/litert'] } }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sfL -o a.aar https://dl.google.com/dl/android/maven2/com/google/ai/edge/litert/litert/2.1.0/litert-2.1.0.aar
+          mkdir u; unzip -qo a.aar -d u; cd u
+          for c in $(unzip -Z1 classes.jar | grep -E 'CompiledModel.*(Gpu|Options)|Environment' | sed 's/.class$//' | tr / .); do echo "R == $c"; javap -p -cp classes.jar "$c" | sed 's/^/R /'; done
+          find . -name '*.so' | sed 's/^/R /'
+          for s in $(find . -name '*.so' | grep arm64); do strings -n 8 $s | grep -iE 'serializ|program_cache|cache_dir|model_cache|cache key' | sort -u | head -50 | sed "s#^#R S $(basename $s) #"; done
+          curl -sf https://dl.google.com/dl/android/maven2/com/google/ai/edge/litert/litert/maven-metadata.xml | grep -o '<version>[^<]*' | tail -12 | sed 's/^/R /'
