@@ -155,7 +155,7 @@ fun ReviewScreen(
             withContext(Dispatchers.IO) { PhotoRepository.restoreOriginal(context) }
         } else {
             // the scan of the scene starts now, while people are still looked for
-            com.arsniper.ml.PhotoPrep.start(context)
+            com.arsniper.ml.PhotoPrep.start(context, waitForPeople = true)
         }
         val startMs = System.currentTimeMillis()
         var outcome = withContext(Dispatchers.Default) {
@@ -175,15 +175,17 @@ fun ReviewScreen(
             .onSuccess {
                 undoStack.clear()
                 if (!edit && it.nobody) {
-                    // the photo stays here twice as long as the search for people took, while the scene is scanned behind it.
+                    com.arsniper.ml.PhotoPrep.nobody()
+                    // the photo stays here with the scanning line while the scene is scanned behind it.
                     // It is time that the player would wait anyway on the loading screen: when that work is done, we go on
-                    val until = startMs + 2 * (System.currentTimeMillis() - startMs)
+                    val until = startMs + HOLD_MS
                     while (!edit && System.currentTimeMillis() < until && com.arsniper.ml.PhotoPrep.working()) kotlinx.coroutines.delay(80)
                 }
                 if (!edit && it.nobody) onContinue() else result = it
             }
             .onFailure {
                 android.util.Log.e("ReviewScreen", "People scan failed", it)
+                com.arsniper.ml.PhotoPrep.nobody()
                 // nothing to show and nothing to remove: the game goes on with the photo as it is
                 if (edit) errorText = it.message ?: it.toString() else onContinue()
             }
@@ -349,7 +351,7 @@ fun ReviewScreen(
                             val bitmap = remover.remove(current.bitmap, current.mask) { done, total ->
                                 progressText = if (total == 0) "Getting ready" else "Area ${minOf(done + 1, total)} of $total"
                             }
-                            Pair(bitmap, remover.usesGpu)
+                            Triple(bitmap, remover.usesGpu, remover.times)
                         } finally {
                             remover.close()
                         }
@@ -358,9 +360,9 @@ fun ReviewScreen(
             }
             removing = false
             outcome
-                .onSuccess { (bitmap, gpu) ->
+                .onSuccess { (bitmap, gpu, parts) ->
                     val seconds = (System.nanoTime() - startNanos) / 1_000_000_000f
-                    com.arsniper.ml.MlSpeed.note(context, "remove", System.currentTimeMillis() - (seconds * 1000).toLong(), if (gpu) "GPU" else "CPU")
+                    com.arsniper.ml.MlSpeed.note(context, "remove", System.currentTimeMillis() - (seconds * 1000).toLong(), (if (gpu) "GPU" else "CPU") + " ($parts)")
                     cleaned = bitmap
                     removeInfo = "People removed in ${formatNumber(seconds)}s " +
                         "(${if (gpu) "GPU" else "CPU"})"
@@ -574,6 +576,9 @@ private fun logitsToRegion(logits: FloatArray, width: Int, height: Int): Boolean
     return out
 }
 
+/** how long a new photo stays on the screen with the scanning line, at most (it was 2 x the old search for people) */
+private const val HOLD_MS = 26_000L
+
 private fun analyze(context: Context, samHolder: Array<Sam2Segmenter?>, auto: () -> Boolean): ReviewResult {
     // מפנים זיכרון משלבים קודמים לפני מודל הזיהוי (OOM אחרי כמה תמונות ברצף)
     System.gc()
@@ -595,7 +600,7 @@ private fun analyze(context: Context, samHolder: Array<Sam2Segmenter?>, auto: ()
             com.arsniper.ml.MlSpeed.note(context, "people", System.currentTimeMillis() - (took * 1000).toLong())
             return ReviewResult(bitmap, bitmap.asImageBitmap(), all, marks, took, "", nobody = true)
         }
-        if (alone) com.arsniper.ml.PhotoPrep.yieldTo()?.let { ready ->
+        if (alone) com.arsniper.ml.PhotoPrep.yieldWhenRead()?.let { ready ->
             if (samHolder[0] == null) samHolder[0] = ready else ready.close()
         }
         var mask = rough

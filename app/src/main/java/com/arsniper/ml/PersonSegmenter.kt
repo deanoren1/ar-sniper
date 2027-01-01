@@ -2,28 +2,22 @@ package com.arsniper.ml
 
 import android.content.Context
 import android.graphics.Bitmap
-import com.google.mediapipe.framework.image.BitmapImageBuilder
-import com.google.mediapipe.framework.image.ByteBufferExtractor
-import com.google.mediapipe.framework.image.MPImage
-import com.google.mediapipe.tasks.core.BaseOptions
-import com.google.mediapipe.tasks.vision.core.RunningMode
-import com.google.mediapipe.tasks.vision.imagesegmenter.ImageSegmenter
-import java.nio.ByteOrder
+import com.google.ai.edge.litert.CompiledModel
+import kotlin.math.exp
 import kotlin.math.min
 
 /**
- * מזהה אנשים בתמונה בעזרת MediaPipe (DeepLab-v3).
+ * מזהה אנשים בתמונה (DeepLab-v3), על המעבד הרגיל.
  * המודל עובד ברזולוציה נמוכה (257x257), ולכן מריצים אותו גם על כל התמונה
  * וגם על חלקים חופפים בשני גדלים, כדי לתפוס גם אנשים קטנים ורחוקים.
  *
- * במקום מסכה קטגורית (שמתנפחת לריבועים של 257 פיקסלים) משתמשים בהסתברות "אדם" של כל פיקסל,
- * מגדילים אותה באינטרפולציה חלקה, ולוקחים את המקסימום מכל המעברים. כך הקצוות רכים ומדויקים יותר.
- * אם המודל לא מחזיר הסתברויות, חוזרים למסכה הקטגורית כמו קודם.
+ * The model is run directly. It used to go through the MediaPipe library, which spent about 0.25 s on every part of the photo around a
+ * model that needs 0.014 s (measured with docs/tools/models/people_speed.py, the same probabilities): 13-15 s for a photo on a Galaxy A54.
+ * משתמשים בהסתברות "אדם" של כל פיקסל, מגדילים אותה באינטרפולציה חלקה, ולוקחים את המקסימום מכל המעברים.
  * בסוף נמחקים כתמים קטנים ורחוקים מהאנשים (זיהוי שגוי, כמו נעל); אפשר להוסיף אותם בחזרה עם ADD.
  */
 class PersonSegmenter(private val context: Context) {
 
-    private var tiles = 0
     private var seen: FloatArray? = null
     private var seenW = 0
     private var seenH = 0
@@ -72,18 +66,38 @@ class PersonSegmenter(private val context: Context) {
         return PersonMask(mask.width, mask.height, out)
     }
 
-    private val segmenter: ImageSegmenter
+    private val model = CompiledModel.create(context.assets, MODEL_PATH, MlSpeed.cpu(), null)
+    private val inputs = try { model.createInputBuffers() } catch (e: Throwable) { model.close(); throw e }
+    private val outputs = try { model.createOutputBuffers() } catch (e: Throwable) { inputs.forEach { it.close() }; model.close(); throw e }
+    private val pixels = IntArray(SIDE * SIDE)
+    private val input = FloatArray(SIDE * SIDE * 3)
+    private val person = FloatArray(SIDE * SIDE)
 
-    init {
-        val options = ImageSegmenter.ImageSegmenterOptions.builder()
-            .setBaseOptions(
-                BaseOptions.builder().setModelAssetPath(MODEL_PATH).build()
-            )
-            .setRunningMode(RunningMode.IMAGE)
-            .setOutputCategoryMask(true)
-            .setOutputConfidenceMasks(true)
-            .build()
-        segmenter = ImageSegmenter.createFromOptions(context, options)
+    /** the probability of "person" for every point of the 257x257 picture, in [person] */
+    private fun run(feed: Bitmap) {
+        val small = if (feed.width == SIDE && feed.height == SIDE) feed else Bitmap.createScaledBitmap(feed, SIDE, SIDE, true)
+        small.getPixels(pixels, 0, SIDE, 0, 0, SIDE, SIDE)
+        if (small !== feed) small.recycle()
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            input[3 * i] = ((c shr 16) and 0xFF) / 127.5f - 1f
+            input[3 * i + 1] = ((c shr 8) and 0xFF) / 127.5f - 1f
+            input[3 * i + 2] = (c and 0xFF) / 127.5f - 1f
+        }
+        inputs[0].writeFloat(input)
+        model.run(inputs, outputs)
+        val out = outputs[0].readFloat()
+        for (i in person.indices) {
+            val at = i * CLASSES
+            val mine = out[at + PERSON_CLASS]
+            var best = mine
+            for (c in 0 until CLASSES) if (out[at + c] > best) best = out[at + c]
+            person[i] = if (best - mine > 9f) 0f else {
+                var sum = 0f
+                for (c in 0 until CLASSES) sum += exp(out[at + c] - mine)
+                1f / sum
+            }
+        }
     }
 
     fun detectPeople(source: Bitmap): PersonMask {
@@ -125,7 +139,8 @@ class PersonSegmenter(private val context: Context) {
     }
 
     fun close() {
-        segmenter.close()
+        (inputs + outputs).forEach { try { it.close() } catch (_: Throwable) { } }
+        model.close()
     }
 
     /** מריץ זיהוי על חלק מהתמונה ומעדכן את ההסתברות הכללית (מקסימום) */
@@ -141,8 +156,7 @@ class PersonSegmenter(private val context: Context) {
         k: Int
     ) {
         val tile = Bitmap.createBitmap(source, left, top, tileWidth, tileHeight)
-        // המודל עובד ב-257 פיקסלים, אבל המסכות שהוא מחזיר גדולות כמו הקלט (21 קטגוריות x 4 בתים לפיקסל).
-        // תמונה מלאה של 1920 יוצרת מאות מגה של זיכרון ומקריסה את האפליקציה: מקטינים את הקלט (אין פגיעה באיכות).
+        // in two steps (first to 513): one big step would skip most of the pixels of a large photo
         val longest = maxOf(tileWidth, tileHeight)
         val feed = if (longest > FEED_SIDE) {
             val f = FEED_SIDE.toFloat() / longest
@@ -156,29 +170,9 @@ class PersonSegmenter(private val context: Context) {
             tile
         }
         try {
-            com.arsniper.data.Breadcrumb.mark(context, "segmenter: tile ${++tiles} ${tileWidth}x${tileHeight} -> ${feed.width}x${feed.height}")
-            val result = segmenter.segment(BitmapImageBuilder(feed).build())
-
-            var personMap: MPImage? = null
-            var floats: java.nio.FloatBuffer? = null
-            try {
-                val list = result.confidenceMasks().orElse(null)
-                if (list != null && list.size > PERSON_CLASS) {
-                    val candidate = list[PERSON_CLASS]
-                    floats = ByteBufferExtractor.extract(candidate).duplicate()
-                        .order(ByteOrder.nativeOrder()).asFloatBuffer()
-                    personMap = candidate
-                }
-            } catch (e: Throwable) {
-                personMap = null
-                floats = null
-            }
-
-            // בלי הסתברויות: חוזרים למסכה הקטגורית
-            val category: MPImage? = if (personMap == null) result.categoryMask().get() else null
-            val categoryBuffer = if (category != null) ByteBufferExtractor.extract(category) else null
-            val mw = (personMap ?: category!!).width
-            val mh = (personMap ?: category!!).height
+            run(feed)
+            val mw = SIDE
+            val mh = SIDE
 
             // תאי הרשת שנופלים בתוך החלק
             val wx0 = (left + k - 1) / k
@@ -195,16 +189,9 @@ class PersonSegmenter(private val context: Context) {
                     val u0 = u.toInt()
                     val u1 = min(mw - 1, u0 + 1)
                     val fu = u - u0
-                    val value: Float = if (floats != null) {
-                        val top2 = floats.get(v0 * mw + u0) * (1f - fu) + floats.get(v0 * mw + u1) * fu
-                        val bottom2 = floats.get(v1 * mw + u0) * (1f - fu) + floats.get(v1 * mw + u1) * fu
-                        top2 * (1f - fv) + bottom2 * fv
-                    } else {
-                        val c = categoryBuffer!!.get(
-                            (v + 0.5f).toInt().coerceAtMost(mh - 1) * mw + (u + 0.5f).toInt().coerceAtMost(mw - 1)
-                        ).toInt() and 0xFF
-                        if (c == PERSON_CLASS) 1f else 0f
-                    }
+                    val above = person[v0 * mw + u0] * (1f - fu) + person[v0 * mw + u1] * fu
+                    val below = person[v1 * mw + u0] * (1f - fu) + person[v1 * mw + u1] * fu
+                    val value = above * (1f - fv) + below * fv
                     val index = wy * ww + wx
                     if (value > probability[index]) probability[index] = value
                 }
@@ -245,8 +232,10 @@ class PersonSegmenter(private val context: Context) {
 
     companion object {
         private const val MODEL_PATH = "deeplab_v3.tflite"
+        private const val SIDE = 257
+        private const val CLASSES = 21
 
-        /** הצלע הארוכה של הקלט למודל (המודל עצמו עובד ב-257) */
+        /** the first step of making a part smaller, before the 257 of the model */
         private const val FEED_SIDE = 513
 
         /** מספר הקטגוריה "אדם" במודל DeepLab-v3 (תיוג PASCAL VOC) */

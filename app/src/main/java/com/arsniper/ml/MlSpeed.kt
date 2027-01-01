@@ -22,38 +22,29 @@ object MlSpeed {
         CompiledModel.Options(Accelerator.CPU).apply { cpuOptions = CompiledModel.CpuOptions(threads, null, null) }
 
     // a graphics chip that gave broken numbers for a model gives them every time: go straight to the processor next time
-    private fun mark(model: File) = File(model.path + ".nogpu")
+    private fun mark(model: File) = File(model.path + ".nogpu2")
     fun gpuBad(model: File): Boolean = mark(model).exists()
     fun rememberGpuBad(model: File) { try { mark(model).writeText(android.os.Build.MODEL) } catch (_: Throwable) { } }
 
-    // ---- what the graphics chip prepared for a model is kept on the phone, so the next photo does not prepare it again ----
-
-    private fun savedDir(model: File) = File(model.path + ".gpu")
-    private fun strikes(model: File) = File(model.path + ".gputry")
-    private fun strikeCount(model: File) = try { strikes(model).readText().trim().toInt() } catch (_: Throwable) { 0 }
-
-    /** before work with the saved preparation; [savedWorked] after it. If the game died in between, the mark stays and the next time starts clean */
-    fun savedStarts(model: File) { try { strikes(model).writeText("${strikeCount(model) + 1}") } catch (_: Throwable) { } }
-    fun savedWorked(model: File) { strikes(model).delete() }
-
-    /** false = three times in a row it ended in the middle: this phone works without the saved preparation */
-    fun maySave(model: File): Boolean {
-        val n = strikeCount(model)
-        if (n in 1..2) dropSaved(model)
-        return n < 3
+    /**
+     * The preparation of the graphics chip is NOT kept between photos: with GpuOptions(serializationDir...) of LiteRT 2.1.0 a Galaxy A54
+     * lost the graphics chip for all the models of the game (1.1.2027, scan 124-284 s instead of 30 s).
+     * This clears what that version left on the phone, also its marks of a "bad" chip.
+     */
+    private fun clearSaved(c: Context) {
+        val p = prefs(c)
+        if (p.getBoolean("saved_cleared", false)) return
+        try {
+            c.filesDir.listFiles().orEmpty().filter { it.name.endsWith(".gpu") || it.name.endsWith(".gputry") || it.name.endsWith(".nogpu") }
+                .forEach { it.deleteRecursively() }
+            p.edit().putBoolean("saved_cleared", true).apply()
+        } catch (_: Throwable) { }
     }
-    fun dropSaved(model: File) { savedDir(model).deleteRecursively() }
-    fun hasSaved(model: File): Boolean = savedDir(model).listFiles()?.any { it.length() > 0 } == true
 
-    fun gpu(model: File, save: Boolean): CompiledModel.Options = CompiledModel.Options(Accelerator.GPU).apply {
-        if (!save) return@apply
-        val dir = savedDir(model)
-        if (!dir.isDirectory && !dir.mkdirs()) return@apply
-        // another model file or another system version (= another graphics driver) never gets the old preparation
-        val key = "m" + Integer.toHexString("${model.name}|${model.length()}|${android.os.Build.FINGERPRINT}".hashCode())
-        gpuOptions = CompiledModel.GpuOptions(
-            serializationDir = dir.absolutePath, modelCacheKey = key, serializeProgramCache = true, serializeExternalTensors = false
-        )
+    /** why the graphics chip was not used, for the times line */
+    @Volatile var whyCpu = ""
+    fun gpuFailed(where: String, e: Throwable?) {
+        whyCpu = where + ": " + (e?.let { "${it.javaClass.simpleName} ${it.message.orEmpty()}" } ?: "bad numbers").replace('\n', ' ').take(160)
     }
 
     @Volatile private var fetching = false
@@ -62,6 +53,7 @@ object MlSpeed {
     fun prepare(context: Context, wifiOnly: Boolean) {
         val app = context.applicationContext
         ModelStore.dropOldTips(app)
+        clearSaved(app)
         if (fetching || (ModelStore.samReady(app) && (ModelStore.smallReady(app) || !wifiOnly && ModelStore.tipsReady(app)))) return
         if (wifiOnly && !unmetered(app)) return
         fetching = true
@@ -91,15 +83,15 @@ object MlSpeed {
         prefs(c).edit().putString(step, "${(System.currentTimeMillis() - startMs) / 1000}s${if (how.isEmpty()) "" else " $how"}").apply()
     fun noteScan(c: Context, startMs: Long, m: SceneSegmenter) {
         note(c, "scan", startMs, "${m.accelerator} (chip ${m.runMs / 1000}s)")
-        noteLoad(c, "load", m.loadMs, m.fromSaved)
+        noteLoad(c, "load", m.loadMs)
     }
     /** the photo was scanned some time before and nothing was scanned now: the line says so instead of leaving the step out */
     fun noteSavedScan(c: Context) { if (prefs(c).getString("scan", null) == null) prefs(c).edit().putString("scan", "already saved").apply() }
-    /** how long the model itself took to open, and whether its preparation was already on the phone */
-    fun noteLoad(c: Context, step: String, ms: Long, saved: Boolean) =
-        prefs(c).edit().putString(step, "%.1fs".format(java.util.Locale.US, ms / 1000f) + if (saved) " saved" else " new").apply()
+    /** how long the model itself took to open */
+    fun noteLoad(c: Context, step: String, ms: Long) =
+        prefs(c).edit().putString(step, "%.1fs".format(java.util.Locale.US, ms / 1000f)).apply()
     /** a new photo: the line must not mix it with the one before */
-    fun newPhoto(c: Context) { prefs(c).edit().apply { for (k in listOf("people", "load", "scan", "readload", "read", "objects", "remove", "hold")) remove(k) }.apply() }
+    fun newPhoto(c: Context) { whyCpu = ""; prefs(c).edit().apply { for (k in listOf("people", "load", "scan", "readload", "read", "objects", "remove", "hold")) remove(k) }.apply() }
     fun report(c: Context): String = listOf("download", "people", "load", "scan", "readload", "read", "objects", "remove")
-        .mapNotNull { k -> prefs(c).getString(k, null)?.let { "$k $it" } }.joinToString("  \u00B7  ")
+        .mapNotNull { k -> prefs(c).getString(k, null)?.let { "$k $it" } }.joinToString("  \u00B7  ") + if (whyCpu.isEmpty()) "" else "  \u00B7  WHY CPU: $whyCpu"
 }
