@@ -1178,7 +1178,7 @@ private fun analyzeScene(
             val segmenter = com.arsniper.ml.PhotoPrep.takeSegmenter(modelFile ?: error("Scene model missing"))
             try {
                 val t = System.currentTimeMillis()
-                segmenter.analyze(photo, onProgress, com.arsniper.ml.PhotoPrep.squaresFor(cacheKey, photo)).also { com.arsniper.ml.MlSpeed.note(context, "scan", t, segmenter.accelerator) }
+                segmenter.analyze(photo, onProgress, com.arsniper.ml.PhotoPrep.squaresFor(cacheKey, photo)).also { com.arsniper.ml.MlSpeed.noteScan(context, t, segmenter) }
             } finally {
                 segmenter.close()
             }
