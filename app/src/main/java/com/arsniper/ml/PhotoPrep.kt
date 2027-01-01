@@ -175,7 +175,7 @@ object PhotoPrep {
                     val t = System.currentTimeMillis()
                     val sam = ModelGate.foreground { ensureActive(); openAhead(app, photo) }
                     MlSpeed.note(app, "read", t, sam.encoderAccelerator)
-                    MlSpeed.noteLoad(app, "readload", sam.loadMs)
+                    MlSpeed.noteLoad(app, "readload", sam.loadMs, false)
                     val a = Ahead(sam, key)
                     val kept = synchronized(PhotoPrep) { if (isActiveNow(this)) { ahead = a; true } else false }
                     if (!kept) sam.close() else launch {

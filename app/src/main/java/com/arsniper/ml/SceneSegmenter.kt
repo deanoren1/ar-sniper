@@ -1,7 +1,6 @@
 package com.arsniper.ml
 
 import android.graphics.Bitmap
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import java.io.File
 import kotlin.math.min
@@ -17,7 +16,7 @@ import kotlin.math.roundToInt
  */
 class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, private val threads: Int = MlSpeed.cores) {
 
-    /** "GPU" או "CPU": בחלק מהמכשירים ה-GPU מחזיר ערכים לא תקינים (NaN), ואז עוברים ל-CPU (וזוכרים, כדי לא לנסות שוב בכל תמונה) */
+    /** "GPU", "GPU32" או "CPU": בחלק מהמכשירים ה-GPU מחזיר ערכים לא תקינים (NaN), ואז עוברים ל-CPU (וזוכרים, כדי לא לנסות שוב בכל תמונה) */
     var accelerator = "CPU"
         private set
 
@@ -27,28 +26,46 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
     var runMs = 0L
         private set
 
+    /** the preparation for the graphics chip was already on the phone */
+    var fromSaved = false
+        private set
+    private var saving = false
+    private var firstRun = true
+
     private lateinit var model: CompiledModel
     private var inputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
     private var outputBuffers = emptyList<com.google.ai.edge.litert.TensorBuffer>()
 
     init {
-        open(useGpu && !MlSpeed.gpuBad(modelFile))
+        open(if (useGpu) MlSpeed.chipFor(modelFile) else MlSpeed.Chip.CPU)
     }
 
     /** the model together with its memory: on a graphics chip it is the memory that can be refused, after the model itself was opened */
-    private fun open(gpu: Boolean) {
+    private fun open(chip: MlSpeed.Chip, save: Boolean = true) {
         val t = System.currentTimeMillis()
-        if (gpu) for (attempt in 0..1) try {
-            load(CompiledModel.Options(Accelerator.GPU))
-            accelerator = "GPU"
-            loadMs = System.currentTimeMillis() - t
-            return
-        } catch (e: Throwable) {
-            android.util.Log.w("SceneSegmenter", "no GPU for this model (try ${attempt + 1})", e)
-            MlSpeed.gpuFailed("scan open", e)
-            System.gc()
-            Thread.sleep(300)
+        if (chip != MlSpeed.Chip.CPU) for (attempt in 0..2) {
+            saving = save && attempt == 0 && MlSpeed.maySave(modelFile)
+            // the first turn belongs to the saved preparation; without it there are two
+            if (attempt == 0 && !saving) continue
+            fromSaved = saving && MlSpeed.hasSaved(modelFile)
+            firstRun = true
+            try {
+                if (saving) MlSpeed.savedStarts(modelFile)
+                load(MlSpeed.gpu(chip, if (saving) modelFile else null))
+                if (saving) MlSpeed.savedWorked(modelFile)
+                accelerator = chip.label
+                loadMs = System.currentTimeMillis() - t
+                return
+            } catch (e: Throwable) {
+                if (saving) MlSpeed.savedFailed(modelFile)
+                android.util.Log.w("SceneSegmenter", "no GPU for this model (try $attempt)", e)
+                MlSpeed.gpuFailed(if (saving) "scan saved open" else "scan open", e)
+                System.gc()
+                Thread.sleep(300)
+            }
         }
+        saving = false
+        fromSaved = false
         load(MlSpeed.cpu(threads))
         accelerator = "CPU"
         loadMs = System.currentTimeMillis() - t
@@ -67,7 +84,7 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
 
     private fun switchToCpu() {
         close()
-        open(false)
+        open(MlSpeed.Chip.CPU)
     }
 
     private fun hasBadValues(values: FloatArray): Boolean {
@@ -171,25 +188,44 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
         while (true) {
             try {
                 val t = System.currentTimeMillis()
+                // the first work with a saved preparation is watched: if the game dies here, the next time starts clean
+                val watch = saving && firstRun
+                if (watch) MlSpeed.savedStarts(modelFile)
                 inputBuffers[0].writeFloat(input)
                 model.run(inputBuffers, outputBuffers)
                 depth = outputBuffers[0].readFloat()
                 // the small model has no "surface direction" output (the game never used it)
                 segmentation = outputBuffers[outputBuffers.size - 1].readFloat()
+                if (watch) MlSpeed.savedWorked(modelFile)
+                firstRun = false
                 runMs += System.currentTimeMillis() - t
             } catch (e: Throwable) {
                 // the graphics chip refused in the middle: the same part again on the processor
                 if (accelerator == "CPU") throw e
-                MlSpeed.gpuFailed("scan run", e)
-                switchToCpu()
+                MlSpeed.gpuFailed(if (saving) "scan saved run" else "scan run", e)
+                if (saving) {
+                    MlSpeed.savedFailed(modelFile)
+                    val same = MlSpeed.chipFor(modelFile)
+                    close()
+                    open(same, save = false)
+                } else switchToCpu()
                 continue
             }
             val bad = hasBadValues(depth) || hasBadValues(segmentation)
             if (!bad || accelerator == "CPU") break
-            MlSpeed.gpuFailed("scan run", null)
-            MlSpeed.rememberGpuBad(modelFile)
-            // ה-GPU במכשיר הזה מחזיר ערכים לא תקינים: מריצים מחדש על ה-CPU
-            switchToCpu()
+            MlSpeed.gpuFailed("scan $accelerator", null)
+            if (saving) {
+                // maybe only the saved preparation is broken: first the same chip without it
+                MlSpeed.savedFailed(modelFile)
+                val same = MlSpeed.chipFor(modelFile)
+                close()
+                open(same, save = false)
+                continue
+            }
+            // broken numbers: the same part again with full numbers, and if they are broken too, on the processor
+            val next = MlSpeed.after(modelFile, if (accelerator == "GPU32") MlSpeed.Chip.GPU32 else MlSpeed.Chip.GPU)
+            close()
+            open(next)
         }
         // הגנה אחרונה: ערך לא תקין בעומק (גם ב-CPU) לא יפיל את הסריקה
         if (hasBadValues(depth)) {
