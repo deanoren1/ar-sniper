@@ -122,6 +122,8 @@ fun CaptureScreen(
         if (!hasPermission) launcher.launch(Manifest.permission.CAMERA)
         // the models of the photo scan (once per phone) start to come while the player still takes the photo
         com.arsniper.ml.MlSpeed.prepare(context, wifiOnly = false)
+        // and when they are already here, the big one is loaded now
+        com.arsniper.ml.PhotoPrep.warm(context)
     }
 
     if (hasPermission) {

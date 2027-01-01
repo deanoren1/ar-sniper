@@ -34,12 +34,14 @@ class ReviewUi(
     val canRetake: Boolean = true,
     val canBrush: Boolean = true,
     val canUndo: Boolean = false,
-    val canOk: Boolean = true
+    val canOk: Boolean = true,
+    /** everything goes by itself: no tools, only RETAKE and a way to fix the photo by hand */
+    val auto: Boolean = false
 )
 
 @Composable
 fun ReviewOverlay(
-    ui: ReviewUi, onRetake: () -> Unit, onBrush: () -> Unit, onUndo: () -> Unit, onErase: () -> Unit, onSize: () -> Unit, onOk: () -> Unit
+    ui: ReviewUi, onRetake: () -> Unit, onBrush: () -> Unit, onUndo: () -> Unit, onErase: () -> Unit, onSize: () -> Unit, onOk: () -> Unit, onEdit: () -> Unit = {}
 ) {
     if (ui.scanning) ScanSweep()
     PhotoOverlay { m ->
@@ -49,6 +51,7 @@ fun ReviewOverlay(
         BackButton({ if (ui.canRetake) onRetake() }, Modifier.align(Alignment.TopStart).padding(start = u * 30f, top = u * 24f))
         PhotoTools(m, Modifier.align(Alignment.BottomStart).padding(start = u * 30f, bottom = u * 24f).pointerInput(Unit) { detectTapGestures { } }) {
             PhotoTool(m, "RETAKE", enabled = ui.canRetake, onClick = onRetake) { CameraToolIcon(it, retake = true) }
+            if (ui.auto) { PhotoTool(m, "EDIT", onClick = onEdit) { BrushToolIcon(it) }; return@PhotoTools }
             PhotoTool(m, "BRUSH", selected = ui.brush, enabled = ui.canBrush, onClick = onBrush) { BrushToolIcon(it) }
             if (ui.brush && ui.canBrush) {
                 PhotoTool(m, "ERASER", selected = ui.erase, onClick = onErase) { EraserToolIcon(it) }
@@ -56,6 +59,6 @@ fun ReviewOverlay(
             }
             PhotoTool(m, "UNDO", enabled = ui.canUndo, onClick = onUndo) { UndoToolIcon(it) }
         }
-        PhotoMainButton(m, "OK", 380f, Modifier.align(Alignment.BottomEnd).padding(end = u * 34f, bottom = u * 30f), icon = GameIcon.Check, enabled = ui.canOk, onClick = onOk)
+        if (!ui.auto) PhotoMainButton(m, "OK", 380f, Modifier.align(Alignment.BottomEnd).padding(end = u * 34f, bottom = u * 30f), icon = GameIcon.Check, enabled = ui.canOk, onClick = onOk)
     }
 }

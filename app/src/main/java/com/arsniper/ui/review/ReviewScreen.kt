@@ -85,7 +85,9 @@ private class ReviewResult(
     val overlay: Bitmap,
     val seconds: Float,
     /** הערה על דיוק המסכה (ריקה אם לא דויקה) */
-    val refineNote: String
+    val refineNote: String,
+    /** nobody that is surely a person: nothing to remove */
+    val nobody: Boolean = false
 )
 
 /**
@@ -98,12 +100,15 @@ private class ReviewResult(
 fun ReviewScreen(
     onContinue: () -> Unit,
     onRetake: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** the player asked to fix the photo by hand. Otherwise everything goes by itself: clear people are removed and the game goes on */
+    manual: Boolean = false
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
     val scope = rememberCoroutineScope()
 
+    var edit by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(manual) }
     var result by remember { mutableStateOf<ReviewResult?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var overlayVersion by remember { mutableStateOf(0) }
@@ -139,13 +144,20 @@ fun ReviewScreen(
     }
 
     var preview by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(Unit) { preview = withContext(Dispatchers.IO) { runCatching { PhotoRepository.loadSmall(context)?.asImageBitmap() }.getOrNull() } }
+    LaunchedEffect(Unit) { preview = withContext(Dispatchers.IO) { if (manual) PhotoRepository.restoreOriginal(context); runCatching { PhotoRepository.loadSmall(context)?.asImageBitmap() }.getOrNull() } }
 
     LaunchedEffect(reloadKey) {
         // הניתוח של הסצנה הקודמת נשאר בזיכרון אחרי משחק: משחררים אותו לפני הזיהוי (אחרת OOM אחרי כמה תמונות)
         com.arsniper.ml.SceneSession.clear()
+        if (edit) {
+            com.arsniper.ml.PhotoPrep.cancel()
+            withContext(Dispatchers.IO) { PhotoRepository.restoreOriginal(context) }
+        } else {
+            // the scan of the scene starts now, while people are still looked for
+            com.arsniper.ml.PhotoPrep.start(context)
+        }
         var outcome = withContext(Dispatchers.Default) {
-            runCatching { analyze(context, samHolder) }
+            runCatching { analyze(context, samHolder) { !edit } }
         }
         if (outcome.isFailure) {
             // ניסיון שני אחרי שחרור זיכרון
@@ -154,15 +166,19 @@ fun ReviewScreen(
             kotlinx.coroutines.delay(400)
             outcome = withContext(Dispatchers.Default) {
                 System.gc()
-                runCatching { analyze(context, samHolder) }
+                runCatching { analyze(context, samHolder) { !edit } }
             }
         }
         outcome
             .onSuccess {
                 undoStack.clear()
-                result = it
+                if (!edit && it.nobody) onContinue() else result = it
             }
-            .onFailure { errorText = it.message ?: it.toString() }
+            .onFailure {
+                android.util.Log.e("ReviewScreen", "People scan failed", it)
+                // nothing to show and nothing to remove: the game goes on with the photo as it is
+                if (edit) errorText = it.message ?: it.toString() else onContinue()
+            }
     }
 
     // סיבוב התמונה ב-90 מעלות עם כיוון השעון (לתמונה שנשמרה על הצד), ואז ניתוח מחדש
@@ -288,6 +304,19 @@ fun ReviewScreen(
         fullRefresh(current)
     }
 
+    // the cleaned photo becomes the game's photo, and the scan goes on with what changed
+    fun finish(bitmap: Bitmap, mask: PersonMask) {
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                PhotoRepository.keepOriginal(context)
+                PhotoRepository.save(context, bitmap)
+                PhotoRepository.bindOriginal(context)
+                com.arsniper.ml.PhotoPrep.cleaned(context, mask)
+            }
+            onContinue()
+        }
+    }
+
     // הסרת האנשים המסומנים, ברקע. autoContinue: אחרי ההסרה שומרים וממשיכים ישר
     fun startRemoval(autoContinue: Boolean = false) {
         val current = result ?: return
@@ -326,9 +355,8 @@ fun ReviewScreen(
                     cleaned = bitmap
                     removeInfo = "People removed in ${formatNumber(seconds)}s " +
                         "(${if (gpu) "GPU" else "CPU"})"
-                    if (autoContinue) {
-                        PhotoRepository.save(context, bitmap)
-                        onContinue()
+                    if (autoContinue || !edit) {
+                        finish(bitmap, current.mask)
                     }
                 }
                 .onFailure {
@@ -336,9 +364,12 @@ fun ReviewScreen(
                     com.arsniper.data.Breadcrumb.mark(context, "review: removal failed ${it.message?.take(200)}")
                     // לא נשארים תקועים: OK ממשיך בלי הסרה, וכל שינוי בסימון מאפשר לנסות שוב
                     errorText = "removal"
+                    edit = true
                 }
         }
     }
+
+    LaunchedEffect(result) { if (!edit && result != null && !removing) startRemoval() }
 
     val current = result
     val cleanedBitmap = cleaned
@@ -441,6 +472,7 @@ fun ReviewScreen(
         val (title, sub) = when {
             errorText != null && current == null -> "COULD NOT SCAN THE PHOTO" to "Press OK to use it as it is"
             errorText != null -> "COULD NOT REMOVE THE RED AREAS" to "Press OK to play with the photo as it is"
+            scanning && !edit -> "PREPARING YOUR PHOTO..." to "Removing people, if there are any"
             scanning -> "SCANNING PHOTO..." to "Looking for people"
             removing -> "CLEANING THE PHOTO..." to progressText
             cleanedBitmap != null -> "ALL CLEAN!" to "Press OK to continue"
@@ -454,9 +486,15 @@ fun ReviewScreen(
             ReviewUi(
                 title, sub, scanning = scanning, busy = removing || samBusy, brush = fineTune, erase = mode == BrushMode.Erase, brushSize = brushIndex,
                 canRetake = !removing, canBrush = editing, canUndo = ready && (cleanedBitmap != null || undoStack.isNotEmpty()),
-                canOk = (ready && !samBusy) || (errorText != null && !removing)
+                canOk = (ready && !samBusy) || (errorText != null && !removing), auto = !edit
             ),
             onRetake = onRetake,
+            onEdit = {
+                edit = true
+                // the object model already read this photo: touches use it
+                val sam = com.arsniper.ml.PhotoPrep.yieldTo()
+                if (samHolder[0] == null) samHolder[0] = sam else sam?.close()
+            },
             onBrush = { fineTune = !fineTune; hint = null },
             onUndo = { undoLast() },
             onErase = { mode = if (mode == BrushMode.Add) BrushMode.Erase else BrushMode.Add },
@@ -464,10 +502,7 @@ fun ReviewScreen(
             onOk = {
                 when {
                     errorText != null -> onContinue()
-                    cleanedBitmap != null -> {
-                        PhotoRepository.save(context, cleanedBitmap)
-                        onContinue()
-                    }
+                    cleanedBitmap != null -> finish(cleanedBitmap, current!!.mask)
                     current != null && current.mask.coverage() > 0f -> startRemoval(autoContinue = true)
                     else -> onContinue()
                 }
@@ -530,7 +565,7 @@ private fun logitsToRegion(logits: FloatArray, width: Int, height: Int): Boolean
     return out
 }
 
-private fun analyze(context: Context, samHolder: Array<Sam2Segmenter?>): ReviewResult {
+private fun analyze(context: Context, samHolder: Array<Sam2Segmenter?>, auto: () -> Boolean): ReviewResult {
     // מפנים זיכרון משלבים קודמים לפני מודל הזיהוי (OOM אחרי כמה תמונות ברצף)
     System.gc()
     com.arsniper.data.Breadcrumb.mark(context, "review: analysis start")
@@ -540,12 +575,25 @@ private fun analyze(context: Context, samHolder: Array<Sam2Segmenter?>): ReviewR
     val segmenter = PersonSegmenter(context)
     com.arsniper.data.Breadcrumb.mark(context, "review: segmenter created")
     try {
-        val rough = segmenter.detectPeople(bitmap)
+        val all = segmenter.detectPeople(bitmap)
+        val alone = auto()
+        val rough = if (alone) segmenter.clearPeople(all) else all
+        if (alone && rough.coverage() == 0f) {
+            // nobody: the player goes on at once. The marks that were not sure are still here, for EDIT PHOTO
+            val marks = Bitmap.createBitmap(all.width, all.height, Bitmap.Config.ARGB_8888)
+            refreshOverlay(marks, all, Rect(0, 0, all.width, all.height))
+            val took = (System.nanoTime() - startNanos) / 1_000_000_000f
+            com.arsniper.ml.MlSpeed.note(context, "people", System.currentTimeMillis() - (took * 1000).toLong())
+            return ReviewResult(bitmap, bitmap.asImageBitmap(), all, marks, took, "", nobody = true)
+        }
+        if (alone) com.arsniper.ml.PhotoPrep.yieldTo()?.let { ready ->
+            if (samHolder[0] == null) samHolder[0] = ready else ready.close()
+        }
         var mask = rough
         var refineNote = ""
         com.arsniper.data.Breadcrumb.mark(context, "review: people detected, opening SAM")
         // SAM נשאר פתוח אחרי הניתוח, כדי שנגיעות יהיו מהירות
-        val sam = openSam(context, bitmap, samHolder)
+        val sam = samHolder[0] ?: openSam(context, bitmap, samHolder)
         if (sam != null && rough.coverage() > 0f) {
             try {
                 val refined = PersonRefiner.refine(rough) { x, y -> sam.segment(x, y) }
