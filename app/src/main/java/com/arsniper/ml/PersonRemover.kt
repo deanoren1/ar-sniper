@@ -186,7 +186,17 @@ class PersonRemover(context: Context) {
                 pixels, top * width + left, width, cropWidth, cropHeight, Bitmap.Config.ARGB_8888
             )
             val detector = segmenter ?: PersonSegmenter(appContext).also { segmenter = it }
-            val found = detector.detectPeople(crop)
+            // only the squares that touch the place where the people stood: the rest of the answer is thrown away below
+            val found = detector.detectPeople(crop) { l, t, side ->
+                var hit = false
+                var y = t
+                while (y < t + side && !hit) {
+                    var x = l
+                    while (x < l + side) { if (near[(top + y) * width + left + x]) { hit = true; break }; x += 4 }
+                    y += 4
+                }
+                hit
+            }
             crop.recycle()
 
             val residual = BooleanArray(width * height)

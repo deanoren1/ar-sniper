@@ -116,8 +116,17 @@ object MlSpeed {
     /** how long the model itself took to open */
     fun noteLoad(c: Context, step: String, ms: Long) =
         prefs(c).edit().putString(step, "%.1fs".format(java.util.Locale.US, ms / 1000f)).apply()
+    /**
+     * From this shape a picture is a panorama (as everywhere else in the game), and the object model, which works on a square, is skipped.
+     * It was 2.2, and a phone with a 20:9 screen takes photos of 2.22: none of them got the exact hiding places (2.1.2027)
+     */
+    const val WIDE = 2.6f
+    fun isWide(w: Int, h: Int) = w.toFloat() / h >= WIDE
+
+    /** the size of the photo, for the times line */
+    fun noteSize(c: Context, w: Int, h: Int) = prefs(c).edit().putString("size", "${w}x$h" + if (isWide(w, h)) " wide" else "").apply()
     /** a new photo: the line must not mix it with the one before */
-    fun newPhoto(c: Context) { whyCpu = ""; prefs(c).edit().apply { for (k in listOf("people", "load", "scan", "readload", "read", "objects", "remove", "hold")) remove(k) }.apply() }
-    fun report(c: Context): String = listOf("download", "people", "load", "scan", "readload", "read", "objects", "remove")
+    fun newPhoto(c: Context) { whyCpu = ""; prefs(c).edit().apply { for (k in listOf("size", "people", "load", "scan", "readload", "read", "objects", "remove", "hold")) remove(k) }.apply() }
+    fun report(c: Context): String = listOf("size", "download", "people", "load", "scan", "readload", "read", "objects", "remove")
         .mapNotNull { k -> prefs(c).getString(k, null)?.let { "$k $it" } }.joinToString("  \u00B7  ") + if (whyCpu.isEmpty()) "" else "  \u00B7  NOTE: $whyCpu"
 }

@@ -170,8 +170,9 @@ object PhotoPrep {
                 jobKey = key
                 if (AnalysisCache.load(app.filesDir, key) != null) return@launch
                 val photo = PhotoRepository.load(app) ?: return@launch
+                MlSpeed.noteSize(app, photo.width, photo.height)
                 val sq = squaresFor(key, photo) ?: Squares(photo.width, photo.height, key).also { squares = it }
-                if (photo.width.toFloat() / photo.height <= 2.2f && ModelStore.samReady(app) && roomForTwo(app)) try {
+                if (!MlSpeed.isWide(photo.width, photo.height) && ModelStore.samReady(app) && roomForTwo(app)) try {
                     val t = System.currentTimeMillis()
                     val sam = ModelGate.foreground { ensureActive(); openAhead(app, photo) }
                     MlSpeed.note(app, "read", t, sam.encoderAccelerator)
