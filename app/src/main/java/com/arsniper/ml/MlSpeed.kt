@@ -93,6 +93,8 @@ object MlSpeed {
         note(c, "scan", startMs, "${m.accelerator} (chip ${m.runMs / 1000}s)")
         noteLoad(c, "load", m.loadMs, m.fromSaved)
     }
+    /** the photo was scanned some time before and nothing was scanned now: the line says so instead of leaving the step out */
+    fun noteSavedScan(c: Context) { if (prefs(c).getString("scan", null) == null) prefs(c).edit().putString("scan", "already saved").apply() }
     /** how long the model itself took to open, and whether its preparation was already on the phone */
     fun noteLoad(c: Context, step: String, ms: Long, saved: Boolean) =
         prefs(c).edit().putString(step, "%.1fs".format(java.util.Locale.US, ms / 1000f) + if (saved) " saved" else " new").apply()

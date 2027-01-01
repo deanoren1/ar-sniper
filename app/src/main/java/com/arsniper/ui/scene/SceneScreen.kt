@@ -1173,6 +1173,7 @@ private fun analyzeScene(
     val analysis: SceneAnalysis
     if (saved != null) {
         analysis = saved
+        com.arsniper.ml.MlSpeed.noteSavedScan(context)
     } else {
         analysis = com.arsniper.ml.ModelGate.foreground {
             onProgress(0, 1)
