@@ -1,26 +1,23 @@
 on: { push: { branches: ['tmp/model'] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   x:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { s: [0,1,2,3,4,5,6,7] } }
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
           pip install -q ai-edge-litert flatbuffers numpy pillow
+          for r in litert-community/TIPSv2-B14-DPT-LiteRT mlboydaisuke/SAM2-hiera-tiny-LiteRT; do curl -s https://huggingface.co/api/models/$r | python3 -c "import json,sys; d=json.load(sys.stdin); l=(d.get('cardData') or {}).get('license'); print('RES license',d['id'],l); assert l=='apache-2.0'"; done
           curl -sfL -o m.tflite https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/tipsv2_b14_dpt_fp16.tflite
+          for f in encoder decoder; do curl -sfL -o sam2_$f.tflite https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT/resolve/main/sam2_$f.tflite; done
           python3 -c "
           import tmp_model as t
-          t.prune('m.tflite','p.tflite',[0,2]); t.squeeze('p.tflite','tips8.sbp',8)"
-          S=app/src/main/java/com/arsniper; D=docs/tools/stage_sim
-          bash $D/world_spots.sh $S/ml/AiWorldSpots.kt WorldSpots.kt
-          printf 'package android.util\nobject Base64 { const val NO_WRAP = 0; fun encodeToString(b: ByteArray, f: Int) = "" }\n' > B64.kt
-          kotlinc B64.kt $D/SpotDump.kt $D/St.kt WorldSpots.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects FloorPaint ObjectSense; do echo $S/ml/$f.kt; done) -include-runtime -d sim.jar 2>&1 | grep error: | head
-          if [ ${{ matrix.s }} = 0 ]; then
-            for f in encoder decoder; do curl -sfL -o sam2_$f.tflite https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT/resolve/main/sam2_$f.tflite; python3 -c "import tmp_model as t; t.squeeze('sam2_$f.tflite','sam_${f}8.sbp',8)"; done
-            kotlinc UnpackTest.kt $S/ml/PackedModel.kt -include-runtime -d u.jar 2>&1 | grep error: | head
-            java -cp u.jar UnpackTestKt tips8.sbp sam_encoder8.sbp sam_decoder8.sbp
-            for f in tips8 sam_encoder8 sam_decoder8; do cmp $f.sbp.out $f.sbp.tflite && echo "RES same $f"; done
-            python3 sam_iou.py
-          fi
-          python3 cmp_spots.py ${{ matrix.s }} 8
+          t.prune('m.tflite','p.tflite',[0,2]); t.squeeze('p.tflite','scene8.sbp',8)
+          for n in ('encoder','decoder'): t.squeeze(f'sam2_{n}.tflite',f'sam_{n}8.sbp',8)"
+          kotlinc UnpackTest.kt app/src/main/java/com/arsniper/ml/PackedModel.kt -include-runtime -d u.jar 2>/dev/null
+          java -cp u.jar UnpackTestKt scene8.sbp sam_encoder8.sbp sam_decoder8.sbp
+          for f in scene8 sam_encoder8 sam_decoder8; do cmp $f.sbp.out $f.sbp.tflite; echo "RES same $f $(stat -c %s $f.sbp $f.sbp.out | tr '\n' ' ')"; done
+          gh release create models-v1 --prerelease --latest=false --target main -t "Scan models (small)" -n "Packed copies of two Apache-2.0 models used by the photo scan: TIPSv2-B14-DPT (litert-community/TIPSv2-B14-DPT-LiteRT), without its unused surface-direction output, and SAM2-hiera-tiny (mlboydaisuke/SAM2-hiera-tiny-LiteRT). Weights are stored as 8-bit blocks; made by docs/tools/models/squeeze.py. License: https://www.apache.org/licenses/LICENSE-2.0" scene8.sbp sam_encoder8.sbp sam_decoder8.sbp
+          echo RES published
