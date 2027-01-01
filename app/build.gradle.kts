@@ -59,6 +59,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // this check runs by itself for a build that is not debuggable, and crashes on a bug of its own (NonNullableMutableLiveDataDetector)
+    lint { checkReleaseBuilds = false }
+
     buildFeatures {
         compose = true
     }
