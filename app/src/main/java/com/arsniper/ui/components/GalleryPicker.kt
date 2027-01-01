@@ -47,6 +47,7 @@ fun rememberGalleryPicker(onPicked: (Uri) -> Unit): GalleryPicker {
         PickerDebug.text = "picker: code=${result.resultCode} data=${result.data?.data} clip=${result.data?.clipData?.itemCount}"
         val uri = if (result.resultCode == Activity.RESULT_OK) (result.data?.data ?: result.data?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri) else null
         if (uri != null) callback.value(uri)
+        else if (result.resultCode == Activity.RESULT_OK) { com.arsniper.data.PhotoImport.lastError = "the gallery returned without a photo"; com.arsniper.data.PickImport.failed() }
     }
     return GalleryPicker {
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR

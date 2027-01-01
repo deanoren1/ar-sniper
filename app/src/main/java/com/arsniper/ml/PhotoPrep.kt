@@ -184,6 +184,7 @@ object PhotoPrep {
                     throw e
                 } catch (e: Throwable) {
                     Log.w(TAG, "object model ahead failed", e)
+                    MlSpeed.gpuFailed("objects ahead", e)
                 }
                 latch.countDown()
                 withTimeoutOrNull(PEOPLE_WAIT_MS) { answer.await() }

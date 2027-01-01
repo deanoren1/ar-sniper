@@ -68,7 +68,9 @@ object MlSpeed {
     /** why the graphics chip was not used, for the times line */
     @Volatile var whyCpu = ""
     fun gpuFailed(where: String, e: Throwable?) {
-        whyCpu = where + ": " + (e?.let { "${it.javaClass.simpleName} ${it.message.orEmpty()}" } ?: "bad numbers").replace('\n', ' ').take(160)
+        val one = where + ": " + (e?.let { "${it.javaClass.simpleName} ${it.message.orEmpty()}" } ?: "bad numbers").replace('\n', ' ').take(110)
+        // the last three, so that one trouble does not hide another
+        if (one !in whyCpu) whyCpu = (whyCpu.split("  |  ").filter { it.isNotEmpty() } + one).takeLast(3).joinToString("  |  ")
     }
 
     @Volatile private var fetching = false
