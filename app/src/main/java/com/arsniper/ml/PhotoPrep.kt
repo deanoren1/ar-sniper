@@ -156,6 +156,7 @@ object PhotoPrep {
                     val t = System.currentTimeMillis()
                     val sam = ModelGate.foreground { ensureActive(); openAhead(app, photo) }
                     MlSpeed.note(app, "read", t, sam.encoderAccelerator)
+                    MlSpeed.noteLoad(app, "readload", sam.loadMs, sam.fromSaved)
                     val a = Ahead(sam, key)
                     val kept = synchronized(PhotoPrep) { if (isActiveNow(this)) { ahead = a; true } else false }
                     if (!kept) sam.close() else launch {
@@ -193,7 +194,7 @@ object PhotoPrep {
             val m = takeSegmenter(ModelStore.readyTips(app))
             try {
                 val t = System.currentTimeMillis()
-                m.analyze(photo, { d, n -> check(); progress = d to n }, sq).also { MlSpeed.note(app, "scan", t, m.accelerator) }
+                m.analyze(photo, { d, n -> check(); progress = d to n }, sq).also { MlSpeed.noteScan(app, t, m) }
             } finally {
                 m.close()
             }
