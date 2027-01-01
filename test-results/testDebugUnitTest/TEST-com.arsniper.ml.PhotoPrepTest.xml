@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.arsniper.ml.PhotoPrepTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-01T23:23:57.932Z" hostname="runnervmtxfie" time="0.096">
+  <properties/>
+  <testcase name="onlySquaresNearTheRemovedPersonAreDropped" classname="com.arsniper.ml.PhotoPrepTest" time="0.059"/>
+  <testcase name="gridIsTheOldGrid" classname="com.arsniper.ml.PhotoPrepTest" time="0.007"/>
+  <testcase name="halfNumbersComeBackTheSame" classname="com.arsniper.ml.PhotoPrepTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
