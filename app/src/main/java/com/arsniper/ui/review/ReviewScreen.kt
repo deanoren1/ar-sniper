@@ -308,10 +308,11 @@ fun ReviewScreen(
     fun finish(bitmap: Bitmap, mask: PersonMask) {
         scope.launch {
             withContext(Dispatchers.IO) {
+                val before = PhotoRepository.currentFile(context)?.let { com.arsniper.ml.AnalysisCache.keyFor(it) }
                 PhotoRepository.keepOriginal(context)
                 PhotoRepository.save(context, bitmap)
                 PhotoRepository.bindOriginal(context)
-                com.arsniper.ml.PhotoPrep.cleaned(context, mask)
+                com.arsniper.ml.PhotoPrep.cleaned(context, mask, before)
             }
             onContinue()
         }

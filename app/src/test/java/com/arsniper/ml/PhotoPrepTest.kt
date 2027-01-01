@@ -20,12 +20,15 @@ class PhotoPrepTest {
         val h = 500
         val mask = PersonMask(w, h, BooleanArray(w * h))
         mask.paintCircle(100, 250, 40, true)
-        val sq = PhotoPrep.Squares(w, h)
-        for (left in listOf(0, 300, 625)) sq.put(PhotoPrep.Square(left, 0, 375, ByteArray(1), FloatArray(1)))
-        sq.dropTouched(mask)
+        val old = PhotoPrep.Squares(w, h, "a")
+        val sq = PhotoPrep.Squares(w, h, "b", old, mask)
+        for (left in listOf(0, 300, 625)) old.put(PhotoPrep.Square(left, 0, 375, ByteArray(1), FloatArray(1)))
         assertNull(sq.get(0, 0, 375))
         assertNotNull(sq.get(300, 0, 375))
         assertNotNull(sq.get(625, 0, 375))
+        // scanned again after the removal
+        sq.put(PhotoPrep.Square(0, 0, 375, ByteArray(1), FloatArray(1)))
+        assertNotNull(sq.get(0, 0, 375))
     }
 
     @Test
