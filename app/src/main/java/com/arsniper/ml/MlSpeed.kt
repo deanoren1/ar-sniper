@@ -29,10 +29,26 @@ object MlSpeed {
      */
     val env: com.google.ai.edge.litert.Environment by lazy { com.google.ai.edge.litert.Environment.create() }
 
-    // a graphics chip that gave broken numbers for a model gives them every time: go straight to the processor next time
-    private fun mark(model: File) = File(model.path + ".nogpu3")
-    fun gpuBad(model: File): Boolean = mark(model).exists()
-    fun rememberGpuBad(model: File) { try { mark(model).writeText(android.os.Build.MODEL) } catch (_: Throwable) { } }
+    /**
+     * How a model runs on this phone. The graphics chip normally counts in short numbers (16 bit); on some phones (Nothing) the scene model
+     * then gives broken results. So: short numbers, then full numbers (32 bit, slower but still far from the processor), then the processor.
+     * What worked is remembered, so the next photo starts with it.
+     */
+    enum class Chip(val label: String) { GPU("GPU"), GPU32("GPU32"), CPU("CPU") }
+
+    private fun mark(model: File) = File(model.path + ".chip")
+    fun chipFor(model: File): Chip = try { Chip.valueOf(mark(model).readText().trim()) } catch (_: Throwable) { Chip.GPU }
+
+    /** [chip] gave broken numbers for this model: what to use from now on */
+    fun after(model: File, chip: Chip): Chip {
+        val next = if (chip == Chip.GPU) Chip.GPU32 else Chip.CPU
+        try { mark(model).writeText(next.name) } catch (_: Throwable) { }
+        return next
+    }
+
+    fun gpu(chip: Chip): CompiledModel.Options = CompiledModel.Options(Accelerator.GPU).apply {
+        if (chip == Chip.GPU32) gpuOptions = CompiledModel.GpuOptions(precision = CompiledModel.GpuOptions.Precision.FP32)
+    }
 
     /**
      * The preparation of the graphics chip is not kept between photos. A version that kept it (GpuOptions.serializationDir) ran everything on
@@ -41,11 +57,11 @@ object MlSpeed {
      */
     private fun clearSaved(c: Context) {
         val p = prefs(c)
-        if (p.getBoolean("saved_cleared3", false)) return
+        if (p.getBoolean("saved_cleared4", false)) return
         try {
-            c.filesDir.listFiles().orEmpty().filter { it.name.endsWith(".gpu") || it.name.endsWith(".gputry") || it.name.endsWith(".nogpu") || it.name.endsWith(".nogpu2") }
+            c.filesDir.listFiles().orEmpty().filter { it.name.endsWith(".gpu") || it.name.endsWith(".gputry") || it.name.endsWith(".nogpu") || it.name.endsWith(".nogpu2") || it.name.endsWith(".nogpu3") }
                 .forEach { it.deleteRecursively() }
-            p.edit().putBoolean("saved_cleared3", true).apply()
+            p.edit().putBoolean("saved_cleared4", true).apply()
         } catch (_: Throwable) { }
     }
 
