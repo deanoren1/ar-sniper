@@ -123,8 +123,9 @@ fun AppNavigation() {
                         com.arsniper.ml.PhotoPrep.start(context); kotlinx.coroutines.delay(200_000)
                         val sam = com.arsniper.ml.PhotoPrep.yieldTo(); say("sam handed over ${sam != null}"); sam?.segment(0.27f, 0.78f); sam?.close()
                         val out = bmp; for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (mask.data[y * bmp.width + x]) bmp.setPixel(x, y, 0xFF808080.toInt())
+                        val before = com.arsniper.ml.AnalysisCache.keyFor(com.arsniper.data.PhotoRepository.currentFile(context)!!)
                         com.arsniper.data.PhotoRepository.keepOriginal(context); com.arsniper.data.PhotoRepository.save(context, out); com.arsniper.data.PhotoRepository.bindOriginal(context)
-                        com.arsniper.ml.PhotoPrep.cleaned(context, mask)
+                        com.arsniper.ml.PhotoPrep.cleaned(context, mask, before)
                         val dir = java.io.File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }
                         java.io.File(dir, "Removed.jpg").outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
                         say("cleaned"); fromReview = true; goScene(); return@withContext
