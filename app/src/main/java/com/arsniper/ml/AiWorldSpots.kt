@@ -55,7 +55,7 @@ object AiWorldSpots {
                     com.arsniper.data.Breadcrumb.mark(context, "game: world analysis ${aiWorld.width}x${aiWorld.height}")
                     val segmenter = SceneSegmenter(model, useGpu = false, threads = 1)
                     try {
-                        segmenter.analyze(aiWorld) { _, _ -> ModelGate.checkBackground() }
+                        segmenter.analyze(aiWorld, { _, _ -> ModelGate.checkBackground() })
                     } finally {
                         segmenter.close()
                     }.also {

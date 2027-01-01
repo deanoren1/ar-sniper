@@ -376,6 +376,8 @@ class GalleryShots {
                     "brush" -> review(com.arsniper.ui.review.ReviewUi("ERASE THE RED MARKS", "Drag your finger over what you want to keep", brush = true, erase = true, canUndo = true))
                     "clean" -> review(com.arsniper.ui.review.ReviewUi("CLEANING THE PHOTO...", "Area 2 of 5", busy = true, canRetake = false, canBrush = false, canOk = false))
                     "fail" -> review(com.arsniper.ui.review.ReviewUi("COULD NOT REMOVE THE RED AREAS", "Press OK to play with the photo as it is"))
+                    "auto" -> review(com.arsniper.ui.review.ReviewUi("PREPARING YOUR PHOTO...", "Removing people, if there are any", scanning = true, auto = true))
+                    "load" -> com.arsniper.ui.scene.AutoScanOverlay(0.45f, "Analyzing scene: part 4 of 8", false, onEdit = {})
                     "cam" -> camera(com.arsniper.ui.capture.CameraUi())
                     "cam180" -> camera(com.arsniper.ui.capture.CameraUi(mode = 1))
                     "sweep" -> camera(com.arsniper.ui.capture.CameraUi(mode = 1, running = true, degrees = 64, straighten = "TILT THE PHONE DOWN", level = com.arsniper.R.drawable.lvl_left))
@@ -439,4 +441,16 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
     fun ph_sweep_4x3() = photoShot("ph_sweep_4x3", "sweep")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_auto_a54() = photoShot("ph_auto_a54", "auto")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_auto_4x3() = photoShot("ph_auto_4x3", "auto")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_load_a54() = photoShot("ph_load_a54", "load")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_load_4x3() = photoShot("ph_load_4x3", "load")
 }
