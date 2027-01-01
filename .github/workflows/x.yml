@@ -1,5 +1,5 @@
 on: { push: { branches: ['tmp/model'] } }
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   x:
     runs-on: ubuntu-latest
@@ -15,5 +15,12 @@ jobs:
           S=app/src/main/java/com/arsniper; D=docs/tools/stage_sim
           bash $D/world_spots.sh $S/ml/AiWorldSpots.kt WorldSpots.kt
           printf 'package android.util\nobject Base64 { const val NO_WRAP = 0; fun encodeToString(b: ByteArray, f: Int) = "" }\n' > B64.kt
-          kotlinc B64.kt $D/SpotDump.kt $D/St.kt WorldSpots.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects FloorPaint; do echo $S/ml/$f.kt; done) -include-runtime -d sim.jar 2>&1 | grep error: | head
+          kotlinc B64.kt $D/SpotDump.kt $D/St.kt WorldSpots.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects FloorPaint ObjectSense; do echo $S/ml/$f.kt; done) -include-runtime -d sim.jar 2>&1 | grep error: | head
+          if [ ${{ matrix.s }} = 0 ]; then
+            for f in encoder decoder; do curl -sfL -o sam2_$f.tflite https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT/resolve/main/sam2_$f.tflite; python3 -c "import tmp_model as t; t.squeeze('sam2_$f.tflite','sam_${f}8.sbp',8)"; done
+            kotlinc UnpackTest.kt $S/ml/PackedModel.kt -include-runtime -d u.jar 2>&1 | grep error: | head
+            java -cp u.jar UnpackTestKt tips8.sbp sam_encoder8.sbp sam_decoder8.sbp
+            for f in tips8 sam_encoder8 sam_decoder8; do cmp $f.sbp.out $f.sbp.tflite && echo "RES same $f"; done
+            python3 sam_iou.py
+          fi
           python3 cmp_spots.py ${{ matrix.s }} 8
