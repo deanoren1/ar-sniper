@@ -39,6 +39,9 @@ android {
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+            // a debuggable app runs Kotlin code without optimizations (the scan, the search for people and the game itself).
+            // Only the emulator checks need it (run-as); the build for phones does not
+            isDebuggable = project.hasProperty("emulatorAbi")
             // פרסומות לדוגמה של גוגל: מותר ללחוץ עליהן, בלי סיכון לחשבון AdMob
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             resValue("string", "admob_revive_unit", "ca-app-pub-3940256099942544/5224354917")
@@ -55,6 +58,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // this check runs by itself for a build that is not debuggable, and crashes on a bug of its own (NonNullableMutableLiveDataDetector)
+    lint { checkReleaseBuilds = false }
 
     buildFeatures {
         compose = true
