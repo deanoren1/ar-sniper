@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.Log
+import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import java.io.File
 import kotlin.math.cos
@@ -38,31 +39,6 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
 
     var encoderAccelerator = "GPU"; private set
     var loadMs = 0L; private set
-    /** the preparation for the graphics chip was already on the phone */
-    var fromSaved = false; private set
-    private var saving = false
-
-    /** the reading model on the graphics chip: first with the saved preparation, and if that is refused, without it */
-    private fun openOnGpu(save: Boolean): CompiledModel {
-        val file = java.io.File(encoderPath)
-        if (save && MlSpeed.maySave(file)) {
-            fromSaved = MlSpeed.hasSaved(file)
-            MlSpeed.savedStarts(file)
-            try {
-                val m = CompiledModel.create(encoderPath, MlSpeed.gpu(file, true))
-                saving = true
-                return m
-            } catch (e: Exception) {
-                Log.w(TAG, "encoder GPU with saved preparation failed: $e")
-                MlSpeed.dropSaved(file)
-            } finally {
-                MlSpeed.savedWorked(file)
-            }
-        }
-        saving = false
-        fromSaved = false
-        return CompiledModel.create(encoderPath, MlSpeed.gpu(file, false))
-    }
 
     private var cachedIe = FloatArray(0)
     private var cachedF0 = FloatArray(0)
@@ -74,9 +50,10 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
             encoderAccelerator = "CPU"
             CompiledModel.create(encoderPath, MlSpeed.cpu())
         } else try {
-            openOnGpu(true)
+            CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.GPU))
         } catch (e: Exception) {
             Log.w(TAG, "encoder GPU failed, using CPU: $e")
+            MlSpeed.gpuFailed("read open", e)
             encoderAccelerator = "CPU"
             CompiledModel.create(encoderPath, MlSpeed.cpu())
         }
@@ -137,18 +114,8 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
 
         var flat: FloatArray? = null
         try {
-            val file = java.io.File(encoderPath)
-            if (saving) MlSpeed.savedStarts(file)
-            flat = try { runEncoder(input) } finally { if (saving) MlSpeed.savedWorked(file) }
-            if (fromSaved && !valid(flat)) {
-                // maybe only the saved preparation is damaged: once more, prepared from the start
-                MlSpeed.dropSaved(file)
-                flat = null // if the second try fails too, the broken numbers must not be used
-                try { encoder.close() } catch (_: Exception) {}
-                encoder = openOnGpu(false)
-                flat = runEncoder(input)
-            }
-            if (flat == null || !valid(flat)) { flat = null; if (encoderAccelerator == "GPU") MlSpeed.rememberGpuBad(java.io.File(encoderPath)) }
+            flat = runEncoder(input)
+            if (!valid(flat)) { flat = null; if (encoderAccelerator == "GPU") MlSpeed.rememberGpuBad(java.io.File(encoderPath)) }
         } catch (e: Exception) {
             Log.w(TAG, "encoder run failed on $encoderAccelerator: $e")
         }

@@ -37,6 +37,7 @@ class MigAnInpainter(context: Context) {
             gpuModel
         } catch (e: Throwable) {
             Log.w(TAG, "GPU unavailable, falling back to CPU", e)
+            MlSpeed.gpuFailed("remove open", e)
             CompiledModel.create(
                 context.assets,
                 MODEL_PATH,
@@ -58,6 +59,7 @@ class MigAnInpainter(context: Context) {
                 Log.w(TAG, "GPU output is not valid, moving to CPU")
             } catch (e: Throwable) {
                 Log.w(TAG, "GPU run failed, moving to CPU", e)
+                MlSpeed.gpuFailed("remove run", e)
             }
             close()
             usesGpu = false
