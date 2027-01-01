@@ -14,7 +14,14 @@ import kotlin.math.roundToInt
 class PersonRemover(context: Context) {
 
     private val appContext: Context = context.applicationContext ?: context
+    private val born = System.currentTimeMillis()
     private val inpainter = MigAnInpainter(context)
+    private val openMs = System.currentTimeMillis() - born
+    private var fillMs = 0L
+    private var checkMs = 0L
+
+    /** where the time went, for the times line */
+    val times: String get() = "open %.1f fill %.1f check %.1f".format(java.util.Locale.US, openMs / 1000f, fillMs / 1000f, checkMs / 1000f)
 
     /** מזהה האנשים של המעבר השני (נטען רק אם צריך) */
     private var segmenter: PersonSegmenter? = null
@@ -45,7 +52,8 @@ class PersonRemover(context: Context) {
         // מעברים נוספים: מחפשים שאריות של אנשים ליד המקום שבו עמדו, ומסירים אותן
         val near = dilate(mask.data, width, height, max(8, min(width, height) / NEAR_DIVISOR))
         for (round in 0 until MAX_REFINE_ROUNDS) {
-            val residual = findResidual(pixels, near, width, height) ?: break
+            val t = System.currentTimeMillis()
+            val residual = findResidual(pixels, near, width, height).also { checkMs += System.currentTimeMillis() - t } ?: break
             done += erase(pixels, residual, width, height, done, onProgress)
         }
 
@@ -311,7 +319,9 @@ class PersonRemover(context: Context) {
             }
         }
 
+        val t = System.currentTimeMillis()
         val output = inpainter.run(buildModelInput(modelPixels, erase))
+        fillMs += System.currentTimeMillis() - t
 
         // החזרה לתמונה: רק פיקסלים של הכתם הזה
         val scale = MODEL_SIZE.toFloat() / side

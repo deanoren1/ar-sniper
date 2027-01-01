@@ -7,23 +7,31 @@ import android.util.Log
 import com.arsniper.data.PhotoRepository
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The work on a new photo that starts before the player waits for it:
  * - while the camera is open the scene model is already loaded ([warm]);
  * - right after the capture, while people are looked for, the photo is read by the object model and then the scene is scanned;
  *   during that scan (graphics chip) the object model already tries its points (processor), so its turn is almost free;
- * - if people were removed, only the squares of the scan that they touched are scanned again.
+ * - the scan itself waits for the answer "is there a person" (2-3 seconds, the photo is being read at that time anyway): scanning a photo
+ *   that is about to change was work done twice;
+ * - if people were removed by hand later, only the squares of the scan that they touched are scanned again.
  * Everything here is a shortcut: when something is missing or fails, the scan screen does the whole work by itself as before.
  */
 object PhotoPrep {
     private const val TAG = "PhotoPrep"
+    private const val PEOPLE_WAIT_MS = 12_000L
+    private const val READ_WAIT_MS = 20_000L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     // ---- the scanned squares of one photo ----
@@ -88,6 +96,11 @@ object PhotoPrep {
     @Volatile private var progress = 0 to 1
     @Volatile private var squares: Squares? = null
     private var ahead: Ahead? = null
+    @Volatile private var scanned = false
+    /** opens when the photo was read by the object model, or will not be */
+    @Volatile private var read = CountDownLatch(0)
+    /** the answer of the search for people: the scan may start */
+    @Volatile private var people = CompletableDeferred<Unit>()
 
     private fun totalGb(c: Context): Float = try {
         val i = ActivityManager.MemoryInfo()
@@ -139,12 +152,17 @@ object PhotoPrep {
 
     /** a new photo was just taken: start on it in the background */
     @Synchronized
-    fun start(context: Context, keepSquares: Boolean = false) {
+    fun start(context: Context, keepSquares: Boolean = false, waitForPeople: Boolean = false) {
         val app = context.applicationContext
         stopWork()
         if (!keepSquares) { squares = null; MlSpeed.newPhoto(app) }
         if (!ModelStore.tipsReady(app)) return
         val file = PhotoRepository.currentFile(app) ?: return
+        val latch = CountDownLatch(1)
+        read = latch
+        val answer = CompletableDeferred<Unit>()
+        people = answer
+        if (!waitForPeople) answer.complete(Unit)
         job = scope.launch {
             try {
                 val key = AnalysisCache.keyFor(file)
@@ -167,13 +185,15 @@ object PhotoPrep {
                 } catch (e: Throwable) {
                     Log.w(TAG, "object model ahead failed", e)
                 }
+                latch.countDown()
+                withTimeoutOrNull(PEOPLE_WAIT_MS) { answer.await() }
                 scan(app, photo, key, sq) { ensureActive() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 Log.w(TAG, "scan ahead failed", e)
             }
-        }
+        }.also { it.invokeOnCompletion { latch.countDown() } }
     }
 
     private fun openAhead(app: Context, photo: Bitmap): Sam2Segmenter {
@@ -200,10 +220,11 @@ object PhotoPrep {
             }
         }
         AnalysisCache.save(app.filesDir, key, a)
+        scanned = true
     }
 
     /** there is still work on this photo that the player would have to wait for on the next screen */
-    fun working(): Boolean = synchronized(this) { job }?.isActive == true
+    fun working(): Boolean = !scanned && synchronized(this) { job }?.isActive == true
 
     /** the scan screen: waits for the work on this photo, if there is any */
     suspend fun join(context: Context, onProgress: (Int, Int) -> Unit) {
@@ -223,6 +244,15 @@ object PhotoPrep {
     /** the squares that are still right for the current photo */
     fun squaresFor(key: String?, photo: Bitmap): Squares? =
         squares?.takeIf { key != null && it.key == key && it.width == photo.width && it.height == photo.height }
+
+    /** nobody in the photo (or it could not be checked): the scan may start */
+    fun nobody() { people.complete(Unit) }
+
+    /** people were found: first the reading of the photo ends (whoever cuts them out needs exactly that), then as [yieldTo] */
+    fun yieldWhenRead(): Sam2Segmenter? {
+        try { read.await(READ_WAIT_MS, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { }
+        return yieldTo()
+    }
 
     /** people were found in the photo: stop, and give the open object model to whoever cuts them out (it has read this same photo) */
     @Synchronized
@@ -257,6 +287,7 @@ object PhotoPrep {
         job?.cancel()
         job = null
         jobKey = null
+        scanned = false
         progress = 0 to 1
         ahead?.let { it.stop = true; it.sam.close() }
         ahead = null
