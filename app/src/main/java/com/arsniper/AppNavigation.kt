@@ -108,7 +108,7 @@ fun AppNavigation() {
         val name = StageTest.world ?: return@LaunchedEffect
         if (name == "Remove") {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                val bmp = if (StageTest.stage == 2) context.assets.open("check_person.jpg").use { android.graphics.BitmapFactory.decodeStream(it) } else context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.let { android.graphics.Bitmap.createBitmap(it, 0, 0, it.height * 5 / 4, it.height) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+                val bmp = if (StageTest.stage == 2) context.assets.open("check_person.jpg").use { android.graphics.BitmapFactory.decodeStream(it) } else context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.let { (if (StageTest.stage == 3) it else android.graphics.Bitmap.createBitmap(it, 0, 0, it.height * 5 / 4, it.height)) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
                 com.arsniper.data.PhotoRepository.save(context, bmp)
                 val mask = com.arsniper.ml.PersonMask(bmp.width, bmp.height, BooleanArray(bmp.width * bmp.height))
                 mask.paintCircle((bmp.width * 0.06f).toInt(), (bmp.height * 0.94f).toInt(), bmp.height / 20, true)
