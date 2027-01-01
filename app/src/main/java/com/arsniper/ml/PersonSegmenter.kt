@@ -57,7 +57,7 @@ class PersonSegmenter(private val context: Context) {
                     queue[tail++] = d
                 }
             }
-            good.add(tail >= n * CLEAR_AREA && sure >= tail * CLEAR_SHARE)
+            good.add(tail >= n * CLEAR_AREA && sure >= tail * (if (tail < n * SMALL_AREA) CLEAR_SHARE_SMALL else CLEAR_SHARE))
         }
         val out = BooleanArray(mask.data.size)
         for (y in 0 until mask.height) for (x in 0 until mask.width) {
@@ -267,6 +267,10 @@ class PersonSegmenter(private val context: Context) {
         /** [clearPeople]: at least this part of the photo, and this part of the area above [SURE] */
         private const val CLEAR_AREA = 0.0025f
         private const val CLEAR_SHARE = 0.35f
+
+        /** a small area has to be surer: a red chair and a pot reached 0.5 and 0.53, a real person from 0.55 up (docs/tools/models/people.py) */
+        private const val SMALL_AREA = 0.02f
+        private const val CLEAR_SHARE_SMALL = 0.54f
         private const val SURE = 0.9f
     }
 }
