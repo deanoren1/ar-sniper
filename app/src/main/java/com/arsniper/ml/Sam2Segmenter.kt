@@ -140,14 +140,15 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
             val file = java.io.File(encoderPath)
             if (saving) MlSpeed.savedStarts(file)
             flat = try { runEncoder(input) } finally { if (saving) MlSpeed.savedWorked(file) }
-            if (!valid(flat) && fromSaved) {
+            if (fromSaved && !valid(flat)) {
                 // maybe only the saved preparation is damaged: once more, prepared from the start
                 MlSpeed.dropSaved(file)
+                flat = null // if the second try fails too, the broken numbers must not be used
                 try { encoder.close() } catch (_: Exception) {}
                 encoder = openOnGpu(false)
                 flat = runEncoder(input)
             }
-            if (!valid(flat)) { flat = null; if (encoderAccelerator == "GPU") MlSpeed.rememberGpuBad(java.io.File(encoderPath)) }
+            if (flat == null || !valid(flat)) { flat = null; if (encoderAccelerator == "GPU") MlSpeed.rememberGpuBad(java.io.File(encoderPath)) }
         } catch (e: Exception) {
             Log.w(TAG, "encoder run failed on $encoderAccelerator: $e")
         }
