@@ -108,7 +108,7 @@ fun AppNavigation() {
         val name = StageTest.world ?: return@LaunchedEffect
         if (name == "Remove") {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                val bmp = context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.let { android.graphics.Bitmap.createBitmap(it, 0, 0, it.height * 5 / 4, it.height) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+                val bmp = if (StageTest.stage == 2) context.assets.open("check_person.jpg").use { android.graphics.BitmapFactory.decodeStream(it) } else context.assets.open("journey/classic/s2_photo.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.let { android.graphics.Bitmap.createBitmap(it, 0, 0, it.height * 5 / 4, it.height) }.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
                 com.arsniper.data.PhotoRepository.save(context, bmp)
                 val mask = com.arsniper.ml.PersonMask(bmp.width, bmp.height, BooleanArray(bmp.width * bmp.height))
                 mask.paintCircle((bmp.width * 0.06f).toInt(), (bmp.height * 0.94f).toInt(), bmp.height / 20, true)
@@ -119,21 +119,8 @@ fun AppNavigation() {
                     say("models ready ${System.currentTimeMillis() - t0} ms, small=${com.arsniper.ml.ModelStore.smallReady(context)}")
                     com.arsniper.ml.PhotoPrep.warm(context); kotlinx.coroutines.delay(12_000)
                     kotlinx.coroutines.GlobalScope.launch { repeat(200) { kotlinx.coroutines.delay(10_000); say("times " + com.arsniper.ml.MlSpeed.report(context) + " at " + (System.currentTimeMillis() - t0)) } }
-                    fun vm() = java.io.File("/proc/self/status").readLines().filter { it.startsWith("VmSize") || it.startsWith("VmRSS") }.joinToString(" ") { it.replace(Regex("\\s+"), " ") }
-                    for (leak in listOf(false, true)) { com.arsniper.ml.SceneSegmenter.LEAK = leak; for (k in 1..8) {
-                        val m = com.arsniper.ml.SceneSegmenter(com.arsniper.ml.ModelStore.readyTips(context)); m.close(); System.gc(); say("cycle leak=$leak $k ${vm()}") } }
-                    com.arsniper.ml.SceneSegmenter.LEAK = false
-                    if (StageTest.stage == 2) {
-                        com.arsniper.ml.PhotoPrep.start(context); kotlinx.coroutines.delay(200_000)
-                        val sam = com.arsniper.ml.PhotoPrep.yieldTo(); say("sam handed over ${sam != null}"); sam?.segment(0.27f, 0.78f); sam?.close()
-                        val out = bmp; for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (mask.data[y * bmp.width + x]) bmp.setPixel(x, y, 0xFF808080.toInt())
-                        val before = com.arsniper.ml.AnalysisCache.keyFor(com.arsniper.data.PhotoRepository.currentFile(context)!!)
-                        com.arsniper.data.PhotoRepository.keepOriginal(context); com.arsniper.data.PhotoRepository.save(context, out); com.arsniper.data.PhotoRepository.bindOriginal(context)
-                        com.arsniper.ml.PhotoPrep.cleaned(context, mask, before)
-                        val dir = java.io.File(context.getExternalFilesDir(null), "botwide").apply { mkdirs() }
-                        java.io.File(dir, "Removed.jpg").outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
-                        say("cleaned"); fromReview = true; goScene(); return@withContext
-                    }
+                    val pt = System.currentTimeMillis(); val seg = com.arsniper.ml.PersonSegmenter(context); val po = System.currentTimeMillis(); val pm = seg.detectPeople(bmp); val pc = seg.clearPeople(pm)
+                    say("people open ${po - pt} ms, search ${System.currentTimeMillis() - po} ms, all ${pm.coverage()} clear ${pc.coverage()} of ${bmp.width}x${bmp.height}"); seg.close()
                 } catch (e: Throwable) { say("FAILED " + android.util.Log.getStackTraceString(e)) }
                 screen = Screen.Review
             }
