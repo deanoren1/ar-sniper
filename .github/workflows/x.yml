@@ -1,0 +1,14 @@
+on: { push: { branches: ['tmp/model'] } }
+permissions: { contents: write }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q ai-edge-litert tflite flatbuffers numpy pillow
+          curl -sfL -o m.tflite https://huggingface.co/litert-community/TIPSv2-B14-DPT-LiteRT/resolve/main/tipsv2_b14_dpt_fp16.tflite
+          curl -s https://huggingface.co/api/models/litert-community/TIPSv2-B14-DPT-LiteRT | python3 -c "import json,sys; d=json.load(sys.stdin); print([s['rfilename'] for s in d['siblings']], d.get('cardData'))"
+          curl -s https://huggingface.co/api/models/mlboydaisuke/SAM2-hiera-tiny-LiteRT | python3 -c "import json,sys; d=json.load(sys.stdin); print([s['rfilename'] for s in d['siblings']], d.get('cardData'))"
+          ls -la m.tflite
+          python3 tmp_model.py
