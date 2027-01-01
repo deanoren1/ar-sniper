@@ -58,10 +58,11 @@ fun rememberGalleryPicker(onPicked: (Uri) -> Unit): GalleryPicker {
             addCategory(Intent.CATEGORY_OPENABLE)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val attempts = listOf(
-            pick().setPackage("com.sec.android.gallery3d"),
-            pick()
-        )
+        // Only when it is really there. Trying to open a gallery that is not on the phone also sends back "cancelled" for it, and then the photo
+        // that was picked in the next gallery was ignored: on every phone that is not a Samsung nothing happened after choosing (2.1.2027)
+        val samsung = pick().setPackage("com.sec.android.gallery3d")
+        val hasSamsung = try { activity?.packageManager?.let { samsung.resolveActivity(it) } != null } catch (_: Exception) { false }
+        val attempts = if (hasSamsung) listOf(samsung) else listOf(pick())
         var started = false
         for (intent in attempts) {
             try {

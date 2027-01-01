@@ -19,6 +19,11 @@
         android:name="android.hardware.microphone"
         android:required="false" />
 
+    <!-- to know if the Samsung gallery is on this phone (GalleryPicker) -->
+    <queries>
+        <package android:name="com.sec.android.gallery3d" />
+    </queries>
+
     <application
         android:largeHeap="true"
         android:label="SnapBoo"
