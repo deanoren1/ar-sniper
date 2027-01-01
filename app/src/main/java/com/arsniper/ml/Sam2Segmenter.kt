@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.Log
-import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import java.io.File
 import kotlin.math.cos
@@ -46,11 +45,13 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
 
     init {
         val t0 = System.currentTimeMillis()
-        encoder = if (MlSpeed.gpuBad(files.encoder)) {
+        val chip = MlSpeed.chipFor(files.encoder)
+        encoder = if (chip == MlSpeed.Chip.CPU) {
             encoderAccelerator = "CPU"
             CompiledModel.create(encoderPath, MlSpeed.cpu(), MlSpeed.env)
         } else try {
-            CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.GPU), MlSpeed.env)
+            encoderAccelerator = chip.label
+            CompiledModel.create(encoderPath, MlSpeed.gpu(chip), MlSpeed.env)
         } catch (e: Exception) {
             Log.w(TAG, "encoder GPU failed, using CPU: $e")
             MlSpeed.gpuFailed("read open", e)
@@ -115,11 +116,23 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         var flat: FloatArray? = null
         try {
             flat = runEncoder(input)
-            if (!valid(flat)) { flat = null; if (encoderAccelerator == "GPU") MlSpeed.rememberGpuBad(java.io.File(encoderPath)) }
+            if (!valid(flat)) {
+                flat = null
+                val file = java.io.File(encoderPath)
+                if (encoderAccelerator == "GPU") {
+                    MlSpeed.gpuFailed("read run", null)
+                    val next = MlSpeed.after(file, MlSpeed.Chip.GPU)
+                    encoder.close()
+                    encoder = CompiledModel.create(encoderPath, MlSpeed.gpu(next), MlSpeed.env)
+                    encoderAccelerator = next.label
+                    flat = runEncoder(input).takeIf { valid(it) }
+                }
+                if (flat == null && encoderAccelerator == "GPU32") { MlSpeed.gpuFailed("read run 32", null); MlSpeed.after(file, MlSpeed.Chip.GPU32) }
+            }
         } catch (e: Exception) {
             Log.w(TAG, "encoder run failed on $encoderAccelerator: $e")
         }
-        if (flat == null && encoderAccelerator == "GPU") {
+        if (flat == null && encoderAccelerator != "CPU") {
             Log.w(TAG, "encoder GPU output invalid, switching to CPU")
             try { encoder.close() } catch (_: Exception) {}
             encoder = CompiledModel.create(encoderPath, MlSpeed.cpu(), MlSpeed.env)
