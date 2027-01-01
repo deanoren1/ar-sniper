@@ -60,6 +60,31 @@ elif [ "${MODE:-}" = extra ]; then
       for k in $(seq 1 60); do sleep 20; [ -f /tmp/tapped ] && grep -q "finish: found" "$OUT/logcat.txt" && break; [ $((k % 3)) -eq 0 ] && snap "${t//:/_}_$(printf %02d $k)"; if grep -q "points to go on" "$OUT/logcat.txt" && [ ! -f /tmp/tapped ]; then touch /tmp/tapped; for q in 1 2 3; do snap "choice_$q"; sleep 1; done; adb shell input tap $(adb shell wm size | sed 's/.* //' | awk -Fx '{w=($1>$2)?$1:$2; h=($1>$2)?$2:$1; print int(w*0.31), int(h*0.82)}'); for q in 4 5 6 7 8 9; do sleep 4; snap "choice_$q"; done; fi; done
       grep -E "REMOVETEST|PhotoPrep|ReviewScreen|SceneSegmenter|ModelStore|PersonSeg" "$OUT/logcat.txt" | cut -c1-400 | awk '/point /{k=$NF; c[k]++; next} {print} END{for(x in c) print "points", x, c[x]}' | grep -v '	at ' | head -250 >> "$OUT/remove.txt"; continue
     fi
+    if [[ $t == Gallery:* ]]; then
+      G="$OUT/gallery.txt"; echo "=== $t" >> $G
+      python3 -m pip install -q pillow pillow-heif 2>&1 | tail -1
+      python3 - <<'PY'
+from PIL import Image
+im=Image.open('app/src/main/assets/journey/classic/s2_photo.jpg').convert('RGB'); big=im.resize((4080,4080*im.height//im.width))
+ex=Image.Exif(); ex[0x0112]=6
+big.save('/tmp/a_jpg.jpg',quality=92,exif=ex); im.save('/tmp/b_png.png')
+try:
+    import pillow_heif; pillow_heif.register_heif_opener(); big.save('/tmp/c_heic.heic',quality=80)
+except Exception as e: print('no heic',e)
+PY
+      adb shell mkdir -p /sdcard/Pictures
+      [ ${t#Gallery:} = 2 ] && adb shell settings put global always_finish_activities 1
+      for f in a_jpg.jpg b_png.png c_heic.heic; do
+        [ -f /tmp/$f ] || continue
+        adb shell rm -f "/sdcard/Pictures/*"; adb push /tmp/$f /sdcard/Pictures/$f > /dev/null; adb shell content call --method scan_volume --uri content://media --arg external_primary >> $G 2>&1; sleep 4
+        adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --es stagetest NewPhoto:0 > /dev/null 2>&1; sleep 14; n=${t#Gallery:}_${f%%.*}; snap ${n}_1
+        adb shell input tap $(adb shell wm size | sed 's/.* //' | awk -Fx '{w=($1>$2)?$1:$2; h=($1>$2)?$2:$1; print int(w*0.68), int(h*0.45)}'); sleep 7; snap ${n}_2
+        adb shell dumpsys activity activities | grep -m3 -E 'ResumedActivity|topResumed' >> $G
+        python3 .github/scripts/uitap.py 'Photo taken' "${f%%.*}" 'icon_thumb$' 'item_root' >> $G 2>&1; sleep 3; snap ${n}_3; python3 .github/scripts/uitap.py '^(add|done|select|open)' >> $G 2>&1; sleep 8; snap ${n}_4; sleep 25; snap ${n}_5
+      done
+      adb shell settings put global always_finish_activities 0
+      grep -E "PhotoImport|PickImport|ReviewScreen|PhotoPrep|AndroidRuntime" "$OUT/logcat.txt" | cut -c1-300 | head -80 >> $G; continue
+    fi
     if [[ $t == Multi:* ]]; then
       pip install -q websockets 2>&1 | tail -1
       read W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -Fx '{print ($1>$2?$1:$2),($1>$2?$2:$1)}')
