@@ -30,19 +30,18 @@ object PhotoPrep {
 
     class Square(val left: Int, val top: Int, val side: Int, val labels: ByteArray, val depth: FloatArray)
 
-    class Squares(val width: Int, val height: Int) {
+    /**
+     * [before] = the squares of the same photo before the area [removed] was taken out of it. Those that the area does not touch
+     * are still right. They are asked for when needed, so a square that was in the middle when the work stopped also counts.
+     */
+    class Squares(val width: Int, val height: Int, val key: String, private val before: Squares? = null, private val removed: PersonMask? = null) {
         private val all = HashMap<Long, Square>()
-        /** the photo these belong to; null while it is still being cleaned */
-        @Volatile var key: String? = null
-        @Synchronized fun get(left: Int, top: Int, side: Int): Square? = all[left * 100_000L + top]?.takeIf { it.side == side }
-        @Synchronized fun put(s: Square) { all[s.left * 100_000L + s.top] = s }
-        @Synchronized fun size() = all.size
-        /** forgets every square that the removed area (or the filling around it) touches */
-        @Synchronized fun dropTouched(mask: PersonMask) {
-            val margin = height / 24
-            val it = all.values.iterator()
-            while (it.hasNext()) if (touches(mask, it.next(), margin)) it.remove()
+        fun get(left: Int, top: Int, side: Int): Square? {
+            synchronized(all) { all[left * 100_000L + top] }?.takeIf { it.side == side }?.let { return it }
+            val old = before?.get(left, top, side) ?: return null
+            return if (removed == null || touches(removed, old, height / 24)) null else old
         }
+        fun put(s: Square) = synchronized(all) { all[s.left * 100_000L + s.top] = s }
     }
 
     internal fun touches(mask: PersonMask, s: Square, margin: Int): Boolean {
@@ -153,7 +152,7 @@ object PhotoPrep {
                 jobKey = key
                 if (AnalysisCache.load(app.filesDir, key) != null) return@launch
                 val photo = PhotoRepository.load(app) ?: return@launch
-                val sq = squaresFor(key, photo) ?: Squares(photo.width, photo.height).also { it.key = key; squares = it }
+                val sq = squaresFor(key, photo) ?: Squares(photo.width, photo.height, key).also { squares = it }
                 if (photo.width.toFloat() / photo.height <= 2.2f && ModelStore.samReady(app) && roomForTwo(app)) try {
                     val sam = ModelGate.foreground { ensureActive(); openAhead(app, photo) }
                     val a = Ahead(sam, key)
@@ -232,13 +231,10 @@ object PhotoPrep {
     }
 
     /** the photo was cleaned and saved: what the removed area did not touch stays, and the rest goes on at once */
-    fun cleaned(context: Context, mask: PersonMask) {
-        val sq = squares ?: return start(context)
-        sq.key = null
-        sq.dropTouched(mask)
+    fun cleaned(context: Context, mask: PersonMask, keyBefore: String?) {
+        val old = squares?.takeIf { it.key == keyBefore && it.width == mask.width && it.height == mask.height }
         val file = PhotoRepository.currentFile(context) ?: return
-        sq.key = AnalysisCache.keyFor(file)
-        Log.i(TAG, "kept ${sq.size()} squares")
+        squares = old?.let { Squares(it.width, it.height, AnalysisCache.keyFor(file), it, mask) }
         start(context, keepSquares = true)
     }
 
