@@ -48,17 +48,17 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         val t0 = System.currentTimeMillis()
         encoder = if (MlSpeed.gpuBad(files.encoder)) {
             encoderAccelerator = "CPU"
-            CompiledModel.create(encoderPath, MlSpeed.cpu())
+            CompiledModel.create(encoderPath, MlSpeed.cpu(), MlSpeed.env)
         } else try {
-            CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.GPU))
+            CompiledModel.create(encoderPath, CompiledModel.Options(Accelerator.GPU), MlSpeed.env)
         } catch (e: Exception) {
             Log.w(TAG, "encoder GPU failed, using CPU: $e")
             MlSpeed.gpuFailed("read open", e)
             encoderAccelerator = "CPU"
-            CompiledModel.create(encoderPath, MlSpeed.cpu())
+            CompiledModel.create(encoderPath, MlSpeed.cpu(), MlSpeed.env)
         }
         loadMs = System.currentTimeMillis() - t0
-        decoder = CompiledModel.create(files.decoder.absolutePath, MlSpeed.cpu())
+        decoder = CompiledModel.create(files.decoder.absolutePath, MlSpeed.cpu(), MlSpeed.env)
         val bytes = files.prompt.readBytes()
         val fb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
         val all = FloatArray(768).also { fb.get(it) }
@@ -122,7 +122,7 @@ class Sam2Segmenter(files: ModelStore.SamFiles) : AutoCloseable {
         if (flat == null && encoderAccelerator == "GPU") {
             Log.w(TAG, "encoder GPU output invalid, switching to CPU")
             try { encoder.close() } catch (_: Exception) {}
-            encoder = CompiledModel.create(encoderPath, MlSpeed.cpu())
+            encoder = CompiledModel.create(encoderPath, MlSpeed.cpu(), MlSpeed.env)
             encoderAccelerator = "CPU"
             flat = runEncoder(input)
             if (!valid(flat)) flat = null

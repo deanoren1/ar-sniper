@@ -21,23 +21,31 @@ object MlSpeed {
     fun cpu(threads: Int = cores): CompiledModel.Options =
         CompiledModel.Options(Accelerator.CPU).apply { cpuOptions = CompiledModel.CpuOptions(threads, null, null) }
 
+    /**
+     * One environment of the model library for the whole game, never closed. Without it every model gets its own, and a second model on the
+     * graphics chip fails while the first is still open (github.com/google-ai-edge/LiteRT/issues/5264: litert_compiled_model.cc:139, :82).
+     * Here that was the scene model, loaded while the camera is open: reading the photo and removing people then fell to the processor, and
+     * after several photos the scan itself failed.
+     */
+    val env: com.google.ai.edge.litert.Environment by lazy { com.google.ai.edge.litert.Environment.create() }
+
     // a graphics chip that gave broken numbers for a model gives them every time: go straight to the processor next time
-    private fun mark(model: File) = File(model.path + ".nogpu2")
+    private fun mark(model: File) = File(model.path + ".nogpu3")
     fun gpuBad(model: File): Boolean = mark(model).exists()
     fun rememberGpuBad(model: File) { try { mark(model).writeText(android.os.Build.MODEL) } catch (_: Throwable) { } }
 
     /**
-     * The preparation of the graphics chip is NOT kept between photos: with GpuOptions(serializationDir...) of LiteRT 2.1.0 a Galaxy A54
-     * lost the graphics chip for all the models of the game (1.1.2027, scan 124-284 s instead of 30 s).
+     * The preparation of the graphics chip is not kept between photos. A version that kept it (GpuOptions.serializationDir) ran everything on
+     * the processor on a Galaxy A54 (1.1.2027); that may have been the missing shared [env] and not the saving, it was not tried again.
      * This clears what that version left on the phone, also its marks of a "bad" chip.
      */
     private fun clearSaved(c: Context) {
         val p = prefs(c)
-        if (p.getBoolean("saved_cleared", false)) return
+        if (p.getBoolean("saved_cleared3", false)) return
         try {
-            c.filesDir.listFiles().orEmpty().filter { it.name.endsWith(".gpu") || it.name.endsWith(".gputry") || it.name.endsWith(".nogpu") }
+            c.filesDir.listFiles().orEmpty().filter { it.name.endsWith(".gpu") || it.name.endsWith(".gputry") || it.name.endsWith(".nogpu") || it.name.endsWith(".nogpu2") }
                 .forEach { it.deleteRecursively() }
-            p.edit().putBoolean("saved_cleared", true).apply()
+            p.edit().putBoolean("saved_cleared3", true).apply()
         } catch (_: Throwable) { }
     }
 

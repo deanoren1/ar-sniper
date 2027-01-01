@@ -55,7 +55,7 @@ class SceneSegmenter(private val modelFile: File, useGpu: Boolean = true, privat
     }
 
     private fun load(options: CompiledModel.Options) {
-        model = CompiledModel.create(modelFile.absolutePath, options)
+        model = CompiledModel.create(modelFile.absolutePath, options, MlSpeed.env)
         try {
             inputBuffers = model.createInputBuffers()
             outputBuffers = model.createOutputBuffers()

@@ -31,7 +31,7 @@ class MigAnInpainter(context: Context) {
                 context.assets,
                 MODEL_PATH,
                 CompiledModel.Options(Accelerator.GPU),
-                null
+                MlSpeed.env
             )
             usesGpu = true
             gpuModel
@@ -42,7 +42,7 @@ class MigAnInpainter(context: Context) {
                 context.assets,
                 MODEL_PATH,
                 MlSpeed.cpu(),
-                null
+                MlSpeed.env
             )
         }
     }
@@ -63,7 +63,7 @@ class MigAnInpainter(context: Context) {
             }
             close()
             usesGpu = false
-            model = CompiledModel.create(assets, MODEL_PATH, MlSpeed.cpu(), null)
+            model = CompiledModel.create(assets, MODEL_PATH, MlSpeed.cpu(), MlSpeed.env)
         }
         return runOnce(input)
     }
