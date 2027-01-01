@@ -148,6 +148,7 @@ fun ReviewScreen(
 
     LaunchedEffect(reloadKey) {
         // הניתוח של הסצנה הקודמת נשאר בזיכרון אחרי משחק: משחררים אותו לפני הזיהוי (אחרת OOM אחרי כמה תמונות)
+        com.arsniper.ml.ArenaFinish.cancel()
         com.arsniper.ml.SceneSession.clear()
         if (edit) {
             com.arsniper.ml.PhotoPrep.cancel()
@@ -156,6 +157,7 @@ fun ReviewScreen(
             // the scan of the scene starts now, while people are still looked for
             com.arsniper.ml.PhotoPrep.start(context)
         }
+        val startMs = System.currentTimeMillis()
         var outcome = withContext(Dispatchers.Default) {
             runCatching { analyze(context, samHolder) { !edit } }
         }
@@ -172,6 +174,12 @@ fun ReviewScreen(
         outcome
             .onSuccess {
                 undoStack.clear()
+                if (!edit && it.nobody) {
+                    // the photo stays here twice as long as the search for people took, while the scene is scanned behind it.
+                    // It is time that the player would wait anyway on the loading screen: when that work is done, we go on
+                    val until = startMs + 2 * (System.currentTimeMillis() - startMs)
+                    while (!edit && System.currentTimeMillis() < until && com.arsniper.ml.PhotoPrep.working()) kotlinx.coroutines.delay(80)
+                }
                 if (!edit && it.nobody) onContinue() else result = it
             }
             .onFailure {

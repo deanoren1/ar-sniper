@@ -347,7 +347,8 @@ fun AppNavigation() {
             auto = true,
             onEdit = if (fromReview) ({ editPhoto = true; screen = Screen.Review }) else null,
             // שלב רשמי במסע: הניתוח מוכן מראש, ומדלגים על חיפוש העצמים (נפתח מיד)
-            stage = journeyStage > 0 || labStage > 0
+            stage = journeyStage > 0 || labStage > 0,
+            early = !coopPick && coopRole.isEmpty() && !arenaFirst
         )
         Screen.PhotoChoice -> com.arsniper.ui.arena.PhotoChoiceScreen(
             startWithStyles = convert,

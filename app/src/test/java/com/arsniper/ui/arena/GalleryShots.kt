@@ -377,6 +377,8 @@ class GalleryShots {
                     "clean" -> review(com.arsniper.ui.review.ReviewUi("CLEANING THE PHOTO...", "Area 2 of 5", busy = true, canRetake = false, canBrush = false, canOk = false))
                     "fail" -> review(com.arsniper.ui.review.ReviewUi("COULD NOT REMOVE THE RED AREAS", "Press OK to play with the photo as it is"))
                     "auto" -> review(com.arsniper.ui.review.ReviewUi("PREPARING YOUR PHOTO...", "Removing people, if there are any", scanning = true, auto = true))
+                    "finish" -> { com.arsniper.ml.ArenaFinish.show(0.95f); PhotoChoiceScreen(onBack = {}, onShop = {}, onPlay = {}) }
+                    "tip" -> { com.arsniper.ml.ArenaFinish.show(1f, com.arsniper.ml.PhotoAdvice.Result(2, com.arsniper.ml.PhotoAdvice.Issue.values()[0], "More objects on the floor make more hiding places")); PhotoChoiceScreen(onBack = {}, onShop = {}, onPlay = {}) }
                     "load" -> com.arsniper.ui.scene.AutoScanOverlay(0.45f, "Analyzing scene: part 4 of 8", false, onEdit = {})
                     "cam" -> camera(com.arsniper.ui.capture.CameraUi())
                     "cam180" -> camera(com.arsniper.ui.capture.CameraUi(mode = 1))
@@ -453,4 +455,22 @@ class GalleryShots {
 
     @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
     fun ph_load_4x3() = photoShot("ph_load_4x3", "load")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_finish_a54() = photoShot("ph_finish_a54", "finish")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_finish_4x3() = photoShot("ph_finish_4x3", "finish")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun ph_finish_16x10() = photoShot("ph_finish_16x10", "finish")
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    fun ph_tip_a54() = photoShot("ph_tip_a54", "tip")
+
+    @Test @Config(qualifiers = "w800dp-h600dp-land-xhdpi")
+    fun ph_tip_4x3() = photoShot("ph_tip_4x3", "tip")
+
+    @Test @Config(qualifiers = "w640dp-h400dp-land-xhdpi")
+    fun ph_tip_16x10() = photoShot("ph_tip_16x10", "tip")
 }

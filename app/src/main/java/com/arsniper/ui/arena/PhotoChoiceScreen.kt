@@ -94,7 +94,11 @@ fun PhotoChoiceScreen(
     val photo = remember { file?.let { PhotoLibrary.thumbnail(it, 900) }?.asImageBitmap() }
     val key = remember { file?.let { runCatching { AnalysisCache.keyFor(it) }.getOrNull() } }
     val is360 = remember { runCatching { PhotoLibrary.panoInfo(context)?.let { it.ring < 0.999f && it.ext > 0f } }.getOrNull() == true }
-    val room by produceState(Room.Unknown) { value = withContext(Dispatchers.Default) { runCatching { checkRoom(photo?.let { it.width.toFloat() / it.height }) }.getOrDefault(Room.Unknown) } }
+    // the end of the scan goes on behind this screen; what was chosen starts when it is finished
+    val finishing = com.arsniper.ml.ArenaFinish.running
+    var chosen by remember { mutableStateOf<ArenaStyle?>(null) }
+    LaunchedEffect(chosen, finishing) { if (!finishing) chosen?.let { chosen = null; onPlay(it) } }
+    val room by produceState(Room.Unknown, finishing) { if (finishing) return@produceState; value = withContext(Dispatchers.Default) { runCatching { checkRoom(photo?.let { it.width.toFloat() / it.height }) }.getOrDefault(Room.Unknown) } }
     val styles = remember { Journey.worlds.mapNotNull { it.style }.filter { AiWorld.serverStyle(it) != null } }
     val ready = remember(key) { styles.filter { isReady(context, key, it) }.toSet() }
 
@@ -118,12 +122,19 @@ fun PhotoChoiceScreen(
                 ) {
                     Choice(u, "PLAY MY PHOTO", "Your photo as it is", GREEN, { photo?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) } }, price = {
                         OutlinedText("FREE", fontSize = f(50f), maxLines = 1)
-                    }) { onPlay(ArenaStyle.Classic) }
+                    }) { chosen = ArenaStyle.Classic }
                     Choice(u, "CREATE AI WORLD", if (is360) "Not for 360° photos yet" else "Turn it into ice, jungle, space...", if (is360) GREY else PURPLE, {
                         Image(painterResource(R.drawable.wm_example_03), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }, price = { Price(u, 50f) }) { if (!is360) pickStyle = true }
                 }
-                RoomNote(u, room, Modifier.align(Alignment.BottomCenter).padding(bottom = u * 18f))
+                val tip = com.arsniper.ml.ArenaFinish.advice
+                val bottom = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 18f)
+                if (finishing) FinishBar(u, bottom)
+                else if (room == Room.None || room == Room.Few) RoomNote(u, room, bottom)
+                else if (tip != null) OutlinedText(
+                    "\u2605".repeat(tip.stars) + "\u2606".repeat(3 - tip.stars) + "  " + tip.tip, fontSize = f(28f), outline = null, maxLines = 1, color = Color(0xFFFFE04A),
+                    modifier = bottom.clip(RoundedCornerShape(50)).background(Color(0xCC081028)).padding(horizontal = u * 24f, vertical = u * 6f)
+                )
             } else {
                 val sel = styles.firstOrNull { it.name == selected }
                 Column(Modifier.align(Alignment.TopCenter).padding(top = u * 126f).width(u * 1420f)) {
@@ -150,7 +161,7 @@ fun PhotoChoiceScreen(
                         }
                         val get = sel != null && open && sel !in ready && tickets <= 0
                         Pill(u, if (!open) GREY else if (sel in ready) GREEN else PURPLE, Modifier.width(u * 560f).height(u * 118f), enabled = open, onClick = {
-                            if (get) onShop() else sel?.let(onPlay)
+                            if (get) onShop() else chosen = sel
                         }) {
                             OutlinedText(if (!open) "CREATE" else if (sel in ready) "PLAY" else if (get) "GET TICKETS" else "CREATE", fontSize = f(50f), maxLines = 1)
                             Spacer(Modifier.width(u * 20f))
@@ -160,8 +171,19 @@ fun PhotoChoiceScreen(
                 }
             }
         }
+        // chosen before the scan was finished: the same loading screen, from where the bar stopped
+        if (chosen != null && finishing) Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }) {
+            com.arsniper.ui.scene.AutoScanOverlay(com.arsniper.ml.ArenaFinish.progress, "Finishing your arena...", false)
+        }
     }
     }
+}
+
+/** the last part of the scan, while the player chooses */
+@Composable
+private fun FinishBar(u: Dp, modifier: Modifier) = Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.width(u * 620f)) {
+    OutlinedText("FINISHING YOUR ARENA...", fontSize = (u.value * 28f).sp, maxLines = 1)
+    com.arsniper.ui.components.LoadingBar(progress = com.arsniper.ml.ArenaFinish.progress, height = u * 40f)
 }
 
 @Composable

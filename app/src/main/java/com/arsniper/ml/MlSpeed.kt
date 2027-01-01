@@ -59,6 +59,8 @@ object MlSpeed {
     private fun prefs(c: Context) = c.getSharedPreferences("scan_times", Context.MODE_PRIVATE)
     fun note(c: Context, step: String, startMs: Long, how: String = "") =
         prefs(c).edit().putString(step, "${(System.currentTimeMillis() - startMs) / 1000}s${if (how.isEmpty()) "" else " $how"}").apply()
+    /** a new photo: the line must not mix it with the one before */
+    fun newPhoto(c: Context) { prefs(c).edit().apply { for (k in listOf("people", "scan", "read", "objects", "remove", "hold")) remove(k) }.apply() }
     fun report(c: Context): String = listOf("download", "people", "scan", "read", "objects", "remove")
         .mapNotNull { k -> prefs(c).getString(k, null)?.let { "$k $it" } }.joinToString("  \u00B7  ")
 }
