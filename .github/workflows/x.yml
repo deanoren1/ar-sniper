@@ -14,5 +14,6 @@ jobs:
           t.prune('m.tflite','p.tflite',[0,2]); t.squeeze('p.tflite','tips8.sbp',8)"
           S=app/src/main/java/com/arsniper; D=docs/tools/stage_sim
           bash $D/world_spots.sh $S/ml/AiWorldSpots.kt WorldSpots.kt
-          kotlinc $D/SpotDump.kt $D/St.kt WorldSpots.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects FloorPaint; do echo $S/ml/$f.kt; done) -include-runtime -d sim.jar 2>&1 | grep error: | head
+          printf 'package android.util\nobject Base64 { const val NO_WRAP = 0; fun encodeToString(b: ByteArray, f: Int) = "" }\n' > B64.kt
+          kotlinc B64.kt $D/SpotDump.kt $D/St.kt WorldSpots.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects FloorPaint; do echo $S/ml/$f.kt; done) -include-runtime -d sim.jar 2>&1 | grep error: | head
           python3 cmp_spots.py ${{ matrix.s }} 8
