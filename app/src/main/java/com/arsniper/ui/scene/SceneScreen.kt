@@ -371,6 +371,7 @@ fun SceneScreen(
                 throw e
             } catch (e: Throwable) {
                 samStatus = "Object model failed: ${e.message ?: e}"
+                com.arsniper.ml.MlSpeed.gpuFailed("objects", e)
                 samState = 0
             }
         }

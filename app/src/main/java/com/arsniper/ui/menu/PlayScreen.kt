@@ -95,7 +95,7 @@ fun PlayScreen(
                 Source(u, if (busy) "LOADING..." else "FROM GALLERY", false, listOf(Color(0xFF46B4FF), Color(0xFF1450D8)), !busy) { picker.launch() }
             }
             OutlinedText(
-                if (failed) "Could not open that photo. Try another one." else "Next: play it for FREE, or turn it into an AI world for 1 ticket",
+                if (failed) "Could not open that photo" + com.arsniper.data.PhotoImport.lastError.let { if (it.isEmpty()) ". Try another one." else ": ${it.take(70)}" } else "Next: play it for FREE, or turn it into an AI world for 1 ticket",
                 fontSize = (u.value * 34f).sp, outline = null, textAlign = TextAlign.Center, maxLines = 1,
                 color = if (failed) Color(0xFFFFB0A8) else Color(0xFFFFF0C0),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = u * 60f).clip(RoundedCornerShape(50))

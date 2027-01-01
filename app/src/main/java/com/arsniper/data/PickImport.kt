@@ -39,6 +39,8 @@ object PickImport {
         }
     }
 
+    fun failed() { stateHolder.value = FAILED }
+
     /** המסך לקח את התוצאה */
     fun consume() {
         stateHolder.value = IDLE

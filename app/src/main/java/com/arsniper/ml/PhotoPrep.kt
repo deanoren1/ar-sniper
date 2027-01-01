@@ -175,7 +175,7 @@ object PhotoPrep {
                     val t = System.currentTimeMillis()
                     val sam = ModelGate.foreground { ensureActive(); openAhead(app, photo) }
                     MlSpeed.note(app, "read", t, sam.encoderAccelerator)
-                    MlSpeed.noteLoad(app, "readload", sam.loadMs, false)
+                    MlSpeed.noteLoad(app, "readload", sam.loadMs)
                     val a = Ahead(sam, key)
                     val kept = synchronized(PhotoPrep) { if (isActiveNow(this)) { ahead = a; true } else false }
                     if (!kept) sam.close() else launch {
@@ -185,6 +185,7 @@ object PhotoPrep {
                     throw e
                 } catch (e: Throwable) {
                     Log.w(TAG, "object model ahead failed", e)
+                    MlSpeed.gpuFailed("objects ahead", e)
                 }
                 latch.countDown()
                 withTimeoutOrNull(PEOPLE_WAIT_MS) { answer.await() }

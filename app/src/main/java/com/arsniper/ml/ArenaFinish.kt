@@ -70,6 +70,7 @@ object ArenaFinish {
             } catch (e: Throwable) {
                 // the hiding places that were found by type are there, so the game can go on
                 Log.w(TAG, "objects failed", e)
+                MlSpeed.gpuFailed("objects search", e)
             } finally {
                 sam.close()
                 synchronized(ArenaFinish) { if (job === me) { running = false; progress = 1f } }
