@@ -88,6 +88,24 @@ object StageAssets {
         }
     }
 
+    /**
+     * s<N>_marks_version.txt: the marks of this stage were made again from the creator's own marks, so they replace his edits on the phone,
+     * once per version. Without it his edits always win, and a repaired stage would stay broken just on his phone
+     */
+    private fun newMarks(context: Context, asset: String, key: String) {
+        val version = try { context.assets.open(asset).use { it.readBytes() } } catch (_: Exception) { return }
+        try {
+            val done = File(context.filesDir, "marks_version_$key.txt")
+            if (done.exists() && done.readBytes().contentEquals(version)) return
+            for (f in listOf(
+                com.arsniper.ml.SpotsOff.file(context.filesDir, key), com.arsniper.ml.UserObjects.file(context.filesDir, key),
+                com.arsniper.ml.UserObjects.file(context.filesDir, key, "windows")
+            )) { f.delete(); File(f.path + ".asset").delete() }
+            done.writeBytes(version)
+        } catch (_: Exception) {
+        }
+    }
+
     private fun copyFloor(context: Context, asset: String, key: String) {
         try {
             val bytes = context.assets.open(asset).use { it.readBytes() }
@@ -229,6 +247,7 @@ object StageAssets {
         copyAnalysis(context, "${dir(style)}/s${stage}_photo.bin.gz", key)
         copySam(context, "${dir(style)}/s${stage}_photo.sam2.bin", key)
         // תיקונים של היוצר שנאפו לשלב (רצפה, מחבואים כבויים, עצמים וחלונות מסומנים): לכל השחקנים
+        newMarks(context, "${dir(style)}/s${stage}_marks_version.txt", key)
         copyEdit(context, "${dir(style)}/s${stage}_floor.bin", com.arsniper.ml.FloorPaint.file(context.filesDir, key))
         copyEdit(context, "${dir(style)}/s${stage}_spotsoff.txt", com.arsniper.ml.SpotsOff.file(context.filesDir, key))
         copyEdit(context, "${dir(style)}/s${stage}_objects.bin", com.arsniper.ml.UserObjects.file(context.filesDir, key))

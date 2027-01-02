@@ -319,11 +319,27 @@ fun SceneScreen(
 
     val current = sceneView
 
+    // The editor shows the painted AI world of this photo, when there is one, because that is what the player sees: in SPACE 1 the wheelbarrow of
+    // the photo is a space car in another place, and marks that were made on the photo cut the monsters in the air (2.1.2027)
+    var world by remember { mutableStateOf<Bitmap?>(null) }
+    var onWorld by remember { mutableStateOf(true) }
+    LaunchedEffect(current?.cacheKey) {
+        val key = current?.cacheKey
+        world = if (auto || key == null) null else withContext(Dispatchers.IO) {
+            try {
+                File(context.filesDir, "ai_world").listFiles().orEmpty().filter { it.name.startsWith(key + "_") && it.extension == "jpg" && !it.name.contains("wide") }
+                    .maxByOrNull { it.lastModified() }?.let { BitmapFactory.decodeFile(it.absolutePath) }
+            } catch (_: Throwable) { null }
+        }
+    }
+    val shownWorld = if (onWorld) world else null
+    val shownImage = remember(shownWorld) { shownWorld?.asImageBitmap() }
+
     /** מוריד את SAM (פעם אחת), טוען ומקודד את התמונה */
     fun startSam(view: SceneView) {
         if (samState != 0) return
         // the object model worked ahead on this photo: it is open, and most of its points are done
-        com.arsniper.ml.PhotoPrep.takeAhead(view.cacheKey)?.let {
+        if (shownWorld == null) com.arsniper.ml.PhotoPrep.takeAhead(view.cacheKey)?.let {
             aheadHolder[0] = it
             samHolder[0] = it.sam
             samStatus = "Looking for hiding places..."
@@ -351,7 +367,7 @@ fun SceneScreen(
                         job.ensureActive()
                         val sam = Sam2Segmenter(files)
                         try {
-                            sam.encode(view.bitmap).also {
+                            sam.encode(shownWorld ?: view.bitmap).also {
                                 // יצאו מהמסך בזמן הטעינה: אף אחד לא יסגור את המודל, אז סוגרים כאן
                                 job.ensureActive()
                                 samHolder[0] = sam
@@ -681,7 +697,21 @@ fun SceneScreen(
             samStatus = "That mask is too small or too big. Try MASK or tap elsewhere"
             return
         }
-        val list = (userObjects + listOf(logits)).takeLast(UserObjects.MAX_OBJECTS)
+        if (userObjects.size >= UserObjects.MAX_OBJECTS) {
+            samStatus = "There are already ${UserObjects.MAX_OBJECTS} marked objects. UNDO or CLEAR first"
+            return
+        }
+        val list = userObjects + listOf(logits)
+        // A mark that was turned off in this place before would turn the new one off at once, and it was never painted orange
+        val off = SceneSession.spotsOff
+        val shift = com.arsniper.ml.SpotsOff.MARK_SHIFT
+        val left = off.filterNot { it.first >= shift && com.arsniper.ml.SpotsOff.contains(test, it.first - shift, it.second) }
+        val key = view.cacheKey
+        if (left.size != off.size && key != null) {
+            SceneSession.spotsOff = left
+            com.arsniper.ml.SpotsOff.save(context.filesDir, key, left)
+            com.arsniper.ml.CreatorSync.push(context, "spotsoff", key, com.arsniper.ml.SpotsOff.file(context.filesDir, key))
+        }
         applyObjects(view, list, "Added. Objects marked: ${list.size}")
     }
 
@@ -784,8 +814,9 @@ fun SceneScreen(
             }
     ) {
         if (current != null) {
+            val editing = viewMode == ViewMode.Objects || viewMode == ViewMode.Spots || viewMode == ViewMode.Floor || viewMode == ViewMode.Photo
             Image(
-                bitmap = current.photo,
+                bitmap = if (editing) shownImage ?: current.photo else current.photo,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 alignment = panAlign,
@@ -1101,6 +1132,18 @@ fun SceneScreen(
                     }
                 }
                 ModeButton("PHOTO", ViewMode.Photo, viewMode, current != null) { viewMode = it }
+                if (world != null) ActionButton(if (onWorld) "ON: AI WORLD" else "ON: MY PHOTO", samState != 1 && !samBusy) {
+                    onWorld = !onWorld
+                    // the object model has to read the other picture
+                    samHolder[0]?.close()
+                    samHolder[0] = null
+                    aheadHolder[0] = null
+                    masks = null
+                    previewImage = null
+                    samStatus = "Press OBJ to read this picture"
+                    samState = 0
+                    if (viewMode == ViewMode.Objects) viewMode = ViewMode.Spots
+                }
                 ModeButton("TUNDRA", ViewMode.Tundra, viewMode, current != null) {
                     viewMode = it
                     tundraBefore = false
