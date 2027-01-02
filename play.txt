@@ -1,0 +1,17 @@
+=== Jungle:3
+Jungle:3 REFRESH ok
+Jungle:3 ART waited=8098ms
+Jungle:3 t=1 WAVE 1/5 start monsters=4
+Jungle:3 t=26 WAVE 1 done seconds=25 shots=42 hurt=0 firstSeen=0.4 emptyMax=2.3 fps=8 hearts=3 mem=417MB
+Jungle:3 t=28 WAVE 2/5 start monsters=6
+Jungle:3 t=49 WAVE 2 done seconds=21 shots=50 hurt=0 firstSeen=0.3 emptyMax=0.3 fps=8 hearts=3 mem=447MB
+Jungle:3 t=52 WAVE 3/5 start monsters=6
+Jungle:3 t=64 HURT wave=3 total=1
+Jungle:3 t=79 WAVE 3 done seconds=28 shots=45 hurt=1 firstSeen=0.3 emptyMax=2.2 fps=9 hearts=2 mem=448MB
+Jungle:3 t=81 WAVE 4/5 start monsters=6
+Jungle:3 t=96 HURT wave=4 total=2
+Jungle:3 t=105 WAVE 4 done seconds=24 shots=53 hurt=1 firstSeen=0.4 emptyMax=1.4 fps=9 hearts=2 mem=452MB
+Jungle:3 t=108 WAVE 5/5 start monsters=8
+Jungle:3 t=127 WAVE 5 done seconds=20 shots=49 hurt=0 firstSeen=0.6 emptyMax=0.6 fps=9 hearts=3 mem=424MB
+Jungle:3 t=127 END Won hurtTotal=2 deaths=0 firstDeath=0 seconds=127 opts=null:{}
+Jungle:3 OK
