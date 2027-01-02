@@ -278,6 +278,8 @@ object SceneSession {
             if (window && (spot.manual || spot.userMarked)) continue
             val gone = if (window) windowGone else background
             if (extraSpots.any { it.id == spot.id }) continue
+            // סימון מדויק נעשה על הציור עצמו, אז העצם בוודאי שם, גם אם המודל קורא לו קיר
+            if (spot.exact) continue
             var total = 0
             var bg = 0
             for (ly in 0 until spot.maskHeight - spot.skirtCells.coerceAtMost(spot.maskHeight - 1)) {
@@ -395,7 +397,8 @@ object SceneSession {
     fun addExtraSpots(merged: SceneAnalysis, classes: Set<Int>, aiGuide: GuideImage?): Int {
         val current = analysis ?: return 0
         if (merged.width != current.width || merged.height != current.height) return 0
-        var nextId = (spots.maxOfOrNull { it.id } ?: -1) + 1
+        // מעל כל מספר שכבר היה בשימוש, גם של מחבוא שנמחק: אחרת החדש נחשב סימון יד (SPOTS לא הצליח לכבות אותו)
+        var nextId = ((spots.map { it.id } + userSpotIds + prunedIds).maxOrNull() ?: -1) + 1
         val added = ArrayList<HidingSpot>()
         for (found in HidingSpotFinder.find(merged)) {
             if (found.kind != com.arsniper.game.spots.SpotKind.COVER || found.classIndex !in classes) continue
