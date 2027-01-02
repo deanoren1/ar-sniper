@@ -1,0 +1,44 @@
+=== Crystal:1
+Crystal:1 REFRESH ok
+Crystal:1 ART waited=12839ms
+Crystal:1 t=1 WAVE 1/5 start monsters=5
+Crystal:1 t=10 HURT wave=1 total=1
+Crystal:1 t=16 HURT wave=1 total=2
+Crystal:1 t=42 HURT wave=1 total=3
+Crystal:1 t=42 DEATH wave=1 deaths=1
+Crystal:1 t=48 WAVE 1 done seconds=47 shots=65 hurt=3 firstSeen=0.5 emptyMax=3.7 fps=6 hearts=2 mem=367MB
+Crystal:1 t=50 WAVE 2/5 start monsters=7
+Crystal:1 t=62 HURT wave=2 total=4
+Crystal:1 t=83 WAVE 2 done seconds=32 shots=66 hurt=1 firstSeen=0.3 emptyMax=3.3 fps=6 hearts=1 mem=408MB
+Crystal:1 t=85 WAVE 3/5 start monsters=7
+Crystal:1 t=99 HURT wave=3 total=5
+Crystal:1 t=116 WAVE 3 done seconds=31 shots=70 hurt=1 firstSeen=0.3 emptyMax=0.4 fps=6 hearts=1 mem=347MB
+Crystal:1 t=118 WAVE 4/5 start monsters=7
+Crystal:1 t=164 WAVE 4 done seconds=46 shots=80 hurt=0 firstSeen=0.3 emptyMax=4.7 fps=7 hearts=1 mem=379MB
+Crystal:1 t=166 WAVE 5/5 start monsters=9
+Crystal:1 t=193 WAVE 5 done seconds=27 shots=51 hurt=0 firstSeen=0.3 emptyMax=0.4 fps=7 hearts=3 mem=440MB
+Crystal:1 t=193 END Won hurtTotal=5 deaths=1 firstDeath=1 seconds=193 opts=null:{}
+Crystal:1 OK
+=== Underwater:1
+Underwater:1 REFRESH ok
+Underwater:1 ART waited=30637ms
+Underwater:1 t=1 WAVE 1/5 start monsters=4
+Underwater:1 t=14 HURT wave=1 total=1
+Underwater:1 t=40 WAVE 1 done seconds=39 shots=55 hurt=1 firstSeen=0.4 emptyMax=3.8 fps=10 hearts=2 mem=415MB
+Underwater:1 t=42 WAVE 2/5 start monsters=6
+Underwater:1 t=61 HURT wave=2 total=2
+Underwater:1 t=68 WAVE 2 done seconds=26 shots=55 hurt=1 firstSeen=0.3 emptyMax=1.9 fps=9 hearts=1 mem=396MB
+Underwater:1 t=70 WAVE 3/5 start monsters=6
+Underwater:1 t=79 HURT wave=3 total=3
+Underwater:1 t=88 HURT wave=3 total=4
+Underwater:1 t=88 DEATH wave=3 deaths=1
+Underwater:1 t=95 WAVE 3 done seconds=25 shots=52 hurt=2 firstSeen=0.3 emptyMax=0.9 fps=9 hearts=2 mem=386MB
+Underwater:1 t=98 WAVE 4/5 start monsters=6
+Underwater:1 t=107 HURT wave=4 total=5
+Underwater:1 t=114 HURT wave=4 total=6
+Underwater:1 t=114 DEATH wave=4 deaths=2
+Underwater:1 t=126 WAVE 4 done seconds=28 shots=50 hurt=2 firstSeen=0.3 emptyMax=6.1 fps=9 hearts=2 mem=442MB
+Underwater:1 t=128 WAVE 5/5 start monsters=8
+Underwater:1 t=155 WAVE 5 done seconds=27 shots=44 hurt=0 firstSeen=0.3 emptyMax=6.9 fps=9 hearts=3 mem=414MB
+Underwater:1 t=155 END Won hurtTotal=6 deaths=2 firstDeath=3 seconds=155 opts=null:{}
+Underwater:1 OK
