@@ -1,0 +1,23 @@
+=== Forest:4
+Forest:4 REFRESH ok
+Forest:4 ART waited=8720ms
+Forest:4 t=1 WAVE 1/5 start monsters=6
+Forest:4 t=34 WAVE 1 done seconds=32 shots=66 hurt=0 firstSeen=0.4 emptyMax=2.4 fps=7 hearts=3 mem=434MB
+Forest:4 t=36 WAVE 2/5 start monsters=7
+Forest:4 t=57 HURT wave=2 total=1
+Forest:4 t=66 WAVE 2 done seconds=30 shots=61 hurt=1 firstSeen=0.3 emptyMax=5.1 fps=8 hearts=2 mem=442MB
+Forest:4 t=68 WAVE 3/5 start monsters=8
+Forest:4 t=77 HURT wave=3 total=2
+Forest:4 t=87 HURT wave=3 total=3
+Forest:4 t=90 HURT wave=3 total=4
+Forest:4 t=90 DEATH wave=3 deaths=1
+Forest:4 t=102 HURT wave=3 total=5
+Forest:4 t=103 WAVE 3 done seconds=35 shots=70 hurt=4 firstSeen=0.3 emptyMax=0.6 fps=8 hearts=1 mem=422MB
+Forest:4 t=106 WAVE 4/5 start monsters=7
+Forest:4 t=121 HURT wave=4 total=6
+Forest:4 t=121 DEATH wave=4 deaths=2
+Forest:4 t=127 WAVE 4 done seconds=21 shots=52 hurt=1 firstSeen=0.4 emptyMax=1.5 fps=9 hearts=2 mem=445MB
+Forest:4 t=129 WAVE 5/5 start monsters=10
+Forest:4 t=153 WAVE 5 done seconds=24 shots=58 hurt=0 firstSeen=0.3 emptyMax=0.3 fps=9 hearts=3 mem=455MB
+Forest:4 t=153 END Won hurtTotal=6 deaths=2 firstDeath=3 seconds=153 opts=null:{}
+Forest:4 OK
