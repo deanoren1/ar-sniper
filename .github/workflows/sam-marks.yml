@@ -1,0 +1,25 @@
+name: Exact outline of the hand marks
+on:
+  push:
+    branches: ['sm/**']
+jobs:
+  marks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/sam; U=https://huggingface.co/mlboydaisuke/SAM2-hiera-tiny-LiteRT/resolve/main
+          curl -sfL -o ~/sam/e.tflite $U/sam2_encoder.tflite; curl -sfL -o ~/sam/d.tflite $U/sam2_decoder.tflite; curl -sfL -o ~/sam/p.bin $U/sam2_prompt.bin; ls -la ~/sam
+          pip install -q ai-edge-litert pillow numpy
+          python3 docs/gen/sam_marks.py ~/sam pub ${{ matrix.shard }} 6
+      - run: |
+          cd pub && git init -q && git checkout -q -b sm-out-${{ matrix.shard }}
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "marks $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sm-out-${{ matrix.shard }}

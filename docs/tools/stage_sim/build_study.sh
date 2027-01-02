@@ -1,0 +1,4 @@
+# builds the real engine + Study.kt (every way out of every hiding place with its measurements) into /tmp/sd/study.jar. Run from the repo root
+S=app/src/main/java/com/arsniper; O=/tmp/sd; mkdir -p $O; cp docs/tools/stage_sim/St.kt docs/tools/stage_sim/Study.kt $O/
+bash docs/tools/stage_sim/world_spots.sh $S/ml/AiWorldSpots.kt $O/WorldSpots.kt; sed 's/android.util.Base64.encodeToString(\(.*\), android.util.Base64.NO_WRAP)/""/' $S/ml/FloorPaint.kt > $O/FloorPaint.kt
+${KC:-/home/claude/work/kc/kotlinc/bin/kotlinc} $O/*.kt $S/game/spots/*.kt $S/game/engine/*.kt $S/game/model/*.kt $S/game/progress/ArenaStyle.kt $(grep -L "^import android" $S/game/progress/*.kt | grep -v ArenaStyle) $(for f in Ade20kClasses AnalysisCache SceneAnalysis SceneSession SeeThrough SpotsOff UserObjects ObjectSense; do echo $S/ml/$f.kt; done) -include-runtime -d ${1:-$O/study.jar} 2>&1 | grep error: | head

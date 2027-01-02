@@ -45,7 +45,9 @@ data class HidingSpot(
     /** עצם בולט שלא נוגע ברצפה (עמוד שהבסיס שלו בצמחים): לא מחבוא, רק מסתיר לפי העומק את מי שעובר מאחוריו */
     val coverOnly: Boolean = false,
     /** העומק מאשר שהעצם עומד לפני מה שסביבו (ObjectSense): אפשר לסמוך עליו כמעט כמו על סימון ידני */
-    val standsOut: Boolean = false
+    val standsOut: Boolean = false,
+    /** קו המתאר כבר מדויק (סימוני השלבים, SAM בתקריב על כל עצם): רק נצמד לקו בתמונה, בלי ללמוד צבעים מחדש */
+    val exact: Boolean = false
 ) {
     val minX: Float get() = cellX.toFloat() / gridWidth
     val maxX: Float get() = (cellX + maskWidth).toFloat() / gridWidth
