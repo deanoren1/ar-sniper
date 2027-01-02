@@ -1,0 +1,46 @@
+=== Crystal:2
+Crystal:2 REFRESH ok
+Crystal:2 ART waited=4188ms
+Crystal:2 t=1 WAVE 1/5 start monsters=6
+Crystal:2 t=11 HURT wave=1 total=1
+Crystal:2 t=20 HURT wave=1 total=2
+Crystal:2 t=24 HURT wave=1 total=3
+Crystal:2 t=24 DEATH wave=1 deaths=1
+Crystal:2 t=36 WAVE 1 done seconds=35 shots=64 hurt=3 firstSeen=0.4 emptyMax=3.2 fps=7 hearts=2 mem=396MB
+Crystal:2 t=39 WAVE 2/5 start monsters=7
+Crystal:2 t=87 WAVE 2 done seconds=48 shots=97 hurt=0 firstSeen=2.0 emptyMax=6.1 fps=8 hearts=2 mem=385MB
+Crystal:2 t=89 WAVE 3/5 start monsters=8
+Crystal:2 t=117 HURT wave=3 total=4
+Crystal:2 t=132 HURT wave=3 total=5
+Crystal:2 t=134 WAVE 3 done seconds=45 shots=95 hurt=2 firstSeen=2.1 emptyMax=2.1 fps=8 hearts=1 mem=364MB
+Crystal:2 t=136 WAVE 4/5 start monsters=7
+Crystal:2 t=145 HURT wave=4 total=6
+Crystal:2 t=145 DEATH wave=4 deaths=2
+Crystal:2 t=151 HURT wave=4 total=7
+Crystal:2 t=158 HURT wave=4 total=8
+Crystal:2 t=158 DEATH wave=4 deaths=3
+Crystal:2 t=162 HURT wave=4 total=9
+Crystal:2 t=173 HURT wave=4 total=10
+Crystal:2 t=173 DEATH wave=4 deaths=4
+Crystal:2 t=177 WAVE 4 done seconds=41 shots=74 hurt=5 firstSeen=0.4 emptyMax=3.8 fps=8 hearts=2 mem=354MB
+Crystal:2 t=179 WAVE 5/5 start monsters=10
+Crystal:2 t=207 WAVE 5 done seconds=28 shots=72 hurt=0 firstSeen=0.4 emptyMax=0.8 fps=8 hearts=3 mem=402MB
+Crystal:2 t=207 END Won hurtTotal=10 deaths=4 firstDeath=1 seconds=207 opts=null:{}
+Crystal:2 OK
+=== Volcano:1
+Volcano:1 REFRESH ok
+Volcano:1 ART waited=6137ms
+Volcano:1 t=1 WAVE 1/5 start monsters=4
+Volcano:1 t=18 WAVE 1 done seconds=17 shots=42 hurt=0 firstSeen=0.3 emptyMax=0.4 fps=11 hearts=3 mem=396MB
+Volcano:1 t=20 WAVE 2/5 start monsters=5
+Volcano:1 t=47 HURT wave=2 total=1
+Volcano:1 t=54 WAVE 2 done seconds=34 shots=67 hurt=1 firstSeen=0.3 emptyMax=5.2 fps=11 hearts=2 mem=451MB
+Volcano:1 t=56 WAVE 3/5 start monsters=6
+Volcano:1 t=64 HURT wave=3 total=2
+Volcano:1 t=92 WAVE 3 done seconds=36 shots=63 hurt=1 firstSeen=0.4 emptyMax=4.8 fps=11 hearts=2 mem=493MB
+Volcano:1 t=94 WAVE 4/5 start monsters=5
+Volcano:1 t=118 WAVE 4 done seconds=23 shots=54 hurt=0 firstSeen=0.3 emptyMax=0.8 fps=11 hearts=3 mem=525MB
+Volcano:1 t=120 WAVE 5/5 start monsters=8
+Volcano:1 t=152 WAVE 5 done seconds=32 shots=53 hurt=0 firstSeen=0.4 emptyMax=4.9 fps=11 hearts=3 mem=475MB
+Volcano:1 t=152 END Won hurtTotal=2 deaths=0 firstDeath=0 seconds=152 opts=null:{}
+Volcano:1 OK
