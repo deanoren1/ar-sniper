@@ -1,0 +1,38 @@
+=== Market:3
+Market:3 REFRESH ok
+Market:3 ART waited=16607ms
+Market:3 t=1 WAVE 1/5 start monsters=6
+Market:3 t=11 HURT wave=1 total=1
+Market:3 t=15 HURT wave=1 total=2
+Market:3 t=32 WAVE 1 done seconds=31 shots=56 hurt=2 firstSeen=0.4 emptyMax=1.0 fps=6 hearts=1 mem=404MB
+Market:3 t=34 WAVE 2/5 start monsters=7
+Market:3 t=44 HURT wave=2 total=3
+Market:3 t=44 DEATH wave=2 deaths=1
+Market:3 t=70 WAVE 2 done seconds=36 shots=76 hurt=1 firstSeen=0.3 emptyMax=0.7 fps=6 hearts=2 mem=406MB
+Market:3 t=72 WAVE 3/5 start monsters=8
+Market:3 t=83 HURT wave=3 total=4
+Market:3 t=91 HURT wave=3 total=5
+Market:3 t=95 HURT wave=3 total=6
+Market:3 t=95 DEATH wave=3 deaths=2
+Market:3 t=98 HURT wave=3 total=7
+Market:3 t=102 HURT wave=3 total=8
+Market:3 t=102 DEATH wave=3 deaths=3
+Market:3 t=106 HURT wave=3 total=9
+Market:3 t=111 HURT wave=3 total=10
+Market:3 t=111 DEATH wave=3 deaths=4
+Market:3 t=112 WAVE 3 done seconds=39 shots=65 hurt=7 firstSeen=0.3 emptyMax=0.5 fps=6 hearts=2 mem=400MB
+Market:3 t=114 WAVE 4/5 start monsters=7
+Market:3 t=128 HURT wave=4 total=11
+Market:3 t=132 HURT wave=4 total=12
+Market:3 t=132 DEATH wave=4 deaths=5
+Market:3 t=135 HURT wave=4 total=13
+Market:3 t=138 HURT wave=4 total=14
+Market:3 t=138 DEATH wave=4 deaths=6
+Market:3 t=142 HURT wave=4 total=15
+Market:3 t=152 HURT wave=4 total=16
+Market:3 t=152 DEATH wave=4 deaths=7
+Market:3 t=159 WAVE 4 done seconds=45 shots=79 hurt=6 firstSeen=0.3 emptyMax=1.5 fps=6 hearts=2 mem=431MB
+Market:3 t=162 WAVE 5/5 start monsters=10
+Market:3 t=185 WAVE 5 done seconds=23 shots=48 hurt=0 firstSeen=0.4 emptyMax=3.4 fps=6 hearts=3 mem=421MB
+Market:3 t=185 END Won hurtTotal=16 deaths=7 firstDeath=2 seconds=185 opts=null:{}
+Market:3 OK
