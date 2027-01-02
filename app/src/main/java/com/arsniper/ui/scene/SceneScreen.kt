@@ -715,7 +715,7 @@ fun SceneScreen(
             when {
                 autoStage == 0 -> {
                     // פנורמה: מודל העצמים עובד על ריבוע, ולכן מדלגים עליו וממשיכים עם הזיהוי הרגיל
-                    val wide = view.analysis.width.toFloat() / view.analysis.height > 2.2f
+                    val wide = com.arsniper.ml.MlSpeed.isWide(view.analysis.width, view.analysis.height)
                     if (view.samMasks.isNotEmpty() || wide || stage) {
                         autoStage = 9
                         onContinue()
@@ -754,7 +754,7 @@ fun SceneScreen(
                 else -> samStatus
             },
             failed = errorText != null,
-            onEdit = onEdit?.takeIf { advice == null && (current == null || current.bitmap.width.toFloat() / current.bitmap.height <= 2.2f) }
+            onEdit = onEdit?.takeIf { advice == null && (current == null || !com.arsniper.ml.MlSpeed.isWide(current.bitmap.width, current.bitmap.height)) }
         )
         return
     }

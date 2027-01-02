@@ -100,7 +100,8 @@ class PersonSegmenter(private val context: Context) {
         }
     }
 
-    fun detectPeople(source: Bitmap): PersonMask {
+    /** [only] = the caller uses the answer just where this is true (left, top, side): parts of the photo outside it are not looked at */
+    fun detectPeople(source: Bitmap, only: ((Int, Int, Int) -> Boolean)? = null): PersonMask {
         val width = source.width
         val height = source.height
 
@@ -124,7 +125,7 @@ class PersonSegmenter(private val context: Context) {
                 var x = 0
                 while (true) {
                     val tileLeft = minOf(x, width - side)
-                    mergeTile(source, tileLeft, tileTop, side, side, probability, ww, wh, k)
+                    if (only == null || only(tileLeft, tileTop, side)) mergeTile(source, tileLeft, tileTop, side, side, probability, ww, wh, k)
                     if (x + side >= width) break
                     x += stride
                 }
