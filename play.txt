@@ -1,0 +1,27 @@
+=== Haunted:3
+Haunted:3 REFRESH ok
+Haunted:3 ART waited=13360ms
+Haunted:3 t=1 WAVE 1/5 start monsters=6
+Haunted:3 t=16 HURT wave=1 total=1
+Haunted:3 t=44 WAVE 1 done seconds=43 shots=76 hurt=1 firstSeen=0.4 emptyMax=5.1 fps=7 hearts=2 mem=453MB
+Haunted:3 t=46 WAVE 2/5 start monsters=7
+Haunted:3 t=54 HURT wave=2 total=2
+Haunted:3 t=90 WAVE 2 done seconds=43 shots=79 hurt=1 firstSeen=0.4 emptyMax=5.6 fps=7 hearts=1 mem=391MB
+Haunted:3 t=92 WAVE 3/5 start monsters=8
+Haunted:3 t=100 HURT wave=3 total=3
+Haunted:3 t=119 HURT wave=3 total=4
+Haunted:3 t=119 DEATH wave=3 deaths=1
+Haunted:3 t=123 HURT wave=3 total=5
+Haunted:3 t=139 WAVE 3 done seconds=47 shots=88 hurt=3 firstSeen=0.4 emptyMax=4.4 fps=8 hearts=1 mem=455MB
+Haunted:3 t=141 WAVE 4/5 start monsters=7 WINDOWS
+Haunted:3 t=156 HURT wave=4 total=6
+Haunted:3 t=156 DEATH wave=4 deaths=2
+Haunted:3 t=171 HURT wave=4 total=7
+Haunted:3 t=195 HURT wave=4 total=8
+Haunted:3 t=195 DEATH wave=4 deaths=3
+Haunted:3 t=203 HURT wave=4 total=9
+Haunted:3 t=229 WAVE 4 done seconds=88 shots=129 hurt=4 firstSeen=1.4 emptyMax=5.7 fps=8 hearts=1 mem=389MB
+Haunted:3 t=231 WAVE 5/5 start monsters=10
+Haunted:3 t=261 WAVE 5 done seconds=30 shots=61 hurt=0 firstSeen=0.4 emptyMax=3.8 fps=8 hearts=3 mem=448MB
+Haunted:3 t=261 END Won hurtTotal=9 deaths=3 firstDeath=3 seconds=261 opts=null:{}
+Haunted:3 OK
