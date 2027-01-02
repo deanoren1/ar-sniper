@@ -1,0 +1,36 @@
+=== Ruins:3
+Ruins:3 REFRESH ok
+Ruins:3 ART waited=19280ms
+Ruins:3 t=1 WAVE 1/5 start monsters=5
+Ruins:3 t=14 HURT wave=1 total=1
+Ruins:3 t=20 HURT wave=1 total=2
+Ruins:3 t=28 HURT wave=1 total=3
+Ruins:3 t=28 DEATH wave=1 deaths=1
+Ruins:3 t=36 HURT wave=1 total=4
+Ruins:3 t=37 WAVE 1 done seconds=36 shots=57 hurt=4 firstSeen=1.6 emptyMax=3.8 fps=9 hearts=1 mem=435MB
+Ruins:3 t=39 WAVE 2/5 start monsters=6
+Ruins:3 t=58 HURT wave=2 total=5
+Ruins:3 t=58 DEATH wave=2 deaths=2
+Ruins:3 t=67 HURT wave=2 total=6
+Ruins:3 t=72 WAVE 2 done seconds=33 shots=57 hurt=2 firstSeen=0.3 emptyMax=3.5 fps=8 hearts=1 mem=451MB
+Ruins:3 t=75 WAVE 3/5 start monsters=7
+Ruins:3 t=81 HURT wave=3 total=7
+Ruins:3 t=88 HURT wave=3 total=8
+Ruins:3 t=88 DEATH wave=3 deaths=3
+Ruins:3 t=94 HURT wave=3 total=9
+Ruins:3 t=96 HURT wave=3 total=10
+Ruins:3 t=96 DEATH wave=3 deaths=4
+Ruins:3 t=102 HURT wave=3 total=11
+Ruins:3 t=120 WAVE 3 done seconds=46 shots=83 hurt=5 firstSeen=0.3 emptyMax=0.6 fps=9 hearts=1 mem=404MB
+Ruins:3 t=123 WAVE 4/5 start monsters=6
+Ruins:3 t=133 HURT wave=4 total=12
+Ruins:3 t=133 DEATH wave=4 deaths=5
+Ruins:3 t=138 HURT wave=4 total=13
+Ruins:3 t=145 HURT wave=4 total=14
+Ruins:3 t=145 DEATH wave=4 deaths=6
+Ruins:3 t=152 WAVE 4 done seconds=29 shots=54 hurt=3 firstSeen=0.3 emptyMax=1.2 fps=9 hearts=2 mem=415MB
+Ruins:3 t=154 WAVE 5/5 start monsters=9
+Ruins:3 t=169 HURT wave=5 total=15
+Ruins:3 t=174 WAVE 5 done seconds=20 shots=38 hurt=1 firstSeen=0.3 emptyMax=1.8 fps=9 hearts=2 mem=393MB
+Ruins:3 t=174 END Won hurtTotal=15 deaths=6 firstDeath=1 seconds=174 opts=null:{}
+Ruins:3 OK
