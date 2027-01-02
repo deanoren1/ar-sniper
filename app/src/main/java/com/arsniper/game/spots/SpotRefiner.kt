@@ -83,7 +83,7 @@ object SpotRefiner {
         val filtered = MaskTools.guidedFilter(guideValues, softPrior, fw, fh, GUIDE_RADIUS, GUIDE_EPS)
 
         val tight = EdgeTightener.tighten(spot, guide, gx0, gy0, cw, ch)
-        val alpha = ByteArray(fw * fh)
+        val exactAlpha = FloatArray(fw * fh)
         for (y in 0 until fh) {
             val coarseRow = (y / s) * cw
             for (x in 0 until fw) {
@@ -100,9 +100,14 @@ object SpotRefiner {
                         if (coarse[cell]) maxOf(soft, 0.93f) else soft
                     }
                 }
-                alpha[y * fw + x] = (value * 255f + 0.5f).toInt().toByte()
+                exactAlpha[y * fw + x] = value
             }
         }
+
+        // הקו עצמו נצמד לקו האמיתי בתמונה. עצם דק כולו (עמוד, גדר) נשאר כמו שהוא
+        val snapped = if (tight != null) EdgeSnap.snap(exactAlpha, fw, fh, guide, fx0, fy0, spot.skirtCells > 0) else null
+        val final = snapped ?: exactAlpha
+        val alpha = ByteArray(fw * fh) { (final[it] * 255f + 0.5f).toInt().toByte() }
 
         return spot.copy(
             alpha = alpha,
