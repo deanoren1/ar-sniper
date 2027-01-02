@@ -1,0 +1,28 @@
+=== Military:4
+Military:4 REFRESH ok
+Military:4 ART waited=15672ms
+Military:4 t=1 WAVE 1/5 start monsters=5
+Military:4 t=15 HURT wave=1 total=1
+Military:4 t=26 HURT wave=1 total=2
+Military:4 t=33 WAVE 1 done seconds=32 shots=53 hurt=2 firstSeen=1.7 emptyMax=3.8 fps=6 hearts=1 mem=446MB
+Military:4 t=35 WAVE 2/5 start monsters=6
+Military:4 t=46 HURT wave=2 total=3
+Military:4 t=55 HURT wave=2 total=4
+Military:4 t=55 DEATH wave=2 deaths=1
+Military:4 t=68 WAVE 2 done seconds=33 shots=61 hurt=2 firstSeen=0.4 emptyMax=4.1 fps=7 hearts=2 mem=474MB
+Military:4 t=71 WAVE 3/5 start monsters=7
+Military:4 t=79 HURT wave=3 total=5
+Military:4 t=102 HURT wave=3 total=6
+Military:4 t=103 HURT wave=3 total=7
+Military:4 t=103 DEATH wave=3 deaths=2
+Military:4 t=112 WAVE 3 done seconds=42 shots=73 hurt=3 firstSeen=0.4 emptyMax=4.4 fps=7 hearts=2 mem=470MB
+Military:4 t=115 WAVE 4/5 start monsters=6
+Military:4 t=123 HURT wave=4 total=8
+Military:4 t=137 HURT wave=4 total=9
+Military:4 t=143 HURT wave=4 total=10
+Military:4 t=143 DEATH wave=4 deaths=3
+Military:4 t=143 WAVE 4 done seconds=29 shots=52 hurt=3 firstSeen=0.4 emptyMax=2.8 fps=8 hearts=2 mem=429MB
+Military:4 t=146 WAVE 5/5 start monsters=9
+Military:4 t=167 WAVE 5 done seconds=21 shots=44 hurt=0 firstSeen=0.3 emptyMax=0.8 fps=8 hearts=3 mem=473MB
+Military:4 t=167 END Won hurtTotal=10 deaths=3 firstDeath=2 seconds=167 opts=null:{}
+Military:4 OK
