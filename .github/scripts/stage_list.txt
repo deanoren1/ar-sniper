@@ -1,6 +1,5 @@
-Classic:4
-Desert:4
-Jungle:4
-Ruins:4
-Volcano:4
-Forest:1
+Classic:5
+Desert:5
+Jungle:5
+Ruins:5
+Volcano:5
