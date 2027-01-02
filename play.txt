@@ -1,0 +1,82 @@
+=== Candy:2
+Candy:2 REFRESH ok
+Candy:2 ART waited=6435ms
+Candy:2 t=1 WAVE 1/5 start monsters=6
+Candy:2 t=14 HURT wave=1 total=1
+Candy:2 t=21 HURT wave=1 total=2
+Candy:2 t=29 HURT wave=1 total=3
+Candy:2 t=29 DEATH wave=1 deaths=1
+Candy:2 t=37 WAVE 1 done seconds=36 shots=64 hurt=3 firstSeen=0.3 emptyMax=2.8 fps=10 hearts=2 mem=386MB
+Candy:2 t=39 WAVE 2/5 start monsters=7
+Candy:2 t=47 HURT wave=2 total=4
+Candy:2 t=51 HURT wave=2 total=5
+Candy:2 t=51 DEATH wave=2 deaths=2
+Candy:2 t=85 WAVE 2 done seconds=46 shots=77 hurt=2 firstSeen=0.3 emptyMax=2.9 fps=10 hearts=2 mem=442MB
+Candy:2 t=87 WAVE 3/5 start monsters=8
+Candy:2 t=94 HURT wave=3 total=6
+Candy:2 t=102 HURT wave=3 total=7
+Candy:2 t=108 HURT wave=3 total=8
+Candy:2 t=108 DEATH wave=3 deaths=3
+Candy:2 t=113 HURT wave=3 total=9
+Candy:2 t=119 HURT wave=3 total=10
+Candy:2 t=119 DEATH wave=3 deaths=4
+Candy:2 t=125 HURT wave=3 total=11
+Candy:2 t=133 WAVE 3 done seconds=46 shots=85 hurt=6 firstSeen=0.3 emptyMax=3.1 fps=12 hearts=1 mem=401MB
+Candy:2 t=135 WAVE 4/5 start monsters=7
+Candy:2 t=148 HURT wave=4 total=12
+Candy:2 t=148 DEATH wave=4 deaths=5
+Candy:2 t=151 HURT wave=4 total=13
+Candy:2 t=153 HURT wave=4 total=14
+Candy:2 t=153 DEATH wave=4 deaths=6
+Candy:2 t=158 HURT wave=4 total=15
+Candy:2 t=160 HURT wave=4 total=16
+Candy:2 t=160 DEATH wave=4 deaths=7
+Candy:2 t=166 HURT wave=4 total=17
+Candy:2 t=168 HURT wave=4 total=18
+Candy:2 t=168 DEATH wave=4 deaths=8
+Candy:2 t=170 HURT wave=4 total=19
+Candy:2 t=173 WAVE 4 done seconds=38 shots=72 hurt=8 firstSeen=0.4 emptyMax=0.6 fps=12 hearts=1 mem=460MB
+Candy:2 t=176 WAVE 5/5 start monsters=10
+Candy:2 t=199 WAVE 5 done seconds=23 shots=55 hurt=0 firstSeen=0.3 emptyMax=0.3 fps=12 hearts=2 mem=419MB
+Candy:2 t=199 END Won hurtTotal=19 deaths=8 firstDeath=1 seconds=199 opts=null:{}
+Candy:2 OK
+=== Space:5
+Space:5 REFRESH ok
+Space:5 ART waited=8544ms
+Space:5 t=1 WAVE 1/6 start monsters=5
+Space:5 t=10 HURT wave=1 total=1
+Space:5 t=14 HURT wave=1 total=2
+Space:5 t=26 WAVE 1 done seconds=25 shots=50 hurt=2 firstSeen=0.3 emptyMax=2.3 fps=13 hearts=1 mem=395MB
+Space:5 t=28 WAVE 2/6 start monsters=6
+Space:5 t=67 WAVE 2 done seconds=39 shots=78 hurt=0 firstSeen=0.3 emptyMax=3.5 fps=13 hearts=1 mem=423MB
+Space:5 t=69 WAVE 3/6 start monsters=7
+Space:5 t=81 HURT wave=3 total=3
+Space:5 t=93 HURT wave=3 total=4
+Space:5 t=93 DEATH wave=3 deaths=1
+Space:5 t=106 HURT wave=3 total=5
+Space:5 t=111 HURT wave=3 total=6
+Space:5 t=111 DEATH wave=3 deaths=2
+Space:5 t=114 HURT wave=3 total=7
+Space:5 t=120 HURT wave=3 total=8
+Space:5 t=120 DEATH wave=3 deaths=3
+Space:5 t=127 HURT wave=3 total=9
+Space:5 t=142 WAVE 3 done seconds=72 shots=102 hurt=7 firstSeen=0.3 emptyMax=3.3 fps=14 hearts=1 mem=435MB
+Space:5 t=144 WAVE 4/6 start monsters=6
+Space:5 t=150 HURT wave=4 total=10
+Space:5 t=150 DEATH wave=4 deaths=4
+Space:5 t=155 HURT wave=4 total=11
+Space:5 t=170 HURT wave=4 total=12
+Space:5 t=170 DEATH wave=4 deaths=5
+Space:5 t=175 HURT wave=4 total=13
+Space:5 t=181 WAVE 4 done seconds=37 shots=60 hurt=4 firstSeen=0.3 emptyMax=2.8 fps=14 hearts=1 mem=376MB
+Space:5 t=183 WAVE 5/6 start monsters=9
+Space:5 t=216 HURT wave=5 total=14
+Space:5 t=227 HURT wave=5 total=15
+Space:5 t=228 WAVE 5 done seconds=45 shots=73 hurt=2 firstSeen=0.3 emptyMax=4.3 fps=14 hearts=1 mem=441MB
+Space:5 t=232 WAVE 6/6 start monsters=3 BOSS
+Space:5 t=266 HURT wave=6 total=16
+Space:5 t=272 HURT wave=6 total=17
+Space:5 t=272 DEATH wave=6 deaths=6
+Space:5 t=280 WAVE 6 done seconds=48 shots=134 hurt=2 firstSeen=0.3 emptyMax=2.4 fps=13 hearts=2 mem=419MB
+Space:5 t=280 END Won hurtTotal=17 deaths=6 firstDeath=3 seconds=280 opts=null:{}
+Space:5 OK
