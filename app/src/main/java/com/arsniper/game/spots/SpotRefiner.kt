@@ -38,6 +38,11 @@ object SpotRefiner {
     /** חדות המעבר בקצה (גדול = חד יותר) */
     private const val SHARPEN = 5f
 
+    private const val WINDOW_STIFF = 4f
+    private const val EXACT_REACH = 0.5f
+    private const val MAX_DENT = 0.12f
+    private const val MAX_DENT_WIDTH = 0.2f
+
     fun refine(spot: HidingSpot, guide: GuideImage): HidingSpot {
         val s = guide.scale
         val gridWidth = spot.gridWidth
@@ -82,6 +87,22 @@ object SpotRefiner {
         val softPrior = MaskTools.boxFilter(prior, fw, fh, s)
         val filtered = MaskTools.guidedFilter(guideValues, softPrior, fw, fh, GUIDE_RADIUS, GUIDE_EPS)
 
+        // חלון: בפנים אפשר לראות הכול (נוף, וילון, סורג), אז אין צבע ללמוד. רק המסגרת עצמה קובעת
+        if (spot.kind == SpotKind.WINDOW && guide.rgb != null) {
+            val closed = straight(MaskTools.close(BooleanArray(fw * fh) { prior[it] > 0.5f }, fw, fh, 2 * s), fw, fh)
+            val frame = EdgeSnap.snap(MaskTools.boxFilter(FloatArray(fw * fh) { if (closed[it]) 1f else 0f }, fw, fh, 2 * s), fw, fh, guide, fx0, fy0, false, WINDOW_STIFF)
+            if (frame != null) return spot.copy(
+                alpha = ByteArray(fw * fh) { (frame[it] * 255f + 0.5f).toInt().toByte() },
+                alphaX = fx0, alphaY = fy0, alphaWidth = fw, alphaHeight = fh, alphaScale = s
+            )
+        }
+        if (spot.exact && guide.rgb != null) {
+            val near = EdgeSnap.snap(MaskTools.boxFilter(prior, fw, fh, s), fw, fh, guide, fx0, fy0, spot.skirtCells > 0, 1f, EXACT_REACH)
+            if (near != null) return spot.copy(
+                alpha = ByteArray(fw * fh) { (near[it] * 255f + 0.5f).toInt().toByte() },
+                alphaX = fx0, alphaY = fy0, alphaWidth = fw, alphaHeight = fh, alphaScale = s
+            )
+        }
         val tight = EdgeTightener.tighten(spot, guide, gx0, gy0, cw, ch)
         val exactAlpha = FloatArray(fw * fh)
         for (y in 0 until fh) {
@@ -117,5 +138,58 @@ object SpotRefiner {
             alphaHeight = fh,
             alphaScale = s
         )
+    }
+
+    /** שקע קטן במסכה של חלון (השתקפות, קורה, אגרטל על האדן) הוא טעות: פתח הוא צורה קמורה. שקע גדול (קיר שמסתיר) נשאר */
+    private fun straight(mask: BooleanArray, w: Int, h: Int): BooleanArray {
+        val pts = ArrayList<IntArray>()
+        for (y in 0 until h) {
+            val first = (0 until w).firstOrNull { mask[y * w + it] } ?: continue
+            val last = (w - 1 downTo 0).first { mask[y * w + it] }
+            pts.add(intArrayOf(first, y)); pts.add(intArrayOf(last, y))
+        }
+        if (pts.size < 6) return mask
+        pts.sortWith(compareBy({ it[0] }, { it[1] }))
+        fun half(list: List<IntArray>): List<IntArray> {
+            val out = ArrayList<IntArray>()
+            for (p in list) {
+                while (out.size >= 2) {
+                    val a = out[out.size - 2]
+                    val b = out[out.size - 1]
+                    if ((b[0] - a[0]).toLong() * (p[1] - a[1]) - (b[1] - a[1]).toLong() * (p[0] - a[0]) > 0) break
+                    out.removeAt(out.size - 1)
+                }
+                out.add(p)
+            }
+            return out
+        }
+        // בכל עמודה: הקצה העליון והתחתון של הצורה הקמורה
+        val top = half(pts)
+        val bottom = half(pts.asReversed()).asReversed()
+        fun at(line: List<IntArray>, x: Int): Float {
+            for (i in 1 until line.size) if (line[i][0] >= x) {
+                val a = line[i - 1]
+                val b = line[i]
+                return if (b[0] == a[0]) b[1].toFloat() else a[1] + (b[1] - a[1]) * (x - a[0]).toFloat() / (b[0] - a[0])
+            }
+            return line.last()[1].toFloat()
+        }
+        // שקע צר מהחלון (או כזה שכמעט לא משנה) נסגר. שקע רחב הוא קיר או רהיט שבאמת מסתיר
+        val first = pts.first()[0]
+        val last = pts.last()[0]
+        val out = mask.copyOf()
+        val count = mask.count { it }
+        val missing = IntArray(w)
+        for (x in first..last) for (y in at(top, x).toInt()..at(bottom, x).toInt()) if (y in 0 until h && !mask[y * w + x]) missing[x]++
+        val all = missing.sum() <= count * MAX_DENT
+        var x = first
+        while (x <= last) {
+            if (missing[x] <= h / 20) { x++; continue }
+            var e = x
+            while (e <= last && missing[e] > h / 20) e++
+            if (all || e - x < (last - first) * MAX_DENT_WIDTH) for (c in x until e) for (y in at(top, c).toInt()..at(bottom, c).toInt()) if (y in 0 until h) out[y * w + c] = true
+            x = e
+        }
+        return out
     }
 }

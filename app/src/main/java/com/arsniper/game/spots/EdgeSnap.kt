@@ -36,9 +36,9 @@ object EdgeSnap {
 
     /**
      * alpha: המסכה (0..1) בחלון w x h שמתחיל בפיקסל (x0, y0) של תמונת העזר. מחזיר מסכה חדשה באותו גודל.
-     * keepBottom: לעצם יש "חצאית" על הרצפה, והקצה התחתון לא זז
+     * keepBottom: לעצם יש "חצאית" על הרצפה, והקצה התחתון לא זז. stiff: כמה הקו קשיח (חלון: מסגרת ישרה). reach: כמה מהמרחק המותר מנצלים
      */
-    fun snap(alpha: FloatArray, w: Int, h: Int, guide: GuideImage, x0: Int, y0: Int, keepBottom: Boolean): FloatArray? {
+    fun snap(alpha: FloatArray, w: Int, h: Int, guide: GuideImage, x0: Int, y0: Int, keepBottom: Boolean, stiff: Float = 1f, reach: Float = 1f): FloatArray? {
         val rgb = guide.rgb ?: return null
         val solid = BooleanArray(w * h) { alpha[it] >= 0.5f }
         val loops = trace(solid, w, h)
@@ -48,7 +48,7 @@ object EdgeSnap {
             if (loop.hole != hole) continue
             val small = loop.size < MIN_LOOP
             if (small && hole) continue
-            val moved = if (small) loop.xs to loop.ys else move(loop, solid, w, h, guide, rgb, x0, y0, keepBottom)
+            val moved = if (small) loop.xs to loop.ys else move(loop, solid, w, h, guide, rgb, x0, y0, keepBottom, stiff, reach)
             fill(out, w, h, moved.first, moved.second, hole)
         }
         return out
@@ -114,11 +114,11 @@ object EdgeSnap {
     }
 
     private fun move(
-        loop: Loop, solid: BooleanArray, w: Int, h: Int, guide: GuideImage, rgb: IntArray, x0: Int, y0: Int, keepBottom: Boolean
+        loop: Loop, solid: BooleanArray, w: Int, h: Int, guide: GuideImage, rgb: IntArray, x0: Int, y0: Int, keepBottom: Boolean, stiff: Float, far: Float
     ): Pair<FloatArray, FloatArray> {
         val s = guide.scale
-        val inside = IN_CELLS * s
-        val outside = OUT_CELLS * s
+        val inside = (IN_CELLS * s * far).toInt()
+        val outside = (OUT_CELLS * s * far).toInt()
         val nd = inside + outside + 1
         val n = loop.size
         val px = smooth(loop.xs, 3)
@@ -226,7 +226,7 @@ object EdgeSnap {
                 var bk = j
                 for (k in max(0, j - 5)..min(nd - 1, j + 5)) {
                     val jump = (k - j) * (k - j)
-                    val v = acc[k] + JUMP_COST * min(jump, 16)
+                    val v = acc[k] + JUMP_COST * stiff * min(jump, 16)
                     if (v < bv) { bv = v; bk = k }
                 }
                 next[j] = bv + cost[row + j]

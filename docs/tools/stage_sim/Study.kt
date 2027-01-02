@@ -21,6 +21,7 @@ fun load(a: List<String>): Pair<SceneContext, GuideImage> {
         SceneSession.pruneMissing(ai, WorldSpots.PRUNE); gd = guideOf(a[2], w, h, s); SceneSession.refineEdges(gd)
         val hide = a[3].split(","); WorldSpots.merge(an, ai, hide)?.let { SceneSession.addExtraSpots(it, WorldSpots.indices(hide), gd) }
     }
+    run { val t0 = System.nanoTime(); repeat(5) { SceneSession.refineEdges(gd) }; System.err.println("refine ms " + (System.nanoTime() - t0) / 5_000_000) }
     return SceneContext(an, SceneSession.playSpots(), WorldMapper(an.width.toFloat() / an.height, 2.17f), SceneSession.luma, paint = FloorPaint.load(dir, key)) to gd
 }
 fun main(a: Array<String>) {
@@ -29,7 +30,7 @@ fun main(a: Array<String>) {
     val m = e.javaClass.declaredMethods.first { it.name == "spawnAtSpot" }; m.isAccessible = true
     val asp = sc.mapper.screenAspect
     for (q in sc.spots) if (q.cellCount > 0 && !q.coverOnly) {
-        val seen = HashSet<String>(); var n = 0
+        val seen = HashSet<String>(); var n = 0; val why = e.javaClass.getDeclaredField("coverFail").also { it.isAccessible = true }.get(e) as IntArray; why.fill(0)
         repeat(150) {
             val x = m.invoke(e, q, q.kind == SpotKind.WINDOW) as Enemy? ?: return@repeat
             n++
@@ -45,6 +46,6 @@ fun main(a: Array<String>) {
             println("P ${q.id} $way %.4f %.4f %.4f ${if (q.userMarked) "M" else "a"} ${Ade20kClasses.name(q.classIndex).replace(' ', '_')} $ext $tops %.4f %.4f %.4f".format(px, py, r, sc.mapper.photoX(px), sc.mapper.photoY(py), r * (sc.mapper.photoY(1f) - sc.mapper.photoY(0f))))
         }
         if (n > 0) println("ALPHA ${q.id} ${q.drawX} ${q.drawY} ${q.drawWidth} ${q.drawHeight} ${q.drawScale} ${q.gridWidth} ${q.gridHeight} " + java.util.Base64.getEncoder().encodeToString(q.drawAlpha()))
-        System.err.println("spot ${q.id} ${Ade20kClasses.name(q.classIndex)} ok=$n/150")
+        System.err.println("spot ${q.id} ${Ade20kClasses.name(q.classIndex)} ok=$n/150 why=${why.toList()} depth=${q.depth} at ${q.minX},${q.minY}-${q.maxX},${q.maxY} ${if (q.userMarked) "M" else "a"}")
     }
 }

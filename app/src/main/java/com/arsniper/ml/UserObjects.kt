@@ -52,6 +52,15 @@ object UserObjects {
         return out
     }
 
+    /**
+     * סימון מדויק מהכלי docs/tools/apply_sam_marks.py: ארבעת הערכים הראשונים (פינת התמונה) מתחלפים בין שני ערכי קצה סמוכים.
+     * נשמר גם אחרי שמירה וטעינה בטלפון
+     */
+    fun isExact(logits: FloatArray): Boolean {
+        fun b(i: Int) = (logits[i] * QUANT + 128f).roundToInt()
+        return (b(0) == 1 && b(1) == 3 && b(2) == 1 && b(3) == 3) || (b(0) == 254 && b(1) == 252 && b(2) == 254 && b(3) == 252)
+    }
+
     /** תמונת תצוגה מקדימה ברזולוציית הרשת: צבע בכל תא שבתוך העצם, שקוף בכל השאר */
     fun previewPixels(logits: FloatArray, gridWidth: Int, gridHeight: Int, argb: Int): IntArray {
         val grid = gridLogits(logits, gridWidth, gridHeight)
@@ -173,6 +182,7 @@ object UserObjects {
         val width = analysis.width
         val height = analysis.height
         val grid = gridLogits(logits, width, height)
+        val exact = isExact(logits)
 
         var minX = width
         var maxX = -1
@@ -204,8 +214,10 @@ object UserObjects {
         }
 
         // סוגרים חורים בתוך העצם (למשל הפנים של דלי פתוח, שה-SAM משאיר מחוץ למסכה), כדי שדמות תיעלם מאחורי כל העצם
-        val closed = MaskTools.fillHoles(MaskTools.close(raw, rawWidth, rawHeight, 3), rawWidth, rawHeight, max(40, rawWidth * rawHeight / 5))
-        for (i in raw.indices) raw[i] = closed[i]
+        if (!exact) {
+            val closed = MaskTools.fillHoles(MaskTools.close(raw, rawWidth, rawHeight, 3), rawWidth, rawHeight, max(40, rawWidth * rawHeight / 5))
+            for (i in raw.indices) raw[i] = closed[i]
+        }
 
         // ניקוי עדין (עצמים דקים כמו קורקינט לא נחתכים)
         val cleaned = MaskTools.clean(raw, rawWidth, rawHeight, true)
@@ -222,7 +234,7 @@ object UserObjects {
 
         // מעקה/גדר: הסגירה של החורים צירפה למסכה את הדשא והמים שבין הקורות ומאחוריהן. מוציאים אותם,
         // כדי שדמות שעומדת שם לא תיחתך בכתם גדול שאינו המעקה
-        val trimmed = SeeThrough.trim(analysis, mask, maskWidth, maskHeight, x0, y0)
+        val trimmed = if (exact) null else SeeThrough.trim(analysis, mask, maskWidth, maskHeight, x0, y0)
         if (trimmed != null) {
             if (trimmed.count < max(20, (total * MIN_AREA_FRACTION).toInt())) return null
             mask = trimmed.mask
@@ -257,9 +269,9 @@ object UserObjects {
 
         // עצמים אטומים עם פנים (דלי, חבית, ארגז, סל): ממלאים כל עמודה מהקצה העליון עד התחתון, כך שהפנים והשפה
         // נחשבים חלק מהעצם ודמות שעומדת מאחוריו לא נראית דרכם
-        val solid = SOLID_NAMES.any { Ade20kClasses.NAMES.indexOf(it) == label }
+        val solid = !exact && SOLID_NAMES.any { Ade20kClasses.NAMES.indexOf(it) == label }
         val filled = if (solid) fillColumns(mask, maskWidth, maskHeight) else mask
-        val open = OPEN_NAMES.any { Ade20kClasses.NAMES.indexOf(it) == label }
+        val open = !exact && OPEN_NAMES.any { Ade20kClasses.NAMES.indexOf(it) == label }
         // כיפת הפתח נשענת רק על שורות שיש מקום להן מעל העצם בתמונה
         val capped = if (open) addRimCap(filled, maskWidth, maskHeight) else Capped(filled, maskHeight, 0)
         val shiftUp = minOf(capped.shiftUp, y0)
@@ -303,7 +315,8 @@ object UserObjects {
             mask = grown.first,
             cellCount = grownCount,
             depth = depth,
-            skirtCells = extra
+            skirtCells = extra,
+            exact = exact
         )
     }
 

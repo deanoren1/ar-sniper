@@ -187,7 +187,7 @@ object SceneSession {
                 maskHeight = h, mask = m, cellCount = m.count { it }, skirtCells = 0
             )
             raw.add(win)
-            extra.add(win)
+            extra.add(if (g != null) SpotRefiner.refine(win, g) else win)
             nextId++
         }
         // חלון אוטומטי שאותו חלון סומן עליו ביד (OBJ): נשאר רק המסומן, כדי שלא יהיו שני חלונות באותו מקום
@@ -382,11 +382,11 @@ object SceneSession {
         return if (total == 0) 0f else ground.toFloat() / total
     }
 
-    /** מלטש מחדש את קצוות המחבואים (לא חלונות, לא אלה שנוספו מה-AI) לפי תמונת עולם ה-AI. מחזיר כמה לוטשו */
+    /** מלטש מחדש את קצוות המחבואים (לא אלה שנוספו מה-AI) לפי תמונת עולם ה-AI. מחזיר כמה לוטשו */
     fun refineEdges(aiGuide: GuideImage?): Int {
         if (aiGuide == null) return 0
         val extra = extraSpots.map { it.id }.toSet()
-        fun mine(spot: HidingSpot) = spot.kind == com.arsniper.game.spots.SpotKind.COVER && spot.id !in extra
+        fun mine(spot: HidingSpot) = spot.id !in extra
         val n = spots.count { mine(it) }
         spots = spots.parallelStream().map { if (mine(it)) SpotRefiner.refine(it, aiGuide) else it }.toArray().map { it as HidingSpot }
         return n
