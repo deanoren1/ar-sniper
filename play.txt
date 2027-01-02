@@ -1,0 +1,46 @@
+=== Candy:4
+Candy:4 REFRESH ok
+Candy:4 ART waited=8503ms
+Candy:4 t=1 WAVE 1/5 start monsters=6
+Candy:4 t=31 WAVE 1 done seconds=30 shots=66 hurt=0 firstSeen=0.3 emptyMax=3.6 fps=9 hearts=3 mem=426MB
+Candy:4 t=33 WAVE 2/5 start monsters=7
+Candy:4 t=42 HURT wave=2 total=1
+Candy:4 t=44 HURT wave=2 total=2
+Candy:4 t=51 HURT wave=2 total=3
+Candy:4 t=51 DEATH wave=2 deaths=1
+Candy:4 t=60 HURT wave=2 total=4
+Candy:4 t=77 WAVE 2 done seconds=44 shots=87 hurt=4 firstSeen=0.3 emptyMax=3.1 fps=10 hearts=1 mem=430MB
+Candy:4 t=79 WAVE 3/5 start monsters=8
+Candy:4 t=99 HURT wave=3 total=5
+Candy:4 t=103 HURT wave=3 total=6
+Candy:4 t=103 DEATH wave=3 deaths=2
+Candy:4 t=117 WAVE 3 done seconds=38 shots=74 hurt=2 firstSeen=0.3 emptyMax=4.5 fps=11 hearts=2 mem=432MB
+Candy:4 t=119 WAVE 4/5 start monsters=7
+Candy:4 t=126 HURT wave=4 total=7
+Candy:4 t=135 HURT wave=4 total=8
+Candy:4 t=135 DEATH wave=4 deaths=3
+Candy:4 t=137 HURT wave=4 total=9
+Candy:4 t=149 WAVE 4 done seconds=30 shots=58 hurt=3 firstSeen=0.4 emptyMax=3.8 fps=11 hearts=1 mem=460MB
+Candy:4 t=151 WAVE 5/5 start monsters=10
+Candy:4 t=172 WAVE 5 done seconds=21 shots=50 hurt=0 firstSeen=0.3 emptyMax=0.3 fps=11 hearts=2 mem=459MB
+Candy:4 t=172 END Won hurtTotal=9 deaths=3 firstDeath=2 seconds=172 opts=null:{}
+Candy:4 OK
+=== Tundra:4
+Tundra:4 REFRESH ok
+Tundra:4 ART waited=6350ms
+Tundra:4 t=1 WAVE 1/5 start monsters=5
+Tundra:4 t=13 HURT wave=1 total=1
+Tundra:4 t=21 HURT wave=1 total=2
+Tundra:4 t=28 WAVE 1 done seconds=27 shots=46 hurt=2 firstSeen=0.4 emptyMax=5.3 fps=9 hearts=1 mem=380MB
+Tundra:4 t=30 WAVE 2/5 start monsters=6
+Tundra:4 t=50 WAVE 2 done seconds=20 shots=37 hurt=0 firstSeen=0.3 emptyMax=2.7 fps=10 hearts=2 mem=420MB
+Tundra:4 t=53 WAVE 3/5 start monsters=7
+Tundra:4 t=61 HURT wave=3 total=3
+Tundra:4 t=80 WAVE 3 done seconds=27 shots=47 hurt=1 firstSeen=1.9 emptyMax=5.2 fps=10 hearts=2 mem=393MB
+Tundra:4 t=82 WAVE 4/5 start monsters=6
+Tundra:4 t=102 HURT wave=4 total=4
+Tundra:4 t=109 WAVE 4 done seconds=27 shots=42 hurt=1 firstSeen=0.4 emptyMax=2.7 fps=10 hearts=2 mem=382MB
+Tundra:4 t=111 WAVE 5/5 start monsters=9
+Tundra:4 t=135 WAVE 5 done seconds=24 shots=46 hurt=0 firstSeen=0.4 emptyMax=3.0 fps=9 hearts=3 mem=391MB
+Tundra:4 t=135 END Won hurtTotal=4 deaths=0 firstDeath=0 seconds=135 opts=null:{}
+Tundra:4 OK
