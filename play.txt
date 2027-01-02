@@ -1,0 +1,29 @@
+=== Cyber:5
+Cyber:5 REFRESH ok
+Cyber:5 ART waited=7271ms
+Cyber:5 t=1 WAVE 1/6 start monsters=5
+Cyber:5 t=14 HURT wave=1 total=1
+Cyber:5 t=20 HURT wave=1 total=2
+Cyber:5 t=25 WAVE 1 done seconds=24 shots=38 hurt=2 firstSeen=0.4 emptyMax=1.5 fps=10 hearts=1 mem=440MB
+Cyber:5 t=28 WAVE 2/6 start monsters=6
+Cyber:5 t=44 WAVE 2 done seconds=16 shots=42 hurt=0 firstSeen=0.4 emptyMax=1.2 fps=11 hearts=2 mem=378MB
+Cyber:5 t=46 WAVE 3/6 start monsters=7
+Cyber:5 t=53 HURT wave=3 total=3
+Cyber:5 t=57 HURT wave=3 total=4
+Cyber:5 t=62 HURT wave=3 total=5
+Cyber:5 t=62 DEATH wave=3 deaths=1
+Cyber:5 t=65 HURT wave=3 total=6
+Cyber:5 t=70 HURT wave=3 total=7
+Cyber:5 t=70 DEATH wave=3 deaths=2
+Cyber:5 t=71 WAVE 3 done seconds=25 shots=52 hurt=5 firstSeen=0.3 emptyMax=0.3 fps=12 hearts=2 mem=460MB
+Cyber:5 t=73 WAVE 4/6 start monsters=6
+Cyber:5 t=86 HURT wave=4 total=8
+Cyber:5 t=91 HURT wave=4 total=9
+Cyber:5 t=92 WAVE 4 done seconds=19 shots=40 hurt=2 firstSeen=0.3 emptyMax=0.3 fps=13 hearts=1 mem=394MB
+Cyber:5 t=94 WAVE 5/6 start monsters=9
+Cyber:5 t=120 WAVE 5 done seconds=26 shots=48 hurt=0 firstSeen=0.4 emptyMax=1.9 fps=13 hearts=3 mem=447MB
+Cyber:5 t=124 WAVE 6/6 start monsters=3 BOSS
+Cyber:5 t=134 HURT wave=6 total=10
+Cyber:5 t=168 WAVE 6 done seconds=44 shots=113 hurt=1 firstSeen=0.3 emptyMax=2.5 fps=12 hearts=3 mem=437MB
+Cyber:5 t=168 END Won hurtTotal=10 deaths=2 firstDeath=3 seconds=168 opts=null:{}
+Cyber:5 OK
