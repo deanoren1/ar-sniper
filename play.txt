@@ -1,0 +1,21 @@
+=== Cyber:4
+Cyber:4 REFRESH ok
+Cyber:4 ART waited=10670ms
+Cyber:4 t=1 WAVE 1/5 start monsters=5
+Cyber:4 t=35 WAVE 1 done seconds=34 shots=70 hurt=0 firstSeen=0.3 emptyMax=2.9 fps=10 hearts=3 mem=446MB
+Cyber:4 t=37 WAVE 2/5 start monsters=6
+Cyber:4 t=81 WAVE 2 done seconds=44 shots=85 hurt=0 firstSeen=0.3 emptyMax=4.2 fps=10 hearts=3 mem=423MB
+Cyber:4 t=84 WAVE 3/5 start monsters=7
+Cyber:4 t=114 HURT wave=3 total=1
+Cyber:4 t=121 HURT wave=3 total=2
+Cyber:4 t=134 WAVE 3 done seconds=50 shots=91 hurt=2 firstSeen=0.3 emptyMax=3.0 fps=11 hearts=1 mem=414MB
+Cyber:4 t=136 WAVE 4/5 start monsters=6
+Cyber:4 t=144 HURT wave=4 total=3
+Cyber:4 t=164 HURT wave=4 total=4
+Cyber:4 t=164 DEATH wave=4 deaths=1
+Cyber:4 t=171 WAVE 4 done seconds=35 shots=72 hurt=2 firstSeen=0.3 emptyMax=2.4 fps=11 hearts=2 mem=429MB
+Cyber:4 t=173 WAVE 5/5 start monsters=9
+Cyber:4 t=182 HURT wave=5 total=5
+Cyber:4 t=208 WAVE 5 done seconds=35 shots=71 hurt=1 firstSeen=0.3 emptyMax=3.4 fps=11 hearts=3 mem=394MB
+Cyber:4 t=208 END Won hurtTotal=5 deaths=1 firstDeath=4 seconds=208 opts=null:{}
+Cyber:4 OK
