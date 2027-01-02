@@ -1,0 +1,36 @@
+=== Pirate:3
+Pirate:3 REFRESH ok
+Pirate:3 ART waited=10227ms
+Pirate:3 t=1 WAVE 1/5 start monsters=6
+Pirate:3 t=12 HURT wave=1 total=1
+Pirate:3 t=24 HURT wave=1 total=2
+Pirate:3 t=31 WAVE 1 done seconds=30 shots=60 hurt=2 firstSeen=0.3 emptyMax=3.1 fps=9 hearts=1 mem=457MB
+Pirate:3 t=33 WAVE 2/5 start monsters=7
+Pirate:3 t=42 HURT wave=2 total=3
+Pirate:3 t=42 DEATH wave=2 deaths=1
+Pirate:3 t=51 HURT wave=2 total=4
+Pirate:3 t=54 HURT wave=2 total=5
+Pirate:3 t=54 DEATH wave=2 deaths=2
+Pirate:3 t=56 HURT wave=2 total=6
+Pirate:3 t=82 WAVE 2 done seconds=49 shots=80 hurt=4 firstSeen=0.4 emptyMax=3.4 fps=9 hearts=1 mem=449MB
+Pirate:3 t=84 WAVE 3/5 start monsters=8
+Pirate:3 t=94 HURT wave=3 total=7
+Pirate:3 t=103 HURT wave=3 total=8
+Pirate:3 t=103 DEATH wave=3 deaths=3
+Pirate:3 t=107 HURT wave=3 total=9
+Pirate:3 t=110 HURT wave=3 total=10
+Pirate:3 t=110 DEATH wave=3 deaths=4
+Pirate:3 t=113 HURT wave=3 total=11
+Pirate:3 t=124 HURT wave=3 total=12
+Pirate:3 t=124 DEATH wave=3 deaths=5
+Pirate:3 t=136 WAVE 3 done seconds=51 shots=81 hurt=6 firstSeen=0.4 emptyMax=4.0 fps=9 hearts=2 mem=476MB
+Pirate:3 t=138 WAVE 4/5 start monsters=7
+Pirate:3 t=150 HURT wave=4 total=13
+Pirate:3 t=152 HURT wave=4 total=14
+Pirate:3 t=152 DEATH wave=4 deaths=6
+Pirate:3 t=160 HURT wave=4 total=15
+Pirate:3 t=174 WAVE 4 done seconds=36 shots=72 hurt=3 firstSeen=0.4 emptyMax=2.6 fps=10 hearts=1 mem=438MB
+Pirate:3 t=176 WAVE 5/5 start monsters=10
+Pirate:3 t=203 WAVE 5 done seconds=27 shots=61 hurt=0 firstSeen=0.3 emptyMax=0.3 fps=10 hearts=3 mem=457MB
+Pirate:3 t=203 END Won hurtTotal=15 deaths=6 firstDeath=2 seconds=203 opts=null:{}
+Pirate:3 OK
