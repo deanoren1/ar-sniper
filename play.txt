@@ -1,0 +1,52 @@
+=== Ruins:5
+Ruins:5 REFRESH ok
+Ruins:5 ART waited=20267ms
+Ruins:5 t=1 WAVE 1/6 start monsters=5
+Ruins:5 t=19 HURT wave=1 total=1
+Ruins:5 t=27 WAVE 1 done seconds=26 shots=48 hurt=1 firstSeen=0.4 emptyMax=1.7 fps=8 hearts=2 mem=365MB
+Ruins:5 t=30 WAVE 2/6 start monsters=6
+Ruins:5 t=37 HURT wave=2 total=2
+Ruins:5 t=58 WAVE 2 done seconds=28 shots=55 hurt=1 firstSeen=0.3 emptyMax=0.9 fps=9 hearts=1 mem=369MB
+Ruins:5 t=60 WAVE 3/6 start monsters=7
+Ruins:5 t=68 HURT wave=3 total=3
+Ruins:5 t=72 HURT wave=3 total=4
+Ruins:5 t=72 DEATH wave=3 deaths=1
+Ruins:5 t=74 HURT wave=3 total=5
+Ruins:5 t=76 HURT wave=3 total=6
+Ruins:5 t=76 DEATH wave=3 deaths=2
+Ruins:5 t=80 HURT wave=3 total=7
+Ruins:5 t=84 HURT wave=3 total=8
+Ruins:5 t=84 DEATH wave=3 deaths=3
+Ruins:5 t=94 HURT wave=3 total=9
+Ruins:5 t=109 WAVE 3 done seconds=49 shots=73 hurt=7 firstSeen=0.3 emptyMax=5.7 fps=9 hearts=1 mem=445MB
+Ruins:5 t=111 WAVE 4/6 start monsters=6
+Ruins:5 t=121 HURT wave=4 total=10
+Ruins:5 t=121 DEATH wave=4 deaths=4
+Ruins:5 t=123 HURT wave=4 total=11
+Ruins:5 t=124 HURT wave=4 total=12
+Ruins:5 t=124 DEATH wave=4 deaths=5
+Ruins:5 t=126 HURT wave=4 total=13
+Ruins:5 t=132 HURT wave=4 total=14
+Ruins:5 t=132 DEATH wave=4 deaths=6
+Ruins:5 t=134 HURT wave=4 total=15
+Ruins:5 t=138 HURT wave=4 total=16
+Ruins:5 t=138 DEATH wave=4 deaths=7
+Ruins:5 t=142 HURT wave=4 total=17
+Ruins:5 t=146 HURT wave=4 total=18
+Ruins:5 t=146 DEATH wave=4 deaths=8
+Ruins:5 t=149 HURT wave=4 total=19
+Ruins:5 t=152 HURT wave=4 total=20
+Ruins:5 t=152 DEATH wave=4 deaths=9
+Ruins:5 t=156 HURT wave=4 total=21
+Ruins:5 t=164 WAVE 4 done seconds=53 shots=75 hurt=12 firstSeen=0.3 emptyMax=1.4 fps=10 hearts=1 mem=481MB
+Ruins:5 t=167 WAVE 5/6 start monsters=9
+Ruins:5 t=187 WAVE 5 done seconds=20 shots=45 hurt=0 firstSeen=0.4 emptyMax=1.8 fps=10 hearts=3 mem=441MB
+Ruins:5 t=191 WAVE 6/6 start monsters=3 BOSS
+Ruins:5 t=205 HURT wave=6 total=22
+Ruins:5 t=208 HURT wave=6 total=23
+Ruins:5 t=212 HURT wave=6 total=24
+Ruins:5 t=212 DEATH wave=6 deaths=10
+Ruins:5 t=231 HURT wave=6 total=25
+Ruins:5 t=242 WAVE 6 done seconds=51 shots=125 hurt=4 firstSeen=0.4 emptyMax=2.4 fps=10 hearts=2 mem=442MB
+Ruins:5 t=242 END Won hurtTotal=25 deaths=10 firstDeath=3 seconds=242 opts=null:{}
+Ruins:5 OK
